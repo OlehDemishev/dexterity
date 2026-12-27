@@ -140,5 +140,13 @@ let macLoadChecks: [Check] = [
         // Another section: the view leaves the window.
         tracker.attach(nil)
         h.expect(said == [true, false, true, false, true, false], "\(said)")
+        // The window goes and macOS says nothing of it.
+        said = []
+        let silent = VisibilityTracker(interval: 0.05) { said.append($0) }
+        window.shown = true
+        silent.attach(window)
+        window.shown = false
+        h.pump(0.3)
+        h.expect(said == [true, false], "a window that went without a word: \(said)")
     }
 ]

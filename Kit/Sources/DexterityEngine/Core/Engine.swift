@@ -2587,7 +2587,8 @@ public final class Engine {
 
     // MARK: - Mac load (#172, ADR-0062)
 
-    private var macAsleep: Bool { systemAsleep || screensAsleep }
+    /// Nobody sees a reading: asleep, or another user's session is on the screen.
+    private var macAsleep: Bool { systemAsleep || screensAsleep || sessionInactive }
 
     private func macLoadState() -> MacLoadState {
         guard let module = macLoadModule else { return MacLoadState() }

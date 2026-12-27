@@ -708,7 +708,8 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   no test takes a real assertion.
 - **Mac load (#172): a tool that watches the load must not be the load.** With nothing asking (`MacLoadRhythm`) there is no timer
   and nothing is read. Nothing of it runs on main or the input thread. The menu's window keeps its views when it goes, so the
-  section follows the window's visibility, never `onDisappear`: if it failed, the 2 s reading would go on. A new way the engine can
+  section follows the window's visibility (and looks again every 2 s while it is shown), never `onDisappear`: if it failed, the 2 s
+  reading would go on. A new way the engine can
   stop or sleep reaches the module and gets a case in `MacLoadEngineTests`; its random test (`MODEL_SEED`) must stay green. Readings
   and process names are never in `dexLog`, the status, a file or a report (a test scans the files). Tests use
   `FakeMacLoadSystem` and a fake notification sender; no test posts a notification or asks for the permission.

@@ -49,6 +49,8 @@ final class MacLoadModel: ObservableObject {
     func alert(_ alert: MacAlert) {
         let text = MacLoadText.notification(alert)
         notifications.send(id: "app.dexterity.mac-load.\(alert.kind.rawValue)", title: text.title, body: text.body)
+        // Refused meanwhile: the switch goes off, and with it the reading for notifications nobody gets.
+        refreshPermission()
     }
 
     func sectionVisible(_ visible: Bool) {

@@ -47,7 +47,7 @@ enum CommandOutput {
             let kill = DispatchWorkItem { if process.isRunning { Darwin.kill(pid, SIGKILL) } }
             DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + limit, execute: kill)
             // Read before waiting: a long list does not fit the pipe's buffer.
-            let data = pipe.fileHandleForReading.readDataToEndOfFile()
+            let data = (try? pipe.fileHandleForReading.readToEnd()) ?? Data()
             process.waitUntilExit()
             kill.cancel()
             let ended = process.terminationReason == .exit && process.terminationStatus == 0
@@ -119,7 +119,7 @@ final class LiveMacLoadSystem: MacLoadSystem {
         }
         guard result == KERN_SUCCESS else { return nil }
         let app = UInt64(stats.internal_page_count) - min(UInt64(stats.internal_page_count), UInt64(stats.purgeable_count))
-        return (app + UInt64(stats.wire_count) + UInt64(stats.compressor_page_count)) * UInt64(getpagesize())
+        return (app + UInt64(stats.wire_count) + UInt64(stats.compressor_page_count)) * UInt64(vm_kernel_page_size)
     }
 
     private static func pressure() -> MemoryPressure? {

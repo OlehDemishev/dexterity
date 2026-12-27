@@ -103,14 +103,19 @@ final class VisibilityTracker {
     private weak var window: NSWindow?
     private var observers: [NSObjectProtocol] = []
     private var visibility: NSKeyValueObservation?
+    /// Looks again while visible, so the end is seen even if macOS says nothing as the window goes: nothing is there afterwards.
+    private var again: Timer?
+    private let interval: TimeInterval
 
-    init(changed: @escaping (Bool) -> Void) {
+    init(interval: TimeInterval = 2, changed: @escaping (Bool) -> Void) {
+        self.interval = interval
         self.changed = changed
     }
 
     /// nil: the view is in no window any more.
     func attach(_ window: NSWindow?) {
-        guard window !== self.window else { return }
+        // `self.window` is weak: nil must still end what a window that is gone began.
+        if let window, window === self.window { return }
         detach()
         guard let window else { return report(false) }
         self.window = window
@@ -133,6 +138,14 @@ final class VisibilityTracker {
     private func report(_ visible: Bool) {
         guard visible != isVisible else { return }
         isVisible = visible
+        again?.invalidate()
+        again = nil
+        if visible {
+            let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in self?.look() }
+            timer.tolerance = interval / 4
+            RunLoop.main.add(timer, forMode: .common)
+            again = timer
+        }
         changed(visible)
     }
 
@@ -144,6 +157,7 @@ final class VisibilityTracker {
     }
 
     deinit {
+        again?.invalidate()
         detach()
     }
 }

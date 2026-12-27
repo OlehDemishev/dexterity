@@ -95,7 +95,9 @@ public final class EngineForChecks {
         let secure = self.secure
         engine = Engine(store: ConfigFolderStore(root: root), dependencies: EngineDependencies(
             makeModules: { [module, awake, load] in
-                [module, LayoutsModule(), KeepAwakeModule(system: awake), MacLoadModule(system: load)] },
+                let macLoad = MacLoadModule(system: load)
+                load.queue = macLoad.worker.queue
+                return [module, LayoutsModule(), KeepAwakeModule(system: awake), macLoad] },
             makeActionHandlers: { showHUD in [HUDActionHandler(show: showHUD)] },
             isAccessibilityTrusted: { true },
             requestAccessibility: {},
@@ -163,7 +165,8 @@ private final class CheckKeepAwakeSystem: KeepAwakeSystem {
 private final class CheckMacLoadSystem: MacLoadSystem {
     private(set) var reads = 0
     private(set) var delay: TimeInterval?
-    private var queue: DispatchQueue?
+    /// The module's own, given once as it is made.
+    var queue: DispatchQueue?
 
     func settled<T>(_ value: (CheckMacLoadSystem) -> T) -> T {
         queue?.sync {}
@@ -177,7 +180,6 @@ private final class CheckMacLoadSystem: MacLoadSystem {
     }
     func readProcesses(_ done: @escaping (String?, Int32?) -> Void) { done("1 2.0 /bin/made-up", nil) }
     func setTimer(_ delay: TimeInterval?, on queue: DispatchQueue, _ fire: @escaping () -> Void) {
-        self.queue = queue
         self.delay = delay
     }
 }

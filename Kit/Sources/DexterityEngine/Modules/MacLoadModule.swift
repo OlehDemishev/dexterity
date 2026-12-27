@@ -18,6 +18,8 @@ struct MacLoadHost {
 final class MacLoadWorker {
     struct Config: Equatable {
         var running = false
+        /// Which run of the module this is: what is sent carries it, so nothing of an earlier run reaches a later one.
+        var generation = 0
         var onScreen = false
         var asleep = false
         var settings = MacLoadSettings()
@@ -30,11 +32,13 @@ final class MacLoadWorker {
 
     let queue = DispatchQueue(label: "app.dexterity.mac-load", qos: .utility)
     private let system: MacLoadSystem
-    /// Set on main at once, read on the queue: a stop holds also for a reading that already waits.
-    private let alive = Atomic(false)
-    /// Both called on the queue.
-    var publish: (Readings) -> Void = { _ in }
-    var alert: (MacAlert) -> Void = { _ in }
+    /// The run that goes on now, 0 for none. Set on main at once, read on the queue: a stop holds also for a reading that already
+    /// waits or is being taken.
+    private let current = Atomic(0)
+    private var alive: Bool { config.running && config.generation == current.value }
+    /// Both called on the queue, with the run they belong to.
+    var publish: (Readings, _ generation: Int) -> Void = { _, _ in }
+    var alert: (MacAlert, _ generation: Int) -> Void = { _, _ in }
 
     private var config = Config()
     private var interval: TimeInterval?
@@ -43,6 +47,8 @@ final class MacLoadWorker {
     private var readings = Readings()
     /// When the last reading was, and the rhythm then.
     private var lastRead: (time: TimeInterval, interval: TimeInterval)?
+    /// The reading before had nothing to compare with: the next comes soon.
+    private var needsSecond = false
     /// A `ps` that has not answered: no second one is started.
     private var askingProcesses = false
     private var processesAskedAt: TimeInterval?
@@ -54,7 +60,7 @@ final class MacLoadWorker {
     }
 
     func configure(_ new: Config) {
-        alive.set(new.running)
+        current.set(new.running ? new.generation : 0)
         queue.async { [self] in apply(new) }
     }
 
@@ -65,6 +71,7 @@ final class MacLoadWorker {
         if !new.settings.notifies || !new.running { alerts = MacAlerts() }
         if !new.onScreen, old.onScreen {
             processesEpoch += 1
+            processesAskedAt = nil
             readings.processes = []
         }
         guard let interval else {
@@ -73,43 +80,51 @@ final class MacLoadWorker {
             sampler.reset()
             alerts.interrupted()
             lastRead = nil
+            needsSecond = false
+            processesAskedAt = nil
             let empty = readings.snapshot == nil && readings.processes.isEmpty
             readings = Readings()
-            if !empty, new.running { publish(readings) }
+            if !empty, new.running { publish(readings, new.generation) }
             return
         }
         if new == old { return }
         let now = system.now()
-        if let lastRead, now - lastRead.time < interval {
-            schedule(interval - (now - lastRead.time))
+        let wait = nextDelay(interval)
+        if let lastRead, now - lastRead.time < wait {
+            schedule(wait - (now - lastRead.time))
             if new.onScreen {
                 askProcesses(now)
             } else if old.onScreen {
-                publish(readings)
+                publish(readings, new.generation)
             }
         } else {
             read()
         }
     }
 
+    /// The second reading makes the first numbers: it comes after 2 s also in the slow rhythm.
+    private func nextDelay(_ interval: TimeInterval) -> TimeInterval { needsSecond ? min(interval, MacLoadRhythm.onScreen) : interval }
+
     private func schedule(_ delay: TimeInterval) {
         system.setTimer(delay, on: queue) { [weak self] in self?.read() }
     }
 
     private func read() {
-        guard let interval, alive.value else { return }
-        let first = !sampler.hasBaseline
+        guard let interval, alive else { return }
+        needsSecond = !sampler.hasBaseline
         let now = system.now()
-        readings.snapshot = sampler.take(system.read(), at: now)
+        let raw = system.read()
+        // Stopped while it was read.
+        guard alive else { return }
+        readings.snapshot = sampler.take(raw, at: now)
         if config.settings.notifies, let snapshot = readings.snapshot {
             let expected = max(interval, lastRead?.interval ?? interval)
-            for event in alerts.take(snapshot, at: now, interval: expected, settings: config.settings) { alert(event) }
+            for event in alerts.take(snapshot, at: now, interval: expected, settings: config.settings) { alert(event, config.generation) }
         }
         lastRead = (now, interval)
-        // The first reading has no difference for the processor yet: the second follows soon.
-        schedule(first ? min(interval, MacLoadRhythm.onScreen) : interval)
+        schedule(nextDelay(interval))
         if config.onScreen { askProcesses(now) }
-        publish(readings)
+        publish(readings, config.generation)
     }
 
     private func askProcesses(_ now: TimeInterval) {
@@ -121,10 +136,10 @@ final class MacLoadWorker {
             guard let self else { return }
             queue.async {
                 self.askingProcesses = false
-                guard epoch == self.processesEpoch, self.config.onScreen, self.interval != nil, self.alive.value,
+                guard epoch == self.processesEpoch, self.config.onScreen, self.interval != nil, self.alive,
                       let output else { return }
                 self.readings.processes = MacProcessList.parse(output, skipping: pid)
-                self.publish(self.readings)
+                self.publish(self.readings, self.config.generation)
             }
         }
     }
@@ -146,8 +161,8 @@ final class MacLoadModule: DexterityModule {
     private var host: MacLoadHost?
     private var config = MacLoadWorker.Config()
     private let mailbox = LatestValueMailbox<(Int, MacLoadWorker.Readings)>()
-    /// Counts up at every stop: what a worker sends late is dropped. Read on the worker's queue.
-    private let generation = Atomic(0)
+    /// Counts up at every start: what the worker sends late of an earlier run is dropped.
+    private var generation = 0
     /// The newest reading, for `getMacLoad` and the app's callback.
     private(set) var latest = MacLoadWorker.Readings()
 
@@ -155,14 +170,15 @@ final class MacLoadModule: DexterityModule {
 
     init(system: MacLoadSystem = NoMacLoadSystem()) {
         worker = MacLoadWorker(system: system)
-        worker.publish = { [weak self] readings in self?.send(readings) }
-        worker.alert = { [weak self] event in self?.send(event) }
+        worker.publish = { [weak self] readings, generation in self?.send(readings, generation) }
+        worker.alert = { [weak self] event, generation in self?.send(event, generation) }
     }
 
     func start(context: ModuleContext) -> Bool {
         guard let host = context.macLoad else { return false }
         self.host = host
-        config = MacLoadWorker.Config(running: true, onScreen: host.onScreen, asleep: host.asleep,
+        generation += 1
+        config = MacLoadWorker.Config(running: true, generation: generation, onScreen: host.onScreen, asleep: host.asleep,
                                       settings: MacLoadSettings(settings: context.settings))
         isRunning = true
         worker.configure(config)
@@ -172,7 +188,6 @@ final class MacLoadModule: DexterityModule {
     func stop() {
         guard isRunning else { return }
         isRunning = false
-        generation.set(generation.value + 1)
         config.running = false
         worker.configure(config)
         mailbox.clear()
@@ -203,22 +218,21 @@ final class MacLoadModule: DexterityModule {
     }
 
     /// Worker queue. At most one delivery to main is ever pending.
-    private func send(_ readings: MacLoadWorker.Readings) {
-        guard mailbox.post((generation.value, readings)) else { return }
+    private func send(_ readings: MacLoadWorker.Readings, _ generation: Int) {
+        guard mailbox.post((generation, readings)) else { return }
         DispatchQueue.main.async { [weak self] in self?.deliver() }
     }
 
     private func deliver() {
-        guard let (sent, readings) = mailbox.take(now: 0), isRunning, sent == generation.value else { return }
+        guard let (sent, readings) = mailbox.take(now: 0), isRunning, sent == generation else { return }
         latest = readings
         if !config.onScreen { latest.processes = [] }
         host?.readings()
     }
 
-    private func send(_ event: MacAlert) {
-        let sent = generation.value
+    private func send(_ event: MacAlert, _ sent: Int) {
         DispatchQueue.main.async { [weak self] in
-            guard let self, isRunning, sent == generation.value, config.settings.kinds.contains(event.kind) else { return }
+            guard let self, isRunning, sent == generation, config.settings.kinds.contains(event.kind) else { return }
             host?.alert(event)
         }
     }

@@ -16,12 +16,15 @@ final class FakeMacLoadSystem: MacLoadSystem {
     /// Anything was called on the main thread.
     private(set) var usedMain = false
     private var ticks: UInt32 = 0
+    /// Called inside a reading, on the module's queue.
+    var onRead: (() -> Void)?
 
     func now() -> TimeInterval { time }
 
     func read() -> MacRawReading {
         usedMain = usedMain || Thread.isMainThread
         reads += 1
+        onRead?()
         ticks &+= 100
         var result = reading
         // Half busy unless a test says otherwise.
@@ -193,6 +196,7 @@ final class MacLoadEngineTests: XCTestCase {
             ("module off", { self.turn(on: false) }),
             ("system sleep", { self.post(NSWorkspace.willSleepNotification) }),
             ("display sleep", { self.post(NSWorkspace.screensDidSleepNotification) }),
+            ("another user", { self.post(NSWorkspace.sessionDidResignActiveNotification) }),
             ("stop", { self.h.engine.stop(); self.settle() })
         ]
         for (name, way) in ways {
@@ -273,11 +277,53 @@ final class MacLoadEngineTests: XCTestCase {
         XCTAssertEqual(state.processes, [], "a failed ps shows nothing")
     }
 
+    func testTheListIsAskedAtOnceWhenTheSectionComesBack() {
+        start()
+        screen(true)
+        system.answer()
+        settle()
+        screen(false)
+        system.time += 1
+        screen(true)
+        XCTAssertEqual(system.processCalls, 2, "not a dash for five seconds")
+        system.answer()
+        settle()
+        XCTAssertEqual(state.processes.count, 1)
+    }
+
+    func testTheSecondReadingComesSoonAlsoAfterAChangeInBetween() {
+        start()
+        save(MacLoadSettings(menuBarProcessor: true))
+        XCTAssertEqual(system.timer?.delay, 2)
+        system.time += 1
+        save(MacLoadSettings(menuBarProcessor: true, menuBarMemory: true))
+        XCTAssertEqual(system.timer?.delay ?? 0, 1, accuracy: 0.001, "a change put the first number off")
+        advance(1)
+        XCTAssertEqual(state.snapshot?.processor, 50)
+        XCTAssertEqual(system.timer?.delay, 30)
+    }
+
+    /// The module is stopped while a reading is being taken, and started again: nothing of the first run goes on.
+    func testAStopWhileReadingEndsThatReading() {
+        start()
+        let begun = DispatchSemaphore(value: 0), goOn = DispatchSemaphore(value: 0)
+        system.onRead = { begun.signal(); goOn.wait() }
+        XCTAssertEqual(h.engine.execute(.setMacSectionOnScreen(active: true), from: .ui), .ok)
+        begun.wait()
+        system.onRead = nil
+        module.stop()
+        goOn.signal()
+        settle()
+        XCTAssertEqual(system.processCalls, 0, "ps after the stop")
+        XCTAssertNil(system.timer)
+        XCTAssertEqual(states.count, 0)
+    }
+
     func testARealCommandThatDoesNotEndIsKilledAtItsTimeLimit() {
         let done = expectation(description: "killed")
         CommandOutput.read("/bin/sleep", ["30"], limit: 0.2) { output, pid in
             XCTAssertNil(output)
-            XCTAssertNotNil(pid)
+            XCTAssertTrue(pid.map { kill($0, 0) == -1 && errno == ESRCH } ?? false, "it still runs")
             done.fulfill()
         }
         wait(for: [done], timeout: 10)
@@ -389,7 +435,7 @@ final class MacLoadEngineTests: XCTestCase {
                      "App/Sources/Menu/MacSection.swift"]
         files += ["Model", "Text", "Views"].map { "App/Sources/System/MacLoad\($0).swift" } + ["App/Sources/System/MacNotifications.swift"]
         for folder in folders {
-            files += try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent(folder).path).map { "\(folder)/\($0)" }
+            files += try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent(folder).path).filter { $0.hasSuffix(".swift") }.map { "\(folder)/\($0)" }
         }
         XCTAssertGreaterThanOrEqual(files.count, 10)
         for file in files {
