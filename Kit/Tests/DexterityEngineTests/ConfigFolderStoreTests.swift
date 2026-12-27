@@ -294,6 +294,19 @@ final class ConfigFolderStoreTests: XCTestCase {
         XCTAssertEqual(try backedUpApps(), (9..<29).map { "app.\($0)" })
     }
 
+    /// The names are local time: in autumn, or after a flight, new backups sort before older ones.
+    func testTheBackupJustMadeStaysAlsoAfterTheClockWentBack() throws {
+        for (name, back) in [("an hour", 3_600.0), ("before every backup", 40 * 86_400)] {
+            for day in 0..<25 { save("day.\(day)", then: 86_400) }
+            clock.advance(-back)
+            for step in 0..<40 {
+                save("step.\(step)", then: 0.05)
+                if step > 0 { XCTAssertTrue(try backedUpApps().contains("step.\(step - 1)"), "\(name), step \(step)") }
+            }
+            XCTAssertEqual(try backups(prefix: "config-").count, 20)
+        }
+    }
+
     func testALongBurstKeepsAStateFromTimeToTime() throws {
         for step in 0..<1200 { save("step.\(step)", then: 0.05) }
         let kept = try backedUpApps()

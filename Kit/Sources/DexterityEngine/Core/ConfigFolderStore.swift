@@ -413,7 +413,7 @@ public final class ConfigFolderStore {
             let data = try (value as? RuleFile)?.fileData(using: encoder) ?? encoder.encode(value)
             try data.write(to: url, options: .atomic)
             knownContents[url] = data
-            pruneBackups(prefix: url.deletingPathExtension().lastPathComponent)
+            pruneBackups(prefix: url.deletingPathExtension().lastPathComponent, keeping: made)
             return true
         } catch {
             if let made { try? FileManager.default.removeItem(at: made) }
@@ -423,8 +423,9 @@ public final class ConfigFolderStore {
     }
 
     /// Over the limit the middle of a burst goes first, then the oldest: dragging a slider must not cost the older backups (#159).
-    /// What a burst began with and the newest backup stay.
-    private func pruneBackups(prefix: String) {
+    /// What a burst began with stays, and so does `newest`, the backup just made: the names are local time, so after the clock went
+    /// back it is not the last one.
+    private func pruneBackups(prefix: String, keeping newest: URL?) {
         let fm = FileManager.default
         guard let files = try? fm.contentsOfDirectory(at: backupsDirectory, includingPropertiesForKeys: [.creationDateKey]) else { return }
         // "<prefix>-yyyyMMdd-HHmmss-SSS.json" exactly, so pruning "work" never touches "work-old" backups.
@@ -439,13 +440,15 @@ public final class ConfigFolderStore {
         guard mine.count > maxBackupsPerFile else { return }
         let formatter = Self.stampFormatter()
         var dates = mine.map { formatter.date(from: String($0.lastPathComponent.dropFirst(prefix.count + 1).dropLast(".json".count))) }
+        let kept = newest?.lastPathComponent
         while mine.count > maxBackupsPerFile {
-            let middle = mine.indices.dropFirst().dropLast().first { index in
-                guard let date = dates[index], let before = dates[index - 1] else { return false }
+            let middle = mine.indices.dropFirst().first { index in
+                guard mine[index].lastPathComponent != kept, let date = dates[index], let before = dates[index - 1] else { return false }
                 return date.timeIntervalSince(before) < Self.backupBurst
             }
-            try? fm.removeItem(at: mine.remove(at: middle ?? 0))
-            dates.remove(at: middle ?? 0)
+            let index = middle ?? (mine[0].lastPathComponent == kept ? 1 : 0)
+            try? fm.removeItem(at: mine.remove(at: index))
+            dates.remove(at: index)
         }
     }
 
