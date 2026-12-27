@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 import DexterityCore
 
@@ -47,19 +48,22 @@ let quickActionsChecks: [Check] = [
         h.fake.setVolumes([MountedVolume(path: "/Volumes/Stick", name: "Stick", isEjectable: true, devices: ["disk9"])],
                           inUse: ["/Volumes/Stick"])
         model.perform(.ejectDisks)
-        for _ in 0..<50 where !model.state.running.isEmpty { h.pump(0.02) }
+        for _ in 0..<250 where !model.state.running.isEmpty { h.pump(0.02) }
         h.pump(0.1)
         h.expect(model.state.notice == .notEjected(names: ["Stick"]), "\(String(describing: model.state.notice))")
 
-        // What went well leaves by itself; a failure does not.
+        // What went well leaves by itself; a failure does not. Everything that was shown is written down: on a slow Mac the message
+        // may be gone before the check looks.
+        var said: [QuickNotice?] = []
+        let watch = model.$state.map(\.notice).removeDuplicates().sink { said.append($0) }
         model.doneStays = 0.1
         h.pump(0.3)
-        h.expect(model.state.notice == .notEjected(names: ["Stick"]), "a failure left by itself")
+        h.expect(said == [.notEjected(names: ["Stick"])], "a failure left by itself: \(said)")
         h.fake.setVolumes([])
         model.perform(.ejectDisks)
-        for _ in 0..<50 where model.state.notice != .nothingToEject { h.pump(0.02) }
-        h.expect(model.state.notice == .nothingToEject, "\(String(describing: model.state.notice))")
-        h.pump(0.4)
+        for _ in 0..<250 where !(said.contains(.nothingToEject) && model.state.notice == nil) { h.pump(0.02) }
+        h.expect(said.suffix(2) == [.nothingToEject, nil], "said: \(said)")
+        watch.cancel()
         h.expect(model.state.notice == nil, "still there")
     },
     Check(name: "quick actions: one question about the Trash; a yes empties once and an old yes is refused") { h in
