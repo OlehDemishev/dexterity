@@ -1,6 +1,6 @@
 # 0062. Keep awake, Mac load and quick actions, taken over from AI Hub Bar
 
-Status: Proposed, 2026-12-27 (#172)
+Status: Accepted, 2026-12-27 (#172; approved by Oleh)
 
 ## Context
 
