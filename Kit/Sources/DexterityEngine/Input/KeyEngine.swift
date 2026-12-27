@@ -147,9 +147,10 @@ final class KeyEngine {
         // the event in strict order. (A key-down re-posted this way no longer reaches the shortcut rules; acceptable, as keys
         // may not wait only while paused, asleep, recording a trigger, Dexterity in front or the app switcher holds Command.)
         var ended: [KeyEvent] = []
+        var hadMouse = false
         if !mayWait, !arbiter.isIdle {
             let wasInSequence = arbiter.isInSequence
-            let hadMouse = arbiter.hasMouseWork
+            hadMouse = arbiter.hasMouseWork
             ended = arbiter.endAll(flags: environment.modifierFlags())
             if !ended.isEmpty || wasInSequence || hadMouse { endsWithWork += 1 }
         }
@@ -161,6 +162,7 @@ final class KeyEngine {
         defer { arbiter.canFire = Self.noRuleCanRun }
         let decision = arbiter.handle(event, canWait: mayWait, ordinaryDown: ordinary)
         publishMouse()
+        if hadMouse { environment.mouseEnd() }
         runTriggers(session)
         publishSequence(session, closing: !mayWait)
         reschedule()

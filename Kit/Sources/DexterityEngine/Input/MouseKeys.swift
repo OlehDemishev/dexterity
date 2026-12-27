@@ -247,6 +247,7 @@ final class MouseKeyDriver {
     private func end(_ target: MouseKeyTarget) {
         guard since.removeValue(forKey: target) != nil else { return }
         if let button = target.button { releaseButton(button) } else { motion.release(target) }
+        if !motion.movesPointer { lastPoint = nil }
     }
 
     private func releaseButton(_ button: MouseKeyButton) {
@@ -267,7 +268,13 @@ final class MouseKeyDriver {
 
     private func post(_ step: PointerMotion.Step) {
         if step.scrolls { backend.scroll(x: step.scrollX, y: step.scrollY, flags: flags) }
-        guard step.moves, !pointerIsHeld(), let real = backend.pointer() else { return }
+        guard step.moves else { return }
+        guard !pointerIsHeld() else {
+            // The slide decides where the pointer is: nothing remembered here counts afterwards.
+            lastPoint = nil
+            return
+        }
+        guard let real = backend.pointer() else { return }
         // What was posted last may not be read back yet; farther off than this, somebody else moved the pointer.
         var from = real
         let tolerance = 20 + 3 * Double(max(abs(step.x), abs(step.y)))
@@ -307,7 +314,7 @@ final class MouseKeyDriver {
         guard let oldest = since.values.min() else { return }
         let timer = DispatchSource.makeTimerSource(queue: queue)
         // Looked at again shortly if the clock says it is not time yet.
-        timer.schedule(deadline: .now() + max(0, oldest + timing.limit - now()), repeating: max(timing.limit / 10, 0.05))
+        timer.schedule(deadline: .now() + max(0, oldest + timing.limit - now()), repeating: min(max(timing.limit / 10, 0.05), 0.25))
         timer.setEventHandler { [weak self] in self?.releaseOverdue() }
         watchdog = timer
         timer.resume()

@@ -218,6 +218,9 @@ public struct KeyArbiter {
     private var mouseOn: [MouseKeyTarget] = []
     private var mouseChanges: [MouseKeyChange] = []
     private var mouseFlags: KeyFlags = []
+    /// The flags of the newest real event without the key's own (Fn, keypad): the modifiers the user holds, also while the event
+    /// that says so still waits.
+    private var realModifiers: KeyFlags = []
     /// The modifier flags of the last real event seen, so the ups we post do not clear a modifier that is held.
     private var lastFlags: KeyFlags = []
     private var lastTime: TimeInterval = 0
@@ -347,6 +350,7 @@ public struct KeyArbiter {
         // only at the moment it goes on (`carrying`), after everything that waited before it was decided.
         lastTime = event.time
         defer { lastFlags = event.flags }
+        realModifiers = event.kind == .flagsChanged ? event.flags : event.flags.subtracting(KeyFlags.keyOwnFlags(of: event.code))
         // The guard ends with the key's up or its next real press; only a repeat of a guarded key is held back.
         if !repeatGuard.isEmpty, event.kind != .flagsChanged, !(event.kind == .down && event.isRepeat) { repeatGuard.remove(event.code) }
         // The keyboard says what is up: a modifier whose bit is missing from a real event's flags is not held (a blind interval may
@@ -370,8 +374,8 @@ public struct KeyArbiter {
         validateSequence(at: event.time, canWait: canWait)
         validateSwitched(at: event.time, canWait: canWait)
         // A modifier pressed alone: seen in the same way. Whatever Dexterity holds for the user (Hyper, Super, tap-hold, a layer,
-        // a leader sequence) means the key is not alone. The mouse is asked about last, and only when all else matched.
-        let dexterityHolds = !holds.isEmpty || !held.isEmpty || mode != nil
+        // a leader sequence, a mouse key) means the key is not alone. The mouse is asked about last, and only when all else matched.
+        let dexterityHolds = !holds.isEmpty || !held.isEmpty || mode != nil || !mouseOn.isEmpty
         for index in taps.indices {
             if canWait, canFire(taps[index].trigger) {
                 if let downAt = taps[index].see(event, dexterityHolds: dexterityHolds, isStillDown: modifierTapKeyIsDown),
@@ -384,7 +388,7 @@ public struct KeyArbiter {
         }
         var out = drain(now: event.time, canWait: canWait)
         // A drag goes on with the modifiers as they are now.
-        defer { noteModifiers(event) }
+        defer { noteModifiers() }
         if event.isRepeat, event.kind == .down {
             let waiting = queue.contains { $0.code == event.code && $0.isDown == true }
             let swallow: Bool
@@ -424,6 +428,8 @@ public struct KeyArbiter {
         lastTime = max(lastTime, now)
         validateSequence(at: now, canWait: true)
         validateSwitched(at: now, canWait: true)
+        // A modifier that waited, or one Dexterity holds from now on, goes with a drag too.
+        defer { noteModifiers() }
         return drain(now: now, canWait: true)
     }
 
@@ -443,6 +449,7 @@ public struct KeyArbiter {
         for index in watchers.indices { watchers[index].reset() }
         for index in taps.indices { taps[index].reset() }
         let real = current ?? lastFlags
+        realModifiers = real
         var flags = real.union(pressedFlags)
         for event in waiting {
             switch event.isDown {
@@ -479,7 +486,6 @@ public struct KeyArbiter {
         }
         fates = [:]
         // No key holds anything any more: every mouse key that was on ends.
-        mouseFlags = Self.mouseFlags(of: real)
         syncMouse()
         // The waiting ups above are decided with the counts still there; only now are they forgotten.
         extraDowns = [:]
@@ -901,6 +907,8 @@ public struct KeyArbiter {
         guard !mouseOn.isEmpty else { return }
         var wanted: Set<MouseKeyTarget> = []
         for fate in fates.values { if case .mouse(let target, _) = fate { wanted.insert(target) } }
+        // A button goes up with the modifiers as they are now, not as they were at the last event.
+        if mouseOn.contains(where: { !wanted.contains($0) }) { mouseFlags = currentMouseFlags }
         for target in mouseOn.reversed() where !wanted.contains(target) {
             mouseChanges.append(.ended(target, flags: mouseFlags))
         }
@@ -910,12 +918,11 @@ public struct KeyArbiter {
     /// Only the modifier keys: not Fn or the keypad flag, which the key itself carried.
     private static func mouseFlags(of flags: KeyFlags) -> KeyFlags { flags.subtracting([.function, .numericPad]) }
 
-    private mutating func noteModifiers(_ event: KeyEvent) {
+    private var currentMouseFlags: KeyFlags { Self.mouseFlags(of: realModifiers.union(pressedFlags).union(heldModifierFlags)) }
+
+    private mutating func noteModifiers() {
         guard !mouseOn.isEmpty else { return }
-        var real = event.flags
-        // A key's own flags (Fn, keypad) are not modifiers the user holds.
-        if event.kind != .flagsChanged { real.subtract(KeyFlags.keyOwnFlags(of: event.code)) }
-        let flags = Self.mouseFlags(of: real.union(pressedFlags).union(heldModifierFlags))
+        let flags = currentMouseFlags
         guard flags != mouseFlags else { return }
         mouseFlags = flags
         mouseChanges.append(.modifiers(flags))

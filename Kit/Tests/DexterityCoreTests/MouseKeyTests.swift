@@ -220,6 +220,9 @@ final class MouseKeyTests: XCTestCase {
         XCTAssertEqual(clamp(CGPoint(x: -5, y: 130), CGPoint(x: 0, y: 99)), CGPoint(x: 0, y: 99))
         XCTAssertEqual(clamp(CGPoint(x: 155, y: 60), CGPoint(x: 99, y: 60)), CGPoint(x: 155, y: 60), "a step that reaches the other screen")
         XCTAssertEqual(clamp(CGPoint(x: 1000, y: 1000), CGPoint(x: 120, y: 0)), CGPoint(x: 99, y: 99), "from nowhere: the nearest screen")
+        // Side by side: along the bottom edge from one screen onto the other.
+        let pair = [CGRect(x: 0, y: 0, width: 100, height: 100), CGRect(x: 100, y: 0, width: 100, height: 100)]
+        XCTAssertEqual(ScreenClamp.clamp(CGPoint(x: 104, y: 104), from: CGPoint(x: 99, y: 99), screens: pair), CGPoint(x: 104, y: 99))
         XCTAssertEqual(ScreenClamp.clamp(CGPoint(x: 9, y: 9), from: CGPoint(x: 1, y: 1), screens: []), CGPoint(x: 1, y: 1))
     }
 
@@ -300,6 +303,63 @@ final class MouseKeyTests: XCTestCase {
         XCTAssertTrue(flags.contains(.command))
         _ = r.send(KeyEvent(code: 55, kind: .flagsChanged, flags: [], time: 1.4))
         XCTAssertEqual(r.take(), ["~"])
+    }
+
+    private func flagsOf(_ changes: [MouseKeyChange]) -> [String] {
+        changes.map { change in
+            func text(_ flags: KeyFlags) -> String { flags.contains(.shift) ? "shift" : "none" }
+            switch change {
+            case .began(_, let flags): return "+" + text(flags)
+            case .ended(_, let flags): return "-" + text(flags)
+            case .modifiers(let flags): return "~" + text(flags)
+            }
+        }
+    }
+
+    /// A tap-hold key becomes Shift by its time alone, in the middle of a drag: the drag goes on with it, and so does the button's up.
+    func testAModifierThatBeginsByItsTimeGoesWithTheDrag() {
+        let tapHold = KeyPressSettings(tapHold: [TapHoldKey(key: "f", modifiers: [.shift])], holdTime: 0.2)
+        var arbiter = KeyArbiter(recognizers: tapHold.recognizers(triggers: []) + settings(toggles: true).recognizers())
+        _ = arbiter.handle(.down(space, at: 1.00))
+        _ = arbiter.handle(.up(space, at: 1.05))
+        _ = arbiter.handle(.down(u, at: 1.10))
+        _ = arbiter.handle(.down(3, at: 1.20))
+        XCTAssertEqual(flagsOf(arbiter.takeMouseChanges()), ["+none"])
+        _ = arbiter.timeUp(now: 1.45)
+        XCTAssertEqual(flagsOf(arbiter.takeMouseChanges()), ["~shift"])
+        _ = arbiter.handle(.up(u, at: 1.60))
+        XCTAssertEqual(flagsOf(arbiter.takeMouseChanges()), ["-shift"])
+    }
+
+    /// The button goes up with the modifiers of the moment, also when an end lets it go.
+    func testTheButtonGoesUpWithTheModifiersOfTheMoment() {
+        let shift: KeyFlags = [.shift, KeyFlags(rawValue: 0x2)]
+        for byEnd in [false, true] {
+            var arbiter = start().arbiter
+            _ = arbiter.handle(.down(space, at: 1.00))
+            _ = arbiter.timeUp(now: 1.25)
+            _ = arbiter.handle(.down(u, at: 1.30))
+            _ = arbiter.takeMouseChanges()
+            if byEnd { _ = arbiter.endAll(flags: shift) } else { _ = arbiter.handle(.up(u, at: 1.40, flags: shift)) }
+            XCTAssertEqual(flagsOf(arbiter.takeMouseChanges()), ["-shift"], "by an end: \(byEnd)")
+        }
+    }
+
+    /// A modifier pressed alone during a drag by a key is not alone.
+    func testAModifierTapDuringADragIsNoTap() {
+        let trigger = Trigger.modifierTap(key: .rightCommand)
+        for dragging in [false, true] {
+            var arbiter = KeyArbiter(recognizers: settings(toggles: true).recognizers(),
+                                     modifierTaps: [ModifierTapWatcher(key: .rightCommand, limit: 0.3, trigger: trigger)])
+            arbiter.canFire = { _ in true }
+            arbiter.modifierTapMayFire = { _ in true }
+            _ = arbiter.handle(.down(space, at: 1.00))
+            _ = arbiter.handle(.up(space, at: 1.05))
+            if dragging { _ = arbiter.handle(.down(u, at: 2.00)) }
+            _ = arbiter.handle(KeyEvent(code: 54, kind: .flagsChanged, flags: [.command, KeyFlags(rawValue: 0x10)], time: 6.00))
+            _ = arbiter.handle(KeyEvent(code: 54, kind: .flagsChanged, flags: [], time: 6.10))
+            XCTAssertEqual(arbiter.takeTriggers(), dragging ? [] : [trigger], "dragging: \(dragging)")
+        }
     }
 
     // MARK: The arbiter, a layer switched on by a tap

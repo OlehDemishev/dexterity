@@ -20,6 +20,8 @@ final class FakeMouseKeys: MouseKeysBackend, @unchecked Sendable {
     var buttonsDown: Set<MouseKeyButton> { locked { down } }
     var flags: KeyFlags { locked { lastFlags } }
     var position: CGPoint { locked { point } }
+    /// The trackpad moved the pointer.
+    func put(_ place: CGPoint) { locked { point = place } }
 
     func start() { starts += 1 }
     func stop() { stops += 1 }
@@ -146,6 +148,29 @@ final class MouseKeyDriverTests: XCTestCase {
         held.set(false)
         run(d, 0.1)
         XCTAssertTrue(backend.log.contains { $0.hasPrefix("drag-left") })
+        d.endAll()
+    }
+
+    /// A slide or the trackpad put the pointer a little aside: the next movement goes on from there, never back.
+    func testThePointerIsNeverPulledBackToAnOldPlace() {
+        let d = driver()
+        apply(d, [.began(.moveRight, flags: [])])
+        run(d, 0.3)
+        held.set(true)
+        run(d, 0.02)
+        let before = backend.position
+        backend.put(CGPoint(x: before.x + 5, y: before.y + 5))
+        held.set(false)
+        advance(0.01)
+        d.tick()
+        XCTAssertEqual(backend.position.y, before.y + 5, "after a slide")
+        XCTAssertGreaterThan(backend.position.x, before.x + 5)
+        // The movement ends while scrolling goes on, the trackpad moves the pointer, the movement begins again.
+        apply(d, [.began(.scrollUp, flags: []), .ended(.moveRight, flags: [])])
+        let place = backend.position
+        backend.put(CGPoint(x: place.x, y: place.y + 5))
+        apply(d, [.began(.moveRight, flags: [])])
+        XCTAssertEqual(backend.position, CGPoint(x: place.x + 1, y: place.y + 5))
         d.endAll()
     }
 

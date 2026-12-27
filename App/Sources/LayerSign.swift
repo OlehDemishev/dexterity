@@ -63,14 +63,17 @@ struct LayerSignView: View {
             Image(systemName: "computermouse")
                 .font(.system(size: 20, weight: .semibold))
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: LayerSignState.title(key))
-                    .font(.system(size: 14, weight: .semibold))
-                Text(verbatim: LayerSignState.leave(key))
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
+            // The icon, the spacing and the padding take the rest of the width.
+            WrapLayout(maxWidth: maxWidth - 80) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: LayerSignState.title(key))
+                        .font(.system(size: 14, weight: .semibold))
+                    Text(verbatim: LayerSignState.leave(key))
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
-            .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 12)

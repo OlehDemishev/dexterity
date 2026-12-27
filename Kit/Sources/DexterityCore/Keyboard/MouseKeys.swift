@@ -131,6 +131,8 @@ public struct PointerMotion: Sendable {
 
     /// Whether something goes on while time passes.
     public var isMoving: Bool { held.contains(where: \.isMotion) }
+    /// Whether a key that moves the pointer (not one that scrolls) is held.
+    public var movesPointer: Bool { held.contains { $0.move != (0, 0) } }
 
     /// The key of `target` went down: the one point (or the small scroll) of a short press.
     public mutating func press(_ target: MouseKeyTarget) -> Step {
@@ -243,7 +245,7 @@ public struct MouseButtonState: Sendable {
 /// Keeps the pointer on the screens (global points, origin at the top left of the main display).
 public enum ScreenClamp {
     /// Where the pointer goes: `point` if it lies on a screen; else as close as the screen it comes from allows, so it slides along
-    /// an edge and crosses no gap. A `from` on no screen: the nearest screen. No screens: `from`, it stands still.
+    /// an edge, also onto the screen beside it, and crosses no gap. A `from` on no screen: the nearest screen. No screens: `from`, it stands still.
     public static func clamp(_ point: CGPoint, from: CGPoint, screens: [CGRect]) -> CGPoint {
         let usable = screens.filter { $0.width >= 1 && $0.height >= 1 }
         guard !usable.isEmpty else { return from }
@@ -255,7 +257,11 @@ public enum ScreenClamp {
         func distance(_ a: CGPoint, _ b: CGPoint) -> CGFloat { (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) }
         let home = usable.first { inside($0, from) }
             ?? usable.min { distance(closest($0, from), from) < distance(closest($1, from), from) }
-        return home.map { closest($0, point) } ?? from
+        guard let home else { return from }
+        let kept = closest(home, point)
+        // Pushed into an edge at the seam of two screens: the direction that is free goes on.
+        for slid in [CGPoint(x: point.x, y: kept.y), CGPoint(x: kept.x, y: point.y)] where usable.contains(where: { inside($0, slid) }) { return slid }
+        return kept
     }
 }
 
