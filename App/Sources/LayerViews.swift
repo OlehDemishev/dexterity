@@ -121,9 +121,10 @@ private struct LayerSection: View {
                 } label: {
                     Text("Tapped alone", comment: "Settings → Keyboard → Layers: picker for what a layer key does when it is pressed and let go alone.")
                 }
-                .frame(maxWidth: 260)
+                .frame(maxWidth: 320)
                 }
-                Spacer(minLength: 0)
+                // With the tap's picker gone the minus button stays at the right.
+                if layer.toggles { Spacer(minLength: 0) }
                 Button {
                     model.change { $0.layers.removeAll { $0.key == layer.key } }
                 } label: {
@@ -231,7 +232,8 @@ private struct LayerRemapRow: View {
                     Text("Key to remap", comment: "Settings → Keyboard → Layers: picker for the key that turns into another key while the layer is on.")
                 }
                 .labelsHidden()
-                .frame(maxWidth: 130)
+                // The names of the number pad's keys are long.
+                .frame(maxWidth: LayerSettings.keypadKeys.contains(remap.from.lowercased()) ? 230 : 130)
                 Image(systemName: "arrow.right").accessibilityHidden(true)
                 Picker(selection: Binding(get: { remap.mouseTarget?.rawValue ?? remap.to },
                                           set: { model.setTarget($0, of: remap.from, in: layerKey) })) {
@@ -245,7 +247,7 @@ private struct LayerRemapRow: View {
                     Text("Becomes", comment: "Settings → Keyboard → Layers: picker for the key that a remapped key turns into while the layer is on.")
                 }
                 .labelsHidden()
-                .frame(maxWidth: remap.mouseTarget == nil ? 130 : 190)
+                .frame(maxWidth: remap.mouseTarget == nil ? 130 : 290)
                 // A mouse action takes no modifiers; a file that gives it some still shows them, to be taken off.
                 if remap.mouseTarget == nil || !remap.modifiers.isEmpty {
                 HStack(spacing: 8) {
