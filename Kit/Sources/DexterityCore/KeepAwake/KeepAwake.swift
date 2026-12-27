@@ -219,11 +219,14 @@ public struct KeepAwakeStatus: Codable, Hashable, Sendable {
     public var holds: Bool
     public var kind: KeepAwakeReasonKind?
     public var until: Date?
+    /// True while macOS refuses to hold the Mac, or its display, awake; else nil.
+    public var refused: Bool?
 
-    public init(holds: Bool = false, kind: KeepAwakeReasonKind? = nil, until: Date? = nil) {
+    public init(holds: Bool = false, kind: KeepAwakeReasonKind? = nil, until: Date? = nil, refused: Bool? = nil) {
         self.holds = holds
         self.kind = kind
         self.until = until
+        self.refused = refused
     }
 }
 

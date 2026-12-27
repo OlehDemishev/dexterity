@@ -568,11 +568,15 @@ final class ComplexRulesEngineTests: XCTestCase {
         let words = ["variable", "condition", "setvariable", "togglevariable", "mentioned", "values"]
         let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent()
+        // Every file of the menu, however it is cut.
+        let menuFiles = try FileManager.default.contentsOfDirectory(atPath: repo.appendingPathComponent("App/Sources/Menu").path)
+            .filter { $0.hasSuffix(".swift") }.map { "App/Sources/Menu/" + $0 }
+        XCTAssertGreaterThan(menuFiles.count, 4, "the menu's files are not where the scan looks")
         let files = ["Kit/Sources/DexterityEngine/Core/Engine.swift", "Kit/Sources/DexterityEngine/Actions/ActionExecutor.swift",
                      "Kit/Sources/DexterityCore/Model/Variables.swift", "Kit/Sources/DexterityCore/Model/Rule.swift",
                      "Kit/Sources/DexterityCore/Model/Actions.swift", "Kit/Sources/DexterityCore/Model/RuleIndex.swift",
                      "Kit/Sources/DexterityCore/Editor/RuleWarnings.swift", "Kit/Sources/DexterityCore/Approvals/ApprovalDisplay.swift",
-                     "App/Sources/MenuView.swift", "App/Sources/RuleEditor/ConditionViews.swift", "App/Sources/RuleEditor/ActionViews.swift"]
+                     "App/Sources/RuleEditor/ConditionViews.swift", "App/Sources/RuleEditor/ActionViews.swift"] + menuFiles
         var checked = 0
         for path in files {
             let url = repo.appendingPathComponent(path)

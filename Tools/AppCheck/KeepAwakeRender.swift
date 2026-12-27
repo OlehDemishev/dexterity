@@ -44,7 +44,7 @@ func renderKeepAwake(into directory: String, dark: Bool) -> Int32 {
     apps.scan(extraBundleIDs: ["com.apple.TextEdit", "com.example.gone"])
     for _ in 0..<50 where apps.isScanning { harness.pump(0.1) }
     // The width of the menu, with its padding.
-    let menu = { KeepAwakeMenuSection(model: model, apps: apps).padding(14).frame(width: 360) }
+    let menu = { KeepAwakeCard(model: model, apps: apps).padding(14).frame(width: 360) }
     draw("keepawake-menu-off", menu(), NSSize(width: 360, height: 170))
     model.hold(.twoHours)
     draw("keepawake-menu-hand", menu(), NSSize(width: 360, height: 170))

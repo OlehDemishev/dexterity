@@ -392,7 +392,7 @@ final class KeepAwakeEngineTests: XCTestCase {
         system.refuses = [.system]
         XCTAssertEqual(h.engine.execute(.holdAwake(duration: .hour), from: .ui),
                        .failed(message: "macOS refused to keep the Mac awake."))
-        XCTAssertEqual(status, KeepAwakeStatus())
+        XCTAssertEqual(status, KeepAwakeStatus(refused: true), "the menu cannot tell a refusal from nothing asked")
         XCTAssertFalse(state.holds)
         XCTAssertTrue(state.systemRefused)
         XCTAssertNotNil(state.reason)
@@ -409,11 +409,13 @@ final class KeepAwakeEngineTests: XCTestCase {
         hold(.hour)
         XCTAssertTrue(state.holds)
         XCTAssertTrue(state.displayRefused)
+        XCTAssertEqual(status?.refused, true)
         XCTAssertFalse(state.holdsDisplay)
         XCTAssertFalse(state.systemRefused)
         system.refuses = []
         hold(.hour)
         XCTAssertTrue(state.holdsDisplay && !state.displayRefused)
+        XCTAssertNil(status?.refused)
         assertSound()
     }
 

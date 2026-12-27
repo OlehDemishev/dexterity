@@ -8,7 +8,7 @@
 - v0.1.0-beta.451 waits for its hand check: ⌘Q and ⌘W, the cleaning lock (#112), what 425 and 409 brought
 - #114 (ADR-0061): mouse keys, macros and their recorder are in main, to be tried with the next beta
 - #172 (ADR-0062): system tools from AI Hub Bar: Keep Awake is ready and comes into main with the new menu; next: the Mac's load, then quick actions
-- #175 (ADR-0063): the menu in sections is being built (branch `feat/menu-sections`)
+- #175 (ADR-0063): the menu in sections is ready for the owner's look; Keep Awake comes into main with it
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
@@ -31,6 +31,15 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-27 — The menu in sections (branch `feat/menu-sections`)
+
+Done: #175 (ADR-0063), the layout the owner chose out of three. The window under the menu bar icon has one fixed size: a strip of icons (Now,
+Keyboard, Touches, Settings at the foot) and the chosen section. Now holds Pause, every warning, modes that are on, the last thing recognized,
+Keep Awake, the cleaning lock, and Rules, Snippets and More. While something needs the user, the icon of Now has a dot. All texts in seven languages.
+Checked: `check.sh` on the Mac mini; every line of the old menu compared with the new one; Gemini's review in two parts and my own, the findings fixed (hover and
+pressed not seen on filled buttons, ⌘Q only in Now, a refusal of Keep Awake that never put the dot on Now).
+Left: never tried on a real Mac: ⌘Q and ⌘, in the window, More, VoiceOver, focus rings, the window's material in light, dark and Increase Contrast.
 
 ## 2026-12-27 — Keep Awake (branch `feat/system-tools`)
 
