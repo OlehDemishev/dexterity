@@ -429,6 +429,14 @@ final class Slider {
         setPanelLocked(.closed)
     }
 
+    /// A slide goes on, a window switch is open or Command is held for the app switcher: a macro does not start then (#114).
+    var isBusy: Bool {
+        if keys.isHolding { return true }
+        lock.lock()
+        defer { lock.unlock() }
+        return session != nil || switching != nil || committing != nil || pendingRaise != nil
+    }
+
     /// A slide that holds the pointer is under way (#114: the mouse keys leave the pointer to it). Any thread.
     var isHoldingPointer: Bool {
         lock.lock()

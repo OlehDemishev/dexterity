@@ -1802,6 +1802,26 @@
 			<string>Dotknęło tylko %lld palca: mniej, niż używa ten gest.</string>
 		</dict>
 	</dict>
+	<key>Play a macro of %lld steps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Odtwórz makro z %lld krokami</string>
+			<key>many</key>
+			<string>Odtwórz makro z %lld krokami</string>
+			<key>one</key>
+			<string>Odtwórz makro z %lld krokiem</string>
+			<key>other</key>
+			<string>Odtwórz makro z %lld kroku</string>
+		</dict>
+	</dict>
 	<key>Put your hand down to rest as when reading, with %lld fingers touching, for a few seconds, then lift it.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1900,6 +1920,26 @@
 			<string>Dotyk zaczął się %lld palcem; przesunięcie wzdłuż krawędzi zaczyna się jednym palcem.</string>
 			<key>other</key>
 			<string>Dotyk zaczął się %lld palca; przesunięcie wzdłuż krawędzi zaczyna się jednym palcem.</string>
+		</dict>
+	</dict>
+	<key>Use at most %lld steps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Użyj najwyżej %lld kroków</string>
+			<key>many</key>
+			<string>Użyj najwyżej %lld kroków</string>
+			<key>one</key>
+			<string>Użyj najwyżej %lld kroku</string>
+			<key>other</key>
+			<string>Użyj najwyżej %lld kroku</string>
 		</dict>
 	</dict>
 	<key>and %lld more</key>

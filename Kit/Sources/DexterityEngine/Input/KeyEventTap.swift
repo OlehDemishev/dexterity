@@ -25,6 +25,11 @@ protocol KeyTapping: AnyObject {
     /// A user's key event was held back for a snippet insertion, or one held back was just played again: the times the key
     /// engine sees for them are not the user's (#110). Input thread.
     var onDelayedKey: (() -> Void)? { get set }
+    /// The user pressed a key or a modifier went down: a macro that plays stops (ADR-0061). Not for repeats, ups and
+    /// Dexterity's own events. Nothing about the key is told. Input thread.
+    var onUserPress: (() -> Void)? { get set }
+    /// While set, the tap also sees modifier changes, so `onUserPress` hears of a modifier. Input thread only.
+    var watchesModifiers: Bool { get set }
     /// The abbreviations (ADR-0054). nil (the default): no character is looked at and the tap does what it always did.
     /// Set: it also sees key-ups and modifier changes, so that what must wait while a text is inserted keeps its order.
     /// Input thread only.
@@ -45,6 +50,15 @@ protocol KeyTapping: AnyObject {
 }
 
 extension KeyTapping {
+    var onUserPress: (() -> Void)? {
+        get { nil }
+        set {}
+    }
+    var watchesModifiers: Bool {
+        get { false }
+        set {}
+    }
+
     /// A tap that reads no typing (the fakes of tests that do not care).
     var typing: TypedKeySink? {
         get { nil }
@@ -82,11 +96,15 @@ final class KeyEventTap: KeyTapping {
     var swallowsKey: (() -> Bool)?
     var onDisabled: (() -> Void)?
     var onDelayedKey: (() -> Void)?
+    var onUserPress: (() -> Void)?
+    var watchesModifiers = false {
+        didSet { reinstallIfMaskChanged() }
+    }
     var typing: TypedKeySink? {
-        didSet { reinstallIfMaskChanged(wasAll: oldValue != nil || onKeyEvent != nil || protection != nil || cleaning != nil) }
+        didSet { reinstallIfMaskChanged() }
     }
     var protection: KeyProtecting? {
-        didSet { reinstallIfMaskChanged(wasAll: oldValue != nil || onKeyEvent != nil || typing != nil || cleaning != nil) }
+        didSet { reinstallIfMaskChanged() }
     }
     /// Sends one event in order with the typed ones, through the tap's proxy. Tests replace it.
     var eventPoster: (CGEventTapProxy?, CGEvent) -> Void = { proxy, event in
@@ -104,18 +122,22 @@ final class KeyEventTap: KeyTapping {
     }
     /// Armed (ADR-0048) while set. Changing it on a running tap installs the tap again with the other mask.
     var onKeyEvent: ((KeyEvent) -> KeyDecision)? {
-        didSet { reinstallIfMaskChanged(wasAll: oldValue != nil || typing != nil || protection != nil || cleaning != nil) }
+        didSet { reinstallIfMaskChanged() }
     }
 
     var cleaning: KeyCleaning? {
-        didSet { reinstallIfMaskChanged(wasAll: oldValue != nil || onKeyEvent != nil || typing != nil || protection != nil) }
+        didSet { reinstallIfMaskChanged() }
     }
     var onCleaningIdle: (() -> Void)?
 
-    private var listensToAll: Bool { onKeyEvent != nil || typing != nil || protection != nil || cleaning != nil }
+    private var listensToAll: Bool {
+        onKeyEvent != nil || typing != nil || protection != nil || cleaning != nil || watchesModifiers
+    }
+    /// Whether the installed tap listens to everything.
+    private var installedAll = false
 
-    private func reinstallIfMaskChanged(wasAll: Bool) {
-        guard wasAll != listensToAll, let runLoop, tap != nil else { return }
+    private func reinstallIfMaskChanged() {
+        guard installedAll != listensToAll, let runLoop, tap != nil else { return }
         stop()
         if !start(on: runLoop) {
             // The tap is gone, shortcuts included: say so (no key data); the module refreshes its status.
@@ -182,6 +204,7 @@ final class KeyEventTap: KeyTapping {
         self.tap = tap
         self.source = source
         self.runLoop = runLoop
+        installedAll = listensToAll
         return true
     }
 
@@ -231,6 +254,8 @@ final class KeyEventTap: KeyTapping {
         // A key an abandoned insertion gave back is the user's like any other, but it comes late: after it is decided, no
         // modifier press counts (a down starts one, so before would be too early).
         let givenBack = event.getIntegerValueField(.eventSourceUserData) == typingGivenBackMarker
+        // A key of the user's: told before anything can take it. One given back was told when it arrived.
+        if let onUserPress, !givenBack, Self.isPress(type: type, event: event) { onUserPress() }
         // Before too: an up given back late must not finish a press the user has begun meanwhile.
         if givenBack { onDelayedKey?() }
         defer { if givenBack { onDelayedKey?() } }
@@ -273,6 +298,16 @@ final class KeyEventTap: KeyTapping {
         guard let out = decide(type: type, event: event, proxy: proxy) else { return nil }
         // With Shift or Option added the app reads other characters than the event was made with.
         return typing.goingOn(event, flagsAdded: !addedFlags.isDisjoint(with: [.maskShift, .maskAlternate])) ? out : nil
+    }
+
+    /// A key going down for the first time, or a modifier going down: not a repeat, not an up.
+    private static func isPress(type: CGEventType, event: CGEvent) -> Bool {
+        switch type {
+        case .keyDown: return event.getIntegerValueField(.keyboardEventAutorepeat) == 0
+        // A modifier whose direction cannot be told (Caps Lock) counts too: when in doubt, a macro stops.
+        case .flagsChanged: return KeyEvent(type: type, event: event, time: 0).isDown != false
+        default: return false
+        }
     }
 
     /// The decision about a user's event, as it was before there were abbreviations.

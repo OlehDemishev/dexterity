@@ -106,6 +106,7 @@ keys.
 - System: Mission Control, lock screen (presses ⌃⌘Q), sleep display.
 - Scripts: run a shell command (in the background, the next action does not wait for it) or an AppleScript.
 - Mouse: a middle click where the pointer is (opens a link in a new tab, closes a tab).
+- Macros: play up to 200 steps of key presses, clicks and pauses (see [Macros](#macros)).
 - Other: show a short text on screen, wait up to 30 seconds before the next action (other rules wait too).
 
 One rule can run several actions in a row. When a rule runs, its name appears briefly on screen.
@@ -439,6 +440,20 @@ A layer can also be **switched on and off by a tap** of its key: a small sign sh
 and so does a time without any of its keys (30 s, 5 s to 5 min). A button held by a key goes up with the key, with the end of the
 layer, whenever Dexterity lets go of the keyboard (pause, sleep, password fields, the cleaning lock, quit) and after 30 s at the
 latest. Mouse keys, like layers, do nothing while a window of Dexterity is in front.
+
+## Macros
+
+The action **Play macro** presses keys, clicks and pauses, step by step: 1 to 200 steps, a pause of at most 30 s and 10 minutes
+of pauses in all. You write the steps in the Rules window (there is no recorder yet): a key combination, a click (left, right or
+middle, once to three times, at a place) or a pause, each key and click for any app or for one app that must be in front (the macro
+waits up to 2 s for it). Places are counted from the top left corner of the front window, of the main screen, or from where the
+pointer is when the macro starts. **Pauses** keeps them, leaves them out, or makes them the same everywhere.
+
+A macro repeats places and does not look at the screen. It stops at any key or click of yours, when another app than the step's is
+in front, on pause, sleep, in password fields, when rules or settings change, while you record a trigger, at the cleaning lock,
+when a Dexterity window is in front and at quit; a small text says why, and the rule's later actions do not run. One macro plays at
+a time. A macro always needs your approval, which shows every step. It is written in the rules file as plain text: put no password
+into it.
 
 ## Quit and close protection
 

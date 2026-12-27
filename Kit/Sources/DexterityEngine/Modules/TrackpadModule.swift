@@ -1040,8 +1040,10 @@ final class KeyboardModule: KeyTapModule {
         engine.repeatGuard = now() - carriedAt <= Self.repeatGuardMemory ? carriedRepeatGuard : []
         carriedRepeatGuard = []
         keyEngine = engine
+        tap.onUserPress = { [weak context] in context?.userPressedKey() }
         // macOS disabled the tap: keys were missed, so nothing the engine holds or waits for can be trusted (ADR-0048).
         tap.onDisabled = { [weak engine, weak self] in
+            self?.context?.keyTapFailed()
             engine?.endAll()
             self?.protection?.end()
         }
@@ -1207,6 +1209,28 @@ final class KeyboardModule: KeyTapModule {
         }
     }
 
+    /// A macro is about to play (ADR-0061): what the key engine holds or waits for ends (a leader, Hyper, a layer, a
+    /// button of the mouse keys), and the tap watches modifiers too. False: a snippet is being inserted, or there is no tap.
+    func beginMacro() -> Bool {
+        guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return false }
+        let began = input.performSync { [weak self] () -> Bool in
+            guard let self, self.tap.isRunning, self.typing?.isInserting != true else { return false }
+            engine.endAll()
+            self.protection?.end()
+            self.typing?.forget()
+            self.tap.watchesModifiers = true
+            return self.tap.isRunning
+        }
+        // The button the mouse keys held is up before the macro's first click.
+        if began { mouseDriver?.waitUntilIdle(timeout: 0.5) }
+        return began
+    }
+
+    func endMacro() {
+        guard isRunning, let input = context?.inputThread else { return }
+        input.perform { [weak self] in self?.tap.watchesModifiers = false }
+    }
+
     /// The cleaning lock takes hold (ADR-0060): everything under way ends, then the tap asks `lock` first, then `begin`
     /// starts it, all in one turn of the input thread. False: there is no tap, and nothing was begun.
     func beginCleaning(_ lock: KeyCleaning, begin: @escaping () -> Void) -> Bool {
@@ -1293,6 +1317,8 @@ final class KeyboardModule: KeyTapModule {
                 tap.onDisabled = nil
                 tap.onDelayedKey = nil
                 tap.swallowsKey = nil
+                tap.onUserPress = nil
+                tap.watchesModifiers = false
             }
         }
         keyEngine = nil

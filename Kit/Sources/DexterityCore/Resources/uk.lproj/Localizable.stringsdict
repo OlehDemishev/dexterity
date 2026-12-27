@@ -1802,6 +1802,26 @@
 			<string>Торкнулися лише %lld пальця: менше, ніж потрібно для цього жесту.</string>
 		</dict>
 	</dict>
+	<key>Play a macro of %lld steps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Відтворити макрос із %lld кроків</string>
+			<key>many</key>
+			<string>Відтворити макрос із %lld кроків</string>
+			<key>one</key>
+			<string>Відтворити макрос із %lld кроку</string>
+			<key>other</key>
+			<string>Відтворити макрос із %lld кроку</string>
+		</dict>
+	</dict>
 	<key>Put your hand down to rest as when reading, with %lld fingers touching, for a few seconds, then lift it.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1900,6 +1920,26 @@
 			<string>Дотик почався з %lld пальця; ковзання вздовж краю починається з одного пальця.</string>
 			<key>other</key>
 			<string>Дотик почався з %lld пальця; ковзання вздовж краю починається з одного пальця.</string>
+		</dict>
+	</dict>
+	<key>Use at most %lld steps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Не більше %lld кроків</string>
+			<key>many</key>
+			<string>Не більше %lld кроків</string>
+			<key>one</key>
+			<string>Не більше %lld кроку</string>
+			<key>other</key>
+			<string>Не більше %lld кроку</string>
 		</dict>
 	</dict>
 	<key>and %lld more</key>

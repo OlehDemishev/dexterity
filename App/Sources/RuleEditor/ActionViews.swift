@@ -204,7 +204,7 @@ private struct ActionParameterInline: View {
             .labelsHidden()
             .fixedSize()
 
-        case .keyComboList, .variableName, .url, .text, .shellCommand, .appleScript, .layout, .none:
+        case .keyComboList, .macro, .variableName, .url, .text, .shellCommand, .appleScript, .layout, .none:
             EmptyView()
         }
     }
@@ -272,6 +272,8 @@ private struct ActionParameterBlock: View {
             }
         case .keyComboList:
             PressKeysList(ruleID: ruleID, actionID: actionID, action: $action)
+        case .macro:
+            MacroEditorView(ruleID: ruleID, actionID: actionID)
         case .variableValue:
             VariableNameField(ruleID: ruleID, name: Binding(
                 get: { action.variableName ?? "" }, set: { action = action.withVariableName($0) }))

@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%1$@ %2$lld× at %3$@, %4$@ in %5$@</key>
+	<string>%1$@ %2$lld× в точке %3$@, %4$@ в %5$@</string>
 	<key>%1$@ (%2$lld connected)</key>
 	<string>%1$@ (подключено: %2$lld)</string>
 	<key>%1$@ (U+%2$@) is not allowed here. Use only letters, digits, single spaces, apostrophes inside a word, and - _ . : / +</key>
@@ -108,10 +110,18 @@
 	<string>Эту клавишу использует слой.</string>
 	<key>A line of the list in the settings file has no app or no layout and is not used.</key>
 	<string>В одной строке списка в файле настроек нет приложения или раскладки, и она не используется.</string>
+	<key>A macro is already playing, so nothing was started.</key>
+	<string>Макрос уже воспроизводится, поэтому ничего не запущено.</string>
+	<key>A macro needs 1 to 200 steps, pauses of at most 30 seconds, and at most 10 minutes of pauses in all. Nothing was saved or run.</key>
+	<string>Макрос содержит от 1 до 200 шагов, паузы не длиннее 30 секунд и не больше 10 минут пауз всего. Ничего не сохранено и не запущено.</string>
+	<key>A macro plays only from a saved rule.</key>
+	<string>Макрос воспроизводится только из сохранённого правила.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Клавиша-модификатор, нажатая отдельно</string>
 	<key>A password field has the keyboard, so nothing was locked.</key>
 	<string>Клавиатуру занимает поле пароля, поэтому ничего не заблокировано.</string>
+	<key>A pause is at most %1$lld seconds, all pauses together at most %2$lld minutes, and a click’s place at most %3$lld points away</key>
+	<string>Пауза — не больше %1$lld секунд, все паузы вместе — не больше %2$lld минут, а место нажатия — не дальше %3$lld пунктов</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Неподвижный палец поднялся раньше, чем касавшийся.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -152,6 +162,8 @@
 	<string>Добавьте правило для удержания 3 пальцами. Положите три пальца на трекпад; пока они лежат, мышью включите «Паузу», затем выключите, а потом поднимите пальцы. Верно ли, что ничего не сработало ни во время паузы, ни когда Вы подняли пальцы?</string>
 	<key>Add at least one action.</key>
 	<string>Добавьте хотя бы одно действие.</string>
+	<key>Add at least one step</key>
+	<string>Добавьте хотя бы один шаг</string>
 	<key>Adjust brightness</key>
 	<string>Изменить яркость</string>
 	<key>Adjust level</key>
@@ -276,6 +288,8 @@
 	<string>Нажатие</string>
 	<key>Clicks</key>
 	<string>Нажатия</string>
+	<key>Clicks are placed from: %@</key>
+	<string>Нажатия отсчитываются от: %@</string>
 	<key>Close window</key>
 	<string>Закрыть окно</string>
 	<key>Command</key>
@@ -428,6 +442,8 @@
 	<string>Завершить приложение принудительно</string>
 	<key>Forward Delete</key>
 	<string>Удаление вперёд</string>
+	<key>Front window’s top left corner</key>
+	<string>Левый верхний угол переднего окна</string>
 	<key>Full Screen Tile Left</key>
 	<string>Плитка на весь экран слева</string>
 	<key>Full Screen Tile Right</key>
@@ -532,6 +548,8 @@
 	<string>Левый Shift</string>
 	<key>Left Shift pressed alone</key>
 	<string>Левый Shift, нажатый отдельно</string>
+	<key>Left click</key>
+	<string>Нажатие левой кнопкой</string>
 	<key>Left half</key>
 	<string>Левая половина</string>
 	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
@@ -700,6 +718,12 @@
 	<string>Сведение и разведение</string>
 	<key>Pinch carelessly, letting the fingers turn a little as they go.</key>
 	<string>Сводите или разводите пальцы небрежно, позволяя им немного поворачиваться.</string>
+	<key>Play macro</key>
+	<string>Воспроизвести макрос</string>
+	<key>Pointer’s place at the start</key>
+	<string>Место указателя в начале</string>
+	<key>Press %1$@ in %2$@</key>
+	<string>Нажать %1$@ в %2$@</string>
 	<key>Press %@</key>
 	<string>Нажать %@</string>
 	<key>Press %@ again to close</key>
@@ -772,6 +796,8 @@
 	<string>Правый Shift</string>
 	<key>Right Shift pressed alone</key>
 	<string>Правый Shift, нажатый отдельно</string>
+	<key>Right click</key>
+	<string>Нажатие правой кнопкой</string>
 	<key>Right half</key>
 	<string>Правая половина</string>
 	<key>Rotate</key>
@@ -800,6 +826,8 @@
 	<string>Сохранить изображение панели Touch Bar как файл</string>
 	<key>Screenshot and recording options</key>
 	<string>Настройки снимка и записи экрана</string>
+	<key>Screen’s top left corner</key>
+	<string>Левый верхний угол экрана</string>
 	<key>Scripts</key>
 	<string>Скрипты</string>
 	<key>Scroll Down</key>
@@ -1112,6 +1140,40 @@
 	<string>Лидер правила «%1$@» никогда не запускается: его клавиша %2$@ уже является клавишей Hyper, Super, клавишей с нажатием и удержанием или слоя.</string>
 	<key>The list of keys changed while recording. Record the key again.</key>
 	<string>Список клавиш изменился во время записи. Запишите клавишу ещё раз.</string>
+	<key>The list of steps changed while recording. Record the key again.</key>
+	<string>Список шагов изменился во время записи. Запишите клавишу ещё раз.</string>
+	<key>The macro did not start: a snippet is being inserted.</key>
+	<string>Макрос не запущен: вставляется фрагмент.</string>
+	<key>The macro did not start: another gesture is under way.</key>
+	<string>Макрос не запущен: выполняется другой жест.</string>
+	<key>The macro stopped: Dexterity lost the permission to control the Mac.</key>
+	<string>Макрос остановлен: у Dexterity больше нет разрешения управлять Mac.</string>
+	<key>The macro stopped: Dexterity was paused.</key>
+	<string>Макрос остановлен: Dexterity приостановлен.</string>
+	<key>The macro stopped: a Dexterity window or menu is in front.</key>
+	<string>Макрос остановлен: впереди окно или меню Dexterity.</string>
+	<key>The macro stopped: a click’s place is on no screen.</key>
+	<string>Макрос остановлен: место нажатия не попадает ни на один экран.</string>
+	<key>The macro stopped: a key or a click could not be sent.</key>
+	<string>Макрос остановлен: не удалось отправить клавишу или нажатие.</string>
+	<key>The macro stopped: a password field or Secure Input is active.</key>
+	<string>Макрос остановлен: активно поле пароля или безопасный ввод.</string>
+	<key>The macro stopped: a recording started.</key>
+	<string>Макрос остановлен: началась запись.</string>
+	<key>The macro stopped: another app is in front.</key>
+	<string>Макрос остановлен: впереди другое приложение.</string>
+	<key>The macro stopped: the Mac or its screen went to sleep.</key>
+	<string>Макрос остановлен: Mac или его экран перешёл в режим сна.</string>
+	<key>The macro stopped: the Mac was locked for cleaning.</key>
+	<string>Макрос остановлен: Mac заблокирован для чистки.</string>
+	<key>The macro stopped: the keyboard module is not running.</key>
+	<string>Макрос остановлен: модуль клавиатуры не работает.</string>
+	<key>The macro stopped: the rules or settings changed.</key>
+	<string>Макрос остановлен: изменились правила или настройки.</string>
+	<key>The macro stopped: there is no window to place a click in.</key>
+	<string>Макрос остановлен: нет окна, в котором можно нажать.</string>
+	<key>The macro stopped: you pressed a key or clicked.</key>
+	<string>Макрос остановлен: вы нажали клавишу или кнопку мыши.</string>
 	<key>The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.</key>
 	<string>Модуль сейчас выключен, но выбор не удалось сохранить: после перезапуска Dexterity он снова будет включён.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -1540,6 +1602,8 @@
 	<string>macOS использует эти клавиши вместе с fn: %@.</string>
 	<key>macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.</key>
 	<string>Этот жест уже использует macOS: «%1$@». Произойдет и то, и другое: %2$@, и сработает это правило.</string>
+	<key>macro record replay automate steps clicks</key>
+	<string>макрос записать повторить автоматизировать шаги нажатия</string>
 	<key>missing</key>
 	<string>отсутствует</string>
 	<key>missing value</key>

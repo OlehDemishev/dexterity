@@ -28,6 +28,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
     case showSnippets
     case switchLayout
     case lockForCleaning
+    case playMacro
 
     /// What the editor shows inline to edit the action.
     public enum Parameter: Hashable, Sendable {
@@ -51,6 +52,8 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case variableValue
         /// A variable's name only (#108).
         case variableName
+        /// The steps of a macro and where its clicks are placed from (#114).
+        case macro
         /// A keyboard layout: one of those switched on, or the next or previous one (#110).
         case layout
     }
@@ -97,6 +100,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .switchLayout: return Loc.string("Switch keyboard layout", comment: "Action: select another keyboard layout (input source): a chosen one, the next or the previous one. Use the macOS terms for input source and keyboard layout.")
         case .showSnippets: return Loc.string("Show snippets", comment: "Action: open the panel of snippets (saved texts) to find one and insert it into the app in front. Also the action's title in rules.")
         case .lockForCleaning: return Loc.string("Lock for cleaning", comment: "Action: lock the keyboard (and if set the trackpad and mouse) for a while, so the Mac can be wiped. Also the action's title in rules.")
+        case .playMacro: return Loc.string("Play macro", comment: "Action: play a macro, a list of key presses, clicks and pauses, one after the other.")
         case .middleClick: return Loc.string("Middle click", comment: "Action: click the middle mouse button (the wheel) where the pointer is. Opens a link in a new tab in browsers. Also a default rule name.")
         }
     }
@@ -133,6 +137,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .showSnippets: words = Loc.string("snippet text template phrase insert paste search", comment: "Search words for the Show snippets action, separated by spaces. Not shown. Add the words people use for saved texts.")
         case .switchLayout: words = Loc.string("keyboard layout input source language change", comment: "Search words for the Switch keyboard layout action, separated by spaces. Not shown. Add the words people use for changing the keyboard language.")
         case .lockForCleaning: words = Loc.string("clean wipe lock keyboard trackpad screen", comment: "Search words for the Lock for cleaning action, separated by spaces. Not shown. Add the words people use for cleaning a keyboard or screen.")
+        case .playMacro: words = Loc.string("macro record replay automate steps clicks", comment: "Search words for the Play macro action, separated by spaces. Not shown. Add the words people use for automating keys and clicks.")
         case .middleClick: words = Loc.string("mouse button wheel third tab", comment: "Search words for the Middle click action, separated by spaces. Not shown.")
         }
         return words.split(separator: " ").map(String.init)
@@ -164,6 +169,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .showSnippets: return "text.quote"
         case .switchLayout: return "globe"
         case .lockForCleaning: return "sparkles"
+        case .playMacro: return "play.rectangle"
         }
     }
 
@@ -171,7 +177,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         switch self {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .openApp: return .apps
         case .closeFrontWindow, .minimizeFrontWindow, .snapWindow, .switchWindows: return .windows
-        case .sendShortcut, .pressKeys, .showSnippets, .switchLayout, .lockForCleaning: return .keyboard
+        case .sendShortcut, .pressKeys, .playMacro, .showSnippets, .switchLayout, .lockForCleaning: return .keyboard
         case .middleClick: return .mouse
         case .setVariable, .toggleVariable: return .modes
         case .openURL, .system, .adjustLevel: return .system
@@ -199,6 +205,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .setVariable: return .variableValue
         case .toggleVariable: return .variableName
         case .switchLayout: return .layout
+        case .playMacro: return .macro
         }
     }
 
@@ -235,6 +242,8 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .pressKeys: return .pressKeys(combos: [KeyCombo(key: "", modifiers: [])])
         case .setVariable: return .setVariable(name: "", value: VariableRules.on)
         case .toggleVariable: return .toggleVariable(name: "")
+        // No step yet: the editor asks for one before the rule can be saved.
+        case .playMacro: return .playMacro(macro: Macro())
         }
     }
 }
@@ -296,6 +305,8 @@ public enum ActionCatalog {
                 return Loc.format("Press at most %lld keys", VariableRules.maxPressedKeys, comment: "Why a rule cannot be saved: a Press several keys action has too many keys. %lld is the most allowed (32).")
             }
             return nil
+        case .playMacro(let macro):
+            return macroProblem(macro)
         case .setVariable(let name, let value):
             if let problem = variableProblem(name: name) { return problem }
             return valueProblem(value)
@@ -306,6 +317,22 @@ public enum ActionCatalog {
         default:
             return nil
         }
+    }
+
+    private static func macroProblem(_ macro: Macro) -> String? {
+        if macro.steps.isEmpty {
+            return Loc.string("Add at least one step", comment: "Why a rule cannot be saved: a Play macro action has no steps. Shown after “Action 1: ”.")
+        }
+        if macro.steps.count > Macro.maxSteps {
+            return Loc.format("Use at most %lld steps", Macro.maxSteps, comment: "Why a rule cannot be saved: a macro has too many steps. %lld is the most allowed (200).")
+        }
+        if macro.steps.contains(where: { if case .key(let combo, _) = $0 { return combo.key.isEmpty } else { return false } }) {
+            return Loc.string("Record every key to press", comment: "Why a rule cannot be saved: a Press several keys action has an empty place, or no keys. Shown after “Action 1: ”.")
+        }
+        if macro.steps.contains(where: { !$0.isStorable }) || macro.totalPause > Macro.maxTotalPause {
+            return Loc.format("A pause is at most %1$lld seconds, all pauses together at most %2$lld minutes, and a click’s place at most %3$lld points away", Int(Macro.maxPause), Int(Macro.maxTotalPause / 60), Int(Macro.maxPlace), comment: "Why a rule cannot be saved: a value of a macro is out of range. %1$lld is 30, %2$lld is 10, %3$lld is 100000.")
+        }
+        return nil
     }
 
     /// What is said of a name or value with blanks at either end: it is never trimmed behind the user's back (a rule's condition and the
@@ -376,6 +403,7 @@ extension Action {
         case .showSnippets: return .showSnippets
         case .switchLayout: return .switchLayout
         case .lockForCleaning: return .lockForCleaning
+        case .playMacro: return .playMacro
         }
     }
 
@@ -387,6 +415,17 @@ extension Action {
 
     public func withLayoutTarget(_ target: KeyboardLayoutTarget) -> Action {
         if case .switchLayout = self { return .switchLayout(target: target) }
+        return self
+    }
+
+    /// The macro of Play macro; nil for any other action.
+    public var macro: Macro? {
+        if case .playMacro(let macro) = self { return macro }
+        return nil
+    }
+
+    public func withMacro(_ macro: Macro) -> Action {
+        if case .playMacro = self { return .playMacro(macro: macro) }
         return self
     }
 

@@ -47,6 +47,9 @@ final class RuleEditorModel: ObservableObject {
     @Published private(set) var recordingStarted = Date()
     /// The last recording's notice (cancelled, timed out, wrong kind), shown next to what it was for.
     @Published private(set) var notice: (target: RuleEditorSession.RecordingTarget, message: String)?
+    /// "Pauses" of a macro, by action: what was chosen and what the steps were before (MacroEditing). Published: a choice that
+    /// changes no step still shows in the picker.
+    @Published var macroPauseBases: [UUID: MacroPauseBase] = [:]
     /// A command that failed (save, delete, switch, duplicate), shown at the top of the Rules window.
     @Published var failure: String?
     /// The macOS trackpad gestures that are on (#7). Read when the Rules window opens or becomes active,
@@ -334,12 +337,16 @@ final class RuleEditorModel: ObservableObject {
         // On failure nothing was saved: the draft keeps its changes. `basedOn` lets the engine approve only
         // what was made from a rule allowed to run that is still in the file.
         let basedOn = session.madeFrom(id)?.fingerprint.value
-        report(app.run(.upsertRule(rule: rule, basedOn: basedOn)), doing: .save)
+        let actions = actionIDs(of: id)
+        if report(app.run(.upsertRule(rule: rule, basedOn: basedOn)), doing: .save) { forgetMacroPauses(of: actions) }
     }
+
+    private func actionIDs(of rule: UUID) -> [UUID] { session.draft(for: rule)?.actions.map(\.id) ?? [] }
 
     func discardChanges(_ id: UUID) {
         if recording?.ruleID == id { cancelRecording(silently: true) }
         let wasNew = session.savedRule(id) == nil
+        forgetMacroPauses(of: actionIDs(of: id))
         session.discardChanges(id)
         if wasNew && selection == id { selection = nil }
     }
@@ -351,6 +358,7 @@ final class RuleEditorModel: ObservableObject {
             // A failed delete keeps the rule and its unsaved edits.
             guard report(app.run(.deleteRule(id: id)), doing: .deleteRule) else { return }
         }
+        forgetMacroPauses(of: actionIDs(of: id))
         session.discardChanges(id)
         if selection == id, let index = rows.firstIndex(of: id) {
             let remaining = rows.filter { $0 != id }
@@ -491,7 +499,11 @@ final class RuleEditorModel: ObservableObject {
         guard session.draft(for: target.ruleID)?.actions.contains(where: { $0.id == target.actionID }) == true else {
             return cancelRecording(silently: true, discarding: true)
         }
-        end(target, saying: .keysChanged)
+        if case .macroKey = target {
+            end(target, saying: .stepsChanged)
+        } else {
+            end(target, saying: .keysChanged)
+        }
     }
 
     private func actions(of ruleID: UUID) -> [Action]? {
@@ -509,6 +521,8 @@ final class RuleEditorModel: ObservableObject {
         }
         if case .keyInSequence = target {
             end(target, saying: .keysChanged)
+        } else if case .macroKey = target {
+            end(target, saying: .stepsChanged)
         } else {
             end(target, saying: .cancelled)
         }

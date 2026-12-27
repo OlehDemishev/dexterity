@@ -78,6 +78,10 @@ public enum Action: Hashable, Sendable {
     /// Locks the keyboard for cleaning (#112, ADR-0060), as the menu item does: `{"lockForCleaning":{}}`. It takes the
     /// keyboard away, so a rule with it waits for approval.
     case lockForCleaning
+    /// Plays steps of keys, clicks and pauses (#114, ADR-0061 part 2). It types and clicks, so a rule with it waits for
+    /// approval. `{"playMacro":{"origin":"window","steps":[…]}}`; anything out of its limits or unknown inside makes the rule
+    /// unreadable.
+    case playMacro(macro: Macro)
 
     /// Whether the action can be written to a rules file and read back: Press several keys has 1 to 32 keys, a variable's name and a
     /// value have 1 to 40 characters. A file that breaks this is unreadable (ADR-0053), so a rule that does is never saved.
@@ -87,6 +91,7 @@ public enum Action: Hashable, Sendable {
         case .setVariable(let name, let value): return VariableRules.isValid(name) && VariableRules.isValid(value)
         case .toggleVariable(let name): return VariableRules.isValid(name)
         case .switchLayout(let target): return target.isStorable
+        case .playMacro(let macro): return macro.isStorable
         default: return true
         }
     }
@@ -97,9 +102,16 @@ public enum Action: Hashable, Sendable {
         return false
     }
 
-    /// Several keys in one go (`pressKeys`): a command that carries one is `execute` risk (ADR-0053).
+    /// Several keys or clicks in one go (`pressKeys`, `playMacro`): a command that carries one is `execute` risk (ADR-0053).
     public var isKeySequence: Bool {
-        if case .pressKeys = self { return true }
+        switch self {
+        case .pressKeys, .playMacro: return true
+        default: return false
+        }
+    }
+
+    public var isMacro: Bool {
+        if case .playMacro = self { return true }
         return false
     }
 
@@ -129,6 +141,9 @@ public enum Action: Hashable, Sendable {
             case .windows: return kind.title
             case .apps: return Loc.string("Switch apps", comment: "Action: the app switcher of macOS (the one Command-Tab opens) follows the fingers and the app chosen comes to the front. Also the action's title in rules.")
             }
+        case .playMacro(let macro):
+            // The count only: rule names and summaries are made of titles, and the steps are private (ADR-0015).
+            return Loc.format("Play a macro of %lld steps", macro.steps.count, comment: "Action title: play a macro (a list of keys, clicks and pauses). %lld is the number of steps. Plural.")
         case .pressKeys(let combos):
             return Loc.format("Press %@ in turn", combos.map(\.title).joined(separator: " "), comment: "Action title: press several key combinations one after the other, e.g. “Press ⌘L ⌘C in turn”. %@ is the combinations in symbols, separated by spaces.")
         case .setVariable(let name, let value):
@@ -173,7 +188,7 @@ public enum Action: Hashable, Sendable {
         case .openURL(let url): return !Self.opensOnlyAPage(url)
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
              .sendShortcut, .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .middleClick, .switchWindows,
-             .pressKeys, .setVariable, .toggleVariable, .showSnippets, .switchLayout, .lockForCleaning:
+             .pressKeys, .setVariable, .toggleVariable, .showSnippets, .switchLayout, .lockForCleaning, .playMacro:
             return false
         }
     }
@@ -200,7 +215,7 @@ extension Action: Codable {
     private enum Kind: String, CodingKey {
         case quitFrontApp, forceQuitFrontApp, hideFrontApp, closeFrontWindow, minimizeFrontWindow, sendShortcut
         case openApp, openURL, runShell, runAppleScript, snapWindow, system, showHUD, delay, adjustLevel, middleClick
-        case switchWindows, pressKeys, setVariable, toggleVariable, showSnippets, switchLayout, lockForCleaning
+        case switchWindows, pressKeys, setVariable, toggleVariable, showSnippets, switchLayout, lockForCleaning, playMacro
     }
 
     private enum Parameters: String, CodingKey {
@@ -217,6 +232,10 @@ extension Action: Codable {
             self = .switchLayout(target: try outer.decode(KeyboardLayoutTarget.self, forKey: .switchLayout))
             return
         }
+        if kind == .playMacro {
+            self = .playMacro(macro: try outer.decode(Macro.self, forKey: .playMacro))
+            return
+        }
         let inner = try outer.nestedContainer(keyedBy: Parameters.self, forKey: kind)
         switch kind {
         case .quitFrontApp: self = .quitFrontApp
@@ -228,6 +247,7 @@ extension Action: Codable {
         case .showSnippets: self = .showSnippets
         case .lockForCleaning: self = .lockForCleaning
         case .switchLayout: self = .switchLayout(target: .next)  // never: read above
+        case .playMacro: self = .playMacro(macro: Macro())  // never: read above
         case .sendShortcut: self = .sendShortcut(combo: try inner.decode(KeyCombo.self, forKey: .combo))
         case .openApp: self = .openApp(bundleID: try inner.decode(String.self, forKey: .bundleID))
         case .openURL: self = .openURL(url: try inner.decode(String.self, forKey: .url))
@@ -281,6 +301,7 @@ extension Action: Codable {
         case .showSnippets: _ = parameters(.showSnippets)
         case .lockForCleaning: _ = parameters(.lockForCleaning)
         case .switchLayout(let target): try outer.encode(target, forKey: .switchLayout)
+        case .playMacro(let macro): try outer.encode(macro, forKey: .playMacro)
         case .sendShortcut(let combo):
             var c = parameters(.sendShortcut)
             try c.encode(combo, forKey: .combo)

@@ -74,6 +74,10 @@ struct EngineDependencies {
     var haptics: HapticPlaying = NoHaptics()
     /// The keys of "Press several keys" (#108, ADR-0053). The default posts nothing, so a test never posts a real key; `live` does.
     var keySender: KeySending = NoKeySending()
+    /// The keys, clicks and window places of a macro (#114, ADR-0061). The default posts and reads nothing; `live` is real.
+    var macroSystem: MacroSystem = NoMacroSystem()
+    /// How a macro's waits go. Tests make them short.
+    var macroTiming = MacroRunner.Timing()
     /// The clipboard a snippet is pasted through (ADR-0054). The default reads and writes nothing; `live` uses the real one.
     var clipboard: ClipboardAccess = NoClipboard()
     /// Whether an input method is selected (ADR-0054 point 2). The default never says so.
@@ -132,6 +136,7 @@ struct EngineDependencies {
         ownUI: OwnUIMonitor(),
         haptics: TrackpadHaptics(),
         keySender: SystemKeySending(),
+        macroSystem: SystemMacroSystem(),
         clipboard: SystemClipboard(),
         inputMethods: SystemInputMethods(),
         secureInputIsOn: { SecureInput.isOn },
@@ -189,6 +194,11 @@ protocol KeyTapModule: DexterityModule {
     func endProtection()
     /// What the mouse keys hold ends (#114): a trigger recording begins. Main thread.
     func endMouseKeys()
+    /// A macro is about to play (ADR-0061): what the key engine holds ends and the tap watches for the user's presses.
+    /// False: a snippet is being inserted or there is no tap. Main thread; waits for the input thread.
+    func beginMacro() -> Bool
+    /// No macro plays any more. Main thread.
+    func endMacro()
     /// The cleaning lock takes hold (ADR-0060): everything under way ends, the key tap asks `lock` first, then `begin` runs.
     /// False: there is no key tap, and `begin` was not called. Main thread; waits for the input thread.
     func beginCleaning(_ lock: KeyCleaning, begin: @escaping () -> Void) -> Bool
@@ -210,6 +220,8 @@ protocol KeyTapModule: DexterityModule {
 
 extension KeyTapModule {
     func endKeys() {}
+    func beginMacro() -> Bool { true }
+    func endMacro() {}
     func endProtection() {}
     func endMouseKeys() {}
     func beginCleaning(_ lock: KeyCleaning, begin: @escaping () -> Void) -> Bool { false }

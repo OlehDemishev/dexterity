@@ -49352,6 +49352,1676 @@
           }
         }
       }
+    },
+    "Front window’s top left corner" : {
+      "comment" : "Macro: a choice of the picker “Clicks are placed from”. Places are counted from the top left corner of the window in front.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obere linke Ecke des vorderen Fensters"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coin supérieur gauche de la fenêtre au premier plan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лівий верхній кут переднього вікна"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lewy górny róg okna na wierzchu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esquina superior izquierda de la ventana en primer plano"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Левый верхний угол переднего окна"
+          }
+        }
+      }
+    },
+    "Screen’s top left corner" : {
+      "comment" : "Macro: a choice of the picker “Clicks are placed from”. Places are counted from the top left corner of the main display.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obere linke Ecke des Bildschirms"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coin supérieur gauche de l’écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лівий верхній кут екрана"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lewy górny róg ekranu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esquina superior izquierda de la pantalla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Левый верхний угол экрана"
+          }
+        }
+      }
+    },
+    "Pointer’s place at the start" : {
+      "comment" : "Macro: a choice of the picker “Clicks are placed from”. Places are counted from where the pointer is when the macro starts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position des Zeigers beim Start"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position du pointeur au départ"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Місце вказівника на початку"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Położenie wskaźnika na początku"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posición del puntero al empezar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Место указателя в начале"
+          }
+        }
+      }
+    },
+    "Left click" : {
+      "comment" : "A click of the left mouse button (the normal click), a step of a macro.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linksklick"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clic gauche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клацання лівою кнопкою"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknięcie lewym przyciskiem"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clic izquierdo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажатие левой кнопкой"
+          }
+        }
+      }
+    },
+    "Right click" : {
+      "comment" : "A click of the right mouse button, a step of a macro. Use the macOS term (secondary click) if your language uses it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechtsklick"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clic droit"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клацання правою кнопкою"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknięcie prawym przyciskiem"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clic derecho"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажатие правой кнопкой"
+          }
+        }
+      }
+    },
+    "The macro stopped: you pressed a key or clicked." : {
+      "comment" : "Shown on screen when a macro (recorded or hand-made steps of keys and clicks that Dexterity plays) stopped before its end, or did not start.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro angehalten: Sie haben eine Taste gedrückt oder geklickt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro s’est arrêtée : vous avez appuyé sur une touche ou cliqué."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос зупинено: ви натиснули клавішу або клацнули."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro zatrzymane: naciśnięto klawisz lub kliknięto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro se detuvo: pulsaste una tecla o hiciste clic."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос остановлен: вы нажали клавишу или кнопку мыши."
+          }
+        }
+      }
+    },
+    "The macro stopped: another app is in front." : {
+      "comment" : "Shown on screen when a macro stopped before its end, or did not start.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro angehalten: Eine andere App ist im Vordergrund."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro s’est arrêtée : une autre app est au premier plan."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос зупинено: попереду інша програма."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro zatrzymane: na wierzchu jest inna aplikacja."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro se detuvo: hay otra app en primer plano."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос остановлен: впереди другое приложение."
+          }
+        }
+      }
+    },
+    "The macro stopped: Dexterity was paused." : {
+      "comment" : "Shown on screen when a macro stopped before its end, or did not start.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro angehalten: Dexterity wurde pausiert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro s’est arrêtée : Dexterity a été mis en pause."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос зупинено: Dexterity призупинено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro zatrzymane: Dexterity wstrzymano."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro se detuvo: Dexterity se puso en pausa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос остановлен: Dexterity приостановлен."
+          }
+        }
+      }
+    },
+    "The macro stopped: the Mac or its screen went to sleep." : {
+      "comment" : "Shown on screen when a macro stopped before its end. Also when another user came to the front.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro angehalten: Der Mac oder sein Bildschirm ist in den Ruhezustand gegangen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro s’est arrêtée : le Mac ou son écran s’est mis en veille."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос зупинено: Mac або його екран заснув."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro zatrzymane: Mac lub jego ekran przeszedł w stan uśpienia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro se detuvo: el Mac o su pantalla entraron en reposo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос остановлен: Mac или его экран перешёл в режим сна."
+          }
+        }
+      }
+    },
+    "The macro stopped: a password field or Secure Input is active." : {
+      "comment" : "Shown on screen when a macro stopped before its end, or did not start. Use the macOS term for password fields.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro angehalten: Ein Passwortfeld oder die sichere Tastatureingabe ist aktiv."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro s’est arrêtée : un champ de mot de passe ou la saisie sécurisée est active."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос зупинено: активне поле пароля або захищене введення."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro zatrzymane: aktywne jest pole hasła lub bezpieczne wprowadzanie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro se detuvo: hay un campo de contraseña o la entrada segura activa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос остановлен: активно поле пароля или безопасный ввод."
+          }
+        }
+      }
+    },
+    "The macro stopped: the keyboard module is not running." : {
+      "comment" : "Shown on screen when a macro stopped before its end, or did not start.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro angehalten: Das Tastaturmodul läuft nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro s’est arrêtée : le module clavier ne fonctionne pas."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос зупинено: модуль клавіатури не працює."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro zatrzymane: moduł klawiatury nie działa."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro se detuvo: el módulo de teclado no está en marcha."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос остановлен: модуль клавиатуры не работает."
+          }
+        }
+      }
+    },
+    "The macro stopped: the rules or settings changed." : {
+      "comment" : "Shown on screen when a macro stopped before its end, or did not start.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro angehalten: Die Regeln oder Einstellungen wurden geändert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro s’est arrêtée : les règles ou les réglages ont changé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос зупинено: правила або параметри змінилися."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro zatrzymane: zmieniły się reguły lub ustawienia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro se detuvo: cambiaron las reglas o los ajustes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос остановлен: изменились правила или настройки."
+          }
+        }
+      }
+    },
+    "The macro stopped: a recording started." : {
+      "comment" : "Shown on screen when a macro stopped because the user began to record a trigger or a shape.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro angehalten: Eine Aufnahme hat begonnen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro s’est arrêtée : un enregistrement a commencé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос зупинено: почалося записування."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro zatrzymane: rozpoczęto nagrywanie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro se detuvo: empezó una grabación."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос остановлен: началась запись."
+          }
+        }
+      }
+    },
+    "The macro stopped: the Mac was locked for cleaning." : {
+      "comment" : "Shown on screen when a macro stopped because the lock for cleaning the keyboard began.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro angehalten: Der Mac wurde zur Reinigung gesperrt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro s’est arrêtée : le Mac a été verrouillé pour le nettoyage."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос зупинено: Mac заблоковано для чищення."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro zatrzymane: Mac zablokowano do czyszczenia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro se detuvo: el Mac se bloqueó para limpiarlo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос остановлен: Mac заблокирован для чистки."
+          }
+        }
+      }
+    },
+    "The macro stopped: a Dexterity window or menu is in front." : {
+      "comment" : "Shown on screen when a macro stopped before its end, or did not start.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro angehalten: Ein Fenster oder Menü von Dexterity ist im Vordergrund."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro s’est arrêtée : une fenêtre ou un menu de Dexterity est au premier plan."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос зупинено: попереду вікно або меню Dexterity."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro zatrzymane: na wierzchu jest okno lub menu Dexterity."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro se detuvo: hay una ventana o un menú de Dexterity en primer plano."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос остановлен: впереди окно или меню Dexterity."
+          }
+        }
+      }
+    },
+    "The macro stopped: Dexterity lost the permission to control the Mac." : {
+      "comment" : "Shown on screen when a macro stopped before its end, or did not start: Dexterity no longer has the Accessibility permission.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro angehalten: Dexterity darf den Mac nicht mehr steuern."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro s’est arrêtée : Dexterity n’a plus l’autorisation de contrôler le Mac."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос зупинено: Dexterity більше не має дозволу керувати Mac."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro zatrzymane: Dexterity nie ma już uprawnienia do sterowania Makiem."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro se detuvo: Dexterity ya no tiene permiso para controlar el Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос остановлен: у Dexterity больше нет разрешения управлять Mac."
+          }
+        }
+      }
+    },
+    "The macro stopped: there is no window to place a click in." : {
+      "comment" : "Shown on screen when a macro stopped before a click placed from the front window.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro angehalten: Es gibt kein Fenster, in dem geklickt werden kann."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro s’est arrêtée : il n’y a aucune fenêtre où placer un clic."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос зупинено: немає вікна, у якому клацнути."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro zatrzymane: brak okna, w którym można kliknąć."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro se detuvo: no hay ninguna ventana donde hacer clic."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос остановлен: нет окна, в котором можно нажать."
+          }
+        }
+      }
+    },
+    "The macro stopped: a click’s place is on no screen." : {
+      "comment" : "Shown on screen when a macro stopped before a click whose place is outside every display.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro angehalten: Die Stelle eines Klicks liegt auf keinem Bildschirm."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro s’est arrêtée : l’emplacement d’un clic n’est sur aucun écran."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос зупинено: місце клацання не на жодному екрані."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro zatrzymane: miejsce kliknięcia nie znajduje się na żadnym ekranie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro se detuvo: el lugar de un clic no está en ninguna pantalla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос остановлен: место нажатия не попадает ни на один экран."
+          }
+        }
+      }
+    },
+    "The macro stopped: a key or a click could not be sent." : {
+      "comment" : "Shown on screen when a macro stopped before its end.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro angehalten: Eine Taste oder ein Klick konnte nicht gesendet werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro s’est arrêtée : une touche ou un clic n’a pas pu être envoyé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос зупинено: не вдалося надіслати клавішу або клацання."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro zatrzymane: nie udało się wysłać klawisza lub kliknięcia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro se detuvo: no se pudo enviar una tecla o un clic."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос остановлен: не удалось отправить клавишу или нажатие."
+          }
+        }
+      }
+    },
+    "The macro did not start: a snippet is being inserted." : {
+      "comment" : "Shown on screen when a macro was not started because Dexterity was inserting a saved text (snippet).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro nicht gestartet: Ein Textbaustein wird gerade eingefügt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro n’a pas démarré : un extrait est en cours d’insertion."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос не запущено: вставляється фрагмент."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro nie ruszyło: trwa wstawianie fragmentu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro no se inició: se está insertando un fragmento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос не запущен: вставляется фрагмент."
+          }
+        }
+      }
+    },
+    "The macro did not start: another gesture is under way." : {
+      "comment" : "Shown on screen when a macro was not started because a slide was still changing a level or switching windows.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro nicht gestartet: Eine andere Geste läuft noch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro n’a pas démarré : un autre geste est en cours."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос не запущено: триває інший жест."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro nie ruszyło: trwa inny gest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La macro no se inició: hay otro gesto en curso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос не запущен: выполняется другой жест."
+          }
+        }
+      }
+    },
+    "Clicks are placed from: %@" : {
+      "comment" : "Shown for approval of a macro, before its steps. %@ is a choice such as “Front window’s top left corner”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicks werden gemessen ab: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les clics sont placés à partir de : %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клацання відлічуються від: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miejsca kliknięć liczone od: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los clics se sitúan desde: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажатия отсчитываются от: %@"
+          }
+        }
+      }
+    },
+    "Press %1$@ in %2$@" : {
+      "comment" : "Shown for approval, a step of a macro: press keys. %1$@ is the key combination, %2$@ the app (its identifier) or “any app”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ drücken in %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyer sur %1$@ dans %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натиснути %1$@ у %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciśnij %1$@ w %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsar %1$@ en %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажать %1$@ в %2$@"
+          }
+        }
+      }
+    },
+    "%1$@ %2$lld× at %3$@, %4$@ in %5$@" : {
+      "comment" : "Shown for approval, a step of a macro: a mouse click. %1$@ is “Left click”, “Right click” or “Middle click”, %2$lld how many times, %3$@ and %4$@ the place (points to the right and down), %5$@ the app (its identifier) or “any app”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$lld× bei %3$@, %4$@ in %5$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$lld× à %3$@, %4$@ dans %5$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$lld× у точці %3$@, %4$@ у %5$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$lld× w punkcie %3$@, %4$@ w %5$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$lld× en %3$@, %4$@ en %5$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$lld× в точке %3$@, %4$@ в %5$@"
+          }
+        }
+      }
+    },
+    "Play macro" : {
+      "comment" : "Action: play a macro, a list of key presses, clicks and pauses, one after the other.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro abspielen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécuter une macro"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відтворити макрос"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odtwórz makro"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproducir macro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Воспроизвести макрос"
+          }
+        }
+      }
+    },
+    "macro record replay automate steps clicks" : {
+      "comment" : "Search words for the Play macro action, separated by spaces. Not shown. Add the words people use for automating keys and clicks.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "makro aufnehmen wiedergeben automatisieren schritte klicks"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macro enregistrer rejouer automatiser étapes clics"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "макрос записати повторити автоматизувати кроки клацання"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "makro nagrać powtórzyć automatyzować kroki kliknięcia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macro grabar repetir automatizar pasos clics"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "макрос записать повторить автоматизировать шаги нажатия"
+          }
+        }
+      }
+    },
+    "Add at least one step" : {
+      "comment" : "Why a rule cannot be saved: a Play macro action has no steps. Shown after “Action 1: ”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindestens einen Schritt hinzufügen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez au moins une étape"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додайте принаймні один крок"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj co najmniej jeden krok"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade al menos un paso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте хотя бы один шаг"
+          }
+        }
+      }
+    },
+    "A pause is at most %1$lld seconds, all pauses together at most %2$lld minutes, and a click’s place at most %3$lld points away" : {
+      "comment" : "Why a rule cannot be saved: a value of a macro is out of range. %1$lld is 30, %2$lld is 10, %3$lld is 100000.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Pause dauert höchstens %1$lld Sekunden, alle Pausen zusammen höchstens %2$lld Minuten, und die Stelle eines Klicks ist höchstens %3$lld Punkte entfernt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une pause dure au plus %1$lld secondes, toutes les pauses ensemble au plus %2$lld minutes, et un clic est placé à %3$lld points au plus"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пауза триває щонайбільше %1$lld секунд, усі паузи разом — щонайбільше %2$lld хвилин, а місце клацання — не далі ніж %3$lld пунктів"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauza trwa najwyżej %1$lld sekund, wszystkie pauzy razem najwyżej %2$lld minut, a miejsce kliknięcia jest oddalone najwyżej o %3$lld punktów"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una pausa dura como máximo %1$lld segundos, todas las pausas juntas como máximo %2$lld minutos, y el lugar de un clic está como máximo a %3$lld puntos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пауза — не больше %1$lld секунд, все паузы вместе — не больше %2$lld минут, а место нажатия — не дальше %3$lld пунктов"
+          }
+        }
+      }
+    },
+    "The list of steps changed while recording. Record the key again." : {
+      "comment" : "Rules window: a key of a macro step was being recorded while the steps changed, so the recorded key was not put anywhere.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Liste der Schritte hat sich während der Aufnahme geändert. Nehmen Sie die Taste erneut auf."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La liste des étapes a changé pendant l’enregistrement. Enregistrez à nouveau la touche."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список кроків змінився під час записування. Запишіть клавішу ще раз."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista kroków zmieniła się podczas nagrywania. Nagraj klawisz ponownie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lista de pasos cambió durante la grabación. Vuelve a grabar la tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список шагов изменился во время записи. Запишите клавишу ещё раз."
+          }
+        }
+      }
+    },
+    "A macro plays only from a saved rule." : {
+      "comment" : "Error when a script or the command line asks to play a macro that is not part of a saved rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Makro wird nur aus einer gesicherten Regel abgespielt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une macro ne s’exécute qu’à partir d’une règle enregistrée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос відтворюється лише зі збереженого правила."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro odtwarza się tylko z zapisanej reguły."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una macro solo se reproduce desde una regla guardada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос воспроизводится только из сохранённого правила."
+          }
+        }
+      }
+    },
+    "A macro needs 1 to 200 steps, pauses of at most 30 seconds, and at most 10 minutes of pauses in all. Nothing was saved or run." : {
+      "comment" : "Error when a rule comes from a script or the command line with a macro that is out of its limits.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Makro braucht 1 bis 200 Schritte, Pausen von höchstens 30 Sekunden und insgesamt höchstens 10 Minuten Pausen. Es wurde nichts gesichert oder ausgeführt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une macro comporte de 1 à 200 étapes, des pauses de 30 secondes au plus et 10 minutes de pauses au total au plus. Rien n’a été enregistré ni exécuté."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос має містити від 1 до 200 кроків, паузи щонайбільше 30 секунд і не більше 10 хвилин пауз загалом. Нічого не збережено й не виконано."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro wymaga od 1 do 200 kroków, pauz najwyżej 30-sekundowych i najwyżej 10 minut pauz łącznie. Niczego nie zapisano ani nie uruchomiono."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una macro necesita de 1 a 200 pasos, pausas de 30 segundos como máximo y 10 minutos de pausas en total como máximo. No se ha guardado ni ejecutado nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос содержит от 1 до 200 шагов, паузы не длиннее 30 секунд и не больше 10 минут пауз всего. Ничего не сохранено и не запущено."
+          }
+        }
+      }
+    },
+    "A macro is already playing, so nothing was started." : {
+      "comment" : "Menu status line: a rule wanted to play a macro while another one was still playing.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es läuft bereits ein Makro, daher wurde nichts gestartet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une macro est déjà en cours, rien n’a donc été lancé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос уже відтворюється, тому нічого не запущено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro już się odtwarza, więc niczego nie uruchomiono."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya se está reproduciendo una macro, así que no se ha iniciado nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макрос уже воспроизводится, поэтому ничего не запущено."
+          }
+        }
+      }
+    },
+    "Play a macro of %lld steps" : {
+      "comment" : "Action title: play a macro (a list of keys, clicks and pauses). %lld is the number of steps. Plural.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Makro mit %lld Schritt abspielen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Makro mit %lld Schritten abspielen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Play a macro of %lld step"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Play a macro of %lld steps"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reproducir una macro de %lld paso"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reproducir una macro de %lld pasos"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reproducir una macro de %lld de pasos"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Exécuter une macro de %lld étape"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Exécuter une macro de %lld étapes"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Exécuter une macro de %lld d’étapes"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Odtwórz makro z %lld krokiem"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Odtwórz makro z %lld krokami"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Odtwórz makro z %lld krokami"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Odtwórz makro z %lld kroku"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Воспроизвести макрос из %lld шага"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Воспроизвести макрос из %lld шагов"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Воспроизвести макрос из %lld шагов"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Воспроизвести макрос из %lld шага"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Відтворити макрос із %lld кроку"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Відтворити макрос із %lld кроків"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Відтворити макрос із %lld кроків"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Відтворити макрос із %lld кроку"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Use at most %lld steps" : {
+      "comment" : "Why a rule cannot be saved: a macro has too many steps. %lld is the most allowed (200).",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Höchstens %lld Schritt verwenden"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Höchstens %lld Schritte verwenden"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Use at most %lld step"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Use at most %lld steps"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Usa como máximo %lld paso"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Usa como máximo %lld pasos"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Usa como máximo %lld de pasos"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Utilisez %lld étape au plus"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Utilisez %lld étapes au plus"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Utilisez %lld d’étapes au plus"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Użyj najwyżej %lld kroku"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Użyj najwyżej %lld kroków"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Użyj najwyżej %lld kroków"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Użyj najwyżej %lld kroku"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не больше %lld шага"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не больше %lld шагов"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не больше %lld шагов"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не больше %lld шага"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не більше %lld кроку"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не більше %lld кроків"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не більше %lld кроків"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не більше %lld кроку"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

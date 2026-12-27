@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%1$@ %2$lld× at %3$@, %4$@ in %5$@</key>
+	<string>%1$@ %2$lld× w punkcie %3$@, %4$@ w %5$@</string>
 	<key>%1$@ (%2$lld connected)</key>
 	<string>%1$@ (podłączono: %2$lld)</string>
 	<key>%1$@ (U+%2$@) is not allowed here. Use only letters, digits, single spaces, apostrophes inside a word, and - _ . : / +</key>
@@ -108,10 +110,18 @@
 	<string>Tego klawisza używa warstwa.</string>
 	<key>A line of the list in the settings file has no app or no layout and is not used.</key>
 	<string>Jeden wiersz listy w pliku ustawień nie ma aplikacji lub układu i nie jest używany.</string>
+	<key>A macro is already playing, so nothing was started.</key>
+	<string>Makro już się odtwarza, więc niczego nie uruchomiono.</string>
+	<key>A macro needs 1 to 200 steps, pauses of at most 30 seconds, and at most 10 minutes of pauses in all. Nothing was saved or run.</key>
+	<string>Makro wymaga od 1 do 200 kroków, pauz najwyżej 30-sekundowych i najwyżej 10 minut pauz łącznie. Niczego nie zapisano ani nie uruchomiono.</string>
+	<key>A macro plays only from a saved rule.</key>
+	<string>Makro odtwarza się tylko z zapisanej reguły.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Klawisz modyfikujący naciśnięty osobno</string>
 	<key>A password field has the keyboard, so nothing was locked.</key>
 	<string>Klawiaturę zajmuje pole hasła, więc niczego nie zablokowano.</string>
+	<key>A pause is at most %1$lld seconds, all pauses together at most %2$lld minutes, and a click’s place at most %3$lld points away</key>
+	<string>Pauza trwa najwyżej %1$lld sekund, wszystkie pauzy razem najwyżej %2$lld minut, a miejsce kliknięcia jest oddalone najwyżej o %3$lld punktów</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Nieruchomy palec uniósł się przed palcem, który stukał.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -152,6 +162,8 @@
 	<string>Dodaj regułę dla przytrzymania 3 palcami. Połóż trzy palce na gładziku; gdy leżą, włącz myszą wstrzymanie, potem je wyłącz, a następnie unieś palce. Czy to prawda, że nic się nie uruchomiło, ani w trakcie wstrzymania, ani po uniesieniu palców?</string>
 	<key>Add at least one action.</key>
 	<string>Dodaj co najmniej jedną czynność.</string>
+	<key>Add at least one step</key>
+	<string>Dodaj co najmniej jeden krok</string>
 	<key>Adjust brightness</key>
 	<string>Zmień jasność</string>
 	<key>Adjust level</key>
@@ -276,6 +288,8 @@
 	<string>Kliknięcie</string>
 	<key>Clicks</key>
 	<string>Kliknięcia</string>
+	<key>Clicks are placed from: %@</key>
+	<string>Miejsca kliknięć liczone od: %@</string>
 	<key>Close window</key>
 	<string>Zamknij okno</string>
 	<key>Command</key>
@@ -428,6 +442,8 @@
 	<string>Wymuś zakończenie aplikacji</string>
 	<key>Forward Delete</key>
 	<string>Usuwanie w przód</string>
+	<key>Front window’s top left corner</key>
+	<string>Lewy górny róg okna na wierzchu</string>
 	<key>Full Screen Tile Left</key>
 	<string>Zadokuj po lewej na pełnym ekranie</string>
 	<key>Full Screen Tile Right</key>
@@ -532,6 +548,8 @@
 	<string>Lewy Shift</string>
 	<key>Left Shift pressed alone</key>
 	<string>Lewy Shift naciśnięty osobno</string>
+	<key>Left click</key>
+	<string>Kliknięcie lewym przyciskiem</string>
 	<key>Left half</key>
 	<string>Lewa połowa</string>
 	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
@@ -700,6 +718,12 @@
 	<string>Zsunięcie i rozsunięcie</string>
 	<key>Pinch carelessly, letting the fingers turn a little as they go.</key>
 	<string>Szczypaj niedbale, pozwalając palcom trochę się obracać.</string>
+	<key>Play macro</key>
+	<string>Odtwórz makro</string>
+	<key>Pointer’s place at the start</key>
+	<string>Położenie wskaźnika na początku</string>
+	<key>Press %1$@ in %2$@</key>
+	<string>Naciśnij %1$@ w %2$@</string>
 	<key>Press %@</key>
 	<string>Naciśnij %@</string>
 	<key>Press %@ again to close</key>
@@ -772,6 +796,8 @@
 	<string>Prawy Shift</string>
 	<key>Right Shift pressed alone</key>
 	<string>Prawy Shift naciśnięty osobno</string>
+	<key>Right click</key>
+	<string>Kliknięcie prawym przyciskiem</string>
 	<key>Right half</key>
 	<string>Prawa połowa</string>
 	<key>Rotate</key>
@@ -800,6 +826,8 @@
 	<string>Zachowaj obraz paska Touch Bar w pliku</string>
 	<key>Screenshot and recording options</key>
 	<string>Opcje zrzutów ekranu i nagrań</string>
+	<key>Screen’s top left corner</key>
+	<string>Lewy górny róg ekranu</string>
 	<key>Scripts</key>
 	<string>Skrypty</string>
 	<key>Scroll Down</key>
@@ -1112,6 +1140,40 @@
 	<string>Leader reguły „%1$@” nigdy się nie zaczyna: jego klawisz %2$@ jest już klawiszem Hyper, Super, klawiszem stuknięcia i przytrzymania albo warstwy.</string>
 	<key>The list of keys changed while recording. Record the key again.</key>
 	<string>Lista klawiszy zmieniła się podczas nagrywania. Nagraj klawisz jeszcze raz.</string>
+	<key>The list of steps changed while recording. Record the key again.</key>
+	<string>Lista kroków zmieniła się podczas nagrywania. Nagraj klawisz ponownie.</string>
+	<key>The macro did not start: a snippet is being inserted.</key>
+	<string>Makro nie ruszyło: trwa wstawianie fragmentu.</string>
+	<key>The macro did not start: another gesture is under way.</key>
+	<string>Makro nie ruszyło: trwa inny gest.</string>
+	<key>The macro stopped: Dexterity lost the permission to control the Mac.</key>
+	<string>Makro zatrzymane: Dexterity nie ma już uprawnienia do sterowania Makiem.</string>
+	<key>The macro stopped: Dexterity was paused.</key>
+	<string>Makro zatrzymane: Dexterity wstrzymano.</string>
+	<key>The macro stopped: a Dexterity window or menu is in front.</key>
+	<string>Makro zatrzymane: na wierzchu jest okno lub menu Dexterity.</string>
+	<key>The macro stopped: a click’s place is on no screen.</key>
+	<string>Makro zatrzymane: miejsce kliknięcia nie znajduje się na żadnym ekranie.</string>
+	<key>The macro stopped: a key or a click could not be sent.</key>
+	<string>Makro zatrzymane: nie udało się wysłać klawisza lub kliknięcia.</string>
+	<key>The macro stopped: a password field or Secure Input is active.</key>
+	<string>Makro zatrzymane: aktywne jest pole hasła lub bezpieczne wprowadzanie.</string>
+	<key>The macro stopped: a recording started.</key>
+	<string>Makro zatrzymane: rozpoczęto nagrywanie.</string>
+	<key>The macro stopped: another app is in front.</key>
+	<string>Makro zatrzymane: na wierzchu jest inna aplikacja.</string>
+	<key>The macro stopped: the Mac or its screen went to sleep.</key>
+	<string>Makro zatrzymane: Mac lub jego ekran przeszedł w stan uśpienia.</string>
+	<key>The macro stopped: the Mac was locked for cleaning.</key>
+	<string>Makro zatrzymane: Mac zablokowano do czyszczenia.</string>
+	<key>The macro stopped: the keyboard module is not running.</key>
+	<string>Makro zatrzymane: moduł klawiatury nie działa.</string>
+	<key>The macro stopped: the rules or settings changed.</key>
+	<string>Makro zatrzymane: zmieniły się reguły lub ustawienia.</string>
+	<key>The macro stopped: there is no window to place a click in.</key>
+	<string>Makro zatrzymane: brak okna, w którym można kliknąć.</string>
+	<key>The macro stopped: you pressed a key or clicked.</key>
+	<string>Makro zatrzymane: naciśnięto klawisz lub kliknięto.</string>
 	<key>The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.</key>
 	<string>Moduł jest teraz wyłączony, ale nie udało się zachować wyboru: po ponownym uruchomieniu Dexterity będzie znów włączony.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -1540,6 +1602,8 @@
 	<string>macOS używa tych klawiszy razem z fn: %@.</string>
 	<key>macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.</key>
 	<string>macOS używa tego gestu do funkcji „%1$@”. Stanie się jedno i drugie: %2$@, a ta reguła zadziała.</string>
+	<key>macro record replay automate steps clicks</key>
+	<string>makro nagrać powtórzyć automatyzować kroki kliknięcia</string>
 	<key>missing</key>
 	<string>brak</string>
 	<key>missing value</key>
