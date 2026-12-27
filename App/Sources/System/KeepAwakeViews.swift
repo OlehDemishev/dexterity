@@ -111,6 +111,8 @@ struct KeepAwakeSettingsSections: View {
         } header: {
             Text("Keep awake by itself", comment: "Settings → System → Keep Awake: heading of the rules that hold the Mac awake without a click.")
         }
+        // Without the module they would do nothing.
+        .disabled(!model.state.enabled)
         Section {
             ForEach(settings.whileApps, id: \.self) { bundleID in
                 HStack {
@@ -137,11 +139,13 @@ struct KeepAwakeSettingsSections: View {
         } header: {
             Text("While these apps are running", comment: "Settings → System → Keep Awake: heading of the list of apps that hold the Mac awake while they run.")
         }
+        .disabled(!model.state.enabled)
         Section {
             Toggle(isOn: Binding(get: { settings.keepDisplayOn }, set: { on in model.change { $0.keepDisplayOn = on } })) {
                 Text("Keep the display on too", comment: "Keep Awake: switch. Without it only the Mac stays awake and the display still turns off.")
                 Text("Without this only the Mac stays awake, and its display still turns off.", comment: "Settings → System → Keep Awake: under “Keep the display on too”.")
             }
         }
+        .disabled(!model.state.enabled)
     }
 }

@@ -38,6 +38,11 @@ let keepAwakeChecks: [Check] = [
         model.setEnabled(false)
         h.expect(h.fake.heldAssertions == 0 && h.app.status.keepAwake == nil, "switched off it still holds")
     },
+    Check(name: "keep awake: a change made before anything was shown keeps the other settings") { h in
+        h.app.run(.saveKeepAwake(settings: KeepAwakeSettings(whileOnPower: true)))
+        h.app.keepAwake.addApp("com.example.render")
+        h.expect(h.app.keepAwake.settings == KeepAwakeSettings(whileOnPower: true, whileApps: ["com.example.render"]), "a setting was lost")
+    },
     Check(name: "keep awake: the menu bar icon with its mark is a template image with a description") { h in
         let image = MenuBarGlyph.keepingAwake(symbol: "hand.tap")
         h.expect(image.isTemplate, "not a template")

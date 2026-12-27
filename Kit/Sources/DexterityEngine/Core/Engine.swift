@@ -2322,7 +2322,7 @@ public final class Engine {
         guard let module = keepAwakeModule, module.isRunning else { return .failed(message: Self.keepAwakeOffMessage) }
         change(module)
         refreshStatus()
-        return module.isRefused ? .failed(message: Self.keepAwakeRefusedMessage) : .ok
+        return module.holdIsRefused ? .failed(message: Self.keepAwakeRefusedMessage) : .ok
     }
 
     /// The action "Keep awake". Main thread.
@@ -2509,6 +2509,8 @@ public final class Engine {
         }
         // A module's file edited outside: the Rules window and Settings read the remaps and the keyboard settings again.
         if moduleSettings != settingsBefore { keyRemapsRevision += 1 }
+        // Also while the module is off: Settings shows them then too.
+        if moduleSettings[KeepAwakeModule.moduleID] != settingsBefore[KeepAwakeModule.moduleID] { keepAwakeRevision += 1 }
         status.configError = store.errors.isEmpty ? nil : store.errors.joined(separator: "\n")
         forgetHoldIfSwitchedOff()
         unreadableRulesChanged(saved: false)

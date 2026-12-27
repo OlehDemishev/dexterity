@@ -61,6 +61,12 @@ final class MacKeepAwakeSystem: KeepAwakeSystem {
     private var appsObservation: NSKeyValueObservation?
     private var timer: Timer?
 
+    /// The module stops observing before it goes; the power source holds a bare pointer to this object, so never rely on that alone.
+    deinit {
+        KeepAwakeEvent.allCases.forEach(stop)
+        timer?.invalidate()
+    }
+
     var now: Date { Date() }
 
     var hasBattery: Bool {
@@ -138,7 +144,7 @@ final class MacKeepAwakeSystem: KeepAwakeSystem {
         observers.removeValue(forKey: event)?.forEach { $0.0.removeObserver($0.1) }
         switch event {
         case .power:
-            if let powerSource { CFRunLoopRemoveSource(CFRunLoopGetMain(), powerSource, .commonModes) }
+            if let powerSource { CFRunLoopSourceInvalidate(powerSource) }
             powerSource = nil
             powerChanged = nil
         case .apps:

@@ -118,8 +118,8 @@ final class KeepAwakeModule: DexterityModule {
 
     var hasBattery: Bool { system.hasBattery }
 
-    /// Whether macOS refused what a reason asks for.
-    var isRefused: Bool { !refused.isEmpty }
+    /// Whether a hold by hand stands and macOS refused it. The display alone refused is said in the menu.
+    var holdIsRefused: Bool { hold != nil && refused.contains(.system) }
 
     var status: KeepAwakeStatus {
         guard assertions[.system] != nil, let reason else { return KeepAwakeStatus() }

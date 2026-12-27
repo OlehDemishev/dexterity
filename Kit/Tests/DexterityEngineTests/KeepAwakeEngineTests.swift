@@ -288,6 +288,19 @@ final class KeepAwakeEngineTests: XCTestCase {
         assertSound()
     }
 
+    /// Settings shows the rules while the module is off too, so it must hear of a changed file.
+    func testAFileChangedWhileTheModuleIsOffIsTold() throws {
+        start(on: false)
+        let before = h.engine.status.keepAwakeRevision
+        var module = ModuleSettings(enabled: false)
+        KeepAwakeSettings(whileExternalDisplay: true).write(into: &module)
+        try JSONEncoder().encode(module).write(to: h.store.modulesDirectory.appendingPathComponent("keepawake.json"))
+        XCTAssertEqual(h.engine.execute(.reloadConfig, from: .ui), .ok)
+        XCTAssertNotEqual(h.engine.status.keepAwakeRevision, before)
+        XCTAssertEqual(state.settings, KeepAwakeSettings(whileExternalDisplay: true))
+        assertNothingLeft()
+    }
+
     func testAChangedSettingsFileIsNotWrittenOver() throws {
         start()
         save(KeepAwakeSettings(whileOnPower: true))
@@ -384,8 +397,16 @@ final class KeepAwakeEngineTests: XCTestCase {
         XCTAssertTrue(state.systemRefused)
         XCTAssertNotNil(state.reason)
         XCTAssertEqual(system.held.count, 0)
+        // Ending the hold is no failure, also while a rule asks for the same and is refused.
+        system.power = true
+        save(KeepAwakeSettings(whileOnPower: true))
+        XCTAssertEqual(h.engine.execute(.releaseAwake, from: .ui), .ok)
+        XCTAssertTrue(state.systemRefused)
         system.refuses = [.display]
+        // The Mac is held: only the display is not, which the menu says.
+        hold(.hour)
         save(KeepAwakeSettings(keepDisplayOn: true))
+        hold(.hour)
         XCTAssertTrue(state.holds)
         XCTAssertTrue(state.displayRefused)
         XCTAssertFalse(state.holdsDisplay)

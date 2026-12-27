@@ -18,6 +18,8 @@ final class KeepAwakeModel: ObservableObject {
             .dropFirst(2)
             .sink { [weak self] _ in DispatchQueue.main.async { self?.load() } }
             .store(in: &cancellables)
+        // From the first moment: a change made before would be made to empty settings and save those.
+        load()
     }
 
     var settings: KeepAwakeSettings { state.settings }
