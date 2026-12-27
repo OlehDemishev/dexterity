@@ -18,6 +18,10 @@
 	<string>%1$@, %2$@</string>
 	<key>%1$@, then %2$@</key>
 	<string>%1$@, затем %2$@</string>
+	<key>%1$@, unreadable: %2$@. The defaults are used instead. A copy of the file is in backups/%3$@.</key>
+	<string>%1$@, не удалось прочитать: %2$@. Вместо этого используются настройки по умолчанию. Копия файла сохранена в backups/%3$@.</string>
+	<key>%1$@, unreadable: %2$@. The defaults are used instead. The file could not be copied to backups/, so it is not saved over.</key>
+	<string>%1$@, не удалось прочитать: %2$@. Вместо этого используются настройки по умолчанию. Скопировать файл в backups/ не удалось, поэтому он не перезаписывается.</string>
 	<key>%1$@: %2$@</key>
 	<string>%1$@: %2$@</string>
 	<key>%1$@: %2$@. It could not be moved to backups/, so it was left as it is and is not saved over.</key>

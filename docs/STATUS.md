@@ -13,7 +13,6 @@
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
-- #160: an unreadable option of a module file is written over
 - #112: repeated letters and the built-in keyboard off (both need the trial's answer about the keyboard's number); #114, in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
@@ -28,6 +27,15 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-27 — Unreadable options are kept and named (branch `fix/unreadable-options`)
+
+Done: #160. An option of a module file whose JSON text cannot be read (a typo made by hand) counted as its defaults in silence, and the next
+change in Settings wrote over it. Now the file is copied to backups/broken-… (once per content, never pruned), the menu names the options,
+never their text, and if no copy can be made the file is not saved over. For all nine options of the keyboard and layouts modules.
+Checked: tests for every option, for a read-only backups folder and for saves after the copy; `check.sh` on the Mac mini; Gemini's review
+(nothing found).
+Left: a single wrong value inside an option that is valid JSON still counts as that value's default without a word (ADR-0004).
 
 ## 2026-12-27 — Backups survive a dragged slider (branch `fix/backup-bursts`)
 

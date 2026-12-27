@@ -632,6 +632,8 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   cut), each key is posted whole (down and up) through `KeySender.send`, and the sequence stops before the next key on Pause, sleep, the key
   tap stopping and Quit (`ActionExecutor.shouldStopKeys`); a `runActions` command with it is `execute` risk. The "same trigger" editor
   warning ignores rules whose conditions can never hold together (`ConditionCompatibility`); the other clash warnings stay conservative.
+- A module option that holds JSON text needs an entry in `ModuleOptions.readers` (#160): text that cannot be read is then copied to
+  backups/broken-… and named in the menu, before a save in Settings writes over it.
 - Edge slides hold the pointer (ADR-0036) by warping it to its place every 0.1 s; a hold ends by itself after
   0.25 s. `CGAssociateMouseAndMouseCursorPosition` does nothing here: it works only for the app in front.
   A held pointer is the worst bug this app can have: hold and release only through

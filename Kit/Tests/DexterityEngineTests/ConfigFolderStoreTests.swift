@@ -92,6 +92,75 @@ final class ConfigFolderStoreTests: XCTestCase {
         XCTAssertEqual(store.errors, [])
     }
 
+    // MARK: - Unreadable options of a module (#160)
+
+    private var keyboardURL: URL { store.modulesDirectory.appendingPathComponent("keyboard.json") }
+
+    private func writeKeyboard(_ options: [String: String]) throws -> String {
+        let text = String(decoding: try JSONEncoder().encode(ModuleSettings(options: options)), as: UTF8.self)
+        try writeText(text, to: keyboardURL)
+        return text
+    }
+
+    func testAnUnreadableOptionIsNamedAndTheFileIsCopiedOnce() throws {
+        let keys = ["cleaningLock", "hidRemaps", "hyper", "keyPresses", "keyRemaps", "layers", "layouts", "quitProtection", "super"]
+        for (n, key) in keys.enumerated() {
+            // The word in it must not reach the menu.
+            let text = try writeKeyboard([key: #"{"secret": [1,}"#, "note": "not JSON, and nobody's business"])
+            for _ in 0..<2 {
+                store.beginLoad()
+                XCTAssertEqual(store.loadModuleSettings(id: "keyboard").options[key], #"{"secret": [1,}"#, "the text stays in the file")
+                XCTAssertEqual(store.errors.count, 1, key)
+                XCTAssertTrue(store.errors[0].hasPrefix("keyboard.json, unreadable: \(key)."), store.errors[0])
+                XCTAssertFalse(store.errors[0].contains("secret"), store.errors[0])
+                clock.advance(1)
+            }
+            let copies = try backups(prefix: "broken-")
+            XCTAssertEqual(copies.count, n + 1, "\(key): one copy per content, however often it is read")
+            XCTAssertTrue(store.errors[0].contains("backups/\(copies.last!)"), store.errors[0])
+            XCTAssertEqual(try String(contentsOf: store.backupsDirectory.appendingPathComponent(copies.last!), encoding: .utf8), text)
+        }
+    }
+
+    func testSettingsAreSavedOverAnUnreadableOptionOnlyAfterTheCopy() throws {
+        let text = try writeKeyboard(["layers": "[", "hyper": "7"])
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: store.backupsDirectory.path)
+        defer { try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: store.backupsDirectory.path) }
+        store.beginLoad()
+        var settings = store.loadModuleSettings(id: "keyboard")
+        XCTAssertEqual(store.errors.count, 1)
+        XCTAssertTrue(store.errors[0].hasPrefix("keyboard.json, unreadable: hyper, layers."), store.errors[0])
+        XCTAssertTrue(store.errors[0].contains("not saved over"), store.errors[0])
+        LayerSettings().write(into: &settings)
+        XCTAssertFalse(store.save(settings, id: "keyboard"))
+        XCTAssertEqual(try String(contentsOf: keyboardURL, encoding: .utf8), text)
+
+        try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: store.backupsDirectory.path)
+        store.beginLoad()
+        _ = store.loadModuleSettings(id: "keyboard")
+        for _ in 0..<30 {
+            XCTAssertTrue(store.save(settings, id: "keyboard"))
+            clock.advance(60)
+        }
+        let copies = try backups(prefix: "broken-")
+        XCTAssertEqual(copies.count, 1, "pruning never removes it")
+        XCTAssertEqual(try String(contentsOf: store.backupsDirectory.appendingPathComponent(copies[0]), encoding: .utf8), text)
+    }
+
+    func testReadableAndUnknownOptionsAreNoProblem() throws {
+        var settings = ModuleSettings(options: ["note": "["])
+        LayerSettings(holdTime: 0.3).write(into: &settings)
+        KeyPressSettings(holdTime: 0.3).write(into: &settings)
+        QuitProtectionSettings(quit: .hold).write(into: &settings)
+        CleaningLockSettings(minutes: 5).write(into: &settings)
+        settings.options["keyRemaps"] = #"[{"no": "remap"}]"#
+        _ = try writeKeyboard(settings.options)
+        store.beginLoad()
+        XCTAssertEqual(store.loadModuleSettings(id: "keyboard").options.count, 6)
+        XCTAssertEqual(store.errors, [])
+        XCTAssertEqual(try backups(prefix: "broken-"), [])
+    }
+
     func testBrokenRuleFileFallsBackToDefaultRules() throws {
         // Valid JSON, but no usable structure: `rules` is not a list. (A single unreadable rule no longer
         // breaks the file, #21: see testUnreadableRuleIsSkippedNotTheWholeFile.)
