@@ -48,6 +48,8 @@ final class RuleEditorModel: ObservableObject {
     /// The last recording's notice (cancelled, timed out, wrong kind), shown next to what it was for.
     @Published private(set) var notice: (target: RuleEditorSession.RecordingTarget, message: String)?
     /// A command that failed (save, delete, switch, duplicate), shown at the top of the Rules window.
+    /// "Pauses" of a macro, by action: what was chosen and what the steps were before (MacroEditing).
+    var macroPauseBases: [UUID: MacroPauseBase] = [:]
     @Published var failure: String?
     /// The macOS trackpad gestures that are on (#7). Read when the Rules window opens or becomes active,
     /// because that is when the user may come back from Trackpad settings. Never polled.
@@ -491,7 +493,11 @@ final class RuleEditorModel: ObservableObject {
         guard session.draft(for: target.ruleID)?.actions.contains(where: { $0.id == target.actionID }) == true else {
             return cancelRecording(silently: true, discarding: true)
         }
-        end(target, saying: .keysChanged)
+        if case .macroKey = target {
+            end(target, saying: .stepsChanged)
+        } else {
+            end(target, saying: .keysChanged)
+        }
     }
 
     private func actions(of ruleID: UUID) -> [Action]? {
@@ -509,6 +515,8 @@ final class RuleEditorModel: ObservableObject {
         }
         if case .keyInSequence = target {
             end(target, saying: .keysChanged)
+        } else if case .macroKey = target {
+            end(target, saying: .stepsChanged)
         } else {
             end(target, saying: .cancelled)
         }
