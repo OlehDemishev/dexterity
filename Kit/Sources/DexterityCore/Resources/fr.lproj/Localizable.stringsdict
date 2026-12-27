@@ -1632,6 +1632,8 @@
 			<string>NSStringPluralRuleType</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
+			<key>many</key>
+			<string>Exécuter une macro de %lld d’étapes</string>
 			<key>one</key>
 			<string>Exécuter une macro de %lld étape</string>
 			<key>other</key>
@@ -1738,6 +1740,8 @@
 			<string>NSStringPluralRuleType</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
+			<key>many</key>
+			<string>Utilisez %lld d’étapes au plus</string>
 			<key>one</key>
 			<string>Utilisez %lld étape au plus</string>
 			<key>other</key>

@@ -50718,6 +50718,12 @@
                   "state" : "translated",
                   "value" : "Reproducir una macro de %lld pasos"
                 }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reproducir una macro de %lld de pasos"
+                }
               }
             }
           }
@@ -50735,6 +50741,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Exécuter une macro de %lld étapes"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Exécuter une macro de %lld d’étapes"
                 }
               }
             }
@@ -50885,6 +50897,12 @@
                   "state" : "translated",
                   "value" : "Usa como máximo %lld pasos"
                 }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Usa como máximo %lld de pasos"
+                }
               }
             }
           }
@@ -50902,6 +50920,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Utilisez %lld étapes au plus"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Utilisez %lld d’étapes au plus"
                 }
               }
             }

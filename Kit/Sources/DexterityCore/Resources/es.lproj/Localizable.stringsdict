@@ -1632,6 +1632,8 @@
 			<string>NSStringPluralRuleType</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
+			<key>many</key>
+			<string>Reproducir una macro de %lld de pasos</string>
 			<key>one</key>
 			<string>Reproducir una macro de %lld paso</string>
 			<key>other</key>
@@ -1738,6 +1740,8 @@
 			<string>NSStringPluralRuleType</string>
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
+			<key>many</key>
+			<string>Usa como máximo %lld de pasos</string>
 			<key>one</key>
 			<string>Usa como máximo %lld paso</string>
 			<key>other</key>
