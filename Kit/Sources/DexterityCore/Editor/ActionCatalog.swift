@@ -29,6 +29,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
     case switchLayout
     case lockForCleaning
     case playMacro
+    case keepAwake
 
     /// What the editor shows inline to edit the action.
     public enum Parameter: Hashable, Sendable {
@@ -56,6 +57,8 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case macro
         /// A keyboard layout: one of those switched on, or the next or previous one (#110).
         case layout
+        /// For how long the Mac is kept awake, or off (`KeepAwakeRequest`).
+        case keepAwake
     }
 
     public enum Category: String, CaseIterable, Sendable {
@@ -101,6 +104,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .showSnippets: return Loc.string("Show snippets", comment: "Action: open the panel of snippets (saved texts) to find one and insert it into the app in front. Also the action's title in rules.")
         case .lockForCleaning: return Loc.string("Lock for cleaning", comment: "Action: lock the keyboard (and if set the trackpad and mouse) for a while, so the Mac can be wiped. Also the action's title in rules.")
         case .playMacro: return Loc.string("Play macro", comment: "Action: play a macro, a list of key presses, clicks and pauses, one after the other.")
+        case .keepAwake: return Loc.string("Keep awake", comment: "Action: keep the Mac from going to sleep by itself, for a time or until switched off. Also the feature's name. Use the macOS word for sleep.")
         case .middleClick: return Loc.string("Middle click", comment: "Action: click the middle mouse button (the wheel) where the pointer is. Opens a link in a new tab in browsers. Also a default rule name.")
         }
     }
@@ -138,6 +142,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .switchLayout: words = Loc.string("keyboard layout input source language change", comment: "Search words for the Switch keyboard layout action, separated by spaces. Not shown. Add the words people use for changing the keyboard language.")
         case .lockForCleaning: words = Loc.string("clean wipe lock keyboard trackpad screen", comment: "Search words for the Lock for cleaning action, separated by spaces. Not shown. Add the words people use for cleaning a keyboard or screen.")
         case .playMacro: words = Loc.string("macro record replay automate steps clicks", comment: "Search words for the Play macro action, separated by spaces. Not shown. Add the words people use for automating keys and clicks.")
+        case .keepAwake: words = Loc.string("awake sleep caffeine insomnia display battery", comment: "Search words for the Keep awake action, separated by spaces. Not shown. Add the words people use for stopping a computer from sleeping.")
         case .middleClick: words = Loc.string("mouse button wheel third tab", comment: "Search words for the Middle click action, separated by spaces. Not shown.")
         }
         return words.split(separator: " ").map(String.init)
@@ -170,6 +175,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .switchLayout: return "globe"
         case .lockForCleaning: return "sparkles"
         case .playMacro: return "play.rectangle"
+        case .keepAwake: return "cup.and.saucer"
         }
     }
 
@@ -180,7 +186,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .sendShortcut, .pressKeys, .playMacro, .showSnippets, .switchLayout, .lockForCleaning: return .keyboard
         case .middleClick: return .mouse
         case .setVariable, .toggleVariable: return .modes
-        case .openURL, .system, .adjustLevel: return .system
+        case .openURL, .system, .adjustLevel, .keepAwake: return .system
         case .runShell, .runAppleScript: return .scripts
         case .showHUD, .delay: return .flow
         }
@@ -206,6 +212,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .toggleVariable: return .variableName
         case .switchLayout: return .layout
         case .playMacro: return .macro
+        case .keepAwake: return .keepAwake
         }
     }
 
@@ -244,6 +251,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .toggleVariable: return .toggleVariable(name: "")
         // No step yet: the editor asks for one before the rule can be saved.
         case .playMacro: return .playMacro(macro: Macro())
+        case .keepAwake: return .keepAwake(request: .untilOff)
         }
     }
 }
@@ -404,6 +412,7 @@ extension Action {
         case .switchLayout: return .switchLayout
         case .lockForCleaning: return .lockForCleaning
         case .playMacro: return .playMacro
+        case .keepAwake: return .keepAwake
         }
     }
 
@@ -415,6 +424,17 @@ extension Action {
 
     public func withLayoutTarget(_ target: KeyboardLayoutTarget) -> Action {
         if case .switchLayout = self { return .switchLayout(target: target) }
+        return self
+    }
+
+    /// What Keep awake asks for; nil for any other action.
+    public var keepAwakeRequest: KeepAwakeRequest? {
+        if case .keepAwake(let request) = self { return request }
+        return nil
+    }
+
+    public func withKeepAwakeRequest(_ request: KeepAwakeRequest) -> Action {
+        if case .keepAwake = self { return .keepAwake(request: request) }
         return self
     }
 

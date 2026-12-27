@@ -322,6 +322,8 @@
 	<string>Не удалось сохранить %1$@: %2$@</string>
 	<key>Could not save the Hyper and Super settings.</key>
 	<string>Не удалось сохранить настройки Hyper и Super.</string>
+	<key>Could not save the Keep Awake settings.</key>
+	<string>Не удалось сохранить настройки «Не спать».</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Не удалось сохранить настройки блокировки для чистки.</string>
 	<key>Could not save the key remaps.</key>
@@ -444,6 +446,12 @@
 	<string>Заполнить</string>
 	<key>Fn (Globe)</key>
 	<string>Fn (глобус)</string>
+	<key>For 1 hour</key>
+	<string>На 1 час</string>
+	<key>For 15 minutes</key>
+	<string>На 15 минут</string>
+	<key>For 2 hours</key>
+	<string>На 2 часа</string>
 	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
 	<string>«Сильное нажатие и тактильная отдача» выключено в настройках трекпада, поэтому правило не может сработать.</string>
 	<key>Force quit app</key>
@@ -496,6 +504,18 @@
 	<string>Инвертировать цвета</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Жест пошёл в направлении, которое не использует ни одно правило.</string>
+	<key>Keep Awake is off. Switch it on in Settings → System.</key>
+	<string>«Не спать» выключено. Включите в разделе «Настройки» → «Система».</string>
+	<key>Keep awake</key>
+	<string>Не спать</string>
+	<key>Keep awake for 1 hour</key>
+	<string>Не спать 1 час</string>
+	<key>Keep awake for 15 minutes</key>
+	<string>Не спать 15 минут</string>
+	<key>Keep awake for 2 hours</key>
+	<string>Не спать 2 часа</string>
+	<key>Keep awake until switched off</key>
+	<string>Не спать до выключения</string>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then tap as you tap anything.</key>
 	<string>Держите указатель над рисунком трекпада в этом окне и касайтесь, как обычно.</string>
 	<key>Key %lld</key>
@@ -938,12 +958,20 @@
 	<string>Проведите к этому углу трекпада.</string>
 	<key>Swipes</key>
 	<string>Смахивания</string>
+	<key>Switch Keep Awake off</key>
+	<string>Выключить «Не спать»</string>
+	<key>Switch Keep Awake on or off</key>
+	<string>Включить или выключить «Не спать»</string>
 	<key>Switch apps</key>
 	<string>Переключить приложение</string>
 	<key>Switch between transcribing computer audio and microphone</key>
 	<string>Переключение между распознаванием аудио с компьютера и микрофона</string>
 	<key>Switch keyboard layout</key>
 	<string>Сменить раскладку клавиатуры</string>
+	<key>Switch off</key>
+	<string>Выключить</string>
+	<key>Switch on or off</key>
+	<string>Включить или выключить</string>
 	<key>Switch to Desktop %lld</key>
 	<string>Перейти на Рабочий стол %lld</string>
 	<key>Switch to the next keyboard layout</key>
@@ -998,6 +1026,8 @@
 	<string>Этого правила больше нет в файле правил в том виде, в котором оно показано, поэтому ничего не удалено. Проверьте список и попробуйте еще раз.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
 	<string>Это был жест. Запишите сочетание клавиш, которое нужно нажать.</string>
+	<key>The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Файл настроек «Не спать» изменился на диске, поэтому ничего не сохранено. Настройки теперь показывают файл как есть. Проверьте его и попробуйте ещё раз.</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
 	<string>Модуль «Трекпад и Magic Mouse» не работает, поэтому касания не считываются.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
@@ -1460,6 +1490,8 @@
 	<string>Ввод «%@»</string>
 	<key>USB keyboard %@</key>
 	<string>USB-клавиатура %@</string>
+	<key>Until switched off</key>
+	<string>До выключения</string>
 	<key>Untitled</key>
 	<string>Без названия</string>
 	<key>Up Arrow</key>
@@ -1558,6 +1590,8 @@
 	<string>любом приложении, кроме %@</string>
 	<key>apps like Safari go back or forward a page</key>
 	<string>приложения вроде Safari перейдут на страницу назад или вперед</string>
+	<key>awake sleep caffeine insomnia display battery</key>
+	<string>сон спать кофеин бессонница дисплей батарея</string>
 	<key>bottom edge</key>
 	<string>нижний край</string>
 	<key>bottom left corner</key>
@@ -1634,6 +1668,8 @@
 	<string>macOS покажет значение слова под указателем</string>
 	<key>macOS moves to the next desktop or full-screen app</key>
 	<string>macOS перейдет к следующему рабочему столу или полноэкранному приложению</string>
+	<key>macOS refused to keep the Mac awake.</key>
+	<string>macOS отказала в запросе не давать Mac засыпать.</string>
 	<key>macOS right-clicks</key>
 	<string>macOS выполнит вспомогательное нажатие</string>
 	<key>macOS uses the same keys: %@.</key>

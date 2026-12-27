@@ -113,7 +113,7 @@ private struct MenuBarIcon: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Image(systemName: model.status.paused || model.status.rulesHeldByGestureCheck == true ? "hand.raised.slash" : "hand.tap")
+        icon
             // `initial`: a crash already pending when the icon appears is not missed.
             .onChange(of: model.status.crashReportPending, initial: true) {
                 guard model.status.crashReportPending else { return }
@@ -122,5 +122,12 @@ private struct MenuBarIcon: View {
             .onChange(of: model.status.accessibility, initial: true) {
                 model.access.presentAtLaunch { openWindow(id: AccessWindow.id) }
             }
+    }
+
+    private var icon: Image {
+        let symbol = model.status.paused || model.status.rulesHeldByGestureCheck == true ? "hand.raised.slash" : "hand.tap"
+        // A Mac held awake is marked (#172): without the mark it is exactly the symbol.
+        guard model.status.keepAwake?.holds == true else { return Image(systemName: symbol) }
+        return Image(nsImage: MenuBarGlyph.keepingAwake(symbol: symbol))
     }
 }

@@ -490,6 +490,18 @@ the mouse is locked). It also ends on Pause, sleep, the screens sleeping, a user
 It cannot block the power button, Touch ID, the volume, brightness and media keys, or the trackpad's system gestures, and the
 pointer still moves. It does not start while a password field is active or Dexterity is paused.
 
+## Keep Awake
+
+**Keep Awake** (Settings → System) stops the Mac from going to sleep by itself. It is off until you switch it on. The menu then has
+a switch and 15 minutes, 1 hour, 2 hours or until you switch it off, and says what holds the Mac awake and how long still; the menu
+bar icon gets a small dot. It can also keep awake by itself: while the Mac is on power (a Mac without a battery always is), while an
+external display is connected, or while apps you choose are running. **Keep the display on too** is a separate choice. A rule can do
+it with the action "Keep awake".
+
+A hold you set by hand survives a restart of Dexterity, but not its time. Dexterity's Pause does not end it. Closing the lid still
+puts the Mac to sleep: Dexterity uses only macOS's own request against idle sleep and changes no setting. Quitting Dexterity or
+switching the module off ends it. The logic is adapted from AI Hub Bar.
+
 ## Leader sequences
 
 A **leader sequence** (rule trigger "Key sequence") is a leader key followed by one to four more keys, for example Hyper+Space, then L.
@@ -640,6 +652,7 @@ change to the Kit's catalog and commit both (`./scripts/check.sh` tells you when
 
 - Ideas and, where noted in file headers, adapted code from [Vorssaint](https://github.com/vorssaint/vorssaint-utils) (GPL-3.0).
 - The MultitouchSupport struct layout comes from the work of the MiddleClick and OpenMultitouchSupport projects.
+- Keep Awake is adapted from AI Hub Bar (MIT, Copyright (c) 2026 Oleh Demishev).
 - Updates by [Sparkle](https://github.com/sparkle-project/Sparkle) (MIT); licence notices in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 - Inspired by BetterTouchTool, Karabiner-Elements and Rectangle.
 

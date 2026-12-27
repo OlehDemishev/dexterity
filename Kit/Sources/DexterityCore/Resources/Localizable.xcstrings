@@ -15188,6 +15188,47 @@
         }
       }
     },
+    "awake sleep caffeine insomnia display battery" : {
+      "comment" : "Search words for the Keep awake action, separated by spaces. Not shown. Add the words people use for stopping a computer from sleeping.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wach ruhezustand schlafen koffein bildschirm batterie"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "veille suspension activité café insomnie écran batterie"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "сон спати кофеїн безсоння дисплей батарея"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sen uśpienie kofeina bezsenność ekran bateria"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reposo dormir cafeína insomnio pantalla batería"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "сон спать кофеин бессонница дисплей батарея"
+          }
+        }
+      }
+    },
     "Caps Lock needs the F19 key for this, and something else already uses F19." : {
       "comment" : "Keyboard window: why Caps Lock cannot be changed here. F19 is a key's name.",
       "localizations" : {
@@ -15307,6 +15348,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Команда"
+          }
+        }
+      }
+    },
+    "Could not save the Keep Awake settings." : {
+      "comment" : "Error when saving the settings of the feature Keep Awake.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen für „Wach halten“ konnten nicht gesichert werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer les réglages de « Garder éveillé »."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти параметри «Не спати»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać ustawień „Nie usypiaj”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido guardar los ajustes de «No entrar en reposo»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить настройки «Не спать»."
           }
         }
       }
@@ -15639,6 +15721,129 @@
         }
       }
     },
+    "For 1 hour" : {
+      "comment" : "Picker of the action Keep awake: hold the Mac awake for this long.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für 1 Stunde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant 1 heure"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На 1 годину"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przez 1 godzinę"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante 1 hora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На 1 час"
+          }
+        }
+      }
+    },
+    "For 15 minutes" : {
+      "comment" : "Picker of the action Keep awake: hold the Mac awake for this long.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für 15 Minuten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant 15 minutes"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На 15 хвилин"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przez 15 minut"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante 15 minutos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На 15 минут"
+          }
+        }
+      }
+    },
+    "For 2 hours" : {
+      "comment" : "Picker of the action Keep awake: hold the Mac awake for this long.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für 2 Stunden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant 2 heures"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На 2 години"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przez 2 godziny"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante 2 horas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На 2 часа"
+          }
+        }
+      }
+    },
     "Forward Delete" : {
       "comment" : "The key that deletes the character after the cursor, as macOS names it.",
       "localizations" : {
@@ -15840,6 +16045,252 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В слое на «%1$@» переназначение «%2$@» выключено: действие мыши не принимает клавиши-модификаторы."
+          }
+        }
+      }
+    },
+    "Keep awake" : {
+      "comment" : "Action: keep the Mac from going to sleep by itself, for a time or until switched off. Also the feature's name. Use the macOS word for sleep.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wach halten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder éveillé"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спати"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie usypiaj"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No entrar en reposo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спать"
+          }
+        }
+      }
+    },
+    "Keep awake for 1 hour" : {
+      "comment" : "Action title: the Mac does not go to sleep by itself for this long.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Stunde wach halten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder éveillé 1 heure"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спати 1 годину"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie usypiaj przez 1 godzinę"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No entrar en reposo durante 1 hora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спать 1 час"
+          }
+        }
+      }
+    },
+    "Keep awake for 15 minutes" : {
+      "comment" : "Action title: the Mac does not go to sleep by itself for this long. “Keep awake” is the name of the feature.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 Minuten wach halten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder éveillé 15 minutes"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спати 15 хвилин"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie usypiaj przez 15 minut"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No entrar en reposo durante 15 minutos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спать 15 минут"
+          }
+        }
+      }
+    },
+    "Keep awake for 2 hours" : {
+      "comment" : "Action title: the Mac does not go to sleep by itself for this long.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 Stunden wach halten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder éveillé 2 heures"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спати 2 години"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie usypiaj przez 2 godziny"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No entrar en reposo durante 2 horas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спать 2 часа"
+          }
+        }
+      }
+    },
+    "Keep Awake is off. Switch it on in Settings → System." : {
+      "comment" : "Short on-screen notice and error: a rule or a command asked to keep the Mac awake while the feature is switched off. “Keep Awake” is the feature's name, “Settings → System” is Dexterity's own Settings window and its tab.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Wach halten“ ist ausgeschaltet. Schalte es in Einstellungen → System ein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Garder éveillé » est désactivé. Activez-le dans Réglages → Système."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Не спати» вимкнено. Увімкніть у Параметри → Система."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funkcja „Nie usypiaj” jest wyłączona. Włącz ją w Ustawienia → System."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«No entrar en reposo» está desactivado. Actívalo en Ajustes → Sistema."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Не спать» выключено. Включите в разделе «Настройки» → «Система»."
+          }
+        }
+      }
+    },
+    "Keep awake until switched off" : {
+      "comment" : "Action title: the Mac does not go to sleep by itself until the user switches this off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zum Ausschalten wach halten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder éveillé jusqu’à désactivation"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спати, доки не вимкнути"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie usypiaj do wyłączenia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No entrar en reposo hasta que se desactive"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спать до выключения"
           }
         }
       }
@@ -16127,6 +16578,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Левый Command"
+          }
+        }
+      }
+    },
+    "macOS refused to keep the Mac awake." : {
+      "comment" : "Error and short on-screen notice: macOS did not accept the request that stops the Mac from going to sleep.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS hat es abgelehnt, den Mac wach zu halten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS a refusé de garder le Mac éveillé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS відмовилася не давати Mac засинати."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS odmówił wstrzymania uśpienia Maca."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS se ha negado a mantener el Mac activo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS отказала в запросе не давать Mac засыпать."
           }
         }
       }
@@ -22309,6 +22801,170 @@
         }
       }
     },
+    "Switch Keep Awake off" : {
+      "comment" : "Action title: end the hold of the feature “Keep Awake”. Use the feature's name in your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Wach halten“ ausschalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver « Garder éveillé »"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимкнути «Не спати»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłącz „Nie usypiaj”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar «No entrar en reposo»"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключить «Не спать»"
+          }
+        }
+      }
+    },
+    "Switch Keep Awake on or off" : {
+      "comment" : "Action title: start or end the hold of the feature “Keep Awake”. Use the feature's name in your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Wach halten“ ein- oder ausschalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver « Garder éveillé »"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути або вимкнути «Не спати»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz „Nie usypiaj”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar «No entrar en reposo»"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить «Не спать»"
+          }
+        }
+      }
+    },
+    "Switch off" : {
+      "comment" : "Picker of the action Keep awake: end the hold, so the Mac sleeps as usual again.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausschalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимкнути"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłącz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключить"
+          }
+        }
+      }
+    },
+    "Switch on or off" : {
+      "comment" : "Picker of the action Keep awake: end the hold if there is one, else start one.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein- oder ausschalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer ou désactiver"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути або вимкнути"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz lub wyłącz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить или выключить"
+          }
+        }
+      }
+    },
     "Tab" : {
       "comment" : "The Tab key, as macOS names it.",
       "localizations" : {
@@ -22428,6 +23084,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Приложение «%@» есть в списке более одного раза."
+          }
+        }
+      }
+    },
+    "The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again." : {
+      "comment" : "Error when saving the settings of the feature Keep Awake.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungsdatei von „Wach halten“ wurde geändert, daher wurde nichts gesichert. Die Einstellungen zeigen jetzt die Datei, wie sie ist. Prüfe sie und versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier des réglages de « Garder éveillé » a changé sur le disque, rien n’a donc été enregistré. Les réglages affichent maintenant le fichier tel qu’il est. Vérifiez-le et réessayez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл параметрів «Не спати» змінився на диску, тому нічого не збережено. Параметри тепер показують файл таким, яким він є. Перевірте його й спробуйте ще раз."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik ustawień „Nie usypiaj” zmienił się na dysku, więc nic nie zapisano. Ustawienia pokazują teraz plik taki, jaki jest. Sprawdź go i spróbuj ponownie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo de ajustes de «No entrar en reposo» ha cambiado en el disco, así que no se ha guardado nada. Los ajustes muestran ahora el archivo tal como está. Revísalo e inténtalo de nuevo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл настроек «Не спать» изменился на диске, поэтому ничего не сохранено. Настройки теперь показывают файл как есть. Проверьте его и попробуйте ещё раз."
           }
         }
       }
@@ -34980,6 +35677,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Смахивание двумя пальцами от верхнего края"
+          }
+        }
+      }
+    },
+    "Until switched off" : {
+      "comment" : "Picker of the action Keep awake: hold the Mac awake until the user switches it off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zum Ausschalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à désactivation"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доки не вимкнути"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do wyłączenia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta que se desactive"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До выключения"
           }
         }
       }

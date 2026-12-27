@@ -322,6 +322,8 @@
 	<string>%1$@ konnte nicht gesichert werden: %2$@</string>
 	<key>Could not save the Hyper and Super settings.</key>
 	<string>Die Einstellungen für Hyper und Super konnten nicht gesichert werden.</string>
+	<key>Could not save the Keep Awake settings.</key>
+	<string>Die Einstellungen für „Wach halten“ konnten nicht gesichert werden.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Die Einstellungen der Reinigungssperre konnten nicht gesichert werden.</string>
 	<key>Could not save the key remaps.</key>
@@ -444,6 +446,12 @@
 	<string>Füllen</string>
 	<key>Fn (Globe)</key>
 	<string>Fn (Globus)</string>
+	<key>For 1 hour</key>
+	<string>Für 1 Stunde</string>
+	<key>For 15 minutes</key>
+	<string>Für 15 Minuten</string>
+	<key>For 2 hours</key>
+	<string>Für 2 Stunden</string>
 	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
 	<string>„Kräftiger Klick und haptisches Feedback“ ist in den Trackpad-Einstellungen deaktiviert, deshalb kann diese Regel nicht ausgeführt werden.</string>
 	<key>Force quit app</key>
@@ -496,6 +504,18 @@
 	<string>Farben umkehren</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Die Geste ging in eine Richtung, die keine Regel verwendet.</string>
+	<key>Keep Awake is off. Switch it on in Settings → System.</key>
+	<string>„Wach halten“ ist ausgeschaltet. Schalte es in Einstellungen → System ein.</string>
+	<key>Keep awake</key>
+	<string>Wach halten</string>
+	<key>Keep awake for 1 hour</key>
+	<string>1 Stunde wach halten</string>
+	<key>Keep awake for 15 minutes</key>
+	<string>15 Minuten wach halten</string>
+	<key>Keep awake for 2 hours</key>
+	<string>2 Stunden wach halten</string>
+	<key>Keep awake until switched off</key>
+	<string>Bis zum Ausschalten wach halten</string>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then tap as you tap anything.</key>
 	<string>Lass den Zeiger über der Zeichnung des Trackpads in diesem Fenster und tippe dann, wie du immer tippst.</string>
 	<key>Key %lld</key>
@@ -938,12 +958,20 @@
 	<string>Streiche zu dieser Ecke des Trackpads.</string>
 	<key>Swipes</key>
 	<string>Streichen</string>
+	<key>Switch Keep Awake off</key>
+	<string>„Wach halten“ ausschalten</string>
+	<key>Switch Keep Awake on or off</key>
+	<string>„Wach halten“ ein- oder ausschalten</string>
 	<key>Switch apps</key>
 	<string>Apps wechseln</string>
 	<key>Switch between transcribing computer audio and microphone</key>
 	<string>Zwischen Transkription von Computeraudio und Mikrofon wechseln</string>
 	<key>Switch keyboard layout</key>
 	<string>Tastaturbelegung wechseln</string>
+	<key>Switch off</key>
+	<string>Ausschalten</string>
+	<key>Switch on or off</key>
+	<string>Ein- oder ausschalten</string>
 	<key>Switch to Desktop %lld</key>
 	<string>Zu Schreibtisch %lld wechseln</string>
 	<key>Switch to the next keyboard layout</key>
@@ -998,6 +1026,8 @@
 	<string>Diese Regel steht nicht mehr so in der Regeldatei, daher wurde nichts gelöscht. Bitte die Liste prüfen und erneut versuchen.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
 	<string>Das war eine Geste. Eine zu drückende Tastenkombination aufnehmen.</string>
+	<key>The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Die Einstellungsdatei von „Wach halten“ wurde geändert, daher wurde nichts gesichert. Die Einstellungen zeigen jetzt die Datei, wie sie ist. Prüfe sie und versuche es erneut.</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
 	<string>Das Modul „Trackpad &amp; Magic Mouse“ läuft nicht, daher werden keine Berührungen gelesen.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
@@ -1460,6 +1490,8 @@
 	<string>Eingabe von „%@“</string>
 	<key>USB keyboard %@</key>
 	<string>USB-Tastatur %@</string>
+	<key>Until switched off</key>
+	<string>Bis zum Ausschalten</string>
 	<key>Untitled</key>
 	<string>Ohne Titel</string>
 	<key>Up Arrow</key>
@@ -1558,6 +1590,8 @@
 	<string>jeder App außer %@</string>
 	<key>apps like Safari go back or forward a page</key>
 	<string>Apps wie Safari blättern eine Seite zurück oder vor</string>
+	<key>awake sleep caffeine insomnia display battery</key>
+	<string>wach ruhezustand schlafen koffein bildschirm batterie</string>
 	<key>bottom edge</key>
 	<string>unterer Rand</string>
 	<key>bottom left corner</key>
@@ -1634,6 +1668,8 @@
 	<string>macOS schlägt das Wort unter dem Zeiger nach</string>
 	<key>macOS moves to the next desktop or full-screen app</key>
 	<string>macOS wechselt zum nächsten Schreibtisch oder zur nächsten Vollbild-App</string>
+	<key>macOS refused to keep the Mac awake.</key>
+	<string>macOS hat es abgelehnt, den Mac wach zu halten.</string>
 	<key>macOS right-clicks</key>
 	<string>macOS führt einen Sekundärklick aus</string>
 	<key>macOS uses the same keys: %@.</key>

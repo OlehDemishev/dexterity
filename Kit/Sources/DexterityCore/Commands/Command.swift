@@ -166,6 +166,17 @@ public enum Command: Codable, Hashable, Sendable {
     /// Replaces those settings and applies them. The app's windows only.
     case saveLayoutSettings(settings: LayoutModuleSettings)
 
+    // Keep awake (#172, ADR-0062)
+    /// The settings of the module "Keep Awake" and what holds the Mac awake now, as `CommandResult.keepAwake`. The app's windows
+    /// only: it names the chosen apps, which are the user's own (ADR-0015). Other transports have `getStatus`.
+    case getKeepAwake
+    /// Replaces those settings and applies them. The app's windows only.
+    case saveKeepAwake(settings: KeepAwakeSettings)
+    /// Holds the Mac awake by hand, for a time or until switched off.
+    case holdAwake(duration: KeepAwakeDuration)
+    /// Ends the hold by hand; a rule of the module that applies keeps holding.
+    case releaseAwake
+
     // The Accessibility permission (#156)
     /// Asks macOS for the permission and watches for it. The app's windows and menu only: no other program makes macOS prompt.
     case requestAccessibility
@@ -215,7 +226,7 @@ public enum Command: Codable, Hashable, Sendable {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
              .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers, .getQuitProtection, .getCleaningLock,
-             .getVariables, .listSnippets, .listShortcuts, .getMacroRecording, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings:
+             .getVariables, .listSnippets, .listShortcuts, .getMacroRecording, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings, .getKeepAwake:
             return .read
         case .requestAccessibility:
             return .modify
@@ -234,7 +245,7 @@ public enum Command: Codable, Hashable, Sendable {
             // Up to 32 keys typed in one go can start a program in Terminal as well as code can (ADR-0053 point 1).
             if actions.contains(where: { $0.executesCode || $0.isKeySequence }) { return .execute }
             // A variable changes what other rules do, a layout what every key types: more than running one's own rule.
-            return actions.contains(where: { $0.changesVariable || $0.isLayoutSwitch }) ? .modify : .run
+            return actions.contains(where: { $0.changesVariable || $0.isLayoutSwitch || $0.kind == .keepAwake }) ? .modify : .run
         case .turnAllVariablesOff:
             return .modify
         case .upsertRule(let rule, _):
@@ -245,7 +256,7 @@ public enum Command: Codable, Hashable, Sendable {
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
              .startMacroRecording, .stopMacroRecording, .cancelMacroRecording,
              .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveQuitProtection, .saveLayoutSettings,
-             .saveCleaningLock, .startCleaningLock, .endCleaningLock,
+             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake,
              .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
             return .modify
         }
@@ -307,6 +318,11 @@ public enum Command: Codable, Hashable, Sendable {
         case .listKeyboardLayouts: return "Read which keyboard layouts are switched on"
         case .getLayoutSettings: return "Read the settings of keyboard layouts per app"
         case .saveLayoutSettings: return "Save the settings of keyboard layouts per app"
+        case .getKeepAwake: return "Read the Keep Awake settings and what holds the Mac awake"
+        case .saveKeepAwake: return "Save the Keep Awake settings"
+        case .holdAwake(let duration):
+            return duration.seconds.map { "Keep the Mac awake for \(Int($0 / 60)) minutes" } ?? "Keep the Mac awake until switched off"
+        case .releaseAwake: return "Stop keeping the Mac awake by hand"
         case .requestAccessibility: return "Ask macOS for the Accessibility permission"
         case .getVariables: return "Read which variables (modes) are on"
         case .turnAllVariablesOff: return "Turn all variables (modes) off"
@@ -392,7 +408,7 @@ public enum Command: Codable, Hashable, Sendable {
 
     /// Only the app's own windows may send it: approvals (ADR-0034), the touch visualizer (ADR-0037) and its
     /// gesture check (ADR-0045), own shapes (ADR-0046) and key remaps (#103).
-    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest || isCleaningCommand || isMacroRecordingCommand }
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest || isCleaningCommand || isMacroRecordingCommand || isKeepAwakeSettings }
 
     /// Recording a macro writes down what the user types (ADR-0061 part 2): never for a link, a script, a local program or
     /// an agent.
@@ -415,6 +431,14 @@ public enum Command: Codable, Hashable, Sendable {
     public var isAccessibilityRequest: Bool {
         if case .requestAccessibility = self { return true }
         return false
+    }
+
+    /// The settings of Keep Awake and the chosen apps in them (#172).
+    public var isKeepAwakeSettings: Bool {
+        switch self {
+        case .getKeepAwake, .saveKeepAwake: return true
+        default: return false
+        }
     }
 
     /// The user's keyboard layouts (ADR-0055 point 9).
@@ -623,6 +647,10 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     public var snippetsRevision: Int?
     /// Counts up whenever a variable changes value (#108): the menu reads the list again then. Never the variables themselves.
     public var variablesRevision: Int?
+    /// Whether the Mac is held awake, by what kind of reason and until when (#172). nil while the module does not run.
+    public var keepAwake: KeepAwakeStatus?
+    /// Counts up whenever anything of the module "Keep Awake" changes: the menu and Settings read it again then.
+    public var keepAwakeRevision: Int?
 
     public init(
         paused: Bool = false,
@@ -715,6 +743,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case keyboardLayouts([KeyboardLayoutInfo])
     /// `getLayoutSettings` (ADR-0055).
     case layoutSettings(LayoutSettingsState)
+    /// `getKeepAwake`.
+    case keepAwake(KeepAwakeState)
     /// `listSystemLevels`: every level, with why it cannot be changed if it cannot.
     case systemLevels([SystemLevelInfo])
     case recordingSaved(path: String)

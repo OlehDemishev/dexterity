@@ -28,7 +28,9 @@ extension Action {
             return executesCode
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
              .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows,
-             .setVariable, .toggleVariable, .showSnippets, .switchLayout:
+             .setVariable, .toggleVariable, .showSnippets, .switchLayout, .keepAwake:
+            // Keep awake runs no code, presses no key and takes no input away (ADR-0034's criterion): it only stops the Mac
+            // from going to sleep by itself, as long as Dexterity runs, with a mark in the menu bar and a switch in the menu.
             // Switching to another layout that is already on runs no code and presses no key (ADR-0055 point 4).
             // The panel of snippets inserts nothing by itself: the user picks on screen, and only an approved snippet goes in
             // (ADR-0054 point 9), so it asks no more than "Switch windows" does.
@@ -278,6 +280,7 @@ private struct CanonicalWriter {
         case .middleClick: atom("middleClick")
         case .showSnippets: atom("showSnippets")
         case .lockForCleaning: atom("lockForCleaning")
+        case .keepAwake(let request): atom("keepAwake"); atom(request.rawValue)
         case .switchLayout(let target):
             atom("switchLayout")
             switch target {

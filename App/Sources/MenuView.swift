@@ -57,6 +57,10 @@ struct MenuView: View {
                 // A mode that is on is always visible, and always has a way out with the mouse (#108, ADR-0053).
                 ActiveVariablesSection()
             }
+            if model.status.keepAwake != nil {
+                Divider()
+                KeepAwakeMenuSection(model: model.keepAwake, apps: model.editor.apps)
+            }
 
             Divider()
 

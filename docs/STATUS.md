@@ -6,8 +6,9 @@
 
 **Now:**
 - v0.1.0-beta.451 waits for its hand check: ⌘Q and ⌘W, the cleaning lock (#112), what 425 and 409 brought
-- #114 (ADR-0061): mouse keys, playing and editing a macro are in main; recording a macro is ready for the owner's look; all to be tried with the next beta
-- #172 (ADR-0062): system tools from AI Hub Bar: Keep awake is being built; then the Mac's load, then quick actions
+- #114 (ADR-0061): mouse keys, macros and their recorder are in main, to be tried with the next beta
+- #172 (ADR-0062): system tools from AI Hub Bar: Keep Awake is ready and comes into main with the new menu; next: the Mac's load, then quick actions
+- #175 (ADR-0063): the menu in sections is being built (branch `feat/menu-sections`)
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
@@ -30,6 +31,17 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-27 — Keep Awake (branch `feat/system-tools`)
+
+Done: #172, first of three parts (ADR-0062). A module, off until switched on in the new tab Settings → System: it keeps the Mac from going to
+sleep by itself for 15 minutes, 1 hour, 2 hours or until switched off, and by choice on power, with an external display or while chosen apps
+run; the display too if wanted. A part of the menu says what holds the Mac and how long; the menu bar icon gets a dot; an action does it from a
+rule. The logic is adapted from AI Hub Bar. All texts in seven languages.
+Checked: `check.sh` on the Mac mini; Gemini's review in two parts and my own, the findings fixed with tests (ending a hold reported as a
+refusal, settings changed while the module is off, a change made before the settings were read).
+Left: never tried on a real Mac: the assertions, power, display and app notifications are tested only with fakes. Closing the lid still puts
+the Mac to sleep.
 
 ## 2026-12-27 — Recording a macro (branch `feat/macro-recorder`)
 

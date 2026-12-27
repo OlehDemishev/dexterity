@@ -346,6 +346,7 @@ final class MacroRecordingEngineTests: XCTestCase {
         assertEnds(.changed) { engine.execute(.reloadConfig, from: .ui) }
         assertEnds(.changed) { engine.execute(.updateGestureSettings(settings: GestureSettings()), from: .ui) }
         assertEnds(.changed) { engine.execute(.saveQuitProtection(settings: QuitProtectionSettings()), from: .ui) }
+        assertEnds(.changed) { engine.execute(.saveKeepAwake(settings: KeepAwakeSettings()), from: .ui) }
         assertEnds(.otherRecording) { engine.execute(.startTriggerRecording, from: .ui) }
         engine.execute(.cancelTriggerRecording, from: .ui)
         assertEnds(.otherRecording) { engine.execute(.startShapeRecording, from: .ui) }

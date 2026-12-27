@@ -103,6 +103,8 @@ public final class ModuleContext {
     /// For the module "Keyboard layouts" (ADR-0055): switching and showing its label. The engine sets it; without one the module
     /// does not start.
     var layouts: LayoutsHost?
+    /// For the module "Keep Awake" (#172). The engine sets it; without one the module does not start.
+    var keepAwake: KeepAwakeHost?
     private let statusHandler: () -> Void
     private let continuousHandler: ContinuousHandler
     private let explainedHandler: ExplainedHandler?

@@ -238,6 +238,9 @@ public final class Engine {
     private var trackpad: TouchSourceModule? { modules.lazy.compactMap { $0 as? TouchSourceModule }.first }
     private var keyboard: KeyTapModule? { modules.lazy.compactMap { $0 as? KeyTapModule }.first }
     private var layoutsModule: LayoutsModule? { modules.lazy.compactMap { $0 as? LayoutsModule }.first }
+    private var keepAwakeModule: KeepAwakeModule? { modules.lazy.compactMap { $0 as? KeepAwakeModule }.first }
+    /// Counts up whenever anything of "Keep Awake" changes (#172). Main thread.
+    private var keepAwakeRevision = 0
     /// Whether the module is switched on: the user's choice, else the module's own default.
     private func isEnabled(_ module: DexterityModule) -> Bool { moduleSettings[module.id]?.enabled ?? module.enabledByDefault }
     /// Modules switched off whose choice could not be saved: off until the app quits, also after a reload.
@@ -611,6 +614,18 @@ public final class Engine {
             refreshStatus()
             return .ok
 
+        case .getKeepAwake:
+            return .keepAwake(keepAwakeState())
+
+        case .saveKeepAwake(let settings):
+            return saveKeepAwake(settings)
+
+        case .holdAwake(let duration):
+            return changeHold { $0.holdAwake(duration) }
+
+        case .releaseAwake:
+            return changeHold { $0.releaseHold() }
+
         case .listKeyboardLayouts:
             return .keyboardLayouts(layoutSwitcher.layouts())
 
@@ -724,6 +739,7 @@ public final class Engine {
             } else if !enabled && module.isRunning {
                 stopModule(module)
             }
+            forgetHoldIfSwitchedOff()
             updateTouchVisualizer()
             cancelTriggerRecordingIfNothingListens()
             endShapeRecordingIfNothingListens()
@@ -1092,7 +1108,7 @@ public final class Engine {
         switch command {
         case .upsertRule, .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings, .reloadConfig,
              .deleteUnreadableRule, .approveRules, .saveShape, .deleteShape, .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses,
-             .saveLayers, .saveQuitProtection, .saveLayoutSettings, .saveCleaningLock, .saveSnippet, .deleteSnippet,
+             .saveLayers, .saveQuitProtection, .saveLayoutSettings, .saveCleaningLock, .saveKeepAwake, .saveSnippet, .deleteSnippet,
              .setSnippetEnabled, .approveSnippets, .importSnippets:
             return true
         default:
@@ -2487,6 +2503,66 @@ public final class Engine {
         return .ok
     }
 
+    // MARK: - Keep awake (#172, ADR-0062)
+
+    private func keepAwakeState() -> KeepAwakeState {
+        guard let module = keepAwakeModule else { return KeepAwakeState() }
+        if module.isRunning { return module.state }
+        return KeepAwakeState(enabled: isEnabled(module),
+                              settings: KeepAwakeSettings(settings: moduleSettings[module.id] ?? ModuleSettings()),
+                              hasBattery: module.hasBattery)
+    }
+
+    private static var keepAwakeOffMessage: String {
+        Loc.string("Keep Awake is off. Switch it on in Settings → System.", comment: "Short on-screen notice and error: a rule or a command asked to keep the Mac awake while the feature is switched off. “Keep Awake” is the feature's name, “Settings → System” is Dexterity's own Settings window and its tab.")
+    }
+
+    private static var keepAwakeRefusedMessage: String {
+        Loc.string("macOS refused to keep the Mac awake.", comment: "Error and short on-screen notice: macOS did not accept the request that stops the Mac from going to sleep.")
+    }
+
+    /// A hold by hand set or ended. Dexterity's Pause does not matter (ADR-0062 point 4).
+    private func changeHold(_ change: (KeepAwakeModule) -> Void) -> CommandResult {
+        guard let module = keepAwakeModule, module.isRunning else { return .failed(message: Self.keepAwakeOffMessage) }
+        change(module)
+        refreshStatus()
+        return module.holdIsRefused ? .failed(message: Self.keepAwakeRefusedMessage) : .ok
+    }
+
+    /// The action "Keep awake". Main thread.
+    private func performKeepAwake(_ request: KeepAwakeRequest) {
+        guard !quitting.value else { return }
+        if case .failed(let message) = changeHold({ $0.perform(request) }) { onShowHUD?(message) }
+    }
+
+    /// A module that is switched off keeps no hold for later: switching it on again must not surprise with a Mac that stays awake.
+    private func forgetHoldIfSwitchedOff() {
+        guard let module = keepAwakeModule, !isEnabled(module) else { return }
+        KeepAwakeHoldStore(url: store.keepAwakeHoldURL).save(nil)
+    }
+
+    /// Writes the settings into the module's own file. A running module takes them without letting go of what still holds.
+    private func saveKeepAwake(_ asked: KeepAwakeSettings) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the Keep Awake settings.", comment: "Error when saving the settings of the feature Keep Awake."))
+        guard let module = keepAwakeModule else {
+            return .failed(message: Loc.format("No module “%@”", KeepAwakeModule.moduleID, comment: "Error: there is no module with this id. %@ is an id such as “trackpad”."))
+        }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return .failed(message: Loc.string("The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.", comment: "Error when saving the settings of the feature Keep Awake."))
+        }
+        // Saving never switches the module on.
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        asked.write(into: &settings)
+        guard KeepAwakeSettings(settings: settings) == asked, store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        module.update(settings)
+        keepAwakeRevision += 1
+        refreshStatus()
+        return .ok
+    }
+
     // MARK: - Layers (#107)
 
     private func layerState() -> LayerState {
@@ -2637,7 +2713,10 @@ public final class Engine {
         }
         // A module's file edited outside: the Rules window and Settings read the remaps and the keyboard settings again.
         if moduleSettings != settingsBefore { keyRemapsRevision += 1 }
+        // Also while the module is off: Settings shows them then too.
+        if moduleSettings[KeepAwakeModule.moduleID] != settingsBefore[KeepAwakeModule.moduleID] { keepAwakeRevision += 1 }
         status.configError = store.errors.isEmpty ? nil : store.errors.joined(separator: "\n")
+        forgetHoldIfSwitchedOff()
         unreadableRulesChanged(saved: false)
         loadApprovals()
     }
@@ -2658,6 +2737,7 @@ public final class Engine {
         rebuildIndex()
         // A running module reads its settings again.
         layoutsModule?.update(moduleSettings[LayoutsModule.moduleID] ?? ModuleSettings(enabled: false))
+        keepAwakeModule?.update(moduleSettings[KeepAwakeModule.moduleID] ?? ModuleSettings(enabled: false))
         updateTouchVisualizer()
         cancelTriggerRecordingIfNothingListens()
         endShapeRecordingIfNothingListens()
@@ -3143,6 +3223,10 @@ public final class Engine {
         context.quitHint = { [weak self] hint in self?.quitHintFeed.post(hint) }
         context.frontBundleID = { [weak self] in self?.frontApp.bundleID.value }
         context.layouts = layoutsHost()
+        context.keepAwake = KeepAwakeHost(holdURL: store.keepAwakeHoldURL, changed: { [weak self] in
+            self?.keepAwakeRevision += 1
+            self?.refreshStatus()
+        })
         context.typingEnvironment = { [weak self] in self?.typingEnvironment() ?? TypingEnvironment() }
         context.touchRules = { [weak self] in self?.touchRules() }
         context.keyTriggerSession = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
@@ -3180,6 +3264,10 @@ public final class Engine {
         handlers.append(CleaningActionHandler { [weak self] in
             // Waited for, so the actions that follow in the same rule come after the lock has begun.
             onMain { _ = self?.startCleaningLock() }
+        })
+        handlers.append(KeepAwakeActionHandler { [weak self] request in
+            // Waited for, so the actions that follow in the same rule come after it.
+            onMain { self?.performKeepAwake(request) }
         })
         handlers.append(LayoutActionHandler { [weak self] target in
             // Waited for, so the actions that follow in the same rule see the new layout.
@@ -3308,6 +3396,8 @@ public final class Engine {
         status.keyRemapsRevision = keyRemapsRevision
         status.variablesOn = variables.snapshot().active.count
         status.snippetsRevision = snippetsRevision
+        status.keepAwake = keepAwakeModule.flatMap { $0.isRunning ? $0.status : nil }
+        status.keepAwakeRevision = keepAwakeRevision
         let access = dependencies.readAccessibility()
         status.accessibility = access
         status.accessibilityGranted = access == .all

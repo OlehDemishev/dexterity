@@ -204,6 +204,16 @@ private struct ActionParameterInline: View {
             .labelsHidden()
             .fixedSize()
 
+        case .keepAwake:
+            Picker(action.kind.title, selection: Binding(
+                get: { action.keepAwakeRequest ?? .untilOff },
+                set: { action = action.withKeepAwakeRequest($0) }
+            )) {
+                ForEach(KeepAwakeRequest.allCases, id: \.self) { Text($0.choiceTitle).tag($0) }
+            }
+            .labelsHidden()
+            .fixedSize()
+
         case .keyComboList, .macro, .variableName, .url, .text, .shellCommand, .appleScript, .layout, .none:
             EmptyView()
         }

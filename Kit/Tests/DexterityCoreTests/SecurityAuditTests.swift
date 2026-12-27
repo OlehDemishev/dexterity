@@ -26,6 +26,7 @@ final class SecurityAuditTests: XCTestCase {
         case insertSnippetFromMenu, closeSnippetMenu
         case listShortcuts, listKeyboardLayouts, getFunctionKeys, requestAccessibility
         case getLayoutSettings, saveLayoutSettings
+        case getKeepAwake, saveKeepAwake, holdAwake, releaseAwake
         case startMacroRecording, stopMacroRecording, cancelMacroRecording, getMacroRecording
     }
 
@@ -93,6 +94,10 @@ final class SecurityAuditTests: XCTestCase {
         case .listKeyboardLayouts: return .listKeyboardLayouts
         case .getLayoutSettings: return .getLayoutSettings
         case .saveLayoutSettings: return .saveLayoutSettings
+        case .getKeepAwake: return .getKeepAwake
+        case .saveKeepAwake: return .saveKeepAwake
+        case .holdAwake: return .holdAwake
+        case .releaseAwake: return .releaseAwake
         case .getFunctionKeys: return .getFunctionKeys
         case .requestAccessibility: return .requestAccessibility
         case .startMacroRecording: return .startMacroRecording
@@ -151,6 +156,8 @@ final class SecurityAuditTests: XCTestCase {
          .approveSnippets(fingerprints: []), .importSnippets(snippets: []),
             .insertSnippetFromMenu(id: "x", session: 1), .closeSnippetMenu(session: 1),
          .turnAllVariablesOff,
+            .getKeepAwake, .saveKeepAwake(settings: KeepAwakeSettings(whileApps: ["com.example.app"])), .holdAwake(duration: .hour),
+            .releaseAwake, .runActions(actions: [.keepAwake(request: .untilOff)]),
             .runActions(actions: [.setVariable(name: "mode", value: "on")]), .runActions(actions: [.toggleVariable(name: "mode")]),
             .runActions(actions: [.pressKeys(combos: [KeyCombo(key: "a", modifiers: [])])])
         ]
@@ -175,7 +182,8 @@ final class SecurityAuditTests: XCTestCase {
                                          .insertSnippetFromMenu, .closeSnippetMenu,
                                          .listShortcuts, .listKeyboardLayouts, .getFunctionKeys, .requestAccessibility,
                                          .getCleaningLock, .saveCleaningLock, .startCleaningLock, .endCleaningLock,
-                                         .startMacroRecording, .stopMacroRecording, .cancelMacroRecording, .getMacroRecording]
+                                         .startMacroRecording, .stopMacroRecording, .cancelMacroRecording, .getMacroRecording,
+                                         .getKeepAwake, .saveKeepAwake]
 
     /// Only the app's own windows may send it: the cases of `uiOnly`, and a touch recording that names a run of
     /// the gesture check (an ordinary one stays open to every transport, as before).
