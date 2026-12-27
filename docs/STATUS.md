@@ -7,7 +7,8 @@
 **Now:**
 - v0.1.0-beta.425 waits for its hand check: a layout per app and the label (#110), the permission window (#156), what 409 brought
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
-- #112, first part: protection from ⌘Q and ⌘W (ADR-0060) is in main, off by default, to be tried with the next beta; the cleaning lock is being built (`feat/cleaning-lock`)
+- #112, first part: protection from ⌘Q and ⌘W (ADR-0060) is in main, off by default, to be tried with the next beta
+- #112, second part: the cleaning lock is in main, to be tried with the next beta
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
 **Next:**
@@ -27,6 +28,17 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-27 — The cleaning lock (branch `feat/cleaning-lock`)
+
+Done: ADR-0060 point 3. From the menu, Settings → Keyboard or a rule (which needs approval) the keyboard, and if wanted the trackpad and
+mouse, do nothing for 2 minutes (0.5 to 10). Black screens or a small sign show the time left. It ends by itself, with both ⌘ keys held
+for 3 seconds, or with a button when the pointer is free. No rule runs meanwhile.
+Checked: tests with fakes for every end, also with the main thread hung; a random model test; `check.sh` on the Mac mini; pictures in en, de,
+ru; Gemini's review (fixed: a mouse button held over the end could lose a release in a later lock; an arrow key brushed while holding both ⌘
+stopped the 3 seconds; a pointer tap failing before the lock began; a release waited for without end).
+Left: never tried on a real Mac: the real pointer tap, several screens, ⌘Tab and Spotlight while locked. Volume, brightness and media keys go
+on working: telling them apart needs AppKit on the input thread or an undocumented field.
 
 ## 2026-12-27 — v0.1.0-beta.425 (branch `docs/beta-425`)
 

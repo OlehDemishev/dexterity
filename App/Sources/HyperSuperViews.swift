@@ -9,13 +9,14 @@ struct KeyboardTab: View {
 
     var body: some View {
         HyperSuperForm(model: model.hyperSuper, keyPresses: model.keyPresses, layers: model.layers, layouts: model.layoutSettings,
-                       quitProtection: model.quitProtection)
+                       quitProtection: model.quitProtection, cleaning: model.cleaning)
             .environmentObject(apps)
             .onAppear {
                 model.hyperSuper.open()
                 model.keyPresses.open()
                 model.layers.open()
                 model.quitProtection.open()
+                model.cleaning.open()
                 model.layoutSettings.load()
                 apps.scan(extraBundleIDs: model.hyperSuper.settings.super.ordinaryApps + model.layoutSettings.settings.apps.map(\.app)
                     + model.quitProtection.settings.apps)
@@ -33,6 +34,7 @@ struct HyperSuperForm: View {
     @ObservedObject var layers: LayerModel
     @ObservedObject var layouts: LayoutSettingsModel
     @ObservedObject var quitProtection: QuitProtectionModel
+    @ObservedObject var cleaning: CleaningModel
     @EnvironmentObject var app: AppModel
     @EnvironmentObject var apps: InstalledApps
     @State private var showPicker = false
@@ -48,6 +50,7 @@ struct HyperSuperForm: View {
             LayerSections(model: layers)
             LayoutSettingsSections(model: layouts)
             QuitProtectionSections(model: quitProtection)
+            CleaningSections(model: cleaning)
             if let text = app.status.keyRemapProblem, hyper.enabled || superKey.enabled || layers.settings.layers.contains(where: { $0.key == "capslock" }) {
                 Section {
                     WarningLabel(text, symbol: "exclamationmark.triangle")

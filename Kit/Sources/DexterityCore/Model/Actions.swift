@@ -75,6 +75,9 @@ public enum Action: Hashable, Sendable {
     /// System Settings; none is added or removed. It runs no code and presses no key. `{"switchLayout":{"to":"next"}}` or
     /// `{"switchLayout":{"id":"com.apple.keylayout.US"}}`.
     case switchLayout(target: KeyboardLayoutTarget)
+    /// Locks the keyboard for cleaning (#112, ADR-0060), as the menu item does: `{"lockForCleaning":{}}`. It takes the
+    /// keyboard away, so a rule with it waits for approval.
+    case lockForCleaning
 
     /// Whether the action can be written to a rules file and read back: Press several keys has 1 to 32 keys, a variable's name and a
     /// value have 1 to 40 characters. A file that breaks this is unreadable (ADR-0053), so a rule that does is never saved.
@@ -112,7 +115,7 @@ public enum Action: Hashable, Sendable {
     public var title: String {
         switch self {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-             .runShell, .runAppleScript, .middleClick, .showSnippets:
+             .runShell, .runAppleScript, .middleClick, .showSnippets, .lockForCleaning:
             return kind.title
         case .switchLayout(let target):
             // No layout's name or id: rule names, summaries and logs are made of titles (ADR-0055 point 9).
@@ -170,7 +173,7 @@ public enum Action: Hashable, Sendable {
         case .openURL(let url): return !Self.opensOnlyAPage(url)
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
              .sendShortcut, .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .middleClick, .switchWindows,
-             .pressKeys, .setVariable, .toggleVariable, .showSnippets, .switchLayout:
+             .pressKeys, .setVariable, .toggleVariable, .showSnippets, .switchLayout, .lockForCleaning:
             return false
         }
     }
@@ -197,7 +200,7 @@ extension Action: Codable {
     private enum Kind: String, CodingKey {
         case quitFrontApp, forceQuitFrontApp, hideFrontApp, closeFrontWindow, minimizeFrontWindow, sendShortcut
         case openApp, openURL, runShell, runAppleScript, snapWindow, system, showHUD, delay, adjustLevel, middleClick
-        case switchWindows, pressKeys, setVariable, toggleVariable, showSnippets, switchLayout
+        case switchWindows, pressKeys, setVariable, toggleVariable, showSnippets, switchLayout, lockForCleaning
     }
 
     private enum Parameters: String, CodingKey {
@@ -223,6 +226,7 @@ extension Action: Codable {
         case .minimizeFrontWindow: self = .minimizeFrontWindow
         case .middleClick: self = .middleClick
         case .showSnippets: self = .showSnippets
+        case .lockForCleaning: self = .lockForCleaning
         case .switchLayout: self = .switchLayout(target: .next)  // never: read above
         case .sendShortcut: self = .sendShortcut(combo: try inner.decode(KeyCombo.self, forKey: .combo))
         case .openApp: self = .openApp(bundleID: try inner.decode(String.self, forKey: .bundleID))
@@ -275,6 +279,7 @@ extension Action: Codable {
         case .minimizeFrontWindow: _ = parameters(.minimizeFrontWindow)
         case .middleClick: _ = parameters(.middleClick)
         case .showSnippets: _ = parameters(.showSnippets)
+        case .lockForCleaning: _ = parameters(.lockForCleaning)
         case .switchLayout(let target): try outer.encode(target, forKey: .switchLayout)
         case .sendShortcut(let combo):
             var c = parameters(.sendShortcut)

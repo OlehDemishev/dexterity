@@ -102,6 +102,17 @@ public enum Command: Codable, Hashable, Sendable {
     /// Replaces the settings of the protection from ⌘Q and ⌘W and applies them.
     case saveQuitProtection(settings: QuitProtectionSettings)
 
+    /// The cleaning lock (#112, ADR-0060): its settings and, while it runs, the time left and how far the two ⌘ keys are.
+    /// The Keyboard settings and the lock's own window.
+    case getCleaningLock
+    /// Replaces the settings of the cleaning lock. A lock under way ends.
+    case saveCleaningLock(settings: CleaningLockSettings)
+    /// Locks the keyboard, and if set the trackpad and mouse, for cleaning. The app only: the menu and Settings; a rule of
+    /// the user's does the same by its action.
+    case startCleaningLock
+    /// Ends it: the lock window's button.
+    case endCleaningLock
+
     // Snippets (#109, ADR-0054). The app's windows only: the texts are the user's, and a snippet types into whatever app is
     // in front.
     /// Every snippet with the ones that wait for an approval, as `CommandResult.snippets`.
@@ -190,7 +201,7 @@ public enum Command: Codable, Hashable, Sendable {
     public var risk: RiskLevel {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
-             .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers, .getQuitProtection,
+             .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers, .getQuitProtection, .getCleaningLock,
              .getVariables, .listSnippets, .listShortcuts, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings:
             return .read
         case .requestAccessibility:
@@ -220,6 +231,7 @@ public enum Command: Codable, Hashable, Sendable {
              .setLaunchAtLogin, .startTriggerRecording, .cancelTriggerRecording, .markCrashReportShown,
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
              .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveQuitProtection, .saveLayoutSettings,
+             .saveCleaningLock, .startCleaningLock, .endCleaningLock,
              .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
             return .modify
         }
@@ -284,6 +296,10 @@ public enum Command: Codable, Hashable, Sendable {
         case .saveLayers: return "Save the layer settings"
         case .getQuitProtection: return "Read the quit and close protection settings"
         case .saveQuitProtection: return "Save the quit and close protection settings"
+        case .getCleaningLock: return "Read the cleaning lock"
+        case .saveCleaningLock: return "Save the cleaning lock settings"
+        case .startCleaningLock: return "Lock the keyboard for cleaning"
+        case .endCleaningLock: return "End the cleaning lock"
         case .getProblemReport:
             return "Read the problem report: Dexterity and macOS versions, Mac model, modules on, "
                 + "the last crash (time, exception, stack) and the newest touch recording's file name"
@@ -358,7 +374,15 @@ public enum Command: Codable, Hashable, Sendable {
 
     /// Only the app's own windows may send it: approvals (ADR-0034), the touch visualizer (ADR-0037) and its
     /// gesture check (ADR-0045), own shapes (ADR-0046) and key remaps (#103).
-    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest }
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest || isCleaningCommand }
+
+    /// The cleaning lock takes the keyboard away (ADR-0060): never for a link, a script, a local program or an agent.
+    public var isCleaningCommand: Bool {
+        switch self {
+        case .getCleaningLock, .saveCleaningLock, .startCleaningLock, .endCleaningLock: return true
+        default: return false
+        }
+    }
 
     /// A system prompt is for the user's own click (#156).
     public var isAccessibilityRequest: Bool {
@@ -439,6 +463,8 @@ public enum Transport: String, Codable, Sendable {
         // A variable is set by a rule the user wrote, or by the user: not from a link, a script, a local program or an agent
         // (ADR-0053 point 9). Running an allowed rule by name, which may set one, stays as it is.
         if case .runActions(let actions) = command, actions.contains(where: \.changesVariable) { return self == .ui ? .allow : .deny }
+        // The same for the cleaning lock as an action (ADR-0060): only the app, or a rule of the user's that he triggers.
+        if case .runActions(let actions) = command, actions.contains(.lockForCleaning) { return self == .ui ? .allow : .deny }
         switch self {
         case .ui, .cli:
             // The user at the keyboard, or a socket readable only by the user.
@@ -471,6 +497,8 @@ public enum Transport: String, Codable, Sendable {
     /// Whether this transport may run a saved rule, after `decision(for: .runRule)` let the command in.
     /// `runRule` itself is only `.run` risk, so the rule's own actions decide (ADR-0016).
     public func mayRun(_ rule: Rule) -> Bool {
+        // A rule that takes the keyboard away is run by the user's own keys, fingers or menu, never from outside (ADR-0060).
+        if self != .ui, rule.actions.contains(.lockForCleaning) { return false }
         switch self {
         case .ui, .cli:
             return true
@@ -692,6 +720,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case layers(LayerState)
     /// `getQuitProtection`.
     case quitProtection(QuitProtectionState)
+    /// `getCleaningLock`.
+    case cleaningLock(CleaningLockState)
     /// The transport must show `summary` to the user and resend the command with confirmation.
     case needsConfirmation(summary: String)
     case denied(reason: String)

@@ -10,7 +10,7 @@ import Foundation
 // `allChecks` below. A check gets a fresh `Harness`; `h.expect(condition, "what is wrong")` records a failure with a message.
 // A command that is sent from inside itself over and over shows up as a failure too (`Harness.finish`), not as a crashed process.
 
-let allChecks: [Check] = recordingChecks + complexRulesChecks + snippetChecks + shortcutChecks + layoutChecks + keyboardChecks + keyboardReviewChecks + accessChecks
+let allChecks: [Check] = recordingChecks + complexRulesChecks + snippetChecks + shortcutChecks + layoutChecks + keyboardChecks + keyboardReviewChecks + accessChecks + cleaningChecks
 
 @MainActor
 func runAll() -> Int32 {
@@ -34,6 +34,7 @@ func runAll() -> Int32 {
             _ = renderLayoutViews(into: arguments[1], dark: dark)
             _ = renderKeyboardViews(into: arguments[1], dark: dark)
             _ = renderAccessWindow(into: arguments[1], dark: dark)
+            _ = renderCleaning(into: arguments[1], dark: dark)
             _ = renderQuitProtection(into: arguments[1], dark: dark)
         }
         return 0

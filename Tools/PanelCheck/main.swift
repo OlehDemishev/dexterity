@@ -236,6 +236,18 @@ func run() -> Int32 {
                         arrange: { QuitHintPanel.arrange(fit, on: $0, area: area) })
                 }
             }
+            // The cleaning lock (#112): the sign, and what stands on the black screens, with and without the button.
+            for (name, content) in [("cleaning", CleaningContent(locksPointer: false, secondsLeft: 119, commandProgress: 0.5)),
+                                    ("cleaning-all", CleaningContent(locksPointer: true, secondsLeft: 600, commandProgress: 0))] {
+                let sign = CleaningSign.fit(content)
+                add("\(name)-sign", sign, blank: PanelSizing.fit(Color.clear), minInk: 100,
+                    min: NSSize(width: CleaningContentView.width, height: 150), max: NSSize(width: CleaningContentView.width, height: 440),
+                    dark: dark, arrange: { CleaningSign.arrange(sign, on: $0, area: screens[1].1) })
+                let black = PanelSizing.fit(CleaningContentView(content: content).background(Color.black))
+                add("\(name)-black", black, blank: PanelSizing.fit(Color.clear), minInk: 100,
+                    min: NSSize(width: CleaningContentView.width, height: 150), max: NSSize(width: CleaningContentView.width, height: 440),
+                    dark: dark, arrange: { PanelSizing.apply(host: black.host, size: black.size, to: $0, wrap: { $0 }, origin: { _ in .zero }) })
+            }
             for (name, text, w) in [("hud-text-short", "Tile left", CGFloat(60)), ("hud-text-long", "Open the project in the editor, then tile the windows", 150)] {
                 let fit = HUD.fitText(text)
                 add(name, fit, blank: HUD.fitText(" "), minInk: 100, min: NSSize(width: w, height: 24), dark: dark,

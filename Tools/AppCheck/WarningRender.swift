@@ -130,7 +130,7 @@ func renderWarnings(into directory: String, dark: Bool) -> Int32 {
     app.layers.open()
     draw("keyboard-settings", NSSize(width: 680, height: 1900)) {
         HyperSuperForm(model: app.hyperSuper, keyPresses: app.keyPresses, layers: app.layers, layouts: app.layoutSettings,
-                       quitProtection: app.quitProtection)
+                       quitProtection: app.quitProtection, cleaning: app.cleaning)
     }
     let remaps = KeyRemapModel(app: app)
     draw("key-remaps", NSSize(width: 600, height: 520), prepare: { app.showForRender { $0.keyRemapProblem = remapProblem } }) {

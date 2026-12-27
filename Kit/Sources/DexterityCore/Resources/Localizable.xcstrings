@@ -48204,6 +48204,293 @@
           }
         }
       }
+    },
+    "Lock for cleaning" : {
+      "comment" : "Action: lock the keyboard (and if set the trackpad and mouse) for a while, so the Mac can be wiped. Also the action's title in rules.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zur Reinigung sperren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouiller pour le nettoyage"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заблокувати для чищення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zablokuj do czyszczenia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear para limpiar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заблокировать для чистки"
+          }
+        }
+      }
+    },
+    "clean wipe lock keyboard trackpad screen" : {
+      "comment" : "Search words for the Lock for cleaning action, separated by spaces. Not shown. Add the words people use for cleaning a keyboard or screen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reinigen putzen wischen sperren tastatur trackpad bildschirm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nettoyer essuyer verrouiller clavier trackpad écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "чистити чищення протерти заблокувати клавіатура трекпед екран"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "czyścić przetrzeć zablokować klawiatura gładzik ekran"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "limpiar limpieza bloquear teclado trackpad pantalla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "чистить протереть заблокировать клавиатура трекпад экран"
+          }
+        }
+      }
+    },
+    "A password field has the keyboard, so nothing was locked." : {
+      "comment" : "Error when the lock for cleaning the keyboard cannot start because a password field (Secure Input) is active.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Passwortfeld hat die Tastatur, daher wurde nichts gesperrt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un champ de mot de passe utilise le clavier : rien n’a été verrouillé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіатуру займає поле пароля, тому нічого не заблоковано."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawiaturę zajmuje pole hasła, więc niczego nie zablokowano."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un campo de contraseña tiene el teclado, así que no se ha bloqueado nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиатуру занимает поле пароля, поэтому ничего не заблокировано."
+          }
+        }
+      }
+    },
+    "The keyboard module is not running, so nothing was locked." : {
+      "comment" : "Error when the lock for cleaning the keyboard cannot start because the keyboard module is off or lacks a permission.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Tastaturmodul läuft nicht, daher wurde nichts gesperrt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le module clavier ne fonctionne pas : rien n’a été verrouillé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль клавіатури не працює, тому нічого не заблоковано."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moduł klawiatury nie działa, więc niczego nie zablokowano."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El módulo del teclado no se está ejecutando, así que no se ha bloqueado nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль клавиатуры не работает, поэтому ничего не заблокировано."
+          }
+        }
+      }
+    },
+    "The trackpad and mouse could not be locked, so nothing was locked." : {
+      "comment" : "Error when the lock for cleaning cannot start because the trackpad and mouse cannot be locked.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad und Maus konnten nicht gesperrt werden, daher wurde nichts gesperrt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de verrouiller le trackpad et la souris : rien n’a été verrouillé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося заблокувати трекпед і мишу, тому нічого не заблоковано."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zablokować gładzika i myszy, więc niczego nie zablokowano."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido bloquear el trackpad y el ratón, así que no se ha bloqueado nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось заблокировать трекпад и мышь, поэтому ничего не заблокировано."
+          }
+        }
+      }
+    },
+    "The cleaning window could not be shown, so nothing was locked." : {
+      "comment" : "Error when the lock for cleaning the keyboard cannot start because its window cannot be shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Reinigungsfenster konnte nicht angezeigt werden, daher wurde nichts gesperrt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’afficher la fenêtre de nettoyage : rien n’a été verrouillé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося показати вікно чищення, тому нічого не заблоковано."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się wyświetlić okna czyszczenia, więc niczego nie zablokowano."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido mostrar la ventana de limpieza, así que no se ha bloqueado nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось показать окно чистки, поэтому ничего не заблокировано."
+          }
+        }
+      }
+    },
+    "Could not save the cleaning lock settings." : {
+      "comment" : "Error when saving the settings of the lock for cleaning the keyboard.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen der Reinigungssperre konnten nicht gesichert werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer les réglages du verrouillage pour le nettoyage."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти параметри блокування для чищення."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zachować ustawień blokady na czas czyszczenia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido guardar los ajustes del bloqueo para limpiar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить настройки блокировки для чистки."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

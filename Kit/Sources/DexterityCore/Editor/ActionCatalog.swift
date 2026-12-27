@@ -27,6 +27,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
     case toggleVariable
     case showSnippets
     case switchLayout
+    case lockForCleaning
 
     /// What the editor shows inline to edit the action.
     public enum Parameter: Hashable, Sendable {
@@ -95,6 +96,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .toggleVariable: return Loc.string("Switch variable on or off", comment: "Action: a variable, a named switch that rules set and test, goes from off to on, or from on to off.")
         case .switchLayout: return Loc.string("Switch keyboard layout", comment: "Action: select another keyboard layout (input source): a chosen one, the next or the previous one. Use the macOS terms for input source and keyboard layout.")
         case .showSnippets: return Loc.string("Show snippets", comment: "Action: open the panel of snippets (saved texts) to find one and insert it into the app in front. Also the action's title in rules.")
+        case .lockForCleaning: return Loc.string("Lock for cleaning", comment: "Action: lock the keyboard (and if set the trackpad and mouse) for a while, so the Mac can be wiped. Also the action's title in rules.")
         case .middleClick: return Loc.string("Middle click", comment: "Action: click the middle mouse button (the wheel) where the pointer is. Opens a link in a new tab in browsers. Also a default rule name.")
         }
     }
@@ -130,6 +132,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .toggleVariable: words = Loc.string("variable mode state flag toggle switch on off", comment: "Search words for the Switch variable on or off action, separated by spaces. Not shown.")
         case .showSnippets: words = Loc.string("snippet text template phrase insert paste search", comment: "Search words for the Show snippets action, separated by spaces. Not shown. Add the words people use for saved texts.")
         case .switchLayout: words = Loc.string("keyboard layout input source language change", comment: "Search words for the Switch keyboard layout action, separated by spaces. Not shown. Add the words people use for changing the keyboard language.")
+        case .lockForCleaning: words = Loc.string("clean wipe lock keyboard trackpad screen", comment: "Search words for the Lock for cleaning action, separated by spaces. Not shown. Add the words people use for cleaning a keyboard or screen.")
         case .middleClick: words = Loc.string("mouse button wheel third tab", comment: "Search words for the Middle click action, separated by spaces. Not shown.")
         }
         return words.split(separator: " ").map(String.init)
@@ -160,6 +163,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .toggleVariable: return "togglepower"
         case .showSnippets: return "text.quote"
         case .switchLayout: return "globe"
+        case .lockForCleaning: return "sparkles"
         }
     }
 
@@ -167,7 +171,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         switch self {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .openApp: return .apps
         case .closeFrontWindow, .minimizeFrontWindow, .snapWindow, .switchWindows: return .windows
-        case .sendShortcut, .pressKeys, .showSnippets, .switchLayout: return .keyboard
+        case .sendShortcut, .pressKeys, .showSnippets, .switchLayout, .lockForCleaning: return .keyboard
         case .middleClick: return .mouse
         case .setVariable, .toggleVariable: return .modes
         case .openURL, .system, .adjustLevel: return .system
@@ -178,7 +182,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
 
     public var parameter: Parameter {
         switch self {
-        case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow, .middleClick, .showSnippets:
+        case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow, .middleClick, .showSnippets, .lockForCleaning:
             return .none
         case .snapWindow: return .snapPosition
         case .sendShortcut: return .keyCombo
@@ -225,6 +229,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .adjustLevel: return .adjustLevel(level: .brightness)
         case .middleClick: return .middleClick
         case .showSnippets: return .showSnippets
+        case .lockForCleaning: return .lockForCleaning
         case .switchLayout: return .switchLayout(target: .next)
         case .switchWindows: return .switchWindows(style: .windows, pick: .lift)
         case .pressKeys: return .pressKeys(combos: [KeyCombo(key: "", modifiers: [])])
@@ -370,6 +375,7 @@ extension Action {
         case .toggleVariable: return .toggleVariable
         case .showSnippets: return .showSnippets
         case .switchLayout: return .switchLayout
+        case .lockForCleaning: return .lockForCleaning
         }
     }
 
