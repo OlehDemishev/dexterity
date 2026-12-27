@@ -78,11 +78,14 @@ struct NowSection: View {
     }
 
     private var recordingCard: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "record.circle").foregroundStyle(.red).accessibilityHidden(true)
-            Text("Touches are being recorded.", comment: "Menu: shown while finger positions are being recorded to a file.")
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
+        // The button under the sentence: beside it, it is cut off in German and Russian.
+        VStack(alignment: .leading, spacing: 6) {
+            Label {
+                Text("Touches are being recorded.", comment: "Menu: shown while finger positions are being recorded to a file.")
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "record.circle").foregroundStyle(.red).accessibilityHidden(true)
+            }
             Button("Stop recording") { model.toggleRecording() }
         }
         .menuCard()

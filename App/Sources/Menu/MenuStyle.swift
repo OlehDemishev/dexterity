@@ -20,7 +20,8 @@ enum MenuLook {
     static let accentText = dynamic(light: color(0x0F766E), dark: color(0x5EEAD4))
     /// Quiet text that still has a contrast of 4.5 to 1 on the window and the cards (`.secondary` does not in light).
     static let quiet = Color.primary.opacity(0.7)
-    static let card = dynamic(light: .controlBackgroundColor, dark: NSColor.white.withAlphaComponent(0.07))
+    /// A tint, so that a card stands off whatever the window's material is.
+    static let card = Color.primary.opacity(0.06)
     static let hover = Color.primary.opacity(0.08)
     static let pressed = Color.primary.opacity(0.14)
 

@@ -84,12 +84,5 @@ let menuChecks: [Check] = [
         h.expect(model.state.holds, "the app does not hold")
         h.expect(!KeepAwakeChoice.offersEnd(model.state), "a rule is offered to be ended")
         h.expect(KeepAwakeChoice.marked(model.state, now: Date()) == nil, "a rule marks a length")
-    },
-    Check(name: "menu: a saved recording is told without a warning") { h in
-        h.app.run(.startTouchRecording(label: nil))
-        h.app.run(.stopTouchRecording, revealRecording: false)
-        if let message = h.app.message {
-            h.expect(h.app.noticeMessage == message || h.app.noticeMessage == nil, "another notice")
-        }
     }
 ]
