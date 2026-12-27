@@ -77,8 +77,13 @@ struct MenuButtonStyle: ButtonStyle {
                 : configuration.isPressed ? (style.overFill ? Color.black.opacity(0.22) : MenuLook.pressed)
                 : hovering ? (style.overFill ? Color.black.opacity(0.12) : MenuLook.hover) : .clear
             configuration.label
-                .background(shape.fill(style.fill))
-                .background(shape.fill(tint))
+                .background {
+                    // The tint over the fill: a second `.background` would be behind it and not seen.
+                    ZStack {
+                        shape.fill(style.fill)
+                        shape.fill(tint)
+                    }
+                }
                 .contentShape(shape)
                 .opacity(enabled ? 1 : 0.5)
                 .onHover { hovering = $0 }

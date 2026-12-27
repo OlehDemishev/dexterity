@@ -153,7 +153,10 @@ struct UpdatesMenuItems: View {
         }
         .disabled(!updater.availability.isReady || !updater.canCheckForUpdates)
         .accessibilityHint(updater.availability.explanation.map { Text($0) } ?? Text("Looks for a newer version of Dexterity."))
-        if let explanation = updater.availability.explanation {
+        // A failure is a warning row of the menu, with its whole text; a menu item does not wrap.
+        if case .failedToStart = updater.availability {
+            EmptyView()
+        } else if let explanation = updater.availability.explanation {
             Text(explanation)
         }
     }

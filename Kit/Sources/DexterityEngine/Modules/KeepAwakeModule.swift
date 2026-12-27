@@ -122,9 +122,10 @@ final class KeepAwakeModule: DexterityModule {
     var holdIsRefused: Bool { hold != nil && refused.contains(.system) }
 
     var status: KeepAwakeStatus {
-        guard assertions[.system] != nil, let reason else { return KeepAwakeStatus() }
-        if case .manual(let until) = reason { return KeepAwakeStatus(holds: true, kind: .manual, until: until) }
-        return KeepAwakeStatus(holds: true, kind: reason.kind)
+        let refused: Bool? = self.refused.isEmpty ? nil : true
+        guard assertions[.system] != nil, let reason else { return KeepAwakeStatus(refused: refused) }
+        if case .manual(let until) = reason { return KeepAwakeStatus(holds: true, kind: .manual, until: until, refused: refused) }
+        return KeepAwakeStatus(holds: true, kind: reason.kind, refused: refused)
     }
 
     var state: KeepAwakeState {

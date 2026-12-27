@@ -81,7 +81,8 @@ struct KeepAwakeCard: View {
                 .font(MenuLook.small.weight(marked ? .semibold : .regular))
                 .foregroundStyle(textColor)
                 .lineLimit(1)
-                .minimumScaleFactor(1)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 4)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 5)
         }

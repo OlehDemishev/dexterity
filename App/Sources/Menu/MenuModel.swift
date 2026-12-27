@@ -49,7 +49,7 @@ enum MenuWarning: Hashable {
     case waitingSnippets(Int)
     case crashReport
     case updatesFailed(String)
-    /// Said in the Keep Awake card, not in a row of its own.
+    /// The Mac or its display. Said in the Keep Awake card, not in a row of its own.
     case keepAwakeRefused
     case message(String)
 
@@ -70,7 +70,7 @@ enum MenuWarning: Hashable {
         if let waiting = status.waitingSnippets, waiting > 0 { list.append(.waitingSnippets(waiting)) }
         if status.crashReportPending { list.append(.crashReport) }
         if let updaterFailure { list.append(.updatesFailed(updaterFailure)) }
-        if let awake = status.keepAwake, !awake.holds, awake.kind != nil { list.append(.keepAwakeRefused) }
+        if status.keepAwake?.refused == true { list.append(.keepAwakeRefused) }
         if let message, message != notice { list.append(.message(message)) }
         return list
     }

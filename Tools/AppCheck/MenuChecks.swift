@@ -29,7 +29,8 @@ let menuChecks: [Check] = [
             ("rules", { $0.waitingRules = 2 }, .waitingRules(2)),
             ("snippets", { $0.waitingSnippets = 3 }, .waitingSnippets(3)),
             ("crash", { $0.crashReportPending = true }, .crashReport),
-            ("keep awake", { $0.keepAwake = KeepAwakeStatus(holds: false, kind: .manual) }, .keepAwakeRefused)
+            ("keep awake", { $0.keepAwake = KeepAwakeStatus(refused: true) }, .keepAwakeRefused),
+            ("display", { $0.keepAwake = KeepAwakeStatus(holds: true, kind: .manual, refused: true) }, .keepAwakeRefused)
         ]
         for (name, edit, expected) in cases {
             var status = allWell()

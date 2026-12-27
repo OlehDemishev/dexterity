@@ -44,7 +44,7 @@ struct NowSection: View {
                 .frame(width: 30, height: 30)
         }
         .buttonStyle(MenuButtonStyle(fill: paused ? MenuLook.accentFill : MenuLook.card, radius: 15, overFill: paused))
-        .help(Text("Pause"))
+        .help(paused ? Text("Resume", comment: "Menu: button that ends the pause.") : Text("Pause"))
         // VoiceOver reads a switch with its state.
         .accessibilityRepresentation {
             Toggle("Pause", isOn: Binding(get: { model.status.paused }, set: { model.setPaused($0) }))
@@ -163,15 +163,6 @@ private struct MenuFoot: View {
             }
             .padding(.horizontal, MenuLook.padding - 6)
             .padding(.vertical, 6)
-        }
-        // ⌘Q quits while the window is in front; a shortcut on an item of a closed menu would not.
-        .background {
-            Button("Quit Dexterity") { NSApp.terminate(nil) }
-                .keyboardShortcut("q", modifiers: .command)
-                .focusable(false)
-                .opacity(0)
-                .frame(width: 0, height: 0)
-                .accessibilityHidden(true)
         }
     }
 
