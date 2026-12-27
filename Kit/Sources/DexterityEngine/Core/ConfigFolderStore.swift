@@ -38,6 +38,8 @@ public final class ConfigFolderStore {
     /// user's file is not lost. Cleared when the file is read again.
     private var keptAsIs: Set<URL> = []
     private let maxBackupsPerFile = 20
+    /// Backups closer together than this belong to one change (a slider being dragged saves at every step).
+    static let backupBurst: TimeInterval = 10
     /// File events this soon after our own write are ours, not someone else's.
     private let quietPeriod: TimeInterval
     /// Several events in a row (an editor's save, a git checkout) become one callback.
@@ -107,7 +109,32 @@ public final class ConfigFolderStore {
 
     /// `enabledByDefault`: what a module without a file of its own is.
     public func loadModuleSettings(id: String, enabledByDefault: Bool = true) -> ModuleSettings {
-        read(modulesDirectory.appendingPathComponent("\(id).json"), default: ModuleSettings(enabled: enabledByDefault))
+        let url = modulesDirectory.appendingPathComponent("\(id).json")
+        let settings = read(url, default: ModuleSettings(enabled: enabledByDefault))
+        keepUnreadableOptions(of: settings, at: url)
+        return settings
+    }
+
+    /// An option whose text cannot be read (a typo made by hand) counts as its defaults, and the next change in Settings writes over it.
+    /// So the file is copied to backups/broken-… first, once per content, and the menu says so (#160).
+    private func keepUnreadableOptions(of settings: ModuleSettings, at url: URL) {
+        let names = ModuleOptions.unreadable(in: settings).joined(separator: ", ")
+        guard !names.isEmpty, let data = knownContents[url] else { return }
+        if let copy = brokenCopy(of: data, name: url.lastPathComponent)
+            ?? putAside(url.lastPathComponent, by: { try data.write(to: $0, options: .withoutOverwriting) }) {
+            errors.append(Loc.format("%1$@, unreadable: %2$@. The defaults are used instead. A copy of the file is in backups/%3$@.", url.lastPathComponent, names, copy.lastPathComponent, comment: "Error in the menu: some settings in a config file could not be read; the rest of the file is used. %1$@ is its file name, %2$@ the names of the settings as they are in the file (one or more, with commas), %3$@ the copy's file name. Keep “backups/” as it is: it is a folder name."))
+        } else {
+            keptAsIs.insert(url)
+            errors.append(Loc.format("%1$@, unreadable: %2$@. The defaults are used instead. The file could not be copied to backups/, so it is not saved over.", url.lastPathComponent, names, comment: "Error in the menu: some settings in a config file could not be read, and the file could not be copied either. %1$@ is its file name, %2$@ the names of the settings as they are in the file (one or more, with commas). Keep “backups/” as it is: it is a folder name."))
+        }
+    }
+
+    private func brokenCopy(of data: Data, name: String) -> URL? {
+        let files = (try? FileManager.default.contentsOfDirectory(at: backupsDirectory, includingPropertiesForKeys: nil)) ?? []
+        return files.first { file in
+            file.lastPathComponent.hasPrefix("broken-") && file.lastPathComponent.hasSuffix("-\(name)")
+                && Self.fileSize(file) == UInt64(data.count) && (try? Self.readCapped(file)) == data
+        }
     }
 
     /// Always inside rules/: a name that is not valid (`RuleFile.isValidProfileName`) gives the default file,
@@ -333,16 +360,19 @@ public final class ConfigFolderStore {
     /// could not be moved. Never onto another file: config.json and rules/config.json, or two moves within
     /// the same millisecond, get "-2", "-3", … instead.
     private func moveAside(_ url: URL) -> URL? {
+        putAside(url.lastPathComponent) { try FileManager.default.moveItem(at: url, to: $0) }
+    }
+
+    private func putAside(_ name: String, by put: (URL) throws -> Void) -> URL? {
         let fm = FileManager.default
         let stamp = timestamp()
-        let name = url.lastPathComponent
         for attempt in 1...100 {
             let suffix = attempt == 1 ? "" : "-\(attempt)"
             let broken = backupsDirectory.appendingPathComponent("broken-\(stamp)\(suffix)-\(name)")
             // Checked without following links, so a dangling link in the way counts too.
             if (try? fm.attributesOfItem(atPath: broken.path)) != nil { continue }
             do {
-                try fm.moveItem(at: url, to: broken)
+                try put(broken)
                 return broken
             } catch CocoaError.fileWriteFileExists {
                 continue // taken in between
@@ -411,7 +441,7 @@ public final class ConfigFolderStore {
             let data = try (value as? RuleFile)?.fileData(using: encoder) ?? encoder.encode(value)
             try data.write(to: url, options: .atomic)
             knownContents[url] = data
-            pruneBackups(prefix: url.deletingPathExtension().lastPathComponent)
+            pruneBackups(prefix: url.deletingPathExtension().lastPathComponent, keeping: made)
             return true
         } catch {
             if let made { try? FileManager.default.removeItem(at: made) }
@@ -420,27 +450,42 @@ public final class ConfigFolderStore {
         }
     }
 
-    private func pruneBackups(prefix: String) {
+    /// Over the limit the middle of a burst goes first, then the oldest: dragging a slider must not cost the older backups (#159).
+    /// What a burst began with stays, and so does `newest`, the backup just made: the names are local time, so after the clock went
+    /// back it is not the last one.
+    private func pruneBackups(prefix: String, keeping newest: URL?) {
         let fm = FileManager.default
         guard let files = try? fm.contentsOfDirectory(at: backupsDirectory, includingPropertiesForKeys: [.creationDateKey]) else { return }
         // "<prefix>-yyyyMMdd-HHmmss-SSS.json" exactly, so pruning "work" never touches "work-old" backups.
-        let mine = files
+        var mine = files
             .filter { url in
                 let name = url.lastPathComponent
                 guard name.hasPrefix(prefix + "-"), name.hasSuffix(".json") else { return false }
                 let stamp = name.dropFirst(prefix.count + 1).dropLast(".json".count)
                 return stamp.count == 19 && stamp.allSatisfy { $0.isASCII && ($0.isNumber || $0 == "-") }
             }
-            .sorted { $0.lastPathComponent > $1.lastPathComponent }
-        for old in mine.dropFirst(maxBackupsPerFile) {
-            try? fm.removeItem(at: old)
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        guard mine.count > maxBackupsPerFile else { return }
+        let formatter = Self.stampFormatter()
+        var dates = mine.map { formatter.date(from: String($0.lastPathComponent.dropFirst(prefix.count + 1).dropLast(".json".count))) }
+        let kept = newest?.lastPathComponent
+        while mine.count > maxBackupsPerFile {
+            let middle = mine.indices.dropFirst().first { index in
+                guard mine[index].lastPathComponent != kept, let date = dates[index], let before = dates[index - 1] else { return false }
+                return date.timeIntervalSince(before) < Self.backupBurst
+            }
+            let index = middle ?? (mine[0].lastPathComponent == kept ? 1 : 0)
+            try? fm.removeItem(at: mine.remove(at: index))
+            dates.remove(at: index)
         }
     }
 
-    private func timestamp() -> String {
+    private static func stampFormatter() -> DateFormatter {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyyMMdd-HHmmss-SSS"
         formatter.locale = Locale(identifier: "en_US_POSIX")
-        return formatter.string(from: now())
+        return formatter
     }
+
+    private func timestamp() -> String { Self.stampFormatter().string(from: now()) }
 }

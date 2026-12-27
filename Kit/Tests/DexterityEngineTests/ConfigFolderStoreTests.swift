@@ -92,6 +92,75 @@ final class ConfigFolderStoreTests: XCTestCase {
         XCTAssertEqual(store.errors, [])
     }
 
+    // MARK: - Unreadable options of a module (#160)
+
+    private var keyboardURL: URL { store.modulesDirectory.appendingPathComponent("keyboard.json") }
+
+    private func writeKeyboard(_ options: [String: String]) throws -> String {
+        let text = String(decoding: try JSONEncoder().encode(ModuleSettings(options: options)), as: UTF8.self)
+        try writeText(text, to: keyboardURL)
+        return text
+    }
+
+    func testAnUnreadableOptionIsNamedAndTheFileIsCopiedOnce() throws {
+        let keys = ["cleaningLock", "hidRemaps", "hyper", "keyPresses", "keyRemaps", "layers", "layouts", "quitProtection", "super"]
+        for (n, key) in keys.enumerated() {
+            // The word in it must not reach the menu.
+            let text = try writeKeyboard([key: #"{"secret": [1,}"#, "note": "not JSON, and nobody's business"])
+            for _ in 0..<2 {
+                store.beginLoad()
+                XCTAssertEqual(store.loadModuleSettings(id: "keyboard").options[key], #"{"secret": [1,}"#, "the text stays in the file")
+                XCTAssertEqual(store.errors.count, 1, key)
+                XCTAssertTrue(store.errors[0].hasPrefix("keyboard.json, unreadable: \(key)."), store.errors[0])
+                XCTAssertFalse(store.errors[0].contains("secret"), store.errors[0])
+                clock.advance(1)
+            }
+            let copies = try backups(prefix: "broken-")
+            XCTAssertEqual(copies.count, n + 1, "\(key): one copy per content, however often it is read")
+            XCTAssertTrue(store.errors[0].contains("backups/\(copies.last!)"), store.errors[0])
+            XCTAssertEqual(try String(contentsOf: store.backupsDirectory.appendingPathComponent(copies.last!), encoding: .utf8), text)
+        }
+    }
+
+    func testSettingsAreSavedOverAnUnreadableOptionOnlyAfterTheCopy() throws {
+        let text = try writeKeyboard(["layers": "[", "hyper": "7"])
+        try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: store.backupsDirectory.path)
+        defer { try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: store.backupsDirectory.path) }
+        store.beginLoad()
+        var settings = store.loadModuleSettings(id: "keyboard")
+        XCTAssertEqual(store.errors.count, 1)
+        XCTAssertTrue(store.errors[0].hasPrefix("keyboard.json, unreadable: hyper, layers."), store.errors[0])
+        XCTAssertTrue(store.errors[0].contains("not saved over"), store.errors[0])
+        LayerSettings().write(into: &settings)
+        XCTAssertFalse(store.save(settings, id: "keyboard"))
+        XCTAssertEqual(try String(contentsOf: keyboardURL, encoding: .utf8), text)
+
+        try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: store.backupsDirectory.path)
+        store.beginLoad()
+        _ = store.loadModuleSettings(id: "keyboard")
+        for _ in 0..<30 {
+            XCTAssertTrue(store.save(settings, id: "keyboard"))
+            clock.advance(60)
+        }
+        let copies = try backups(prefix: "broken-")
+        XCTAssertEqual(copies.count, 1, "pruning never removes it")
+        XCTAssertEqual(try String(contentsOf: store.backupsDirectory.appendingPathComponent(copies[0]), encoding: .utf8), text)
+    }
+
+    func testReadableAndUnknownOptionsAreNoProblem() throws {
+        var settings = ModuleSettings(options: ["note": "["])
+        LayerSettings(holdTime: 0.3).write(into: &settings)
+        KeyPressSettings(holdTime: 0.3).write(into: &settings)
+        QuitProtectionSettings(quit: .hold).write(into: &settings)
+        CleaningLockSettings(minutes: 5).write(into: &settings)
+        settings.options["keyRemaps"] = #"[{"no": "remap"}]"#
+        _ = try writeKeyboard(settings.options)
+        store.beginLoad()
+        XCTAssertEqual(store.loadModuleSettings(id: "keyboard").options.count, 6)
+        XCTAssertEqual(store.errors, [])
+        XCTAssertEqual(try backups(prefix: "broken-"), [])
+    }
+
     func testBrokenRuleFileFallsBackToDefaultRules() throws {
         // Valid JSON, but no usable structure: `rules` is not a list. (A single unreadable rule no longer
         // breaks the file, #21: see testUnreadableRuleIsSkippedNotTheWholeFile.)
@@ -260,6 +329,59 @@ final class ConfigFolderStoreTests: XCTestCase {
             AppSettings.self, from: Data(contentsOf: store.backupsDirectory.appendingPathComponent(kept.last!))
         )
         XCTAssertEqual(newest.excludedApps, ["app.28"])
+    }
+
+    /// The app each backup of config.json holds, oldest first.
+    private func backedUpApps() throws -> [String] {
+        try backups(prefix: "config-").map { name in
+            let data = try Data(contentsOf: store.backupsDirectory.appendingPathComponent(name))
+            return try JSONDecoder().decode(AppSettings.self, from: data).excludedApps.first ?? ""
+        }
+    }
+
+    private func save(_ app: String, then seconds: TimeInterval) {
+        var settings = AppSettings()
+        settings.excludedApps = [app]
+        store.save(settings)
+        clock.advance(seconds)
+    }
+
+    /// #159: dragging a slider saves at every step.
+    func testABurstOfSavesKeepsTheOlderBackupsAndWhatItBeganWith() throws {
+        for day in 0..<21 { save("day.\(day)", then: 86_400) }
+        XCTAssertEqual(try backedUpApps(), (0..<20).map { "day.\($0)" })
+        for step in 0..<200 { save("step.\(step)", then: 0.05) }
+        // Two make room: for the state before the drag and for the newest one.
+        XCTAssertEqual(try backedUpApps(), (2..<21).map { "day.\($0)" } + ["step.198"])
+        for step in 0..<200 { save("next.\(step)", then: 0.05) }
+        XCTAssertTrue(try backedUpApps().contains("day.20"), "a second drag right after belongs to the same burst")
+        XCTAssertEqual(try backups(prefix: "config-").count, 20)
+    }
+
+    func testSavesFurtherApartArePrunedOldestFirst() throws {
+        for i in 0..<30 { save("app.\(i)", then: ConfigFolderStore.backupBurst) }
+        XCTAssertEqual(try backedUpApps(), (9..<29).map { "app.\($0)" })
+    }
+
+    /// The names are local time: in autumn, or after a flight, new backups sort before older ones.
+    func testTheBackupJustMadeStaysAlsoAfterTheClockWentBack() throws {
+        for (name, back) in [("an hour", 3_600.0), ("before every backup", 40 * 86_400)] {
+            for day in 0..<25 { save("day.\(day)", then: 86_400) }
+            clock.advance(-back)
+            for step in 0..<40 {
+                save("step.\(step)", then: 0.05)
+                if step > 0 { XCTAssertTrue(try backedUpApps().contains("step.\(step - 1)"), "\(name), step \(step)") }
+            }
+            XCTAssertEqual(try backups(prefix: "config-").count, 20)
+        }
+    }
+
+    func testALongBurstKeepsAStateFromTimeToTime() throws {
+        for step in 0..<1200 { save("step.\(step)", then: 0.05) }
+        let kept = try backedUpApps()
+        XCTAssertEqual(kept.first, "step.0")
+        XCTAssertEqual(kept.last, "step.1198")
+        XCTAssertEqual(kept.count, 20)
     }
 
     func testPruningOneFileNeverTouchesAnotherFilesBackups() throws {

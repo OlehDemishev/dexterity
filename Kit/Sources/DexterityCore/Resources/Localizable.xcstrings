@@ -370,6 +370,88 @@
         }
       }
     },
+    "%1$@, unreadable: %2$@. The defaults are used instead. A copy of the file is in backups/%3$@." : {
+      "comment" : "Error in the menu: some settings in a config file could not be read; the rest of the file is used. %1$@ is its file name, %2$@ the names of the settings as they are in the file (one or more, with commas), %3$@ the copy's file name. Keep “backups/” as it is: it is a folder name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, nicht lesbar: %2$@. Stattdessen werden die Standardeinstellungen verwendet. Eine Kopie der Datei liegt in backups/%3$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, ilegible: %2$@. En su lugar se usan los valores por omisión. Hay una copia del archivo en backups/%3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, illisible : %2$@. Les réglages par défaut sont utilisés à la place. Une copie du fichier se trouve dans backups/%3$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, nie można odczytać: %2$@. Zamiast tego używane są ustawienia domyślne. Kopia pliku jest w backups/%3$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, не удалось прочитать: %2$@. Вместо этого используются настройки по умолчанию. Копия файла сохранена в backups/%3$@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, не вдалося прочитати: %2$@. Натомість використовуються стандартні параметри. Копію файлу збережено в backups/%3$@."
+          }
+        }
+      }
+    },
+    "%1$@, unreadable: %2$@. The defaults are used instead. The file could not be copied to backups/, so it is not saved over." : {
+      "comment" : "Error in the menu: some settings in a config file could not be read, and the file could not be copied either. %1$@ is its file name, %2$@ the names of the settings as they are in the file (one or more, with commas). Keep “backups/” as it is: it is a folder name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, nicht lesbar: %2$@. Stattdessen werden die Standardeinstellungen verwendet. Die Datei konnte nicht nach backups/ kopiert werden und wird deshalb nicht überschrieben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, ilegible: %2$@. En su lugar se usan los valores por omisión. No se ha podido copiar el archivo en backups/, así que no se sobrescribe."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, illisible : %2$@. Les réglages par défaut sont utilisés à la place. Le fichier n’a pas pu être copié dans backups/, il n’est donc pas écrasé."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, nie można odczytać: %2$@. Zamiast tego używane są ustawienia domyślne. Nie udało się skopiować pliku do backups/, więc nie jest on nadpisywany."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, не удалось прочитать: %2$@. Вместо этого используются настройки по умолчанию. Скопировать файл в backups/ не удалось, поэтому он не перезаписывается."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, не вдалося прочитати: %2$@. Натомість використовуються стандартні параметри. Скопіювати файл у backups/ не вдалося, тому він не перезаписується."
+          }
+        }
+      }
+    },
     "%1$@: %2$@. Moved to backups/%3$@." : {
       "comment" : "Error in the menu: a config file could not be read and was moved aside. %1$@ is its file name, %2$@ the system's error text, %3$@ the new file name in the backups folder. Keep “backups/” as it is: it is a folder name.",
       "localizations" : {
