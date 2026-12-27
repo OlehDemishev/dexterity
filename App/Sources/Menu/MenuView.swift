@@ -23,6 +23,7 @@ private struct MenuShell: View {
                 case .now: NowSection()
                 case .keyboard: KeyboardSection()
                 case .touches: TouchesSection()
+                case .mac: MacSection(model: model.macLoad)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

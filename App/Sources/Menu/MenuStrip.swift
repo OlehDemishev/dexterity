@@ -57,6 +57,7 @@ extension MenuSection {
         case .now: return "rectangle.3.group"
         case .keyboard: return "keyboard"
         case .touches: return "dot.radiowaves.left.and.right"
+        case .mac: return "gauge.with.dots.needle.50percent"
         }
     }
 
@@ -65,6 +66,7 @@ extension MenuSection {
         case .now: return Text("Now", comment: "Menu: the section with what matters at this moment (pause, warnings, the last gesture).")
         case .keyboard: return Text("Keyboard", comment: "Menu: the section of the keyboard.")
         case .touches: return Text("Touches", comment: "Menu: the section of the trackpad: touches on it.")
+        case .mac: return Text("Mac", comment: "Menu: the section of the Mac's load (processor, memory, disk …).")
         }
     }
 }

@@ -168,7 +168,8 @@ permissions you gave Dexterity, and a file put into the folder works at once, wi
 2. Unzip it and move **Dexterity** to your **Applications** folder.
 3. Open it. A hand icon appears in the menu bar; there is no Dock icon.
    Its window has a strip of sections on the left: **Now** (pause, anything that needs you, the last thing
-   recognized, Keep Awake, quick actions), **Keyboard** and **Touches**, with Settings at the foot of the strip.
+   recognized, Keep Awake, quick actions), **Keyboard**, **Touches** and, if you switch it on, **Mac**, with Settings
+   at the foot of the strip.
 4. Allow Dexterity to see and press keys (see [Permissions](#permissions)).
 
 Requirements: macOS 14 Sonoma or newer. The app is a universal build for Apple silicon and Intel Macs;
@@ -504,6 +505,21 @@ A hold you set by hand survives a restart of Dexterity, but not its time. Dexter
 puts the Mac to sleep: Dexterity uses only macOS's own request against idle sleep and changes no setting. Quitting Dexterity or
 switching the module off ends it. The logic is adapted from AI Hub Bar.
 
+## Mac load
+
+**Show how busy the Mac is** (Settings → System) adds a **Mac** section to the menu. It is off until you switch it on, and needs no
+permission. It shows the processor, memory (used and, if raised, its pressure), graphics (if macOS says), the free space on the
+startup disk, network speed, the battery (if there is one) and the five busiest processes. By choice, the processor and memory
+numbers stand beside the menu bar icon, and notifications tell you once when the processor has been over 90 % for 5 minutes,
+memory is critically short, swap has grown past half of the memory (at least 4 GB), disk space is under your limit (10 GB unless
+you change it) or the battery is under 15 %.
+
+It reads macOS's own counters (and `ps` for the processes): every 2 seconds while the menu shows the section, every 30 seconds
+only for numbers in the menu bar or notifications, and otherwise not at all; nothing while the Mac or its display sleeps.
+Network speed counts the real interfaces (Wi-Fi, Ethernet, adapters), not VPN tunnels or bridges, which carry the same bytes
+again. Readings and process names are shown and forgotten: they are never written to a file, a log or a problem report. The
+logic is adapted from AI Hub Bar.
+
 ## Leader sequences
 
 A **leader sequence** (rule trigger "Key sequence") is a leader key followed by one to four more keys, for example Hyper+Space, then L.
@@ -587,7 +603,7 @@ These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:
 - Window layouts, Alt-Tab, mouse buttons and scrolling.
 - A command line tool, a URL scheme, an MCP server, imports from BetterTouchTool, Karabiner-Elements and
   Rectangle.
-- Utilities such as keep awake, clipboard history and per-app volume.
+- Utilities such as clipboard history and per-app volume.
 - Homebrew install, more languages.
 
 ---
@@ -654,7 +670,7 @@ change to the Kit's catalog and commit both (`./scripts/check.sh` tells you when
 
 - Ideas and, where noted in file headers, adapted code from [Vorssaint](https://github.com/vorssaint/vorssaint-utils) (GPL-3.0).
 - The MultitouchSupport struct layout comes from the work of the MiddleClick and OpenMultitouchSupport projects.
-- Keep Awake is adapted from AI Hub Bar (MIT, Copyright (c) 2026 Oleh Demishev).
+- Keep Awake and Mac load are adapted from AI Hub Bar (MIT, Copyright (c) 2026 Oleh Demishev).
 - Updates by [Sparkle](https://github.com/sparkle-project/Sparkle) (MIT); licence notices in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 - Inspired by BetterTouchTool, Karabiner-Elements and Rectangle.
 

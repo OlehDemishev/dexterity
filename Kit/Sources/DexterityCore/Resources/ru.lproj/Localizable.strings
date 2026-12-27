@@ -324,6 +324,8 @@
 	<string>Не удалось сохранить настройки Hyper и Super.</string>
 	<key>Could not save the Keep Awake settings.</key>
 	<string>Не удалось сохранить настройки «Не спать».</string>
+	<key>Could not save the Mac load settings.</key>
+	<string>Не удалось сохранить настройки загрузки Mac.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Не удалось сохранить настройки блокировки для чистки.</string>
 	<key>Could not save the key remaps.</key>
@@ -594,6 +596,8 @@
 	<string>Заблокировать экран</string>
 	<key>Look up</key>
 	<string>Поиск и детекторы данных</string>
+	<key>Mac load</key>
+	<string>Загрузка Mac</string>
 	<key>Magic Mouse</key>
 	<string>Magic Mouse</string>
 	<key>Magic Trackpad</key>
@@ -1028,6 +1032,8 @@
 	<string>Это был жест. Запишите сочетание клавиш, которое нужно нажать.</string>
 	<key>The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>Файл настроек «Не спать» изменился на диске, поэтому ничего не сохранено. Настройки теперь показывают файл как есть. Проверьте его и попробуйте ещё раз.</string>
+	<key>The Mac load settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Файл настроек загрузки Mac изменился на диске, поэтому ничего не сохранено. Теперь настройки показывают файл таким, какой он есть. Проверьте его и повторите попытку.</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
 	<string>Модуль «Трекпад и Magic Mouse» не работает, поэтому касания не считываются.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>

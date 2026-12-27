@@ -6,7 +6,7 @@
 
 **Now:**
 - v0.1.0-beta.495 waits for its hand check, with what 451, 425 and 409 brought
-- #172 (ADR-0062): system tools from AI Hub Bar: Keep Awake is out; the Mac's load is being built (branch `feat/mac-load`); then quick actions
+- #172 (ADR-0062): system tools from AI Hub Bar: Keep Awake is out; the Mac's load is ready for the owner's look (branch `feat/mac-load`); then quick actions
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
@@ -21,6 +21,7 @@
 - 495: mouse keys: speed, a drag, a double click, two displays, the sign (#114)
 - 495: a macro: keys and clicks in the right place, stopped by a key and by a click (#114, the list is in PR 171); recording one and playing it back
 - since 451: ⌘Q and ⌘W held in a few apps, the cleaning lock with both ⌘ keys and with its clock (#112); since 425: the layout per app and its label (#110), the permission window on the MacBook Air (#156)
+- after the next beta: the Mac's load (#172): close the menu on its section and see that Dexterity goes quiet; numbers against Activity Monitor; a notification
 - decide on ADR-0057 (menu shortcuts while Command is held, PR 147)
 - since v0.1.0-beta.409: hand check on a real Mac: snippets (PR 142), layers (PR 126), sequences (PR 128), conditions (PR 131), tap-hold (PR 125), Caps Lock beside BetterDisplay (PR 154)
 - #65: try brightness on the MacBook Air (its own display)
@@ -29,6 +30,16 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-27 — The Mac's load (branch `feat/mac-load`)
+
+Done: #172 (ADR-0062 point 5), adapted from AI Hub Bar: a module, off until switched on in Settings → System. The menu's section Mac shows processor, memory,
+graphics, disk, network, battery and the five busiest processes; by choice numbers beside the menu bar icon and notifications (macOS is asked only when they
+are switched on). It reads every 2 s while the section is on screen, every 30 s for numbers or notifications, else never. All texts in seven languages.
+Checked: `check.sh` on the Mac mini; Gemini's review in three parts and my own, the findings fixed: a processor notification after one moment over 90 %, readings of a
+run that was stopped, a second reading put off by a change, a limit for the disk that could not be changed without notifications.
+Left: never tried in the real menu: that the section notices the menu closing (it also looks by itself every 2 s), the numbers in the menu bar, a real notification and
+macOS's question, a battery.
 
 ## 2026-12-27 — v0.1.0-beta.495 (branch `docs/beta-495`)
 

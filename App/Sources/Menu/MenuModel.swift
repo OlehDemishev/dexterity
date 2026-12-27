@@ -1,10 +1,10 @@
 import Foundation
 import DexterityCore
 
-/// The sections of the menu, in the order of the strip (#175, ADR-0063). A new one (Mac, Clipboard …) goes here, and only when
+/// The sections of the menu, in the order of the strip (#175, ADR-0063). A new one (Clipboard …) goes here, and only when
 /// it does something.
 enum MenuSection: CaseIterable {
-    case now, keyboard, touches
+    case now, keyboard, touches, mac
 
     /// The module a section belongs to; nil: always there. A module that is off has no section.
     var moduleID: String? {
@@ -12,13 +12,14 @@ enum MenuSection: CaseIterable {
         case .now: return nil
         case .keyboard: return "keyboard"
         case .touches: return "trackpad"
+        case .mac: return "macload"
         }
     }
 
-    /// While the engine has not said which modules there are, the section is there.
+    /// While the engine has not said which modules there are, the section of a module that is on by itself is there.
     static func moduleOn(_ id: String?, _ modules: [ModuleInfo]) -> Bool {
         guard let id else { return true }
-        return modules.first { $0.id == id }?.enabled ?? true
+        return modules.first { $0.id == id }?.enabled ?? (id != "macload")
     }
 
     static func visible(_ modules: [ModuleInfo]) -> [MenuSection] {

@@ -9,12 +9,19 @@ struct SystemTab: View {
     var body: some View {
         Form {
             KeepAwakeSettingsSections(model: model.keepAwake)
+            MacLoadSettingsSections(model: model.macLoad)
         }
         .formStyle(.grouped)
         .environmentObject(apps)
         .onAppear {
             model.keepAwake.load()
             apps.scan(extraBundleIDs: model.keepAwake.settings.whileApps)
+            model.macLoad.load()
+            model.macLoad.refreshPermission()
+        }
+        // Back from System Settings, where notifications may have been allowed or refused.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            model.macLoad.refreshPermission()
         }
     }
 }

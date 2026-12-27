@@ -94,3 +94,103 @@ struct WindowFinder: NSViewRepresentable {
         }
     }
 }
+
+/// Says whether the view is on screen: in a window, and that window visible. For the window under the menu bar icon, which is
+/// ordered out, not closed, when it goes, and keeps its views, so `onDisappear` cannot be relied on (as with #31).
+final class VisibilityTracker {
+    private let changed: (Bool) -> Void
+    private(set) var isVisible = false
+    private weak var window: NSWindow?
+    private var observers: [NSObjectProtocol] = []
+    private var visibility: NSKeyValueObservation?
+    /// Looks again while visible, so the end is seen even if macOS says nothing as the window goes: nothing is there afterwards.
+    private var again: Timer?
+    private let interval: TimeInterval
+
+    init(interval: TimeInterval = 2, changed: @escaping (Bool) -> Void) {
+        self.interval = interval
+        self.changed = changed
+    }
+
+    /// nil: the view is in no window any more.
+    func attach(_ window: NSWindow?) {
+        // `self.window` is weak: nil must still end what a window that is gone began.
+        if let window, window === self.window { return }
+        detach()
+        guard let window else { return report(false) }
+        self.window = window
+        let center = NotificationCenter.default
+        observers = [NSWindow.didChangeOcclusionStateNotification, NSWindow.didBecomeKeyNotification,
+                     NSWindow.didResignKeyNotification].map { name in
+            center.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in self?.look() }
+        }
+        observers.append(center.addObserver(forName: NSWindow.willCloseNotification, object: window, queue: .main) { [weak self] _ in
+            // Still visible as this is sent.
+            self?.report(false)
+        })
+        // Ordering a window out sends no notification of its own.
+        visibility = window.observe(\.isVisible) { [weak self] _, _ in self?.look() }
+        look()
+    }
+
+    func look() { report(window?.isVisible == true) }
+
+    private func report(_ visible: Bool) {
+        guard visible != isVisible else { return }
+        isVisible = visible
+        again?.invalidate()
+        again = nil
+        if visible {
+            let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in self?.look() }
+            timer.tolerance = interval / 4
+            RunLoop.main.add(timer, forMode: .common)
+            again = timer
+        }
+        changed(visible)
+    }
+
+    private func detach() {
+        observers.forEach { NotificationCenter.default.removeObserver($0) }
+        observers = []
+        visibility = nil
+        window = nil
+    }
+
+    deinit {
+        again?.invalidate()
+        detach()
+    }
+}
+
+/// Put it in a view's `background`.
+struct WindowVisibility: NSViewRepresentable {
+    let changed: (Bool) -> Void
+
+    func makeNSView(context: Context) -> TrackingView {
+        TrackingView(changed: changed)
+    }
+
+    func updateNSView(_ view: TrackingView, context: Context) {}
+
+    static func dismantleNSView(_ view: TrackingView, coordinator: ()) {
+        view.tracker.attach(nil)
+    }
+
+    final class TrackingView: NSView {
+        let tracker: VisibilityTracker
+
+        init(changed: @escaping (Bool) -> Void) {
+            // Not at once: SwiftUI may be in the middle of an update. In the order they happened.
+            tracker = VisibilityTracker { visible in DispatchQueue.main.async { changed(visible) } }
+            super.init(frame: .zero)
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) { fatalError("not used") }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            tracker.attach(window)
+        }
+    }
+}

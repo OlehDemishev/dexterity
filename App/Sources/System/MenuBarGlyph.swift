@@ -31,3 +31,33 @@ enum MenuBarGlyph {
         String(localized: "\(base), keeping the Mac awake", comment: "VoiceOver label of the menu bar icon while the Mac is held awake. The value is the icon's usual description.")
     }
 }
+
+extension MenuBarGlyph {
+    /// The icon (with its mark, when the Mac is held awake) and numbers beside it (#172), as one template image: digits of one
+    /// width, so the icon does not move when a number changes.
+    static func numbers(_ text: String, symbol: String, awake: Bool) -> NSImage {
+        let size = NSFont.menuBarFont(ofSize: 0).pointSize
+        let icon: NSImage
+        if awake {
+            icon = keepingAwake(symbol: symbol)
+        } else {
+            let plain = NSImage(systemSymbolName: symbol, accessibilityDescription: nil) ?? NSImage()
+            icon = plain.withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: size, weight: .regular)) ?? plain
+        }
+        let drawn = NSAttributedString(string: text, attributes: [
+            .font: NSFont.monospacedDigitSystemFont(ofSize: size, weight: .regular), .foregroundColor: NSColor.black
+        ])
+        let textSize = drawn.size()
+        let gap: CGFloat = 4
+        let canvas = NSSize(width: ceil(icon.size.width + gap + textSize.width), height: ceil(max(icon.size.height, textSize.height)))
+        let image = NSImage(size: canvas, flipped: false) { _ in
+            icon.draw(in: NSRect(x: 0, y: (canvas.height - icon.size.height) / 2, width: icon.size.width, height: icon.size.height))
+            drawn.draw(at: NSPoint(x: icon.size.width + gap, y: (canvas.height - textSize.height) / 2))
+            return true
+        }
+        image.isTemplate = true
+        let base = icon.accessibilityDescription ?? "Dexterity"
+        image.accessibilityDescription = "\(base), \(text)"
+        return image
+    }
+}

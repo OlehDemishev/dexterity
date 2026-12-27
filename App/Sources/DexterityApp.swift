@@ -5,7 +5,7 @@ import DexterityCore
 struct DexterityApp: App {
     // Every scene formats numbers and lists in the app's language (`Loc.locale`), not the system's: on an
     // Italian Mac Dexterity runs in English and must not write "0,25" or "A e B" into English text.
-    @StateObject private var model = AppModel()
+    @StateObject private var model = AppModel(notifications: UserNotificationSender())
     @StateObject private var updater = UpdaterModel()
     @StateObject private var language = LanguageModel()
 
@@ -22,7 +22,7 @@ struct DexterityApp: App {
                 .environmentObject(updater)
                 .environment(\.locale, Loc.locale)
         } label: {
-            MenuBarIcon(model: model)
+            MenuBarIcon(model: model, mac: model.macLoad)
         }
         .menuBarExtraStyle(.window)
 
@@ -110,6 +110,7 @@ struct DexterityApp: App {
 /// the user is typing in. The menu shows the same report until it has been seen.
 private struct MenuBarIcon: View {
     @ObservedObject var model: AppModel
+    @ObservedObject var mac: MacLoadModel
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -126,8 +127,11 @@ private struct MenuBarIcon: View {
 
     private var icon: Image {
         let symbol = model.status.paused || model.status.rulesHeldByGestureCheck == true ? "hand.raised.slash" : "hand.tap"
+        let awake = model.status.keepAwake?.holds == true
+        // Numbers of "Mac load" (#172), only by choice.
+        if let text = mac.menuBarText { return Image(nsImage: MenuBarGlyph.numbers(text, symbol: symbol, awake: awake)) }
         // A Mac held awake is marked (#172): without the mark it is exactly the symbol.
-        guard model.status.keepAwake?.holds == true else { return Image(systemName: symbol) }
+        guard awake else { return Image(systemName: symbol) }
         return Image(nsImage: MenuBarGlyph.keepingAwake(symbol: symbol))
     }
 }

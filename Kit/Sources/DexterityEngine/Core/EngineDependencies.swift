@@ -113,7 +113,9 @@ struct EngineDependencies {
             // Asks Accessibility where the text cursor is only here; every other LayoutsModule asks nothing.
             LayoutsModule(caret: AXCaretReader()),
             // Takes real power assertions only here; every other KeepAwakeModule holds nothing.
-            KeepAwakeModule(system: MacKeepAwakeSystem())
+            KeepAwakeModule(system: MacKeepAwakeSystem()),
+            // Reads the Mac's counters and runs `ps` only here; every other MacLoadModule reads nothing.
+            MacLoadModule(system: LiveMacLoadSystem())
         ] },
         makeActionHandlers: { showHUD in
             [
