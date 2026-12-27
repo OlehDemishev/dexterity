@@ -32,3 +32,7 @@ Leader sequences (#107): a header with `"sequences": true` arms the plain leader
 A modifier pressed alone (#110, ADR-0055): a header with `"modifierTaps": ["right_command", …]` arms those keys (0.3 s). `e`:
 `modifier` is a change of a modifier key `k` (54 right Command, 55 left), `on` whether it is down afterwards; `fired` names the key
 whose rule the event runs (none if absent); `"mouse": true` says the mouse was used while the key was down.
+
+Mouse keys (#114): `mouse` (made-up key 12 holds a layer; 13 is the left button, 14 moves the pointer up) and `mouse-toggle` (the
+same, switched on by a tap of 12, off after 5 s without a key of it). `did` names what began (`+click`) and ended (`-up`) with the
+event; none if absent.

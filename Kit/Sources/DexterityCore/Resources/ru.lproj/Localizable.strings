@@ -458,6 +458,8 @@
 	<string>В слое на «%1$@» переназначение «%2$@» выключено: Dexterity не знает одной из его клавиш.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: Hyper, Super, a tap-hold key or a layer already uses this key.</key>
 	<string>В слое на «%1$@» переназначение «%2$@» выключено: Hyper, Super, клавиша с нажатием и удержанием или слой уже используют эту клавишу.</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: a mouse action takes no modifier keys.</key>
+	<string>В слое на «%1$@» переназначение «%2$@» выключено: действие мыши не принимает клавиши-модификаторы.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: another remap is already for this key.</key>
 	<string>В слое на «%1$@» переназначение «%2$@» выключено: другое переназначение уже задано для этой клавиши.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: one of your key remaps already changes this key.</key>
@@ -504,12 +506,16 @@
 	<string>Поставьте все пальцы одновременно, держите их неподвижно около секунды, затем поднимите.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
 	<string>Поставьте оба пальца прямо у этого края, затем проведите внутрь трекпада.</string>
+	<key>Layer on %@ is on</key>
+	<string>Слой на %@ включён</string>
 	<key>Leader sequence %1$@. %2$@%3$@</key>
 	<string>Последовательность с лидером %1$@. %2$@%3$@</string>
 	<key>Left %@</key>
 	<string>Левый %@</string>
 	<key>Left Arrow</key>
 	<string>Стрелка влево</string>
+	<key>Left Click</key>
+	<string>Нажатие левой кнопкой</string>
 	<key>Left Command</key>
 	<string>Левый Command</string>
 	<key>Left Command pressed alone</key>
@@ -554,6 +560,8 @@
 	<string>Развернуть</string>
 	<key>Maximize window</key>
 	<string>Развернуть окно</string>
+	<key>Middle Click</key>
+	<string>Нажатие средней кнопкой</string>
 	<key>Middle click</key>
 	<string>Нажатие средней кнопкой</string>
 	<key>Middle click with a 3-finger click</key>
@@ -572,6 +580,22 @@
 	<string>Режимы</string>
 	<key>Mouse</key>
 	<string>Мышь</string>
+	<key>Mouse on I J K L</key>
+	<string>Мышь на I J K L</string>
+	<key>Mouse on the Arrow Keys</key>
+	<string>Мышь на клавишах со стрелками</string>
+	<key>Mouse on the Number Pad</key>
+	<string>Мышь на цифровой панели</string>
+	<key>Move Pointer Down</key>
+	<string>Переместить указатель вниз</string>
+	<key>Move Pointer Left</key>
+	<string>Переместить указатель влево</string>
+	<key>Move Pointer Right</key>
+	<string>Переместить указатель вправо</string>
+	<key>Move Pointer Up</key>
+	<string>Переместить указатель вверх</string>
+	<key>Move Slower</key>
+	<string>Перемещать медленнее</string>
 	<key>Move focus to active or next window</key>
 	<string>Переместить фокус на активное или следующее окно</string>
 	<key>Move focus to next window</key>
@@ -684,6 +708,8 @@
 	<string>Нажмите %@ ещё раз, чтобы завершить</string>
 	<key>Press %@ in turn</key>
 	<string>Нажать %@ по очереди</string>
+	<key>Press %@ or Escape to switch it off</key>
+	<string>Чтобы выключить, нажмите %@ или Escape</string>
 	<key>Press at most %lld keys</key>
 	<string>Нажимайте не более %lld клавиш</string>
 	<key>Press keys</key>
@@ -728,6 +754,8 @@
 	<string>Правый %@</string>
 	<key>Right Arrow</key>
 	<string>Стрелка вправо</string>
+	<key>Right Click</key>
+	<string>Нажатие правой кнопкой</string>
 	<key>Right Command</key>
 	<string>Правый Command</string>
 	<key>Right Command pressed alone</key>
@@ -774,6 +802,14 @@
 	<string>Настройки снимка и записи экрана</string>
 	<key>Scripts</key>
 	<string>Скрипты</string>
+	<key>Scroll Down</key>
+	<string>Прокрутить вниз</string>
+	<key>Scroll Left</key>
+	<string>Прокрутить влево</string>
+	<key>Scroll Right</key>
+	<string>Прокрутить вправо</string>
+	<key>Scroll Up</key>
+	<string>Прокрутить вверх</string>
 	<key>Scroll with two fingers along an arc, the wrist resting, up and down and sideways.</key>
 	<string>Прокручивайте двумя пальцами по дуге, положив запястье, вверх-вниз и вбок.</string>
 	<key>Scroll with two fingers as when reading, slowly, starting near an edge of the trackpad.</key>
@@ -1050,6 +1086,8 @@
 	<string>Клавиши %@ не были зажаты, поэтому палец только двигал указатель.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Последний палец коснулся более чем через %.2f с после первого. При касании все пальцы касаются и отрываются за это время.</string>
+	<key>The layer is off</key>
+	<string>Слой выключен</string>
 	<key>The layer on “%@” is off: Dexterity does not know this key.</key>
 	<string>Слой на «%@» выключен: Dexterity не знает этой клавиши.</string>
 	<key>The layer on “%@” is off: Hyper or Super uses this key.</key>

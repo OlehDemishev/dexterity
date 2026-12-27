@@ -137,6 +137,9 @@ final class AppModel: ObservableObject {
             MainActor.assumeIsolated { WindowSwitcher.show(state) }
         }
         // The leader hint (#107, ADR-0052): what can follow the leader; rule names only, closed by every end.
+        engine.onLayerSign = { state in
+            MainActor.assumeIsolated { LayerSignPanel.show(state) }
+        }
         engine.onSequenceHint = { state in
             MainActor.assumeIsolated { SequenceHintPanel.show(state) }
         }

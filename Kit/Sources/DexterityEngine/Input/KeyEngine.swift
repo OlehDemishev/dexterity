@@ -57,6 +57,12 @@ final class KeyEngine {
         /// How long ago the mouse was last used (#110, ADR-0055), asked once when a modifier pressed alone otherwise counts. The
         /// default knows nothing, so nothing fires.
         var pointerActivity: PointerActivityReading = NoPointerActivity()
+        /// What began and ended of the mouse keys (#114), handed on at once; the receiver never blocks. The default does nothing.
+        var mouse: ([MouseKeyChange]) -> Void = { _ in }
+        /// Every end: nothing of the mouse stays on, whatever the arbiter still knew.
+        var mouseEnd: () -> Void = {}
+        /// The key of the layer switched on by a tap, when it changes (nil: none). Input thread.
+        var layerSign: (UInt16?) -> Void = { _ in }
     }
 
     /// What a rule's trigger can do for one event of the key tap (#106). `canFire`: a rule would run it now. `fire`: runs that same
@@ -80,6 +86,7 @@ final class KeyEngine {
     /// What the hint panel was last told (so only a change is published), and how many misses it has seen.
     private var shown: SequenceHintContent = .closed
     private var shownMisses = 0
+    private var shownLayer: UInt16?
     /// Seconds before the modifier went down that still count as "with it": the tap's callback comes a moment after the key.
     static let pointerMargin: TimeInterval = 0.05
 
@@ -99,6 +106,7 @@ final class KeyEngine {
 
     var isArmed: Bool { arbiter.isArmed }
     var isIdle: Bool { arbiter.isIdle }
+    var hasMouseWork: Bool { arbiter.hasMouseWork }
     var heldCount: Int { arbiter.heldCodes.count }
     /// The keys an end found taken from typing whose repeats stay swallowed (see `KeyArbiter.repeatGuard`); the module hands them to
     /// the next engine when it restarts, because the key may still be held.
@@ -117,9 +125,12 @@ final class KeyEngine {
                    modifierTaps: [ModifierTapWatcher] = []) -> Bool {
         guard recognizers.map(\.id) + watchers.map(\.id) + modifierTaps.map(\.id) + sequences.ids != arbiter.recognizerIDs else { return false }
         let wasInSequence = arbiter.isInSequence
+        let hadMouse = arbiter.hasMouseWork
         let posts = arbiter.configure(recognizers, watchers: watchers, sequences: sequences, modifierTaps: modifierTaps,
                                       flags: environment.modifierFlags())
-        if !posts.isEmpty || wasInSequence { endsWithWork += 1 }
+        if !posts.isEmpty || wasInSequence || hadMouse { endsWithWork += 1 }
+        publishMouse()
+        if hadMouse, !arbiter.hasMouseWork { environment.mouseEnd() }
         poster.post(posts)
         publishSequence(nil)
         reschedule()
@@ -136,10 +147,12 @@ final class KeyEngine {
         // the event in strict order. (A key-down re-posted this way no longer reaches the shortcut rules; acceptable, as keys
         // may not wait only while paused, asleep, recording a trigger, Dexterity in front or the app switcher holds Command.)
         var ended: [KeyEvent] = []
+        var hadMouse = false
         if !mayWait, !arbiter.isIdle {
             let wasInSequence = arbiter.isInSequence
+            hadMouse = arbiter.hasMouseWork
             ended = arbiter.endAll(flags: environment.modifierFlags())
-            if !ended.isEmpty || wasInSequence { endsWithWork += 1 }
+            if !ended.isEmpty || wasInSequence || hadMouse { endsWithWork += 1 }
         }
         // A key that stays ordinary here is not a candidate for the recognizers; what waits before it keeps its own fate.
         let ordinary = mayWait && event.kind == .down && !event.isRepeat && environment.staysOrdinary(event)
@@ -148,6 +161,8 @@ final class KeyEngine {
         // No session is kept past its call: the snapshot it holds is let go as soon as the event is decided.
         defer { arbiter.canFire = Self.noRuleCanRun }
         let decision = arbiter.handle(event, canWait: mayWait, ordinaryDown: ordinary)
+        publishMouse()
+        if hadMouse { environment.mouseEnd() }
         runTriggers(session)
         publishSequence(session, closing: !mayWait)
         reschedule()
@@ -189,6 +204,7 @@ final class KeyEngine {
         arbiter.canFire = session.canFire
         defer { arbiter.canFire = Self.noRuleCanRun }
         poster.post(arbiter.timeUp(now: now))
+        publishMouse()
         runTriggers(session)
         publishSequence(session)
         reschedule()
@@ -202,8 +218,11 @@ final class KeyEngine {
     func endAll() {
         arbiter.canFire = Self.noRuleCanRun
         let wasInSequence = arbiter.isInSequence
+        let hadMouse = arbiter.hasMouseWork
         let posts = arbiter.endAll(flags: environment.modifierFlags())
-        if !posts.isEmpty || wasInSequence { endsWithWork += 1 }
+        if !posts.isEmpty || wasInSequence || hadMouse { endsWithWork += 1 }
+        publishMouse()
+        environment.mouseEnd()
         poster.post(posts)
         publishSequence(nil)
         reschedule()
@@ -214,6 +233,16 @@ final class KeyEngine {
     func close() {
         arbiter.canFire = Self.noRuleCanRun
         cancelTimer()
+    }
+
+    /// Hands on what began and ended of the mouse keys, and the sign's layer when it changed (#114).
+    private func publishMouse() {
+        let changes = arbiter.takeMouseChanges()
+        if !changes.isEmpty { environment.mouse(changes) }
+        if arbiter.switchedLayerCode != shownLayer {
+            shownLayer = arbiter.switchedLayerCode
+            environment.layerSign(shownLayer)
+        }
     }
 
     /// Tells the hint panel what the leader sequence looks like now, only when it changed: opened or a step further (the keys that can

@@ -458,6 +458,8 @@
 	<string>En la capa en «%1$@», la reasignación de «%2$@» está desactivada: Dexterity no conoce una de sus teclas.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: Hyper, Super, a tap-hold key or a layer already uses this key.</key>
 	<string>En la capa en «%1$@», la reasignación de «%2$@» está desactivada: Hyper, Super, una tecla de toque y mantener o una capa ya usa esta tecla.</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: a mouse action takes no modifier keys.</key>
+	<string>En la capa en «%1$@», la reasignación de «%2$@» está desactivada: una acción del ratón no admite teclas de modificación.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: another remap is already for this key.</key>
 	<string>En la capa en «%1$@», la reasignación de «%2$@» está desactivada: otra reasignación ya afecta a esta tecla.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: one of your key remaps already changes this key.</key>
@@ -504,12 +506,16 @@
 	<string>Apoya todos los dedos a la vez, mantenlos quietos más o menos un segundo y luego levántalos.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
 	<string>Apoya ambos dedos justo en ese borde y luego desliza hacia dentro del trackpad.</string>
+	<key>Layer on %@ is on</key>
+	<string>La capa en %@ está activada</string>
 	<key>Leader sequence %1$@. %2$@%3$@</key>
 	<string>Secuencia con tecla líder %1$@. %2$@%3$@</string>
 	<key>Left %@</key>
 	<string>%@ izquierda</string>
 	<key>Left Arrow</key>
 	<string>Flecha izquierda</string>
+	<key>Left Click</key>
+	<string>Clic izquierdo</string>
 	<key>Left Command</key>
 	<string>Comando izquierda</string>
 	<key>Left Command pressed alone</key>
@@ -554,6 +560,8 @@
 	<string>Maximizar</string>
 	<key>Maximize window</key>
 	<string>Maximizar la ventana</string>
+	<key>Middle Click</key>
+	<string>Clic central</string>
 	<key>Middle click</key>
 	<string>Clic central</string>
 	<key>Middle click with a 3-finger click</key>
@@ -572,6 +580,22 @@
 	<string>Modos</string>
 	<key>Mouse</key>
 	<string>Ratón</string>
+	<key>Mouse on I J K L</key>
+	<string>Ratón en I J K L</string>
+	<key>Mouse on the Arrow Keys</key>
+	<string>Ratón en las teclas de flecha</string>
+	<key>Mouse on the Number Pad</key>
+	<string>Ratón en el teclado numérico</string>
+	<key>Move Pointer Down</key>
+	<string>Mover el puntero hacia abajo</string>
+	<key>Move Pointer Left</key>
+	<string>Mover el puntero hacia la izquierda</string>
+	<key>Move Pointer Right</key>
+	<string>Mover el puntero hacia la derecha</string>
+	<key>Move Pointer Up</key>
+	<string>Mover el puntero hacia arriba</string>
+	<key>Move Slower</key>
+	<string>Mover más despacio</string>
 	<key>Move focus to active or next window</key>
 	<string>Centrar en ventana activa o siguiente</string>
 	<key>Move focus to next window</key>
@@ -684,6 +708,8 @@
 	<string>Pulsa %@ de nuevo para salir</string>
 	<key>Press %@ in turn</key>
 	<string>Pulsar %@ en orden</string>
+	<key>Press %@ or Escape to switch it off</key>
+	<string>Pulsa %@ o Escape para desactivarla</string>
 	<key>Press at most %lld keys</key>
 	<string>Pulsa como máximo %lld teclas</string>
 	<key>Press keys</key>
@@ -728,6 +754,8 @@
 	<string>%@ derecha</string>
 	<key>Right Arrow</key>
 	<string>Flecha derecha</string>
+	<key>Right Click</key>
+	<string>Clic derecho</string>
 	<key>Right Command</key>
 	<string>Comando derecha</string>
 	<key>Right Command pressed alone</key>
@@ -774,6 +802,14 @@
 	<string>Opciones de grabación y captura de pantalla</string>
 	<key>Scripts</key>
 	<string>Scripts</string>
+	<key>Scroll Down</key>
+	<string>Desplazar hacia abajo</string>
+	<key>Scroll Left</key>
+	<string>Desplazar a la izquierda</string>
+	<key>Scroll Right</key>
+	<string>Desplazar a la derecha</string>
+	<key>Scroll Up</key>
+	<string>Desplazar hacia arriba</string>
 	<key>Scroll with two fingers along an arc, the wrist resting, up and down and sideways.</key>
 	<string>Desplázate con dos dedos describiendo un arco, con la muñeca apoyada, arriba, abajo y a los lados.</string>
 	<key>Scroll with two fingers as when reading, slowly, starting near an edge of the trackpad.</key>
@@ -1050,6 +1086,8 @@
 	<string>Las teclas %@ no estaban pulsadas, así que el dedo solo movía el puntero.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>El último dedo se apoyó más de %.2f s después del primero. En un toque, todos los dedos se apoyan y se levantan en ese tiempo.</string>
+	<key>The layer is off</key>
+	<string>La capa está desactivada</string>
 	<key>The layer on “%@” is off: Dexterity does not know this key.</key>
 	<string>La capa en «%@» está desactivada: Dexterity no conoce esta tecla.</string>
 	<key>The layer on “%@” is off: Hyper or Super uses this key.</key>

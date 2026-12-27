@@ -1608,6 +1608,47 @@
         }
       }
     },
+    "A tap also switches the layer on and off" : {
+      "comment" : "Settings → Keyboard → Layers: switch of one layer: pressing and letting go of its key turns the layer on until the key is tapped again. Held, the key works as before.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antippen schaltet die Ebene auch ein und aus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une pression brève active et désactive aussi la couche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дотик також вмикає і вимикає шар"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknięcie także włącza i wyłącza warstwę"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un toque también activa y desactiva la capa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Короткое нажатие также включает и выключает слой"
+          }
+        }
+      }
+    },
     "A tap in a smaller zone wins over a tap rule for a larger one" : {
       "comment" : "Tooltip of the tap zone picker.",
       "localizations" : {
@@ -4206,6 +4247,47 @@
         }
       }
     },
+    "Escape also switches it off." : {
+      "comment" : "Settings → Keyboard → Layers: under the switch for a layer turned on by a tap.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch Escape schaltet sie aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La touche Échap la désactive aussi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escape також вимикає його."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escape również ją wyłącza."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escape también la desactiva."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escape тоже выключает его."
+          }
+        }
+      }
+    },
     "European" : {
       "comment" : "Keyboard window: the shape of a European (ISO) keyboard, with a tall Return key.",
       "localizations" : {
@@ -4534,6 +4616,47 @@
         }
       }
     },
+    "Layer of Keys" : {
+      "comment" : "Settings → Keyboard → Layers: item of the Add Layer menu: a layer where keys turn into other keys.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ebene mit Tasten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couche de touches"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шар із клавіш"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warstwa klawiszy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capa de teclas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слой из клавиш"
+          }
+        }
+      }
+    },
     "macOS uses this key for brightness, volume and so on: what you choose here works while Fn is held." : {
       "comment" : "Keyboard window: note for F1 to F12.",
       "localizations" : {
@@ -4612,6 +4735,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Заставить одну клавишу работать как другую только на одной клавиатуре."
+          }
+        }
+      }
+    },
+    "Mouse" : {
+      "comment" : "Settings → Keyboard → Layers: heading in the menu of what a key becomes, above the mouse actions (move the pointer, scroll, click).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Souris"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Миша"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mysz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ratón"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мышь"
           }
         }
       }
@@ -4981,6 +5145,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выбрать триггер из списка"
+          }
+        }
+      }
+    },
+    "Pointer top speed: %lld points per second" : {
+      "comment" : "Settings → Keyboard → Layers: how fast the pointer moves at most when a key moves it. The number is in screen points.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höchstes Zeigertempo: %lld Punkte pro Sekunde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vitesse maximale du pointeur : %lld points par seconde"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найвища швидкість вказівника: %lld точок за секунду"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maksymalna szybkość wskaźnika: %lld punktów na sekundę"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidad máxima del puntero: %lld puntos por segundo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Максимальная скорость указателя: %lld точек в секунду"
           }
         }
       }
@@ -5801,6 +6006,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Начать заново с того, что есть сейчас"
+          }
+        }
+      }
+    },
+    "Switches off after %lld s without a key of the layer" : {
+      "comment" : "Settings → Keyboard → Layers: a switched-on layer goes off by itself after this many seconds in which none of its keys was pressed. “s” stands for seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schaltet nach %lld s ohne eine Taste der Ebene aus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se désactive après %lld s sans touche de la couche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимикається через %lld с без клавіш шару"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłącza się po %lld s bez klawisza warstwy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se desactiva tras %lld s sin ninguna tecla de la capa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключается через %lld с без клавиш слоя"
           }
         }
       }
@@ -15466,6 +15712,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Время на второе нажатие: %.1f с"
+          }
+        }
+      }
+    },
+    "Time to reach top speed: %.1f s" : {
+      "comment" : "Settings → Keyboard → Layers: how long a key that moves the pointer is held until the pointer is at its top speed. %.1f is a number of seconds, “s” stands for seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit bis zum höchsten Tempo: %.1f s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps pour atteindre la vitesse maximale : %.1f s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Час до найвищої швидкості: %.1f с"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas do osiągnięcia maksymalnej szybkości: %.1f s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo hasta la velocidad máxima: %.1f s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время до максимальной скорости: %.1f с"
           }
         }
       }

@@ -17,10 +17,18 @@ import Foundation
 public struct LayerKey: Hashable, Sendable {
     public var code: UInt16
     public var modifiers: ModifierKeys
+    /// Mouse keys (#114): the key works the pointer instead of becoming a key; `code` means nothing then.
+    public var mouse: MouseKeyTarget?
 
     public init(code: UInt16, modifiers: ModifierKeys = []) {
         self.code = code
         self.modifiers = modifiers
+    }
+
+    public init(mouse: MouseKeyTarget) {
+        code = .max
+        modifiers = []
+        self.mouse = mouse
     }
 }
 
@@ -32,7 +40,8 @@ public enum LayerTap: String, Codable, CaseIterable, Sendable {
     case escape
 }
 
-/// One remap of a layer: a key becomes another key, with optional modifiers.
+/// One remap of a layer: a key becomes another key, with optional modifiers, or works the mouse (`MouseKeyTarget`'s raw value in
+/// `to`, no modifiers).
 public struct LayerRemap: Codable, Hashable, Sendable, Identifiable {
     /// `KeyCodes` names.
     public var from: String
@@ -40,6 +49,8 @@ public struct LayerRemap: Codable, Hashable, Sendable, Identifiable {
     public var modifiers: ModifierKeys
 
     public var id: String { from.lowercased() }
+
+    public var mouseTarget: MouseKeyTarget? { MouseKeyTarget(rawValue: to.lowercased()) }
 
     public init(from: String, to: String, modifiers: ModifierKeys = []) {
         self.from = from.lowercased()
@@ -63,14 +74,24 @@ public struct Layer: Codable, Hashable, Sendable, Identifiable {
     public var key: String
     public var tap: LayerTap
     public var remaps: [LayerRemap]
+    /// Also switched on and off by a tap of its key (#114); off: on only while the key is held.
+    public var toggles: Bool
+    /// How long a switched-on layer stays without a key of it (seconds).
+    public var offAfter: Double
 
     public var id: String { key.lowercased() }
 
     public static let maxRemaps = 64
+    public static let offAfterRange: ClosedRange<Double> = 5...300
+    public static let defaultOffAfter = 30.0
 
-    public init(key: String, tap: LayerTap = .itself, remaps: [LayerRemap] = []) {
+    public init(key: String, tap: LayerTap = .itself, remaps: [LayerRemap] = [], toggles: Bool = false,
+                offAfter: Double = defaultOffAfter) {
         self.key = key.lowercased()
-        self.tap = Self.coerced(tap, key: self.key)
+        // A tap that switches the layer types nothing, whatever the file says (as Caps Lock's "itself" is coerced).
+        self.tap = toggles ? .nothing : Self.coerced(tap, key: self.key)
+        self.toggles = toggles
+        self.offAfter = MouseKeySpeed.clamped(offAfter, Self.offAfterRange, Self.defaultOffAfter)
         self.remaps = Array(LayerSettings.cleaned(remaps).prefix(Self.maxRemaps))
     }
 
@@ -79,7 +100,7 @@ public struct Layer: Codable, Hashable, Sendable, Identifiable {
         tap == .itself && key == "capslock" ? .escape : tap
     }
 
-    private enum CodingKeys: String, CodingKey { case key, tap, remaps }
+    private enum CodingKeys: String, CodingKey { case key, tap, remaps, toggles, offAfter }
 
     private struct Slot: Decodable {
         var remap: LayerRemap?
@@ -91,11 +112,46 @@ public struct Layer: Codable, Hashable, Sendable, Identifiable {
         let key = try c.decode(String.self, forKey: .key)
         let tap = (try? c.decodeIfPresent(LayerTap.self, forKey: .tap)) ?? .itself
         let slots = (try? c.decodeIfPresent([Slot].self, forKey: .remaps)) ?? []
-        self.init(key: key, tap: tap, remaps: slots.compactMap(\.remap))
+        self.init(key: key, tap: tap, remaps: slots.compactMap(\.remap),
+                  toggles: (try? c.decodeIfPresent(Bool.self, forKey: .toggles)) ?? false,
+                  offAfter: (try? c.decodeIfPresent(Double.self, forKey: .offAfter)) ?? Self.defaultOffAfter)
     }
 
     /// The key code the engine sees for this layer's key, or nil for a name that is no key a layer can sit on.
     public var code: UInt16? { LayerSettings.holderCode(for: key) }
+}
+
+/// The ready-made mouse layers (#114): each is an ordinary layer afterwards.
+public enum MouseLayerPreset: CaseIterable, Sendable {
+    case ijkl, arrows, numberPad
+
+    private var keys: [(String, MouseKeyTarget)] {
+        switch self {
+        case .ijkl:
+            return [("i", .moveUp), ("j", .moveLeft), ("k", .moveDown), ("l", .moveRight), ("u", .leftClick), ("o", .rightClick),
+                    ("h", .scrollUp), ("n", .scrollDown), ("f", .slower)]
+        case .arrows:
+            return [("up", .moveUp), ("left", .moveLeft), ("down", .moveDown), ("right", .moveRight), ("d", .leftClick),
+                    ("f", .rightClick), ("e", .scrollUp), ("c", .scrollDown), ("s", .slower)]
+        case .numberPad:
+            // The keys of the number pad, by their codes: 8 4 2 6 move, 5 clicks, + is the right button, 9 and 3 scroll, 0 is slower.
+            return [("keycode:91", .moveUp), ("keycode:86", .moveLeft), ("keycode:84", .moveDown), ("keycode:88", .moveRight),
+                    ("keycode:87", .leftClick), ("keycode:69", .rightClick), ("keycode:92", .scrollUp), ("keycode:85", .scrollDown),
+                    ("keycode:82", .slower)]
+        }
+    }
+
+    public var title: String {
+        switch self {
+        case .ijkl: return Loc.string("Mouse on I J K L", comment: "Layers: menu item that adds a ready-made layer where the keys I, J, K, L move the pointer.")
+        case .arrows: return Loc.string("Mouse on the Arrow Keys", comment: "Layers: menu item that adds a ready-made layer where the arrow keys move the pointer.")
+        case .numberPad: return Loc.string("Mouse on the Number Pad", comment: "Layers: menu item that adds a ready-made layer where the keys of the number pad move the pointer.")
+        }
+    }
+
+    public func layer(key: String) -> Layer {
+        Layer(key: key, remaps: keys.map { LayerRemap(from: $0.0, to: $0.1.rawValue) })
+    }
 }
 
 /// What is wrong with a layer, or with one of its remaps. Shown, never fixed silently (#67).
@@ -125,6 +181,8 @@ public struct LayerProblem: Hashable, Codable, Sendable {
         case remapKeyRemapped
         /// An earlier remap of this layer is for the same key.
         case remapDuplicate
+        /// A remap that works the mouse has modifiers (only a file can give it some).
+        case mouseModifiers
     }
 
     /// The layer's key as the user wrote it.
@@ -163,6 +221,8 @@ public struct LayerProblem: Hashable, Codable, Sendable {
             return Loc.format("In the layer on “%1$@”, the remap of “%2$@” is off: Hyper, Super, a tap-hold key or a layer already uses this key.", layer, remap, comment: "Layers: shown when the key a remap turns into another is the key of Hyper, Super, a tap-hold key or a layer. %1$@ is the layer's key, %2$@ the key that is remapped.")
         case .remapKeyRemapped:
             return Loc.format("In the layer on “%1$@”, the remap of “%2$@” is off: one of your key remaps already changes this key.", layer, remap, comment: "Layers: shown when a key remap of the user's changes the key a layer remaps. %1$@ is the layer's key, %2$@ the key that is remapped.")
+        case .mouseModifiers:
+            return Loc.format("In the layer on “%1$@”, the remap of “%2$@” is off: a mouse action takes no modifier keys.", layer, remap, comment: "Layers: shown when the settings file gives modifier keys (Command, Shift) to a remap that works the mouse. %1$@ is the layer's key, %2$@ the key that is remapped.")
         case .remapDuplicate:
             return Loc.format("In the layer on “%1$@”, the remap of “%2$@” is off: another remap is already for this key.", layer, remap, comment: "Layers: shown when two remaps of a layer are for the same key. Only the first is used. %1$@ is the layer's key, %2$@ the key that is remapped.")
         }
@@ -182,8 +242,18 @@ public struct LayerSettings: Codable, Hashable, Sendable {
     public var holdTime: Double
     /// When a held layer key turns the layer on before its time is up: another key pressed and let go (safe), or pressed.
     public var decision: TapHoldDecision
+    /// Mouse keys (#114): the pointer's top speed (points a second) and the time to reach it, once for all layers.
+    public var pointerSpeed: Double
+    public var pointerRamp: Double
 
-    public init(layers: [Layer] = [], holdTime: Double = defaultHoldTime, decision: TapHoldDecision = .onRelease) {
+    public var mouseSpeed: MouseKeySpeed { MouseKeySpeed(top: pointerSpeed, ramp: pointerRamp) }
+    /// Whether a remap of any layer works the mouse.
+    public var usesMouse: Bool { layers.contains { $0.remaps.contains { $0.mouseTarget != nil } } }
+
+    public init(layers: [Layer] = [], holdTime: Double = defaultHoldTime, decision: TapHoldDecision = .onRelease,
+                pointerSpeed: Double = MouseKeySpeed.defaultTop, pointerRamp: Double = MouseKeySpeed.defaultRamp) {
+        self.pointerSpeed = MouseKeySpeed(top: pointerSpeed).top
+        self.pointerRamp = MouseKeySpeed(ramp: pointerRamp).ramp
         var seen = Set<String>()
         self.layers = Array(layers.filter { !$0.key.isEmpty && seen.insert($0.id).inserted }.prefix(Self.maxLayers))
         self.holdTime = Self.clampedHoldTime(holdTime)
@@ -200,7 +270,7 @@ public struct LayerSettings: Codable, Hashable, Sendable {
         return remaps.filter { !$0.from.isEmpty && !$0.to.isEmpty && seen.insert($0.id).inserted }
     }
 
-    private enum CodingKeys: String, CodingKey { case layers, holdTime, decision }
+    private enum CodingKeys: String, CodingKey { case layers, holdTime, decision, pointerSpeed, pointerRamp }
 
     private struct Slot: Decodable {
         var layer: Layer?
@@ -212,7 +282,9 @@ public struct LayerSettings: Codable, Hashable, Sendable {
         let slots = (try? c.decodeIfPresent([Slot].self, forKey: .layers)) ?? []
         self.init(layers: slots.compactMap(\.layer),
                   holdTime: (try? c.decodeIfPresent(Double.self, forKey: .holdTime)) ?? Self.defaultHoldTime,
-                  decision: (try? c.decodeIfPresent(TapHoldDecision.self, forKey: .decision)) ?? .onRelease)
+                  decision: (try? c.decodeIfPresent(TapHoldDecision.self, forKey: .decision)) ?? .onRelease,
+                  pointerSpeed: (try? c.decodeIfPresent(Double.self, forKey: .pointerSpeed)) ?? MouseKeySpeed.defaultTop,
+                  pointerRamp: (try? c.decodeIfPresent(Double.self, forKey: .pointerRamp)) ?? MouseKeySpeed.defaultRamp)
     }
 
     public init(settings: ModuleSettings) {
@@ -251,8 +323,17 @@ public struct LayerSettings: Codable, Hashable, Sendable {
     public static let remapKeys: [String] = {
         var keys = KeyPressSettings.tapHoldKeys
         keys.append(contentsOf: ["left", "right", "up", "down", "home", "end", "pageup", "pagedown", "forwarddelete"])
+        keys.append(contentsOf: keypadKeys)
         return keys
     }()
+
+    /// The keys of the number pad. They have no name of their own in `KeyCodes`, so they are written by their code.
+    public static let keypadKeys: [String] = [82, 83, 84, 85, 86, 87, 88, 89, 91, 92, 65, 67, 69, 75, 78, 81, 76, 71].map { "keycode:\($0)" }
+
+    /// The key's usage on the keyboard page, for a number-pad key written by its code.
+    static func usage(ofCode code: UInt16) -> UInt32? {
+        (UInt32(0x53)...0x67).first { KeyNames.code(of: $0) == code }
+    }
 
     /// The picker's keys, and the key the file already has when it is not among them (shown as such, so the row never pretends to be
     /// another key).
@@ -292,7 +373,18 @@ public struct LayerSettings: Codable, Hashable, Sendable {
         return code
     }
 
-    public static func displayName(for name: String) -> String { KeyCodes.displayName(for: name) }
+    public static func displayName(for name: String) -> String {
+        if let target = MouseKeyTarget(rawValue: name.lowercased()) { return target.title }
+        if keypadKeys.contains(name.lowercased()), let code = KeyCodes.code(for: name), let usage = usage(ofCode: code) {
+            return KeyNames.name(of: usage)
+        }
+        return KeyCodes.displayName(for: name)
+    }
+
+    /// A layer key's name in the sign of a switched-on layer: Caps Lock by its full name.
+    public static func signName(for name: String) -> String {
+        name.lowercased() == "capslock" ? KeyNames.name(of: HIDKeyRemap.capsLock) : displayName(for: name)
+    }
 
     /// The hidutil remaps layers need (Caps Lock → F19), for the layers that are on.
     public var remaps: [HIDKeyRemap] {
@@ -378,13 +470,18 @@ public struct LayerSettings: Codable, Hashable, Sendable {
         var seen = Set<UInt16>()
         for remap in layer.remaps {
             func problem(_ reason: LayerProblem.Reason) { problems.append(LayerProblem(layerKey: layer.key, remapKey: remap.from, reason: reason)) }
-            guard let from = Self.remapCode(for: remap.from), Self.remapCode(for: remap.to) != nil else { problem(.remapUnknownKey); continue }
+            guard let from = Self.remapCode(for: remap.from), remap.mouseTarget != nil || Self.remapCode(for: remap.to) != nil else {
+                problem(.remapUnknownKey)
+                continue
+            }
             if !seen.insert(from).inserted { problem(.remapDuplicate); continue }
             if taken.contains(from) || from == layer.code { problem(.remapKeyInUse); continue }
-            if let usage = HIDKeyRemap.usage(forKeyName: KeyCodes.name(for: from)), userRemaps.contains(where: { $0.fromUsage == usage }) {
+            if let usage = HIDKeyRemap.usage(forKeyName: KeyCodes.name(for: from)) ?? Self.usage(ofCode: from), userRemaps.contains(where: { $0.fromUsage == usage }) {
                 problem(.remapKeyRemapped)
                 continue
             }
+            // Shown, never taken off silently.
+            if remap.mouseTarget != nil, !remap.modifiers.isEmpty { problem(.mouseModifiers); continue }
             working.append(remap)
         }
         return (working, problems)
@@ -407,11 +504,16 @@ public struct LayerSettings: Codable, Hashable, Sendable {
             guard let code = layer.code else { return nil }
             var map: [UInt16: LayerKey] = [:]
             for remap in layer.remaps {
-                guard let from = Self.remapCode(for: remap.from), let to = Self.remapCode(for: remap.to) else { continue }
-                map[from] = LayerKey(code: to, modifiers: remap.modifiers)
+                guard let from = Self.remapCode(for: remap.from) else { continue }
+                if let target = remap.mouseTarget {
+                    map[from] = LayerKey(mouse: target)
+                } else if let to = Self.remapCode(for: remap.to) {
+                    map[from] = LayerKey(code: to, modifiers: remap.modifiers)
+                }
             }
             guard !map.isEmpty else { return nil }
-            return LayerRecognizer(code: code, remaps: map, tap: layer.tap, holdTime: holdTime, decision: decision)
+            return LayerRecognizer(code: code, remaps: map, tap: layer.tap, holdTime: holdTime, decision: decision,
+                                   toggles: layer.toggles, offAfter: layer.offAfter)
         }
     }
 
@@ -448,8 +550,14 @@ public struct LayerRecognizer: KeyRecognizer {
     public let tap: LayerTap
     public let holdTime: TimeInterval
     public let decision: TapHoldDecision
+    /// A tap of the key switches the layer on and off (#114); it then types nothing.
+    public let toggles: Bool
+    public let offAfter: TimeInterval
 
-    public init(code: UInt16, remaps: [UInt16: LayerKey], tap: LayerTap, holdTime: TimeInterval, decision: TapHoldDecision) {
+    public init(code: UInt16, remaps: [UInt16: LayerKey], tap: LayerTap, holdTime: TimeInterval, decision: TapHoldDecision,
+                toggles: Bool = false, offAfter: TimeInterval = Layer.defaultOffAfter) {
+        self.toggles = toggles
+        self.offAfter = offAfter
         self.code = code
         self.remaps = remaps
         self.tap = tap
@@ -465,8 +573,10 @@ public struct LayerRecognizer: KeyRecognizer {
         case .itself: tapID = "i"
         case .escape: tapID = "e"
         }
-        let map = remaps.sorted { $0.key < $1.key }.map { "\($0.key)>\($0.value.code).\($0.value.modifiers.rawValue)" }.joined(separator: ",")
-        return "layer-\(code)-\(tapID)-\(Int((holdTime * 1000).rounded()))-\(decision == .onRelease ? "r" : "p")-\(map)"
+        let map = remaps.sorted { $0.key < $1.key }
+            .map { "\($0.key)>\($0.value.mouse?.rawValue ?? String($0.value.code)).\($0.value.modifiers.rawValue)" }.joined(separator: ",")
+        let toggle = toggles ? "t\(Int(offAfter.rounded()))" : ""
+        return "layer-\(code)-\(tapID)\(toggle)-\(Int((holdTime * 1000).rounded()))-\(decision == .onRelease ? "r" : "p")-\(map)"
     }
 
     public var maxWait: TimeInterval { holdTime }
@@ -532,6 +642,11 @@ public struct LayerRecognizer: KeyRecognizer {
     }
 
     private func tapped(upIndex: Int, window: [KeyEvent], pressed: [Int], held: KeyFlags) -> KeyVerdict {
+        if toggles {
+            // Only a tap alone switches the layer. In a roll nothing is switched and the other keys are typed.
+            if let first = pressed.first { return .matched(KeyMatch(consumed: first, output: [])) }
+            return .matched(KeyMatch(consumed: upIndex + 1, output: [], switchOn: LayerSwitch(layer: remaps, offAfter: offAfter)))
+        }
         if tap == .itself { return .no }
         let up = window[upIndex]
         var output: [KeyEvent] = []

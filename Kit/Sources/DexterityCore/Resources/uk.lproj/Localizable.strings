@@ -458,6 +458,8 @@
 	<string>У шарі на «%1$@» перепризначення «%2$@» вимкнено: Dexterity не знає однієї з його клавіш.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: Hyper, Super, a tap-hold key or a layer already uses this key.</key>
 	<string>У шарі на «%1$@» перепризначення «%2$@» вимкнено: Hyper, Super, клавіша з дотиком і утриманням або шар уже використовує цю клавішу.</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: a mouse action takes no modifier keys.</key>
+	<string>У шарі на «%1$@» перепризначення «%2$@» вимкнено: дія миші не приймає клавіш-модифікаторів.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: another remap is already for this key.</key>
 	<string>У шарі на «%1$@» перепризначення «%2$@» вимкнено: інше перепризначення вже стосується цієї клавіші.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: one of your key remaps already changes this key.</key>
@@ -504,12 +506,16 @@
 	<string>Поставте всі пальці разом, тримайте їх нерухомо приблизно секунду, потім підніміть.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
 	<string>Поставте обидва пальці просто на цьому краї, а потім проведіть усередину трекпеда.</string>
+	<key>Layer on %@ is on</key>
+	<string>Шар на %@ увімкнено</string>
 	<key>Leader sequence %1$@. %2$@%3$@</key>
 	<string>Послідовність з лідером %1$@. %2$@%3$@</string>
 	<key>Left %@</key>
 	<string>Лівий %@</string>
 	<key>Left Arrow</key>
 	<string>Стрілка вліво</string>
+	<key>Left Click</key>
+	<string>Клацання лівою кнопкою</string>
 	<key>Left Command</key>
 	<string>Лівий Command</string>
 	<key>Left Command pressed alone</key>
@@ -554,6 +560,8 @@
 	<string>Розгорнути</string>
 	<key>Maximize window</key>
 	<string>Розгорнути вікно</string>
+	<key>Middle Click</key>
+	<string>Клацання середньою кнопкою</string>
 	<key>Middle click</key>
 	<string>Клацання середньою кнопкою</string>
 	<key>Middle click with a 3-finger click</key>
@@ -572,6 +580,22 @@
 	<string>Режими</string>
 	<key>Mouse</key>
 	<string>Миша</string>
+	<key>Mouse on I J K L</key>
+	<string>Миша на I J K L</string>
+	<key>Mouse on the Arrow Keys</key>
+	<string>Миша на клавішах зі стрілками</string>
+	<key>Mouse on the Number Pad</key>
+	<string>Миша на цифровій клавіатурі</string>
+	<key>Move Pointer Down</key>
+	<string>Перемістити вказівник вниз</string>
+	<key>Move Pointer Left</key>
+	<string>Перемістити вказівник вліво</string>
+	<key>Move Pointer Right</key>
+	<string>Перемістити вказівник вправо</string>
+	<key>Move Pointer Up</key>
+	<string>Перемістити вказівник вгору</string>
+	<key>Move Slower</key>
+	<string>Переміщувати повільніше</string>
 	<key>Move focus to active or next window</key>
 	<string>Перенести фокус на активне або наступне вікно</string>
 	<key>Move focus to next window</key>
@@ -684,6 +708,8 @@
 	<string>Натисніть %@ ще раз, щоб завершити</string>
 	<key>Press %@ in turn</key>
 	<string>Натиснути %@ по черзі</string>
+	<key>Press %@ or Escape to switch it off</key>
+	<string>Щоб вимкнути, натисніть %@ або Escape</string>
 	<key>Press at most %lld keys</key>
 	<string>Натискайте щонайбільше %lld клавіш</string>
 	<key>Press keys</key>
@@ -728,6 +754,8 @@
 	<string>Правий %@</string>
 	<key>Right Arrow</key>
 	<string>Стрілка вправо</string>
+	<key>Right Click</key>
+	<string>Клацання правою кнопкою</string>
 	<key>Right Command</key>
 	<string>Правий Command</string>
 	<key>Right Command pressed alone</key>
@@ -774,6 +802,14 @@
 	<string>Знімок екрана і параметри записування</string>
 	<key>Scripts</key>
 	<string>Скрипти</string>
+	<key>Scroll Down</key>
+	<string>Прокручувати вниз</string>
+	<key>Scroll Left</key>
+	<string>Прокручувати вліво</string>
+	<key>Scroll Right</key>
+	<string>Прокручувати вправо</string>
+	<key>Scroll Up</key>
+	<string>Прокручувати вгору</string>
 	<key>Scroll with two fingers along an arc, the wrist resting, up and down and sideways.</key>
 	<string>Прокручуйте двома пальцями по дузі, поклавши зап’ястя, вгору-вниз і вбік.</string>
 	<key>Scroll with two fingers as when reading, slowly, starting near an edge of the trackpad.</key>
@@ -1050,6 +1086,8 @@
 	<string>Клавіші %@ не утримувалися, тож палець лише рухав вказівник.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Останній палець торкнувся більш ніж через %.2f с після першого. Під час дотику всі пальці торкаються й відриваються за цей час.</string>
+	<key>The layer is off</key>
+	<string>Шар вимкнено</string>
 	<key>The layer on “%@” is off: Dexterity does not know this key.</key>
 	<string>Шар на «%@» вимкнено: Dexterity не знає цієї клавіші.</string>
 	<key>The layer on “%@” is off: Hyper or Super uses this key.</key>

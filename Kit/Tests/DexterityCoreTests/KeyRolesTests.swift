@@ -111,6 +111,17 @@ final class KeyRolesTests: XCTestCase {
         XCTAssertTrue(steps(rightCommand, .language, after).isEmpty)
     }
 
+    /// A key that works the mouse in a layer (#114) is set up elsewhere: the window never writes over it.
+    func testAMouseKeyOfALayerIsSetUpElsewhere() {
+        let sources = KeyRoleSources(layers: LayerSettings(layers: [Layer(key: "space", remaps: [
+            LayerRemap(from: "a", to: MouseKeyTarget.leftClick.rawValue)])]))
+        guard case .elsewhere(.layer, _, _) = reading(letterA, sources) else { return XCTFail("\(reading(letterA, sources))") }
+        for choice in [KeyRoleChoice.asUsual, .language, .otherKey(escape), .action([.hideFrontApp])] {
+            let plan = KeyRoles.plan(for: letterA, to: choice, in: sources)
+            guard case .failure = plan else { return XCTFail("a write was planned over a mouse key: \(plan)") }
+        }
+    }
+
     func testAnOrdinaryKeyIsAPlainShortcutRule() {
         let after = apply(steps(letterA, .language, KeyRoleSources()).map(\.write), to: KeyRoleSources())
         XCTAssertEqual(after.rules.first?.trigger, .keyboardShortcut(combo: KeyCombo(key: "a", modifiers: [])))

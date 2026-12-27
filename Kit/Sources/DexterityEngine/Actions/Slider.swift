@@ -429,6 +429,13 @@ final class Slider {
         setPanelLocked(.closed)
     }
 
+    /// A slide that holds the pointer is under way (#114: the mouse keys leave the pointer to it). Any thread.
+    var isHoldingPointer: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return session?.holdsPointer == true
+    }
+
     // MARK: - Pointer queue
 
     /// The watchdog starts for every slide; the pointer is held only for one that asks (ADR-0044).

@@ -458,6 +458,8 @@
 	<string>Dans la couche sur « %1$@ », la réaffectation de « %2$@ » est désactivée : Dexterity ne connaît pas l’une de ses touches.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: Hyper, Super, a tap-hold key or a layer already uses this key.</key>
 	<string>Dans la couche sur « %1$@ », la réaffectation de « %2$@ » est désactivée : Hyper, Super, une touche appui court/long ou une couche utilise déjà cette touche.</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: a mouse action takes no modifier keys.</key>
+	<string>Dans la couche sur « %1$@ », la réaffectation de « %2$@ » est désactivée : une action de souris n’accepte pas de touches de modification.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: another remap is already for this key.</key>
 	<string>Dans la couche sur « %1$@ », la réaffectation de « %2$@ » est désactivée : une autre réaffectation concerne déjà cette touche.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: one of your key remaps already changes this key.</key>
@@ -504,12 +506,16 @@
 	<string>Posez tous les doigts ensemble, gardez-les immobiles environ une seconde, puis levez-les.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
 	<string>Posez les deux doigts tout au bord, puis balayez vers l’intérieur du trackpad.</string>
+	<key>Layer on %@ is on</key>
+	<string>La couche sur %@ est activée</string>
 	<key>Leader sequence %1$@. %2$@%3$@</key>
 	<string>Séquence leader %1$@. %2$@%3$@</string>
 	<key>Left %@</key>
 	<string>%@ gauche</string>
 	<key>Left Arrow</key>
 	<string>Flèche gauche</string>
+	<key>Left Click</key>
+	<string>Clic gauche</string>
 	<key>Left Command</key>
 	<string>Commande gauche</string>
 	<key>Left Command pressed alone</key>
@@ -554,6 +560,8 @@
 	<string>Agrandir</string>
 	<key>Maximize window</key>
 	<string>Agrandir la fenêtre</string>
+	<key>Middle Click</key>
+	<string>Clic central</string>
 	<key>Middle click</key>
 	<string>Clic du milieu</string>
 	<key>Middle click with a 3-finger click</key>
@@ -572,6 +580,22 @@
 	<string>Modes</string>
 	<key>Mouse</key>
 	<string>Souris</string>
+	<key>Mouse on I J K L</key>
+	<string>Souris sur I J K L</string>
+	<key>Mouse on the Arrow Keys</key>
+	<string>Souris sur les touches fléchées</string>
+	<key>Mouse on the Number Pad</key>
+	<string>Souris sur le pavé numérique</string>
+	<key>Move Pointer Down</key>
+	<string>Déplacer le pointeur vers le bas</string>
+	<key>Move Pointer Left</key>
+	<string>Déplacer le pointeur vers la gauche</string>
+	<key>Move Pointer Right</key>
+	<string>Déplacer le pointeur vers la droite</string>
+	<key>Move Pointer Up</key>
+	<string>Déplacer le pointeur vers le haut</string>
+	<key>Move Slower</key>
+	<string>Déplacer plus lentement</string>
 	<key>Move focus to active or next window</key>
 	<string>Déplacer la cible sur la fenêtre active ou suivante</string>
 	<key>Move focus to next window</key>
@@ -684,6 +708,8 @@
 	<string>Appuyez à nouveau sur %@ pour quitter</string>
 	<key>Press %@ in turn</key>
 	<string>Appuyer sur %@ à la suite</string>
+	<key>Press %@ or Escape to switch it off</key>
+	<string>Appuyez sur %@ ou Échap pour la désactiver</string>
 	<key>Press at most %lld keys</key>
 	<string>Appuyez sur %lld touches au plus</string>
 	<key>Press keys</key>
@@ -728,6 +754,8 @@
 	<string>%@ droite</string>
 	<key>Right Arrow</key>
 	<string>Flèche droite</string>
+	<key>Right Click</key>
+	<string>Clic droit</string>
 	<key>Right Command</key>
 	<string>Commande droite</string>
 	<key>Right Command pressed alone</key>
@@ -774,6 +802,14 @@
 	<string>Options de capture d’écran et d’enregistrement</string>
 	<key>Scripts</key>
 	<string>Scripts</string>
+	<key>Scroll Down</key>
+	<string>Faire défiler vers le bas</string>
+	<key>Scroll Left</key>
+	<string>Faire défiler vers la gauche</string>
+	<key>Scroll Right</key>
+	<string>Faire défiler vers la droite</string>
+	<key>Scroll Up</key>
+	<string>Faire défiler vers le haut</string>
 	<key>Scroll with two fingers along an arc, the wrist resting, up and down and sideways.</key>
 	<string>Faites défiler avec deux doigts en arc de cercle, le poignet posé, vers le haut, le bas et les côtés.</string>
 	<key>Scroll with two fingers as when reading, slowly, starting near an edge of the trackpad.</key>
@@ -1050,6 +1086,8 @@
 	<string>Les touches %@ n’étaient pas maintenues ; le doigt ne faisait que déplacer le pointeur.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Le dernier doigt s’est posé plus de %.2f s après le premier. Pour un toucher, tous les doigts se posent et se lèvent dans ce délai.</string>
+	<key>The layer is off</key>
+	<string>La couche est désactivée</string>
 	<key>The layer on “%@” is off: Dexterity does not know this key.</key>
 	<string>La couche sur « %@ » est désactivée : Dexterity ne connaît pas cette touche.</string>
 	<key>The layer on “%@” is off: Hyper or Super uses this key.</key>

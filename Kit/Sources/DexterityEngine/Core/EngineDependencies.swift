@@ -99,7 +99,7 @@ struct EngineDependencies {
             // The key engine posts real keys and reads Secure Input only here (ADR-0048); every other KeyboardModule posts nothing.
             KeyboardModule(keyPosting: SystemKeyPosting(), secureInputIsOn: { SecureInput.isOn },
                          modifierFlags: { SessionModifierFlags.read() }, typingSystem: SystemTypingSystem(),
-                         pointerActivity: SystemPointerActivity()),
+                         pointerActivity: SystemPointerActivity(), mouseKeys: SystemMouseKeys()),
             WindowsModule(),
             // Asks Accessibility where the text cursor is only here; every other LayoutsModule asks nothing.
             LayoutsModule(caret: AXCaretReader())
@@ -187,6 +187,8 @@ protocol KeyTapModule: DexterityModule {
     func endKeys()
     /// The protection from ⌘Q and ⌘W forgets what it waits for (ADR-0060): a trigger recording begins. Main thread.
     func endProtection()
+    /// What the mouse keys hold ends (#114): a trigger recording begins. Main thread.
+    func endMouseKeys()
     /// The cleaning lock takes hold (ADR-0060): everything under way ends, the key tap asks `lock` first, then `begin` runs.
     /// False: there is no key tap, and `begin` was not called. Main thread; waits for the input thread.
     func beginCleaning(_ lock: KeyCleaning, begin: @escaping () -> Void) -> Bool
@@ -209,6 +211,7 @@ protocol KeyTapModule: DexterityModule {
 extension KeyTapModule {
     func endKeys() {}
     func endProtection() {}
+    func endMouseKeys() {}
     func beginCleaning(_ lock: KeyCleaning, begin: @escaping () -> Void) -> Bool { false }
     func retireCleaning() {}
     func frontAppChanged() {}

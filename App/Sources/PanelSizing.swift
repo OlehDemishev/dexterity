@@ -70,9 +70,13 @@ struct WrapLayout: Layout {
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard let child = subviews.first else { return .zero }
-        let ideal = child.sizeThatFits(.unspecified).width
+        // Whole points and one to spare: a text offered exactly the width it asked for can still break its line (a symbol from
+        // another font in it, #114), and is then drawn in two lines in a panel measured for one.
+        let ideal = ceil(child.sizeThatFits(.unspecified).width) + 1
         let width = min(proposal.width ?? .infinity, maxWidth, ideal)
-        return child.sizeThatFits(ProposedViewSize(width: width, height: nil))
+        let size = child.sizeThatFits(ProposedViewSize(width: width, height: nil))
+        // A text that fits is placed with the point to spare; one that wraps is as wide as its longest line, as before.
+        return width < ideal ? size : CGSize(width: ideal, height: size.height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {

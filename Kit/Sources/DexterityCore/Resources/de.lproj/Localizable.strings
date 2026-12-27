@@ -458,6 +458,8 @@
 	<string>In der Ebene auf „%1$@“ ist die Neuzuordnung von „%2$@“ aus: Dexterity kennt eine ihrer Tasten nicht.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: Hyper, Super, a tap-hold key or a layer already uses this key.</key>
 	<string>In der Ebene auf „%1$@“ ist die Neuzuordnung von „%2$@“ aus: Hyper, Super, eine Taste mit Tippen und Halten oder eine Ebene verwendet diese Taste schon.</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: a mouse action takes no modifier keys.</key>
+	<string>In der Ebene auf „%1$@“ ist die Neuzuordnung von „%2$@“ aus: Eine Mausaktion nimmt keine Sondertasten an.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: another remap is already for this key.</key>
 	<string>In der Ebene auf „%1$@“ ist die Neuzuordnung von „%2$@“ aus: Eine andere Neuzuordnung gilt schon für diese Taste.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: one of your key remaps already changes this key.</key>
@@ -504,12 +506,16 @@
 	<string>Setze alle Finger gleichzeitig auf, halte sie etwa eine Sekunde still und hebe sie dann ab.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
 	<string>Setze beide Finger direkt an diesem Rand auf und streiche dann ins Trackpad hinein.</string>
+	<key>Layer on %@ is on</key>
+	<string>Ebene auf %@ ist ein</string>
 	<key>Leader sequence %1$@. %2$@%3$@</key>
 	<string>Leader-Folge %1$@. %2$@%3$@</string>
 	<key>Left %@</key>
 	<string>%@ links</string>
 	<key>Left Arrow</key>
 	<string>Pfeil nach links</string>
+	<key>Left Click</key>
+	<string>Linksklick</string>
 	<key>Left Command</key>
 	<string>Linke Befehlstaste</string>
 	<key>Left Command pressed alone</key>
@@ -554,6 +560,8 @@
 	<string>Maximieren</string>
 	<key>Maximize window</key>
 	<string>Fenster maximieren</string>
+	<key>Middle Click</key>
+	<string>Mittelklick</string>
 	<key>Middle click</key>
 	<string>Mittelklick</string>
 	<key>Middle click with a 3-finger click</key>
@@ -572,6 +580,22 @@
 	<string>Modi</string>
 	<key>Mouse</key>
 	<string>Maus</string>
+	<key>Mouse on I J K L</key>
+	<string>Maus auf I J K L</string>
+	<key>Mouse on the Arrow Keys</key>
+	<string>Maus auf den Pfeiltasten</string>
+	<key>Mouse on the Number Pad</key>
+	<string>Maus auf dem Ziffernblock</string>
+	<key>Move Pointer Down</key>
+	<string>Zeiger nach unten bewegen</string>
+	<key>Move Pointer Left</key>
+	<string>Zeiger nach links bewegen</string>
+	<key>Move Pointer Right</key>
+	<string>Zeiger nach rechts bewegen</string>
+	<key>Move Pointer Up</key>
+	<string>Zeiger nach oben bewegen</string>
+	<key>Move Slower</key>
+	<string>Langsamer bewegen</string>
 	<key>Move focus to active or next window</key>
 	<string>Fokus in aktives/nächstes Fenster</string>
 	<key>Move focus to next window</key>
@@ -684,6 +708,8 @@
 	<string>Zum Beenden %@ erneut drücken</string>
 	<key>Press %@ in turn</key>
 	<string>%@ nacheinander drücken</string>
+	<key>Press %@ or Escape to switch it off</key>
+	<string>Zum Ausschalten %@ oder Escape drücken</string>
 	<key>Press at most %lld keys</key>
 	<string>Höchstens %lld Tasten drücken</string>
 	<key>Press keys</key>
@@ -728,6 +754,8 @@
 	<string>%@ rechts</string>
 	<key>Right Arrow</key>
 	<string>Pfeil nach rechts</string>
+	<key>Right Click</key>
+	<string>Rechtsklick</string>
 	<key>Right Command</key>
 	<string>Rechte Befehlstaste</string>
 	<key>Right Command pressed alone</key>
@@ -774,6 +802,14 @@
 	<string>Optionen für Bildschirmfotos und Bildschirmaufnahmen</string>
 	<key>Scripts</key>
 	<string>Skripte</string>
+	<key>Scroll Down</key>
+	<string>Nach unten scrollen</string>
+	<key>Scroll Left</key>
+	<string>Nach links scrollen</string>
+	<key>Scroll Right</key>
+	<string>Nach rechts scrollen</string>
+	<key>Scroll Up</key>
+	<string>Nach oben scrollen</string>
 	<key>Scroll with two fingers along an arc, the wrist resting, up and down and sideways.</key>
 	<string>Scrolle mit zwei Fingern in einem Bogen, das Handgelenk aufgelegt, auf und ab und zur Seite.</string>
 	<key>Scroll with two fingers as when reading, slowly, starting near an edge of the trackpad.</key>
@@ -1050,6 +1086,8 @@
 	<string>Die Tasten %@ wurden nicht gehalten, der Finger hat also nur den Zeiger bewegt.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Der letzte Finger kam mehr als %.2f s nach dem ersten. Beim Tippen müssen alle Finger in dieser Zeit aufsetzen und abheben.</string>
+	<key>The layer is off</key>
+	<string>Die Ebene ist aus</string>
 	<key>The layer on “%@” is off: Dexterity does not know this key.</key>
 	<string>Die Ebene auf „%@“ ist aus: Dexterity kennt diese Taste nicht.</string>
 	<key>The layer on “%@” is off: Hyper or Super uses this key.</key>

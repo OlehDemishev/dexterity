@@ -225,6 +225,12 @@ func run() -> Int32 {
                     }
                 }
                 _ = limit
+                // The sign of a layer switched on by a tap (#114): a short key name and a long one.
+                for (name, key) in [("layer-sign", "A"), ("layer-sign-long", "⇪ Caps Lock")] {
+                    let fit = LayerSignPanel.fit(key, area: area)
+                    add("\(name)-\(screenName)", fit, blank: PanelSizing.fit(Color.clear), minInk: 100, min: NSSize(width: 100, height: 40),
+                        max: limit, dark: dark, arrange: { LayerSignPanel.arrange(fit, on: $0, area: area) })
+                }
                 // The hint of the protection from ⌘Q and ⌘W (#112): the longest of the four sentences has room.
                 for (name, hint) in [("quit-hold", QuitHint(shortcut: .quit, mode: .hold, letter: "Q")),
                                      ("quit-twice", QuitHint(shortcut: .quit, mode: .pressTwice, letter: "Q")),
