@@ -118,7 +118,7 @@ enum SequenceHintPanel {
     }
 
     /// A translucent rounded rectangle: Liquid Glass on macOS 26 and later, a blur of what is behind before. Light and dark follow the system.
-    private static func makeBackground(around content: NSView, size: NSSize) -> NSView {
+    static func makeBackground(around content: NSView, size: NSSize) -> NSView {
         let frame = NSRect(origin: .zero, size: size)
         let radius: CGFloat = 16
         #if compiler(>=6.2)
@@ -144,7 +144,7 @@ enum SequenceHintPanel {
 }
 
 /// Never key, never main, never activates Dexterity, ignores the mouse: the app in front stays in front and keeps every click.
-private final class HintPanel: NSPanel {
+final class HintPanel: NSPanel {
     init() {
         super.init(contentRect: .zero, styleMask: [.nonactivatingPanel, .borderless], backing: .buffered, defer: true)
         level = .statusBar

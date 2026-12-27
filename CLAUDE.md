@@ -290,6 +290,13 @@ applied by `Engine.runActions` on the thread that decided the rule (`VariableSto
 actions), then the rest go to the action queue; the executor skips them. "Press several keys" is run by `ActionExecutor` itself through
 `KeySequence` and `EngineDependencies.keySender` (default posts nothing).
 
+Mouse keys (#114, ADR-0061 part 1): a layer's remap whose `to` is a `MouseKeyTarget` (`Keyboard/MouseKeys.swift`, with the pure
+movement, button state, screen clamp and the sign's state). The arbiter turns it at the layer keys' place (`layerEntry`, `Fate.mouse`)
+and gives out what began and ended (`takeMouseChanges`); a layer with `toggles` is also a `Switched` record with no key down.
+`KeyEngine.Environment.mouse/mouseEnd/layerSign` → `Input/MouseKeys.swift`: `MouseKeyDriver` (own serial queue, one movement timer
+while something moves, its own watchdog) over `MouseKeysBackend` (default does nothing; `SystemMouseKeys` only in `.live`). The driver
+exists only while a layer has a mouse target. `Engine.onLayerSign` → `App/Sources/LayerSign.swift`.
+
 Abbreviations (#109, ADR-0054): `DexterityCore/Snippets` (Abbreviation, `AbbreviationMatcher` = the automaton whose whole state
 is a position, `TypedTextReader` = what forgets, Snippet/SnippetFile = snippets.json like shapes.json, SnippetRendering = variables,
 SnippetTransfer = CSV/JSON, SnippetDisplay = approval), `Trigger.typedText`, `RuleFingerprint(snippet:)`. Engine:
@@ -600,6 +607,14 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   flags a real keyboard gives a key (Fn on the arrows) and the autorepeat field of a repeat. `KeyModelTests` arms layers (random, two
   keyboards, blind gaps, canFire flipping): every press of a mapped key reaches the world once, as itself or as its key, and none stays down.
   Fixtures: `layer-*`. The files do not log (`LayerEngineTests` scans them).
+- **Mouse keys (#114, ADR-0061): a button Dexterity holds is as bad as a stuck key.** Only `MouseKeyDriver` posts mouse events for
+  them, and nothing but the arbiter's changes starts anything. What is on is what the arbiter's `Fate.mouse` records ask for
+  (`syncMouse`): the same target from two keys ends with the last up; every end of the key engine ends all, and the driver is told
+  again (`mouseEnd`); the driver lets go by itself after 30 s. Never query "is the button down" before letting go: post an up for every
+  down posted. A switched-on layer holds no key, so it must end by itself: its key, Escape, its time (30 s at least while a key of it
+  is down), `canWait` false, every end; a new way the engine can stop needs a case in `MouseKeyEngineTests`. `KeyModelTests`
+  (`testRandomStreamsWithMouseKeys`) and the `mouse-*` timelines must stay true. A slide that holds the pointer wins over movement. A click by
+  a key forgets an abbreviation under way. Tests use `FakeMouseKeys`; no test moves the pointer or posts a mouse event.
 - **Quit and close protection (#112, ADR-0060): an up follows its down.** A down that went on never has its up kept back
   (`passedDown`). An end (`QuitProtection.end`: module stop, settings, Pause, sleep, Secure Input, disabled tap, trigger recording,
   Quit) sends nothing and forgets everything but the repeats of a taken key (`repeatGuard`, carried over a module restart), or a

@@ -430,6 +430,16 @@ in Dexterity's own windows, while paused or asleep, or in a password field (Secu
 a tap-hold key cannot also be a layer key or be remapped by a layer: the setting says so and stays off. Saved in the keyboard module's
 settings (option `layers`).
 
+### Mouse keys
+
+A layer's key can also work the mouse: move the pointer, scroll, click with the left, right or middle button, or move slower while
+held. **Add Layer** has ready-made ones on I J K L (U and O click, H and N scroll, F is slower), on the arrow keys and on the number
+pad; afterwards each is an ordinary layer. A short press moves one point; held, the pointer speeds up to the top speed you set.
+A layer can also be **switched on and off by a tap** of its key: a small sign shows that it is on; its key or Escape switches it off,
+and so does a time without any of its keys (30 s, 5 s to 5 min). A button held by a key goes up with the key, with the end of the
+layer, whenever Dexterity lets go of the keyboard (pause, sleep, password fields, the cleaning lock, quit) and after 30 s at the
+latest. Mouse keys, like layers, do nothing while a window of Dexterity is in front.
+
 ## Quit and close protection
 
 **Quit and close protection** (Settings → Keyboard) keeps ⌘Q and ⌘W from quitting an app or closing a window by accident. It is off
