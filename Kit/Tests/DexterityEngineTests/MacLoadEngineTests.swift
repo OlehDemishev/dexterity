@@ -319,6 +319,47 @@ final class MacLoadEngineTests: XCTestCase {
         XCTAssertEqual(states.count, 0)
     }
 
+    /// The section stays on screen while the Mac sleeps, or the module goes off and on: a list asked before is not shown after.
+    func testAListAskedBeforeASleepOrAStopIsNotShownAfter() {
+        let ways: [(String, () -> Void)] = [
+            ("sleep", { self.post(NSWorkspace.willSleepNotification); self.post(NSWorkspace.didWakeNotification) }),
+            ("off and on", { self.turn(on: false); self.turn(on: true) })
+        ]
+        for (name, way) in ways {
+            system = FakeMacLoadSystem()
+            start()
+            screen(true)
+            way()
+            XCTAssertEqual(system.processCalls, 1, name)
+            system.answer()
+            settle()
+            XCTAssertEqual(state.processes, [], name)
+            advance(2)
+            system.answer()
+            settle()
+            XCTAssertEqual(state.processes.count, 1, name)
+            h.tearDown()
+            h = nil
+        }
+    }
+
+    /// The section opens and the module stops before the module's queue has done either.
+    func testAnOpenedSectionWhoseModuleStopsAtOnceRunsNoPs() {
+        start()
+        save(MacLoadSettings(menuBarMemory: true))
+        advance(2)
+        advance(30)
+        system.time += 1
+        let hold = DispatchSemaphore(value: 0)
+        module.worker.queue.async { hold.wait() }
+        module.setOnScreen(true)
+        module.stop()
+        hold.signal()
+        settle()
+        XCTAssertEqual(system.processCalls, 0)
+        XCTAssertNil(system.timer)
+    }
+
     func testARealCommandThatDoesNotEndIsKilledAtItsTimeLimit() {
         let done = expectation(description: "killed")
         CommandOutput.read("/bin/sleep", ["30"], limit: 0.2) { output, pid in

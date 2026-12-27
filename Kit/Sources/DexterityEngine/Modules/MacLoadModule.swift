@@ -81,13 +81,16 @@ final class MacLoadWorker {
             alerts.interrupted()
             lastRead = nil
             needsSecond = false
+            // A `ps` still on its way was asked before the sleep or the stop.
+            processesEpoch += 1
             processesAskedAt = nil
             let empty = readings.snapshot == nil && readings.processes.isEmpty
             readings = Readings()
             if !empty, new.running { publish(readings, new.generation) }
             return
         }
-        if new == old { return }
+        // Stopped meanwhile: the stop comes next on this queue and tidies up.
+        guard new != old, alive else { return }
         let now = system.now()
         let wait = nextDelay(interval)
         if let lastRead, now - lastRead.time < wait {
