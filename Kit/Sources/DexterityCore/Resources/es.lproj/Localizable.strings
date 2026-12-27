@@ -112,6 +112,8 @@
 	<string>Una línea de la lista del archivo de ajustes no tiene app o distribución y no se usa.</string>
 	<key>A macro is already playing, so nothing was started.</key>
 	<string>Ya se está reproduciendo una macro, así que no se ha iniciado nada.</string>
+	<key>A macro is being recorded, so nothing was run.</key>
+	<string>Se está grabando una macro, así que no se ha ejecutado nada.</string>
 	<key>A macro needs 1 to 200 steps, pauses of at most 30 seconds, and at most 10 minutes of pauses in all. Nothing was saved or run.</key>
 	<string>Una macro necesita de 1 a 200 pasos, pausas de 30 segundos como máximo y 10 minutos de pausas en total como máximo. No se ha guardado ni ejecutado nada.</string>
 	<key>A macro plays only from a saved rule.</key>
@@ -120,6 +122,8 @@
 	<string>Tecla de modificación pulsada sola</string>
 	<key>A password field has the keyboard, so nothing was locked.</key>
 	<string>Un campo de contraseña tiene el teclado, así que no se ha bloqueado nada.</string>
+	<key>A password field has the keyboard, so nothing was recorded.</key>
+	<string>Un campo de contraseña tiene el teclado, así que no se ha grabado nada.</string>
 	<key>A pause is at most %1$lld seconds, all pauses together at most %2$lld minutes, and a click’s place at most %3$lld points away</key>
 	<string>Una pausa dura como máximo %1$lld segundos, todas las pausas juntas como máximo %2$lld minutos, y el lugar de un clic está como máximo a %3$lld puntos</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
@@ -190,6 +194,8 @@
 	<string>Otra entrada de la reasignación de teclas es incorrecta: %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
 	<string>Tocó otro dedo mientras se dibujaba la forma, así que el dibujo se canceló.</string>
+	<key>Another gesture is under way, so nothing was recorded.</key>
+	<string>Hay otro gesto en curso, así que no se ha grabado nada.</string>
 	<key>Another macOS shortcut</key>
 	<string>Otro atajo de macOS</string>
 	<key>Another remap already changes this key on the same keyboard.</key>
@@ -290,6 +296,8 @@
 	<string>Clics</string>
 	<key>Clicks are placed from: %@</key>
 	<string>Los clics se sitúan desde: %@</string>
+	<key>Clicks could not be listened to, so nothing was recorded.</key>
+	<string>No se han podido detectar los clics, así que no se ha grabado nada.</string>
 	<key>Close window</key>
 	<string>Cerrar la ventana</string>
 	<key>Command</key>
@@ -1108,6 +1116,8 @@
 	<string>El archivo de ajustes de las distribuciones cambió en el disco, así que no se ha guardado nada. Los ajustes muestran ahora el archivo tal como está. Revísalo e inténtalo de nuevo.</string>
 	<key>The keyboard module is not running, so nothing was locked.</key>
 	<string>El módulo del teclado no se está ejecutando, así que no se ha bloqueado nada.</string>
+	<key>The keyboard module is not running, so nothing was recorded.</key>
+	<string>El módulo de teclado no está en marcha, así que no se ha grabado nada.</string>
 	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>El archivo de ajustes del teclado cambió en el disco, así que no se guardó nada. La lista muestra ahora el archivo tal como está. Revísalo e inténtalo de nuevo.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
@@ -1146,6 +1156,8 @@
 	<string>La macro no se inició: se está insertando un fragmento.</string>
 	<key>The macro did not start: another gesture is under way.</key>
 	<string>La macro no se inició: hay otro gesto en curso.</string>
+	<key>The macro is full, so nothing was recorded.</key>
+	<string>La macro está llena, así que no se ha grabado nada.</string>
 	<key>The macro stopped: Dexterity lost the permission to control the Mac.</key>
 	<string>La macro se detuvo: Dexterity ya no tiene permiso para controlar el Mac.</string>
 	<key>The macro stopped: Dexterity was paused.</key>
@@ -1180,6 +1192,32 @@
 	<string>El dedo más cercano se apoyó a %1$.0f mm de un borde que usa una regla; deslizar desde el borde empieza a %2$.0f mm como máximo.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Los otros dedos llevaban %1$.2f s apoyados cuando este dedo tocó; primero se necesitan %2$.2f s de reposo.</string>
+	<key>The recording ended after 60 seconds.</key>
+	<string>La grabación terminó a los 60 segundos.</string>
+	<key>The recording ended because Dexterity lost the permission to control the Mac.</key>
+	<string>La grabación terminó porque Dexterity ya no tiene permiso para controlar el Mac.</string>
+	<key>The recording ended because Dexterity was paused.</key>
+	<string>La grabación terminó porque Dexterity se puso en pausa.</string>
+	<key>The recording ended because another recording started.</key>
+	<string>La grabación terminó porque empezó otra grabación.</string>
+	<key>The recording ended because macOS stopped sending keys and clicks to Dexterity.</key>
+	<string>La grabación terminó porque macOS dejó de enviar teclas y clics a Dexterity.</string>
+	<key>The recording ended because rules or settings changed.</key>
+	<string>La grabación terminó porque cambiaron las reglas o los ajustes.</string>
+	<key>The recording ended because the Mac or its screen went to sleep.</key>
+	<string>La grabación terminó porque el Mac o su pantalla entraron en reposo.</string>
+	<key>The recording ended because the Mac was locked for cleaning.</key>
+	<string>La grabación terminó porque el Mac se bloqueó para limpiarlo.</string>
+	<key>The recording ended because the gesture check started.</key>
+	<string>La grabación terminó porque empezó la comprobación de gestos.</string>
+	<key>The recording ended because the keyboard module stopped.</key>
+	<string>La grabación terminó porque el módulo de teclado se detuvo.</string>
+	<key>The recording ended because the macro is full.</key>
+	<string>La grabación terminó porque la macro está llena.</string>
+	<key>The recording ended when a password field got the keyboard. Nothing typed there was recorded.</key>
+	<string>La grabación terminó cuando un campo de contraseña recibió el teclado. No se grabó nada de lo escrito allí.</string>
+	<key>The recording sign could not be shown, so nothing was recorded.</key>
+	<string>No se ha podido mostrar el aviso de grabación, así que no se ha grabado nada.</string>
 	<key>The rule “%@” also runs while fn is held.</key>
 	<string>La regla “%@” también se ejecuta mientras se mantiene pulsada la tecla fn.</string>
 	<key>The rule “%@” has the same abbreviation, and the rule wins.</key>
@@ -1502,6 +1540,8 @@
 	<string>Con otra app en primer plano, haz clic con tres dedos en el icono de Dexterity de la barra de menús y luego con tres dedos en la ventana Reglas. ¿Reaccionan ambos como a un clic normal?</string>
 	<key>With that rule on, press the trackpad down with three fingers and keep it pressed. With the mouse, choose Pause in Dexterity's menu, then let go. Does every button still work afterwards? Turn Pause off again.</key>
 	<string>Con esa regla activada, presiona el trackpad con tres dedos y mantenlo pulsado. Con el ratón, elige Pausar en el menú de Dexterity y luego suelta. ¿Siguen funcionando todos los botones después? Vuelve a desactivar la pausa.</string>
+	<key>You stopped the recording.</key>
+	<string>Has detenido la grabación.</string>
 	<key>Zigzag</key>
 	<string>Zigzag</string>
 	<key>Zoom</key>

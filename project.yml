@@ -94,6 +94,7 @@ targets:
       - path: App/Sources/SequenceHint.swift
       - path: App/Sources/LayerSign.swift
       - path: App/Sources/QuitHint.swift
+      - path: App/Sources/MacroSign.swift
       - path: App/Sources/Cleaning/CleaningViews.swift
       - path: App/Sources/WindowSwitcher.swift
       - path: App/Sources/Snippets/SnippetMenuPanel.swift

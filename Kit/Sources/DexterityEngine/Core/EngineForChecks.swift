@@ -1,4 +1,5 @@
 #if DEBUG
+import CoreGraphics
 import Foundation
 import DexterityCore
 
@@ -12,6 +13,30 @@ public final class EngineForChecks {
     private let module: CheckKeyboardModule
     private let preferences = CheckPreferences()
     private let layoutList = CheckKeyboardLayouts()
+    private let secure = Atomic(false)
+
+    /// A password field has the keyboard, or not (#114): made up.
+    public var secureInput: Bool {
+        get { secure.value }
+        set { secure.set(newValue) }
+    }
+
+    /// The user presses keys while a macro is recorded (#114): what the tap would hear. Nothing is posted: the event is only
+    /// read, on the input thread.
+    public func type(_ name: String, command: Bool = false) {
+        guard let code = KeyCodes.code(for: name),
+              let event = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(code), keyDown: true) else { return }
+        event.flags = command ? .maskCommand : []
+        event.timestamp = 0
+        engine.inputThread.performSync { [module] in _ = module.recording?.heard(.keyDown, event) }
+    }
+
+    /// Whether the engine listens for a macro: its keys or its clicks.
+    public var listensForMacro: Bool {
+        engine.inputThread.performSync { [module, pointer] in module.recording != nil || pointer.isRunning }
+    }
+
+    private let pointer = CheckMacroPointerTap()
 
     /// The keyboard layouts the engine lists (#110): made up, none by default, never this Mac's.
     public var keyboardLayouts: [KeyboardLayoutInfo] {
@@ -45,6 +70,7 @@ public final class EngineForChecks {
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let module = CheckKeyboardModule()
         self.module = module
+        let secure = self.secure
         engine = Engine(store: ConfigFolderStore(root: root), dependencies: EngineDependencies(
             makeModules: { [module, LayoutsModule()] },
             makeActionHandlers: { showHUD in [HUDActionHandler(show: showHUD)] },
@@ -54,9 +80,12 @@ public final class EngineForChecks {
             triggerRecordingTimeout: 60,
             systemPreferences: preferences,
             ruleApprovals: InMemoryRuleApprovalStore(),
+            macroPointer: pointer,
+            secureInputIsOn: { secure.value },
             keyboardLayouts: layoutList,
             followsFrontApp: false
         ), autoEnableLaunchAtLogin: false)
+        engine.frontApp.bundleID.set("test.front")
     }
 
     /// The user presses `trigger` while a trigger is recorded: what the keyboard module would report. Takes effect as it would from
@@ -96,6 +125,19 @@ private final class CheckKeyboardLayouts: KeyboardLayoutSwitching {
     func stopObserving() {}
 }
 
+/// A tap for clicks that is never made (#114).
+private final class CheckMacroPointerTap: MacroPointerTapping {
+    var onEvent: ((CGEventType, CGEvent) -> Void)?
+    var onMediaKey: ((Bool) -> Void)?
+    var onDisabled: (() -> Void)?
+    private(set) var isRunning = false
+    func start(on runLoop: CFRunLoop) -> Bool {
+        isRunning = true
+        return true
+    }
+    func stop() { isRunning = false }
+}
+
 private final class CheckLoginItem: LoginItemControlling {
     var state: LaunchAtLoginState = .disabled
     func register() throws {}
@@ -110,6 +152,14 @@ private final class CheckKeyboardModule: KeyTapModule {
     private(set) var isRunning = false
     private var context: ModuleContext?
     var tapActive: Bool { true }
+    var recording: MacroKeySink?
+
+    func beginRecording(_ sink: MacroKeySink) -> Bool {
+        recording = sink
+        return true
+    }
+
+    func endRecording() { recording = nil }
 
     func start(context: ModuleContext) -> Bool {
         self.context = context

@@ -112,6 +112,8 @@
 	<string>Один рядок списку у файлі параметрів не має програми або розкладки й не використовується.</string>
 	<key>A macro is already playing, so nothing was started.</key>
 	<string>Макрос уже відтворюється, тому нічого не запущено.</string>
+	<key>A macro is being recorded, so nothing was run.</key>
+	<string>Записується макрос, тому нічого не виконано.</string>
 	<key>A macro needs 1 to 200 steps, pauses of at most 30 seconds, and at most 10 minutes of pauses in all. Nothing was saved or run.</key>
 	<string>Макрос має містити від 1 до 200 кроків, паузи щонайбільше 30 секунд і не більше 10 хвилин пауз загалом. Нічого не збережено й не виконано.</string>
 	<key>A macro plays only from a saved rule.</key>
@@ -120,6 +122,8 @@
 	<string>Клавіша-модифікатор, натиснута окремо</string>
 	<key>A password field has the keyboard, so nothing was locked.</key>
 	<string>Клавіатуру займає поле пароля, тому нічого не заблоковано.</string>
+	<key>A password field has the keyboard, so nothing was recorded.</key>
+	<string>Клавіатуру отримало поле пароля, тому нічого не записано.</string>
 	<key>A pause is at most %1$lld seconds, all pauses together at most %2$lld minutes, and a click’s place at most %3$lld points away</key>
 	<string>Пауза триває щонайбільше %1$lld секунд, усі паузи разом — щонайбільше %2$lld хвилин, а місце клацання — не далі ніж %3$lld пунктів</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
@@ -190,6 +194,8 @@
 	<string>Інший запис у перепризначенні клавіш хибний: %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
 	<string>Торкнувся ще один палець під час малювання фігури, тож малювання скасовано.</string>
+	<key>Another gesture is under way, so nothing was recorded.</key>
+	<string>Триває інший жест, тому нічого не записано.</string>
 	<key>Another macOS shortcut</key>
 	<string>Інше клавіатурне скорочення macOS</string>
 	<key>Another remap already changes this key on the same keyboard.</key>
@@ -290,6 +296,8 @@
 	<string>Клацання</string>
 	<key>Clicks are placed from: %@</key>
 	<string>Клацання відлічуються від: %@</string>
+	<key>Clicks could not be listened to, so nothing was recorded.</key>
+	<string>Не вдалося стежити за клацаннями, тому нічого не записано.</string>
 	<key>Close window</key>
 	<string>Закрити вікно</string>
 	<key>Command</key>
@@ -1108,6 +1116,8 @@
 	<string>Файл параметрів розкладок змінився на диску, тож нічого не збережено. Тепер параметри показують файл як є. Перевірте його та спробуйте ще раз.</string>
 	<key>The keyboard module is not running, so nothing was locked.</key>
 	<string>Модуль клавіатури не працює, тому нічого не заблоковано.</string>
+	<key>The keyboard module is not running, so nothing was recorded.</key>
+	<string>Модуль клавіатури не працює, тому нічого не записано.</string>
 	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Файл налаштувань клавіатури змінився на диску, тож нічого не збережено. Тепер список показує файл як є. Перевірте його й спробуйте ще раз.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
@@ -1146,6 +1156,8 @@
 	<string>Макрос не запущено: вставляється фрагмент.</string>
 	<key>The macro did not start: another gesture is under way.</key>
 	<string>Макрос не запущено: триває інший жест.</string>
+	<key>The macro is full, so nothing was recorded.</key>
+	<string>Макрос заповнений, тому нічого не записано.</string>
 	<key>The macro stopped: Dexterity lost the permission to control the Mac.</key>
 	<string>Макрос зупинено: Dexterity більше не має дозволу керувати Mac.</string>
 	<key>The macro stopped: Dexterity was paused.</key>
@@ -1180,6 +1192,32 @@
 	<string>Найближчий палець торкнувся за %1$.0f мм від краю, який використовує правило; проведення від краю починається не далі ніж за %2$.0f мм від нього.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Інші пальці лежали %1$.2f с, коли торкнувся цей; спершу потрібно %2$.2f с спокою.</string>
+	<key>The recording ended after 60 seconds.</key>
+	<string>Запис завершився через 60 секунд.</string>
+	<key>The recording ended because Dexterity lost the permission to control the Mac.</key>
+	<string>Запис завершився, бо Dexterity більше не має дозволу керувати Mac.</string>
+	<key>The recording ended because Dexterity was paused.</key>
+	<string>Запис завершився, бо Dexterity призупинено.</string>
+	<key>The recording ended because another recording started.</key>
+	<string>Запис завершився, бо почався інший запис.</string>
+	<key>The recording ended because macOS stopped sending keys and clicks to Dexterity.</key>
+	<string>Запис завершився, бо macOS припинила передавати Dexterity клавіші та клацання.</string>
+	<key>The recording ended because rules or settings changed.</key>
+	<string>Запис завершився, бо змінилися правила або параметри.</string>
+	<key>The recording ended because the Mac or its screen went to sleep.</key>
+	<string>Запис завершився, бо Mac або його екран заснув.</string>
+	<key>The recording ended because the Mac was locked for cleaning.</key>
+	<string>Запис завершився, бо Mac заблоковано для чищення.</string>
+	<key>The recording ended because the gesture check started.</key>
+	<string>Запис завершився, бо почалася перевірка жестів.</string>
+	<key>The recording ended because the keyboard module stopped.</key>
+	<string>Запис завершився, бо модуль клавіатури зупинився.</string>
+	<key>The recording ended because the macro is full.</key>
+	<string>Запис завершився, бо макрос заповнений.</string>
+	<key>The recording ended when a password field got the keyboard. Nothing typed there was recorded.</key>
+	<string>Запис завершився, коли клавіатуру отримало поле пароля. Набране там не записано.</string>
+	<key>The recording sign could not be shown, so nothing was recorded.</key>
+	<string>Не вдалося показати позначку запису, тому нічого не записано.</string>
 	<key>The rule “%@” also runs while fn is held.</key>
 	<string>Правило «%@» виконується й тоді, коли утримується fn.</string>
 	<key>The rule “%@” has the same abbreviation, and the rule wins.</key>
@@ -1502,6 +1540,8 @@
 	<string>Коли попереду інша програма, клацніть трьома пальцями значок Dexterity на смузі меню, а потім трьома пальцями у вікні «Правила». Чи обидва реагують як на звичайне клацання?</string>
 	<key>With that rule on, press the trackpad down with three fingers and keep it pressed. With the mouse, choose Pause in Dexterity's menu, then let go. Does every button still work afterwards? Turn Pause off again.</key>
 	<string>Коли правило ввімкнене, натисніть на трекпед трьома пальцями й тримайте. Мишею виберіть «Пауза» в меню Dexterity, потім відпустіть. Чи всі кнопки потім працюють? Вимкніть «Паузу» знову.</string>
+	<key>You stopped the recording.</key>
+	<string>Ви зупинили запис.</string>
 	<key>Zigzag</key>
 	<string>Зигзаг</string>
 	<key>Zoom</key>

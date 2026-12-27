@@ -1231,6 +1231,32 @@ final class KeyboardModule: KeyTapModule {
         input.perform { [weak self] in self?.tap.watchesModifiers = false }
     }
 
+    /// A macro is recorded from now on (ADR-0061): what the engine holds, the protection and an insertion end, then the
+    /// tap only listens for `sink`.
+    func beginRecording(_ sink: MacroKeySink) -> Bool {
+        guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return false }
+        let began = input.performSync { [weak self] () -> Bool in
+            guard let self, self.tap.isRunning else { return false }
+            engine.endAll()
+            self.protection?.end()
+            self.typing?.end()
+            self.tap.recording = sink
+            return self.tap.recording != nil
+        }
+        // A button the mouse keys held is up before anything is recorded.
+        if began { mouseDriver?.waitUntilIdle(timeout: 0.5) }
+        return began
+    }
+
+    func endRecording() {
+        guard isRunning, let input = context?.inputThread else { return }
+        input.perform { [weak self] in
+            self?.tap.recording = nil
+            // What was typed meanwhile went past the abbreviations: their place in the text is lost.
+            self?.typing?.forget()
+        }
+    }
+
     /// The cleaning lock takes hold (ADR-0060): everything under way ends, then the tap asks `lock` first, then `begin`
     /// starts it, all in one turn of the input thread. False: there is no tap, and nothing was begun.
     func beginCleaning(_ lock: KeyCleaning, begin: @escaping () -> Void) -> Bool {
@@ -1319,6 +1345,7 @@ final class KeyboardModule: KeyTapModule {
                 tap.swallowsKey = nil
                 tap.onUserPress = nil
                 tap.watchesModifiers = false
+                tap.recording = nil
             }
         }
         keyEngine = nil

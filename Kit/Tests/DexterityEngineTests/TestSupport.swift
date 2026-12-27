@@ -292,7 +292,10 @@ final class EngineHarness {
         layoutsModule: DexterityModule? = nil,
         /// What a macro posts and reads (#114): never this Mac.
         macroSystem: MacroSystem = NoMacroSystem(),
-        macroTiming: MacroRunner.Timing = MacroRunner.Timing()
+        macroTiming: MacroRunner.Timing = MacroRunner.Timing(),
+        /// The listen-only tap of a macro recording (#114): never a real one.
+        macroPointer: MacroPointerTapping = NoMacroPointerTap(),
+        recordingWatchInterval: TimeInterval = 0.005
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -319,6 +322,8 @@ final class EngineHarness {
             bootSession: bootSession,
             ruleApprovals: ruleApprovals,
             levels: levels,
+            macroPointer: macroPointer,
+            recordingWatchInterval: recordingWatchInterval,
             cleaningPointer: cleaningPointer,
             cleaningWatchInterval: cleaningWatchInterval,
             pointer: pointer,

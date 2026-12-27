@@ -56,6 +56,14 @@ public final class Engine {
     /// put in a status (ADR-0015).
     public var onShapeRecording: ((ShapeRecordingEvent) -> Void)?
 
+    /// The sign of a macro being recorded (#114, ADR-0061 part 2): show it on every screen, or close it. Main thread.
+    /// Return where it is shown, or nil if it cannot be: a recording starts only after that, and without a handler it never
+    /// does.
+    public var onMacroSign: ((MacroSignState) -> MacroSignShown?)?
+    /// What a recording of a macro made: once for every accepted `startMacroRecording` that was not cancelled, discarded
+    /// or ended by Quit. Main thread. It holds what the user typed: it goes only here, never to a status or a log (ADR-0015).
+    public var onMacroRecording: ((MacroRecordingFinished) -> Void)?
+
     /// The "Show snippets" panel (ADR-0054 point 9): open with the snippets it may insert, or closed. Main thread. The
     /// texts go to the app's own panel only. Without a handler the panel never opens.
     public var onSnippetMenu: ((SnippetMenuState) -> Void)?
@@ -147,6 +155,18 @@ public final class Engine {
     /// The user's own Pause (the menu, `setPaused`): what the status shows. Main thread.
     private var userPaused = false
     private let triggerRecording = TriggerRecordingSlot()
+    /// Records macros (#114, ADR-0061). Internal for tests.
+    private(set) lazy var macroRecording: MacroRecordingController = makeMacroRecording()
+    /// Its listen-only tap for clicks. Input thread.
+    private let macroPointer: MacroPointerTapping
+    /// The recording that tap was made for, so that a late end of an older one leaves it alone. Input thread.
+    private var macroPointerNumber = 0
+    /// The recording that ended and is about to be handed over. Main thread. A cancel, a new start and Quit clear it.
+    private var macroToDeliver: Int?
+    /// The recording that holds rules back, from its start until main has tidied it up. Main thread.
+    private var recordingMacroNumber: Int?
+    /// The same for any thread: no rule runs while a macro is recorded.
+    private let recordingMacro = Atomic(false)
     /// Plays macros (#114, ADR-0061): the only owner that posts their keys and clicks. Internal for tests.
     private(set) lazy var macros: MacroRunner = makeMacroRunner()
     /// Follows continuous gestures and holds the pointer meanwhile (ADR-0036). Internal for tests.
@@ -273,6 +293,7 @@ public final class Engine {
             now: dependencies.monotonicNow, secureInputIsOn: dependencies.secureInputIsOn,
             isAccessibilityTrusted: dependencies.isAccessibilityTrusted, watchInterval: dependencies.cleaningWatchInterval))
         self.cleaningPointer = dependencies.cleaningPointer
+        self.macroPointer = dependencies.macroPointer
         // The key tap is what ends a switch of apps when the user types: no tap, no switch. Read on the input thread,
         // where the tap is started and stopped.
         let tapModules = modules.compactMap { $0 as? KeyTapModule }
@@ -292,6 +313,8 @@ public final class Engine {
         // Keys are free the moment the lock ends; main only tidies up after it, when it gets to it.
         cleaning.onEnded = { [weak self] _ in DispatchQueue.main.async { self?.finishCleaning() } }
         touchFeed.onUpdate = { [weak self] update in self?.deliverTouchUpdate(update) }
+        // Made now, on main: the input thread uses it later.
+        _ = macroRecording
         macros.onStopped = { [weak self] reason in DispatchQueue.main.async { self?.macroStopped(reason) } }
         executor.playMacro = { [weak self] macro, rest, ticket in
             // Not waited for: what stops a macro meanwhile is in the ticket.
@@ -362,6 +385,7 @@ public final class Engine {
         for condition in conditions {
             sleepObservers.append(center.addObserver(forName: condition.start, object: nil, queue: .main) { [weak self] _ in
                 guard let self else { return }
+                self.endMacroRecording(.asleep)
                 self.macros.stop(.asleep)
                 self.endCleaning(condition.lockEnd)
                 self.slider.endAll()
@@ -399,6 +423,8 @@ public final class Engine {
         quitting.set(true)
         // Nor does a macro. Nothing waits for its pauses.
         macros.close()
+        endMacroRecording(.quit)
+        macroToDeliver = nil
         endCleaning(.quit)
         closeSnippetMenu()
         // End a recording in progress. One the input thread has just finished is still waiting in
@@ -461,7 +487,28 @@ public final class Engine {
             break
         }
 
+        // A save ends a recording of a macro, whatever it saves (ADR-0061): when in doubt, it ends.
+        if recordingMacroNumber != nil, Self.isSave(command) {
+            if case .setModuleEnabled(let id, false) = command, id == keyboard?.id { endMacroRecording(.keyboardStopped) }
+            endMacroRecording(.changed)
+        }
+
         switch command {
+        case .startMacroRecording(let origin, let room):
+            return startMacroRecording(origin: origin, room: room)
+
+        case .stopMacroRecording(let number):
+            if number == recordingMacroNumber { endMacroRecording(.stopped) }
+            return .ok
+
+        case .cancelMacroRecording(let number):
+            if number == recordingMacroNumber { endMacroRecording(.dismissed) } else { macroRecording.forget(number) }
+            if number == macroToDeliver { macroToDeliver = nil }
+            return .ok
+
+        case .getMacroRecording:
+            return .macroRecording(macroRecording.progress())
+
         case .getStatus:
             // Launch at login can change in System Settings at any time: read it fresh.
             // A read: update the fields, but do not publish (observers may ask for the status).
@@ -574,6 +621,7 @@ public final class Engine {
             return saveLayoutSettings(settings)
 
         case .runRule(let name):
+            if recordingMacro.value { return .failed(message: Self.recordingMessage) }
             // Outside the app a switched-off rule does not hide a switched-on one of the same name.
             let named = ruleFile.rules.filter { $0.name == name }
             guard let rule = (transport == .ui ? nil : named.first(where: \.enabled)) ?? named.first else {
@@ -607,6 +655,7 @@ public final class Engine {
             return .ok
 
         case .runActions(let actions):
+            if recordingMacro.value { return .failed(message: Self.recordingMessage) }
             // A macro plays only as a saved rule that was approved: the one door is `runIfApproved` (ADR-0061).
             guard !actions.contains(where: \.isMacro) else {
                 return .failed(message: Loc.string("A macro plays only from a saved rule.", comment: "Error when a script or the command line asks to play a macro that is not part of a saved rule."))
@@ -699,6 +748,7 @@ public final class Engine {
             // Resuming when nothing is paused changes nothing (no clear of the variables, no new flags).
             if !value, !userPaused { return .ok }
             userPaused = value
+            if value { endMacroRecording(.paused) }
             if value { macros.stop(.paused) }
             if value { endCleaning(.pause) }
             if value { layoutsModule?.hold() }
@@ -721,6 +771,7 @@ public final class Engine {
             guard let trackpad else { return .failed(message: "No touch module") }
             // A run's folder has a name `GestureCheckRunName` makes, or there is none (#79).
             if let checkRun, !GestureCheckRunName.isValid(checkRun) { return .failed(message: "Not a gesture check run") }
+            endMacroRecording(.otherRecording)
             touchRecordingRun = checkRun
             trackpad.startRecording(label: label)
             status.recordingTouches = true
@@ -880,7 +931,7 @@ public final class Engine {
     /// waiting for a second one is dropped (#55), as Pause always did. The flag first: from then on no tap begins
     /// to wait, and the drop, queued after it, takes the one that may just have begun.
     private func applyPause(paused pausing: Bool) {
-        paused.set(userPaused || gestureCheckHoldsRules || recordingShape || cleaningHoldsRules)
+        paused.set(userPaused || gestureCheckHoldsRules || recordingShape || cleaningHoldsRules || recordingMacroNumber != nil)
         if pausing {
             macros.stop(.paused)
             closeSnippetMenu()
@@ -898,6 +949,7 @@ public final class Engine {
             gestureCheckArm = arm
             trackpad?.setCheckTriggers(arm)
         }
+        if holdRules || !arm.isEmpty { endMacroRecording(.gestureCheck) }
         guard holdRules != gestureCheckHoldsRules else { return }
         let pausing = holdRules && !userPaused
         gestureCheckHoldsRules = holdRules
@@ -959,6 +1011,7 @@ public final class Engine {
             return refuseCleaning(Loc.string("The keyboard module is not running, so nothing was locked.", comment: "Error when the lock for cleaning the keyboard cannot start because the keyboard module is off or lacks a permission."))
         }
         let settings = cleaningSettings()
+        endMacroRecording(.cleaning)
         finishTriggerRecording(.cancelled)
         endShapeRecording()
         // Input thread. The pointer's tap may fail before the lock takes hold, when there is nothing to end yet.
@@ -1028,6 +1081,155 @@ public final class Engine {
         keyboard?.retireCleaning()
     }
 
+    // MARK: - Recording a macro (#114, ADR-0061 part 2, points 1 to 3)
+
+    private static var recordingMessage: String {
+        Loc.string("A macro is being recorded, so nothing was run.", comment: "Error when a script, a link or the app asks to run a rule while Dexterity is recording a macro.")
+    }
+
+    /// The commands that write a file or change what runs.
+    private static func isSave(_ command: Command) -> Bool {
+        switch command {
+        case .upsertRule, .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings, .reloadConfig,
+             .deleteUnreadableRule, .approveRules, .saveShape, .deleteShape, .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses,
+             .saveLayers, .saveQuitProtection, .saveLayoutSettings, .saveCleaningLock, .saveSnippet, .deleteSnippet,
+             .setSnippetEnabled, .approveSnippets, .importSnippets:
+            return true
+        default:
+            return false
+        }
+    }
+
+    private func makeMacroRecording() -> MacroRecordingController {
+        let frontApp = self.frontApp, excluded = excludedApps, ownUI = self.ownUI
+        let dependencies = self.dependencies
+        let recording = MacroRecordingController(environment: MacroRecordingController.Environment(
+            now: dependencies.monotonicNow, secureInputIsOn: dependencies.secureInputIsOn,
+            isAccessibilityTrusted: dependencies.isAccessibilityTrusted, frontApp: { frontApp.bundleID.value },
+            ownBundleID: ownBundleID, excludedApps: { excluded.value }, ownUI: { ownUI.value },
+            windowOrigin: { dependencies.macroSystem.windowOrigin(bundleID: $0) },
+            watchInterval: dependencies.recordingWatchInterval))
+        recording.onEnded = { [weak self] number, reason in self?.macroRecordingEnded(number, reason) }
+        return recording
+    }
+
+    /// Every refusal first, then the tap for clicks, then the sign, and only then is anything taken down. Main thread.
+    private func startMacroRecording(origin: MacroOrigin, room: Int) -> CommandResult {
+        // Starting again restarts cleanly: the one before is forgotten.
+        endMacroRecording(.dismissed)
+        macroToDeliver = nil
+        func refuse(_ message: String) -> CommandResult { .failed(message: message) }
+        guard started, !quitting.value, !userPaused, !asleep.value, !gestureCheckHoldsRules, !cleaning.isLocked else {
+            return refuse(Self.pausedMessage)
+        }
+        if dependencies.secureInputIsOn() {
+            return refuse(Loc.string("A password field has the keyboard, so nothing was recorded.", comment: "Error when recording a macro cannot start because a password field (Secure Input) is active."))
+        }
+        let notRunning = Loc.string("The keyboard module is not running, so nothing was recorded.", comment: "Error when recording a macro cannot start because the keyboard module is off or lacks a permission.")
+        guard let keyboard, keyboard.isRunning, keyboard.tapActive, dependencies.isAccessibilityTrusted() else {
+            return refuse(notRunning)
+        }
+        guard room >= 1 else {
+            return refuse(Loc.string("The macro is full, so nothing was recorded.", comment: "Error when recording a macro cannot start because the macro already has 200 steps."))
+        }
+        guard !slider.isBusy else {
+            return refuse(Loc.string("Another gesture is under way, so nothing was recorded.", comment: "Error when recording a macro cannot start because a slide is still changing a level or switching windows."))
+        }
+        finishTriggerRecording(.cancelled)
+        endShapeRecording()
+        closeSnippetMenu()
+        macros.stop(.recording)
+        let deaf = Loc.string("Clicks could not be listened to, so nothing was recorded.", comment: "Error when recording a macro cannot start because Dexterity cannot hear the mouse clicks.")
+        let tap = macroPointer, recorder = macroRecording
+        let number = recorder.nextNumber
+        // macOS disabled the tap before the recording began: it would be deaf to clicks.
+        let lost = Atomic(false)
+        let made = inputThread.performSync { () -> Bool in
+            self.macroPointerNumber = number
+            tap.onEvent = { [weak recorder] type, event in recorder?.pointer(type, event) }
+            tap.onMediaKey = { [weak recorder] isRepeat in recorder?.mediaKey(isRepeat: isRepeat) }
+            tap.onDisabled = { [weak recorder] in
+                lost.set(true)
+                recorder?.end(.tapFailed)
+            }
+            return tap.start(on: CFRunLoopGetCurrent())
+        }
+        guard made else {
+            removeMacroPointer()
+            return refuse(deaf)
+        }
+        // No sign, no recording.
+        guard let sign = onMacroSign?(.open(number: number)) else {
+            removeMacroPointer()
+            _ = onMacroSign?(.closed)
+            return refuse(Loc.string("The recording sign could not be shown, so nothing was recorded.", comment: "Error when recording a macro cannot start because the small window that says it records cannot be shown."))
+        }
+        recordingMacroNumber = number
+        recordingMacro.set(true)
+        // Ends the snippets panel, slides and the app switcher, waiting taps and drawings, the keys the engine holds,
+        // sequences, the protection and a snippet insertion.
+        applyPause(paused: true)
+        recorder.begin(origin: origin, room: room, sign: sign)
+        guard keyboard.beginRecording(recorder) else {
+            endMacroRecording(.dismissed)
+            return refuse(notRunning)
+        }
+        guard !lost.value else {
+            endMacroRecording(.dismissed)
+            return refuse(deaf)
+        }
+        return .macroRecordingStarted(number: number)
+    }
+
+    /// Every end from main comes here. Safe to call at any time, also when none is under way.
+    private func endMacroRecording(_ reason: MacroRecordingEnd) {
+        guard let number = recordingMacroNumber else { return }
+        macroRecording.end(reason)
+        finishMacroRecording(number, reason)
+    }
+
+    /// From any thread, once for each recording, whoever ended it. The tap for clicks goes at once, from the input thread:
+    /// not even a main thread that hangs keeps it (the key tap asks the recording itself, which says no from now on).
+    private func macroRecordingEnded(_ number: Int, _ reason: MacroRecordingEnd) {
+        inputThread.perform { [weak self] in
+            // Another recording may have begun before this ran: its tap is not this one's to take.
+            guard let self, self.macroPointerNumber == number else { return }
+            self.macroPointer.stop()
+        }
+        DispatchQueue.main.async { [weak self] in self?.finishMacroRecording(number, reason) }
+    }
+
+    /// Main thread, once per recording: the rules run again (unless the user paused), the taps and the sign go, and what
+    /// was recorded is handed over, or forgotten.
+    private func finishMacroRecording(_ number: Int, _ reason: MacroRecordingEnd) {
+        guard recordingMacroNumber == number else { return }
+        recordingMacroNumber = nil
+        recordingMacro.set(false)
+        removeMacroPointer()
+        keyboard?.endRecording()
+        _ = onMacroSign?(.closed)
+        applyPause(paused: false)
+        // Fingers that rest on the trackpad must not become a gesture now.
+        trackpad?.dropWaitingTaps()
+        guard reason != .dismissed, reason != .quit else { return macroRecording.forget(number) }
+        macroToDeliver = number
+        macroRecording.take(number) { [weak self] recording in
+            guard let self, self.macroToDeliver == number else { return }
+            self.macroToDeliver = nil
+            self.onMacroRecording?(MacroRecordingFinished(number: number, recording: recording))
+        }
+    }
+
+    private func removeMacroPointer() {
+        let tap = macroPointer
+        inputThread.performSync {
+            tap.stop()
+            tap.onEvent = nil
+            tap.onMediaKey = nil
+            tap.onDisabled = nil
+        }
+    }
+
     // MARK: - Macros (#114, ADR-0061 part 2)
 
     private func makeMacroRunner() -> MacroRunner {
@@ -1045,7 +1247,7 @@ public final class Engine {
         if quitting.value { return .quit }
         if cleaning.isLocked { return .cleaning }
         if asleep.value { return .asleep }
-        if triggerRecording.state != .idle { return .recording }
+        if triggerRecording.state != .idle || recordingMacro.value { return .recording }
         if paused.value { return .paused }
         if keyTapStopping.value { return .keyboardStopped }
         if dependencies.secureInputIsOn() { return .secureInput }
@@ -1168,6 +1370,7 @@ public final class Engine {
         // Starting again restarts cleanly: the old recording is reported first, as cancelled, or with
         // its own outcome if the input thread already finished it and the report is still queued.
         // Done before the module check, so a failed start still ends the old recording.
+        endMacroRecording(.otherRecording)
         macros.stop(.recording)
         finishTriggerRecording(.cancelled)
         endShapeRecording()
@@ -1564,6 +1767,7 @@ public final class Engine {
         guard let trackpad, trackpad.isRunning else {
             return .failed(message: Loc.string("The trackpad module is not running", comment: "Error when recording a drawing for a new shape: the module that reads the trackpad is off or lacks a permission. See Settings → Modules."))
         }
+        endMacroRecording(.otherRecording)
         macros.stop(.recording)
         recordingShape = true
         recordingNumber += 1
@@ -2439,6 +2643,7 @@ public final class Engine {
     }
 
     private func reload() {
+        endMacroRecording(.changed)
         let cleaningBefore = cleaningSettings()
         loadConfiguration()
         if cleaningSettings() != cleaningBefore { endCleaning(.settingsChanged) }
@@ -2515,6 +2720,7 @@ public final class Engine {
 
     private func rebuildIndex() {
         // Rules changed or were reloaded: a macro under way may be gone or different.
+        endMacroRecording(.changed)
         macros.stop(.rulesChanged)
         hapticMode.set(settings.gestures.haptics)
         // Rules or snippets changed or were reloaded: the panel would list what may be gone.
@@ -2557,6 +2763,8 @@ public final class Engine {
     /// A continuous rule (ADR-0036) starts following the slide on `slideOn` (a device, or nil for frames
     /// without one) instead of the action queue; without a slide (`slideOn` .none) it does nothing.
     private func runIfApproved(_ rule: Rule, fingerprint: RuleFingerprint?, slideOn: Int?? = .none, gate snapshot: ApprovalGate? = nil) -> Bool {
+        // No rule runs while a macro is recorded (ADR-0061), also one a command or a timer asks for.
+        guard !recordingMacro.value else { return false }
         guard (snapshot ?? gate.value).allows(rule, fingerprint: fingerprint) else { return false }
         ruleRuns.increment()
         if rule.trigger.isContinuous {
@@ -2921,7 +3129,10 @@ public final class Engine {
             }
         )
         context.userPressedKey = { [weak self] in self?.macros.userPressed() }
-        context.keyTapFailed = { [weak self] in self?.macros.stop(.keyboardStopped) }
+        context.keyTapFailed = { [weak self] in
+            self?.macros.stop(.keyboardStopped)
+            self?.macroRecording.end(.tapFailed)
+        }
         context.swallowsTypedKey = { [weak self] in self?.slider.swallowTypedKey() ?? false }
         context.keysMayWait = { [weak self] in self?.keysMayWait() ?? false }
         context.sequenceHint = { [weak self] content in self?.sequenceHintFeed.post(content) }
@@ -2947,6 +3158,7 @@ public final class Engine {
     /// slide ends, then the Command key is waited for (bounded), then the tap stops. Main thread; waits for no lock.
     private func stopModule(_ module: DexterityModule) {
         if module is KeyTapModule {
+            endMacroRecording(.keyboardStopped)
             macros.stop(.keyboardStopped)
             endCleaning(.stopped)
             closeSnippetMenu()

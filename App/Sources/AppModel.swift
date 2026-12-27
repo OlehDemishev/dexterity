@@ -45,6 +45,22 @@ final class AppModel: ObservableObject {
     var onTriggerRecordingFinished: ((TriggerRecordingOutcome) -> Void)?
     /// The editor that started the last recording (the Rules window's or the Keyboard window's).
     weak var recorder: RuleEditorModel?
+    /// The editor that started the last recording of a macro: its result goes there, or nowhere.
+    weak var macroRecorder: RuleEditorModel?
+    private var macroSignsMade: MacroSignWindows?
+
+    /// The signs of a macro being recorded. Their clock asks the engine directly, as the cleaning lock's does.
+    @MainActor func macroSigns() -> MacroSignWindows {
+        if let macroSignsMade { return macroSignsMade }
+        let windows = MacroSignWindows(
+            read: { [weak self] in
+                guard case .macroRecording(let progress) = self?.engine.execute(.getMacroRecording, from: .ui) else { return nil }
+                return progress
+            },
+            stop: { [weak self] number in self?.run(.stopMacroRecording(number: number)) })
+        macroSignsMade = windows
+        return windows
+    }
 
     /// The tab of the Settings window.
     @Published var settingsTab = SettingsTab.general
@@ -148,6 +164,13 @@ final class AppModel: ObservableObject {
             MainActor.assumeIsolated { QuitHintPanel.show(generation: state.generation, hint: state.hint) }
         }
         // The windows of the cleaning lock (#112): shown before it takes hold, closed with it.
+        // The sign of a macro being recorded, and what was recorded (#114, ADR-0061 part 2).
+        engine.onMacroSign = { [weak self] state in
+            MainActor.assumeIsolated { self?.macroSigns().handle(state) }
+        }
+        engine.onMacroRecording = { [weak self] finished in
+            self?.macroRecorder?.macroRecorded(finished)
+        }
         engine.onCleaningScreen = { [weak self] state in
             MainActor.assumeIsolated { self?.cleaningWindows().handle(state) ?? false }
         }

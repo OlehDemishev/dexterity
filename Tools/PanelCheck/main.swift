@@ -242,6 +242,13 @@ func run() -> Int32 {
                         arrange: { QuitHintPanel.arrange(fit, on: $0, area: area) })
                 }
             }
+            // The sign of a macro being recorded (#114): at its start and with the widest numbers.
+            for (name, content) in [("macro-sign", MacroSignContent()), ("macro-sign-full", MacroSignContent(seconds: 60, steps: 200))] {
+                let fit = MacroSign.fit(content)
+                add(name, fit, blank: PanelSizing.fit(Color.clear), minInk: 100, min: NSSize(width: MacroSignView.width, height: 60),
+                    max: NSSize(width: MacroSignView.width, height: 160), dark: dark,
+                    arrange: { PanelSizing.apply(host: fit.host, size: fit.size, to: $0, wrap: { $0 }, origin: { _ in .zero }) })
+            }
             // The cleaning lock (#112): the sign, and what stands on the black screens, with and without the button.
             for (name, content) in [("cleaning", CleaningContent(locksPointer: false, secondsLeft: 119, commandProgress: 0.5)),
                                     ("cleaning-all", CleaningContent(locksPointer: true, secondsLeft: 600, commandProgress: 0))] {

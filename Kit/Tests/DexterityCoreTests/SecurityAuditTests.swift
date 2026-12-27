@@ -26,6 +26,7 @@ final class SecurityAuditTests: XCTestCase {
         case insertSnippetFromMenu, closeSnippetMenu
         case listShortcuts, listKeyboardLayouts, getFunctionKeys, requestAccessibility
         case getLayoutSettings, saveLayoutSettings
+        case startMacroRecording, stopMacroRecording, cancelMacroRecording, getMacroRecording
     }
 
     private func caseName(_ command: Command) -> CaseName {
@@ -94,6 +95,10 @@ final class SecurityAuditTests: XCTestCase {
         case .saveLayoutSettings: return .saveLayoutSettings
         case .getFunctionKeys: return .getFunctionKeys
         case .requestAccessibility: return .requestAccessibility
+        case .startMacroRecording: return .startMacroRecording
+        case .stopMacroRecording: return .stopMacroRecording
+        case .cancelMacroRecording: return .cancelMacroRecording
+        case .getMacroRecording: return .getMacroRecording
         }
     }
 
@@ -138,6 +143,8 @@ final class SecurityAuditTests: XCTestCase {
             .getKeyPresses, .saveKeyPresses(settings: KeyPressSettings()),
             .getLayers, .saveLayers(settings: LayerSettings()),
             .getQuitProtection, .saveQuitProtection(settings: QuitProtectionSettings()),
+            .startMacroRecording(origin: .window, room: 200), .stopMacroRecording(number: 1), .cancelMacroRecording(number: 1),
+            .getMacroRecording,
             .getCleaningLock, .saveCleaningLock(settings: CleaningLockSettings()), .startCleaningLock, .endCleaningLock,
             .runActions(actions: [.lockForCleaning]),
             .getVariables, .listShortcuts, .listKeyboardLayouts, .getLayoutSettings, .saveLayoutSettings(settings: LayoutModuleSettings()), .getFunctionKeys, .requestAccessibility, .listSnippets, .saveSnippet(snippet: Snippet(text: "x")), .deleteSnippet(id: "x"), .setSnippetEnabled(id: "x", enabled: true),
@@ -167,7 +174,8 @@ final class SecurityAuditTests: XCTestCase {
                                          .listSnippets, .saveSnippet, .deleteSnippet, .setSnippetEnabled, .approveSnippets, .importSnippets,
                                          .insertSnippetFromMenu, .closeSnippetMenu,
                                          .listShortcuts, .listKeyboardLayouts, .getFunctionKeys, .requestAccessibility,
-                                         .getCleaningLock, .saveCleaningLock, .startCleaningLock, .endCleaningLock]
+                                         .getCleaningLock, .saveCleaningLock, .startCleaningLock, .endCleaningLock,
+                                         .startMacroRecording, .stopMacroRecording, .cancelMacroRecording, .getMacroRecording]
 
     /// Only the app's own windows may send it: the cases of `uiOnly`, and a touch recording that names a run of
     /// the gesture check (an ordinary one stays open to every transport, as before).
