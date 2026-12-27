@@ -58,6 +58,14 @@ final class FakeMacroSystem: MacroSystem {
     func secondsSinceClick() -> TimeInterval { locked { lastClick.map { Date().timeIntervalSince($0) } ?? 1000 } }
 }
 
+/// A keyboard module that says whether a macro may begin.
+final class FakeMacroKeyboard: FakeModule, KeyTapModule {
+    var tapActive = true
+    var begins = true
+    init() { super.init(id: "keyboard") }
+    func beginMacro() -> Bool { begins }
+}
+
 /// The action "Play macro" in the engine (#114, ADR-0061): the one door, and every way it stops. Fakes only: the real
 /// keyboard module with a tap that is never installed, a made-up Mac that posts nothing.
 final class MacroEngineTests: XCTestCase {
@@ -82,12 +90,12 @@ final class MacroEngineTests: XCTestCase {
     private var trigger: Trigger { .keyboardShortcut(combo: KeyCombo(key: "m", modifiers: [.ctrl])) }
 
     private func start(_ macro: Macro, then rest: [Action] = [], extra: [Rule] = [], approved: Bool = true,
-                       slider: Bool = false) throws {
+                       keyboard: DexterityModule? = nil) throws {
         let rule = Rule(name: "Macro", trigger: trigger, actions: [.playMacro(macro: macro)] + rest)
         let rules = [rule] + extra
         let module = KeyboardModule(tap: tap, permissionsGranted: { true }, keyPosting: FakeKeyPoster(),
                                     secureInputIsOn: { [secure] in secure.value })
-        h = EngineHarness(keyboardModule: module,
+        h = EngineHarness(keyboardModule: keyboard ?? module,
                           ruleApprovals: InMemoryRuleApprovalStore(approved: approved ? Set(rules.map(\.fingerprint)) : []),
                           secureInput: { [secure] in secure.value }, macroSystem: system,
                           macroTiming: MacroRunner.Timing(gap: 0.002, appWait: 0.1, poll: 0.002))
@@ -368,6 +376,92 @@ final class MacroEngineTests: XCTestCase {
         pump()
         XCTAssertEqual(system.posted, [])
         XCTAssertEqual(shown, [MacroStop.userInput.message!])
+    }
+
+    // MARK: - What a macro posts goes past everything of Dexterity's
+
+    /// The events `SystemMacroSystem` would post, collected instead.
+    private func events(_ body: (SystemMacroSystem) -> Void) -> [CGEvent] {
+        let real = SystemMacroSystem()
+        var events: [CGEvent] = []
+        real.post = { events.append($0) }
+        body(real)
+        return events
+    }
+
+    func testAPostedKeyStartsNoRuleAndTripsNeitherProtectionNorTheUsersStop() throws {
+        let other = Rule(name: "Q", trigger: .keyboardShortcut(combo: KeyCombo(key: "q", modifiers: [.cmd])), actions: [.quitFrontApp])
+        try startSlow(extra: [other])
+        XCTAssertEqual(engine.execute(.saveQuitProtection(settings: QuitProtectionSettings(quit: .hold, close: .hold)), from: .ui), .ok)
+        wait(until: "the save stopped it") { !engine.macros.isPlaying }
+        engine.frontApp.bundleID.set(front)
+        XCTAssertEqual(engine.execute(.runRule(name: "Macro"), from: .ui), .ok)
+        wait(until: "again") { system.keys.count == 2 }
+        let posted = events { _ = $0.press(KeyCombo(key: "q", modifiers: [.cmd])) }
+        XCTAssertEqual(posted.map(\.type), [.keyDown, .keyUp])
+        for event in posted {
+            XCTAssertEqual(event.getIntegerValueField(.eventSourceUserData), syntheticEventMarker)
+            XCTAssertTrue(event.flags.contains(.maskCommand))
+            XCTAssertFalse(event.flags.contains(.maskControl), "not what the user happens to hold")
+            XCTAssertFalse(engine.inputThread.performSync { [tap] in tap.handle(type: event.type, event: event) == nil })
+        }
+        pump()
+        XCTAssertFalse(h.handler.performed.contains(.quitFrontApp))
+        XCTAssertTrue(engine.macros.isPlaying)
+    }
+
+    func testAPostedClickIsMarkedSoNoClickRuleSeesItAndCarriesNoModifier() {
+        let posted = events { XCTAssertEqual($0.click(.left, at: CGPoint(x: 3, y: 4), count: 2), 2) }
+        XCTAssertEqual(posted.map(\.type), [.mouseMoved, .leftMouseDown, .leftMouseUp, .leftMouseDown, .leftMouseUp])
+        XCTAssertEqual(posted.dropFirst().map { $0.getIntegerValueField(.mouseEventClickState) }, [1, 1, 2, 2])
+        for event in posted {
+            XCTAssertEqual(event.getIntegerValueField(.eventSourceUserData), syntheticEventMarker)
+            XCTAssertEqual(event.flags.intersection([.maskCommand, .maskShift, .maskControl, .maskAlternate]), [])
+            if event.type != .mouseMoved { XCTAssertEqual(MouseEventTap.mouseEvent(type: event.type, event: event)?.synthetic, true) }
+        }
+    }
+
+    // MARK: - What is under way when one starts
+
+    func testALeaderModeThatIsOnEndsWhenAMacroStarts() throws {
+        let leader = Rule(name: "Leader", trigger: .sequence(leader: KeyCombo(key: "f13", modifiers: []), keys: ["l"]),
+                          actions: [.quitFrontApp])
+        try start(Macro(steps: [Self.key("a")]), extra: [leader])
+        XCTAssertTrue(press(.keyDown, code: 105), "the leader is taken")
+        _ = press(.keyUp, code: 105)
+        XCTAssertEqual(engine.execute(.runRule(name: "Macro"), from: .ui), .ok)
+        wait(until: "played") { system.keys == ["a"] }
+        XCTAssertFalse(press(.keyDown, code: 37), "the mode is over: l is typed")
+        pump()
+        XCTAssertFalse(h.handler.performed.contains(.quitFrontApp))
+    }
+
+    func testAMacroDoesNotStartWhileASnippetIsBeingInserted() throws {
+        let keyboard = FakeMacroKeyboard()
+        keyboard.begins = false
+        try start(Macro(steps: [Self.key("a")]), keyboard: keyboard)
+        XCTAssertEqual(engine.execute(.runRule(name: "Macro"), from: .ui), .ok)
+        wait(until: "told") { shown == [MacroStop.snippet.message!] }
+        XCTAssertEqual(system.posted, [])
+        XCTAssertFalse(engine.macros.isPlaying)
+    }
+
+    func testAMacroDoesNotStartWhileASlideGoesOnAndASlideStopsOne() throws {
+        let slide = Trigger.trackpadSlide(fingers: 4, axis: .horizontal)
+        let volume = Rule(name: "Volume", trigger: slide, actions: [.adjustLevel(level: .volume)])
+        try start(slow, extra: [volume])
+        let context = try XCTUnwrap(h.trackpad.context)
+        XCTAssertTrue(context.beginContinuous(slide, device: 1))
+        XCTAssertEqual(engine.execute(.runRule(name: "Macro"), from: .ui), .ok)
+        wait(until: "told") { shown == [MacroStop.slide.message!] }
+        XCTAssertEqual(system.posted, [])
+        engine.slider.endAll()
+        shown = []
+        XCTAssertEqual(engine.execute(.runRule(name: "Macro"), from: .ui), .ok)
+        wait(until: "playing") { system.keys == ["a"] }
+        XCTAssertTrue(context.beginContinuous(slide, device: 1))
+        assertStopped(.userInput)
+        engine.slider.endAll()
     }
 
     // MARK: - Privacy
