@@ -1,6 +1,6 @@
 # 0061. Mouse keys, and a recorder for macros
 
-Status: Proposed, 2026-12-27 (#114)
+Status: Accepted, 2026-12-27 (#114; approved by Oleh)
 
 ## Context
 
