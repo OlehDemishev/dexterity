@@ -113,11 +113,21 @@ final class MacLoadTests: XCTestCase {
         var alerts = MacAlerts()
         XCTAssertEqual(run(&alerts, snapshot(processor: 95), from: 0, count: 10), [], "4.5 minutes")
         XCTAssertEqual(run(&alerts, snapshot(processor: 95), from: 300, count: 10), [.processor])
-        // Down to 75 keeps it high; under 70 clears it.
+        // Down to 75 does not clear what was told; under 70 does.
         XCTAssertEqual(run(&alerts, snapshot(processor: 75), from: 600, count: 5), [])
         XCTAssertEqual(run(&alerts, snapshot(processor: 95), from: 750, count: 20), [])
         XCTAssertEqual(run(&alerts, snapshot(processor: 20), from: 1350, count: 1), [])
         XCTAssertEqual(run(&alerts, snapshot(processor: 90), from: 1380, count: 11), [.processor])
+    }
+
+    func testAMomentOverTheLimitIsNotFiveMinutesOverIt() {
+        var alerts = MacAlerts()
+        XCTAssertEqual(run(&alerts, snapshot(processor: 95), from: 0, count: 1), [])
+        XCTAssertEqual(run(&alerts, snapshot(processor: 75), from: 30, count: 30), [], "95 % once, then 75 %")
+        XCTAssertEqual(run(&alerts, snapshot(processor: 95), from: 930, count: 9), [])
+        XCTAssertEqual(run(&alerts, snapshot(processor: 89), from: 1200, count: 1), [], "under the limit just before the end")
+        XCTAssertEqual(run(&alerts, snapshot(processor: 95), from: 1230, count: 10), [])
+        XCTAssertEqual(run(&alerts, snapshot(processor: 95), from: 1530, count: 1), [.processor])
     }
 
     func testAGapAWakeOrAMissingValueStartsTheFiveMinutesOver() {

@@ -68,9 +68,10 @@ public struct MacAlerts: Sendable {
         if let load = snapshot.processor {
             if load >= Self.processorHigh {
                 if highSince == nil { highSince = time }
-            } else if load < Self.processorClear {
+            } else {
+                // Told only if it never went under: 95 % once and 75 % since then is not "over 90 % for 5 minutes".
                 highSince = nil
-                cleared = true
+                cleared = load < Self.processorClear
             }
         } else {
             highSince = nil

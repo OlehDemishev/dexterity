@@ -86,7 +86,8 @@ final class MacLoadModel: ObservableObject {
         notifications.permission { [weak self] answer in
             guard let self else { return }
             permission = answer
-            if answer == .denied, settings.notifications { change { $0.notifications = false } }
+            // Not asked: a config folder from another Mac, or the permission was reset. Switching it on asks.
+            if answer != .allowed, settings.notifications { change { $0.notifications = false } }
         }
     }
 

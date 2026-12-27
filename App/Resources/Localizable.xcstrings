@@ -34706,7 +34706,7 @@
         }
       }
     },
-    "%@ of swap are in use, and they take space on the disk. Quit large apps or restart the Mac." : {
+    "%@ of swap is in use, and it takes space on the disk. Quit large apps or restart the Mac." : {
       "comment" : "Notification. The value is an amount such as “9 GB”.",
       "localizations" : {
         "de" : {
@@ -35075,43 +35075,43 @@
         }
       }
     },
-    "Disk space is little under %lld GB" : {
+    "Low disk space means less than %lld GB free" : {
       "comment" : "Settings → System → Mac load: the limit for free disk space, in gigabytes; also marks the disk in the menu.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speicherplatz ist knapp unter %lld GB"
+            "value" : "Wenig Speicherplatz heißt: weniger als %lld GB frei"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’espace disque est faible sous %lld Go"
+            "value" : "Peu d’espace disque signifie moins de %lld Go libres"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Місця на диску мало, якщо менше %lld ГБ"
+            "value" : "Мало місця — це коли вільно менше ніж %lld ГБ"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mało miejsca na dysku to poniżej %lld GB"
+            "value" : "Mało miejsca oznacza mniej niż %lld GB wolnego"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El espacio en disco es escaso por debajo de %lld GB"
+            "value" : "Poco espacio significa menos de %lld GB libres"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Мало места на диске — это меньше %lld ГБ"
+            "value" : "Мало места — это когда свободно меньше %lld ГБ"
           }
         }
       }
@@ -35280,7 +35280,7 @@
         }
       }
     },
-    "Little disk space" : {
+    "Low disk space" : {
       "comment" : "Settings → System → Mac load: a kind of notification.",
       "localizations" : {
         "de" : {
@@ -36100,48 +36100,48 @@
         }
       }
     },
-    "high" : {
+    "high load" : {
       "comment" : "Menu, Mac: remark beside a load that is high (processor or graphics).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "hoch"
+            "value" : "hohe Auslastung"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "élevée"
+            "value" : "charge élevée"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "високе"
+            "value" : "високе навантаження"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "wysokie"
+            "value" : "wysokie obciążenie"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "alta"
+            "value" : "carga alta"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "высокая"
+            "value" : "высокая нагрузка"
           }
         }
       }
     },
-    "little space left" : {
+    "low on space" : {
       "comment" : "Menu, Mac: the disk has less free space than the limit set in Settings.",
       "localizations" : {
         "de" : {

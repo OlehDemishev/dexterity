@@ -49,13 +49,14 @@ struct MacLoadSettingsSections: View {
                 kind(.memory, Text("Memory critically short", comment: "Settings → System → Mac load: a kind of notification."))
                 kind(.swap, Text("Large swap", comment: "Settings → System → Mac load: a kind of notification: macOS uses much disk space as extra memory."))
                 kind(.battery, Text("Battery under \(MacLoadText.percent(Double(MacAlerts.batteryLow))) on battery power", comment: "Settings → System → Mac load: a kind of notification. The value is a percentage."))
-                kind(.disk, Text("Little disk space", comment: "Settings → System → Mac load: a kind of notification."))
-                Stepper(value: Binding(get: { settings.diskLimitGB }, set: { value in model.change { $0.diskLimitGB = value } }),
-                        in: MacLoadSettings.diskLimitRange) {
-                    Text("Disk space is little under \(settings.diskLimitGB) GB", comment: "Settings → System → Mac load: the limit for free disk space, in gigabytes; also marks the disk in the menu.")
-                }
+                kind(.disk, Text("Low disk space", comment: "Settings → System → Mac load: a kind of notification."))
             }
             .disabled(!settings.notifications)
+            // Not only for notifications: the menu marks the disk by it too.
+            Stepper(value: Binding(get: { settings.diskLimitGB }, set: { value in model.change { $0.diskLimitGB = value } }),
+                    in: MacLoadSettings.diskLimitRange) {
+                Text("Low disk space means less than \(settings.diskLimitGB) GB free", comment: "Settings → System → Mac load: the limit for free disk space, in gigabytes; also marks the disk in the menu.")
+            }
         } header: {
             Text("Notifications", comment: "Settings → System → Mac load: heading.")
         }

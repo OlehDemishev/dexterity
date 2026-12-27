@@ -61,6 +61,13 @@ let macLoadChecks: [Check] = [
         model.setEnabled(false)
         h.pump(0.3)
         h.expect(model.menuBarText == nil && h.fake.macLoadDelay == nil, "switched off, it still shows or reads")
+        // The width stays from reading to reading, so the icon does not move.
+        func width(_ load: Double, _ used: UInt64) -> CGFloat {
+            let state = MacLoadState(enabled: true, settings: MacLoadSettings(menuBarProcessor: true, menuBarMemory: true),
+                                     snapshot: MacSnapshot(processor: load, memoryUsed: used))
+            return MenuBarGlyph.numbers(MacLoadText.menuBar(state) ?? "", symbol: "hand.tap", awake: false).size.width
+        }
+        h.expect(width(9.4, 12 << 30) == width(9.6, (12 << 30) + (350 << 20)), "9 % and 10 %, 12.0 and 12.3 GB")
         let image = MenuBarGlyph.numbers("12 % · 9.4 GB", symbol: "hand.tap", awake: false)
         let wider = MenuBarGlyph.numbers("88 % · 9.4 GB", symbol: "hand.tap", awake: false)
         h.expect(image.isTemplate && image.size.width > 40, "the image: \(image.size)")
@@ -106,6 +113,11 @@ let macLoadChecks: [Check] = [
         h.expect(!model.settings.notifications, "still on")
         model.setNotifications(false)
         h.expect(sender.requests == 2, "switching off asked")
+        // On in the file, but this Mac was never asked: no claim to work.
+        sender.answer = .notAsked
+        model.change { $0.notifications = true }
+        model.refreshPermission()
+        h.expect(!model.settings.notifications && sender.requests == 2, "on without a permission")
     },
     Check(name: "mac load: the section is told when its window is shown and ordered out") { h in
         var said: [Bool] = []

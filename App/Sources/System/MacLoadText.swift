@@ -12,9 +12,17 @@ enum MacLoadText {
         (value / 100).formatted(.percent.precision(.fractionLength(0)).locale(Loc.locale))
     }
 
-    /// Memory counts 1024 to the kilobyte, disks and networks 1000, as macOS does.
-    static func memory(_ bytes: UInt64) -> String {
-        Int64(clamping: bytes).formatted(.byteCount(style: .memory).locale(Loc.locale))
+    /// Memory counts 1024 to the kilobyte, disks and networks 1000, as macOS does. In use: always one decimal, so the text keeps
+    /// its width from reading to reading.
+    static func memory(_ bytes: UInt64) -> String { gigabytes(bytes, decimals: 1...1) }
+
+    /// The Mac's whole memory: "16 GB", not "16.0 GB".
+    static func wholeMemory(_ bytes: UInt64) -> String { gigabytes(bytes, decimals: 0...1) }
+
+    private static func gigabytes(_ bytes: UInt64, decimals: ClosedRange<Int>) -> String {
+        Measurement(value: Double(bytes) / Double(1 << 30), unit: UnitInformationStorage.gigabytes)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(decimals)))
+                .locale(Loc.locale))
     }
 
     static func bytes(_ count: Int64) -> String {
@@ -34,7 +42,10 @@ enum MacLoadText {
     static func menuBar(_ state: MacLoadState) -> String? {
         guard state.enabled, state.settings.showsInMenuBar, let snapshot = state.snapshot else { return nil }
         var parts: [String] = []
-        if state.settings.menuBarProcessor { parts.append(snapshot.processor.map(percent) ?? dash) }
+        if state.settings.menuBarProcessor {
+            // One digit takes the room of two (U+2007 is as wide as a digit), or the icon would move between 9 % and 10 %.
+            parts.append(snapshot.processor.map { ($0.rounded() < 10 ? "\u{2007}" : "") + percent($0) } ?? dash)
+        }
         if state.settings.menuBarMemory { parts.append(snapshot.memoryUsed.map(memory) ?? dash) }
         return parts.joined(separator: " · ")
     }
@@ -51,7 +62,7 @@ enum MacLoadText {
         case .swap(let used):
             let amount = memory(used)
             return (String(localized: "Swap has grown large", comment: "Title of a notification. “Swap” is the disk space macOS uses as extra memory, as Activity Monitor says it."),
-                    String(localized: "\(amount) of swap are in use, and they take space on the disk. Quit large apps or restart the Mac.", comment: "Notification. The value is an amount such as “9 GB”."))
+                    String(localized: "\(amount) of swap is in use, and it takes space on the disk. Quit large apps or restart the Mac.", comment: "Notification. The value is an amount such as “9 GB”."))
         case .disk(let free):
             let amount = bytes(free)
             return (String(localized: "The disk is almost full", comment: "Title of a notification."),
@@ -92,7 +103,7 @@ struct MacRow: Identifiable, Equatable {
     static func rows(_ state: MacLoadState) -> [MacRow] {
         let snapshot = state.snapshot ?? MacSnapshot()
         let noValue = String(localized: "no value yet", comment: "VoiceOver, menu, Mac: instead of a dash, while a number is not known.")
-        let high = String(localized: "high", comment: "Menu, Mac: remark beside a load that is high (processor or graphics).")
+        let high = String(localized: "high load", comment: "Menu, Mac: remark beside a load that is high (processor or graphics).")
         var rows: [MacRow] = []
 
         func share(_ id: Kind, _ title: String, _ load: Double?) -> MacRow {
@@ -106,7 +117,7 @@ struct MacRow: Identifiable, Equatable {
         var memory = MacRow(id: .memory, title: String(localized: "Memory", comment: "Menu, Mac: the memory in use. As Activity Monitor says it."),
                             value: MacLoadText.dash, share: snapshot.memoryShare, spokenValue: noValue)
         if let used = snapshot.memoryUsed, let total = snapshot.memoryTotal {
-            let usedText = MacLoadText.memory(used), totalText = MacLoadText.memory(total)
+            let usedText = MacLoadText.memory(used), totalText = MacLoadText.wholeMemory(total)
             memory.value = String(localized: "\(usedText) of \(totalText)", comment: "Menu, Mac: memory used of the Mac's memory, such as “9.4 GB of 16 GB”.")
             memory.spokenValue = nil
         }
@@ -133,7 +144,7 @@ struct MacRow: Identifiable, Equatable {
             disk.value = String(localized: "\(amount) free", comment: "Menu, Mac: free space on the startup disk, such as “112 GB free”.")
             disk.spokenValue = nil
             if free < Int64(state.settings.diskLimitGB) * MacAlerts.gigabyte {
-                disk.note = String(localized: "little space left", comment: "Menu, Mac: the disk has less free space than the limit set in Settings.")
+                disk.note = String(localized: "low on space", comment: "Menu, Mac: the disk has less free space than the limit set in Settings.")
                 disk.high = true
             }
         }
