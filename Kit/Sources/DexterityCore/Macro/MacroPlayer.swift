@@ -37,7 +37,7 @@ public enum MacroStop: Hashable, CaseIterable, Sendable {
         case .recording: return Loc.string("The macro stopped: a recording started.", comment: "Shown on screen when a macro stopped because the user began to record a trigger or a shape.")
         case .cleaning: return Loc.string("The macro stopped: the Mac was locked for cleaning.", comment: "Shown on screen when a macro stopped because the lock for cleaning the keyboard began.")
         case .ownWindow: return Loc.string("The macro stopped: a Dexterity window or menu is in front.", comment: "Shown on screen when a macro stopped before its end, or did not start.")
-        case .noPermission: return Loc.string("The macro stopped: Dexterity lacks the Accessibility permission.", comment: "Shown on screen when a macro stopped before its end, or did not start. “Accessibility” is the macOS permission: use its macOS name.")
+        case .noPermission: return Loc.string("The macro stopped: Dexterity lost the permission to control the Mac.", comment: "Shown on screen when a macro stopped before its end, or did not start: Dexterity no longer has the Accessibility permission.")
         case .noWindow: return Loc.string("The macro stopped: there is no window to place a click in.", comment: "Shown on screen when a macro stopped before a click placed from the front window.")
         case .offScreen: return Loc.string("The macro stopped: a click’s place is on no screen.", comment: "Shown on screen when a macro stopped before a click whose place is outside every display.")
         case .cannotPost: return Loc.string("The macro stopped: a key or a click could not be sent.", comment: "Shown on screen when a macro stopped before its end.")

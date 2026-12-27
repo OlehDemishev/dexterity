@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%1$@ %2$lld× at %3$@, %4$@ in %5$@</key>
+	<string>%1$@ %2$lld× у точці %3$@, %4$@ у %5$@</string>
 	<key>%1$@ (%2$lld connected)</key>
 	<string>%1$@ (підключено: %2$lld)</string>
 	<key>%1$@ (U+%2$@) is not allowed here. Use only letters, digits, single spaces, apostrophes inside a word, and - _ . : / +</key>
@@ -108,10 +110,18 @@
 	<string>Цю клавішу використовує шар.</string>
 	<key>A line of the list in the settings file has no app or no layout and is not used.</key>
 	<string>Один рядок списку у файлі параметрів не має програми або розкладки й не використовується.</string>
+	<key>A macro is already playing, so nothing was started.</key>
+	<string>Макрос уже відтворюється, тому нічого не запущено.</string>
+	<key>A macro needs 1 to 200 steps, pauses of at most 30 seconds, and at most 10 minutes of pauses in all. Nothing was saved or run.</key>
+	<string>Макрос має містити від 1 до 200 кроків, паузи щонайбільше 30 секунд і не більше 10 хвилин пауз загалом. Нічого не збережено й не виконано.</string>
+	<key>A macro plays only from a saved rule.</key>
+	<string>Макрос відтворюється лише зі збереженого правила.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Клавіша-модифікатор, натиснута окремо</string>
 	<key>A password field has the keyboard, so nothing was locked.</key>
 	<string>Клавіатуру займає поле пароля, тому нічого не заблоковано.</string>
+	<key>A pause is at most %1$lld seconds, all pauses together at most %2$lld minutes, and a click’s place at most %3$lld points away</key>
+	<string>Пауза триває щонайбільше %1$lld секунд, усі паузи разом — щонайбільше %2$lld хвилин, а місце клацання — не далі ніж %3$lld пунктів</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Нерухомий палець піднявся раніше за той, що торкався.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -152,6 +162,8 @@
 	<string>Додайте правило для утримання 3 пальцями. Покладіть три пальці на трекпед; поки вони лежать, мишею ввімкніть «Паузу», потім вимкніть, а тоді підніміть пальці. Чи правда, що нічого не спрацювало ні під час паузи, ні коли ви підняли пальці?</string>
 	<key>Add at least one action.</key>
 	<string>Додайте принаймні одну дію.</string>
+	<key>Add at least one step</key>
+	<string>Додайте принаймні один крок</string>
 	<key>Adjust brightness</key>
 	<string>Змінити яскравість</string>
 	<key>Adjust level</key>
@@ -276,6 +288,8 @@
 	<string>Клацання</string>
 	<key>Clicks</key>
 	<string>Клацання</string>
+	<key>Clicks are placed from: %@</key>
+	<string>Клацання відлічуються від: %@</string>
 	<key>Close window</key>
 	<string>Закрити вікно</string>
 	<key>Command</key>
@@ -428,6 +442,8 @@
 	<string>Примусово завершити програму</string>
 	<key>Forward Delete</key>
 	<string>Видалення вперед</string>
+	<key>Front window’s top left corner</key>
+	<string>Лівий верхній кут переднього вікна</string>
 	<key>Full Screen Tile Left</key>
 	<string>Розмістити на весь екран зліва</string>
 	<key>Full Screen Tile Right</key>
@@ -532,6 +548,8 @@
 	<string>Лівий Shift</string>
 	<key>Left Shift pressed alone</key>
 	<string>Лівий Shift, натиснутий окремо</string>
+	<key>Left click</key>
+	<string>Клацання лівою кнопкою</string>
 	<key>Left half</key>
 	<string>Ліва половина</string>
 	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
@@ -700,6 +718,12 @@
 	<string>Зведення й розведення</string>
 	<key>Pinch carelessly, letting the fingers turn a little as they go.</key>
 	<string>Зводьте чи розводьте пальці недбало, дозволяючи їм трохи повертатися.</string>
+	<key>Play macro</key>
+	<string>Відтворити макрос</string>
+	<key>Pointer’s place at the start</key>
+	<string>Місце вказівника на початку</string>
+	<key>Press %1$@ in %2$@</key>
+	<string>Натиснути %1$@ у %2$@</string>
 	<key>Press %@</key>
 	<string>Натиснути %@</string>
 	<key>Press %@ again to close</key>
@@ -772,6 +796,8 @@
 	<string>Правий Shift</string>
 	<key>Right Shift pressed alone</key>
 	<string>Правий Shift, натиснутий окремо</string>
+	<key>Right click</key>
+	<string>Клацання правою кнопкою</string>
 	<key>Right half</key>
 	<string>Права половина</string>
 	<key>Rotate</key>
@@ -800,6 +826,8 @@
 	<string>Зберегти зображення Touch Bar як файл</string>
 	<key>Screenshot and recording options</key>
 	<string>Знімок екрана і параметри записування</string>
+	<key>Screen’s top left corner</key>
+	<string>Лівий верхній кут екрана</string>
 	<key>Scripts</key>
 	<string>Скрипти</string>
 	<key>Scroll Down</key>
@@ -1112,6 +1140,40 @@
 	<string>Лідер правила «%1$@» ніколи не запускається: його клавіша %2$@ уже є клавішею Hyper, Super, клавішею з дотиком і утриманням або шару.</string>
 	<key>The list of keys changed while recording. Record the key again.</key>
 	<string>Список клавіш змінився під час запису. Запишіть клавішу ще раз.</string>
+	<key>The list of steps changed while recording. Record the key again.</key>
+	<string>Список кроків змінився під час записування. Запишіть клавішу ще раз.</string>
+	<key>The macro did not start: a snippet is being inserted.</key>
+	<string>Макрос не запущено: вставляється фрагмент.</string>
+	<key>The macro did not start: another gesture is under way.</key>
+	<string>Макрос не запущено: триває інший жест.</string>
+	<key>The macro stopped: Dexterity lost the permission to control the Mac.</key>
+	<string>Макрос зупинено: Dexterity більше не має дозволу керувати Mac.</string>
+	<key>The macro stopped: Dexterity was paused.</key>
+	<string>Макрос зупинено: Dexterity призупинено.</string>
+	<key>The macro stopped: a Dexterity window or menu is in front.</key>
+	<string>Макрос зупинено: попереду вікно або меню Dexterity.</string>
+	<key>The macro stopped: a click’s place is on no screen.</key>
+	<string>Макрос зупинено: місце клацання не на жодному екрані.</string>
+	<key>The macro stopped: a key or a click could not be sent.</key>
+	<string>Макрос зупинено: не вдалося надіслати клавішу або клацання.</string>
+	<key>The macro stopped: a password field or Secure Input is active.</key>
+	<string>Макрос зупинено: активне поле пароля або захищене введення.</string>
+	<key>The macro stopped: a recording started.</key>
+	<string>Макрос зупинено: почалося записування.</string>
+	<key>The macro stopped: another app is in front.</key>
+	<string>Макрос зупинено: попереду інша програма.</string>
+	<key>The macro stopped: the Mac or its screen went to sleep.</key>
+	<string>Макрос зупинено: Mac або його екран заснув.</string>
+	<key>The macro stopped: the Mac was locked for cleaning.</key>
+	<string>Макрос зупинено: Mac заблоковано для чищення.</string>
+	<key>The macro stopped: the keyboard module is not running.</key>
+	<string>Макрос зупинено: модуль клавіатури не працює.</string>
+	<key>The macro stopped: the rules or settings changed.</key>
+	<string>Макрос зупинено: правила або параметри змінилися.</string>
+	<key>The macro stopped: there is no window to place a click in.</key>
+	<string>Макрос зупинено: немає вікна, у якому клацнути.</string>
+	<key>The macro stopped: you pressed a key or clicked.</key>
+	<string>Макрос зупинено: ви натиснули клавішу або клацнули.</string>
 	<key>The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.</key>
 	<string>Модуль вимкнено, але вибір не вдалося зберегти: після перезапуску Dexterity він знову буде увімкнений.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -1540,6 +1602,8 @@
 	<string>macOS використовує ці клавіші разом із fn: %@.</string>
 	<key>macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.</key>
 	<string>macOS використовує цей жест для функції «%1$@». Відбувається і те, і те: %2$@, і спрацьовує це правило.</string>
+	<key>macro record replay automate steps clicks</key>
+	<string>макрос записати повторити автоматизувати кроки клацання</string>
 	<key>missing</key>
 	<string>відсутнє</string>
 	<key>missing value</key>

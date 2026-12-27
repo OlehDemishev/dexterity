@@ -1622,6 +1622,22 @@
 			<string>Seulement %lld doigts ont touché : moins que ce geste n’en utilise.</string>
 		</dict>
 	</dict>
+	<key>Play a macro of %lld steps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Exécuter une macro de %lld étape</string>
+			<key>other</key>
+			<string>Exécuter une macro de %lld étapes</string>
+		</dict>
+	</dict>
 	<key>Put your hand down to rest as when reading, with %lld fingers touching, for a few seconds, then lift it.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1710,6 +1726,22 @@
 			<string>Le contact a commencé avec %lld doigt ; un glissement sur un bord commence avec un seul doigt.</string>
 			<key>other</key>
 			<string>Le contact a commencé avec %lld doigts ; un glissement sur un bord commence avec un seul doigt.</string>
+		</dict>
+	</dict>
+	<key>Use at most %lld steps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Utilisez %lld étape au plus</string>
+			<key>other</key>
+			<string>Utilisez %lld étapes au plus</string>
 		</dict>
 	</dict>
 	<key>and %lld more</key>
