@@ -1,24 +1,24 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.425 is out (409 and before: Keyboard window, snippets, layers; new: a layout per app, the permission window)
+**Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.451 is out (new: protection from ⌘Q and ⌘W, the cleaning lock; 425: a layout per app, the permission window)
 **Updated:** 2026-12-27
 
 **Now:**
-- v0.1.0-beta.425 waits for its hand check: a layout per app and the label (#110), the permission window (#156), what 409 brought
+- v0.1.0-beta.451 waits for its hand check: ⌘Q and ⌘W, the cleaning lock (#112), what 425 and 409 brought
+- #114: mouse keys (ADR-0061) are written and in review (PR 168); the macro recorder comes after them
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
-- #112, first part: protection from ⌘Q and ⌘W (ADR-0060) is in main, off by default, to be tried with the next beta
-- #112, second part: the cleaning lock is in main, to be tried with the next beta
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
-- #112: repeated letters and the built-in keyboard off (both need the trial's answer about the keyboard's number); #114, in the order of `docs/plan/step-3.md`
+- #112: repeated letters and the built-in keyboard off (both need the trial's answer about the keyboard's number)
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
 - #111: run the F1 to F12 trial on the MacBook Air (the command is in PR 162) and send the result
-- v0.1.0-beta.425: the layout per app and the label's place in a few apps (#110); the permission window where Dexterity has no access yet, the MacBook Air (#156)
+- v0.1.0-beta.451: update through Check for Updates…; hold ⌘Q and ⌘W in a few apps; the cleaning lock with both ⌘ keys and with its clock (#112)
+- since v0.1.0-beta.425: the layout per app and the label's place in a few apps (#110); the permission window where Dexterity has no access yet, the MacBook Air (#156)
 - decide on ADR-0057 (menu shortcuts while Command is held, PR 147)
 - since v0.1.0-beta.409: hand check on a real Mac: snippets (PR 142), layers (PR 126), sequences (PR 128), conditions (PR 131), tap-hold (PR 125), Caps Lock beside BetterDisplay (PR 154)
 - #65: try brightness on the MacBook Air (its own display)
@@ -27,6 +27,14 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-27 — v0.1.0-beta.451 (branch `docs/beta-451`)
+
+Done: the beta is out, from e6705f0. New since 425: protection from ⌘Q and ⌘W and the cleaning lock (#112), backups that survive a dragged
+slider (#159), unreadable options that are kept and named (#160).
+Checked: CI green on that commit; the zip downloaded from GitHub: signature, notarization, stapled ticket, keychain group; the update
+feed serves 451 with the size of that zip.
+Left: the update from 425 through Check for Updates… and the new parts have not been tried on a real Mac.
 
 ## 2026-12-27 — Unreadable options are kept and named (branch `fix/unreadable-options`)
 
