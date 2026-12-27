@@ -1,34 +1,41 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.409 is out (Keyboard window, snippets, layers, sequences, conditions, layouts)
-**Updated:** 2026-12-26
+**Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.425 is out (409 and before: Keyboard window, snippets, layers; new: a layout per app, the permission window)
+**Updated:** 2026-12-27
 
 **Now:**
-- v0.1.0-beta.409 waits for its hand check; the window that leads through macOS 27.3's permission (#156) goes into the next beta
-- #110, second part: a layout per app and a label at the text cursor is in main (off by default), to be tried with the next beta
+- v0.1.0-beta.425 waits for its hand check: a layout per app and the label (#110), the permission window (#156), what 409 brought
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
-- #112, first part: protection from ⌘Q and ⌘W (ADR-0060) is in main, off by default, to be tried with a beta
+- #112, first part: protection from ⌘Q and ⌘W (ADR-0060) is in main, off by default, to be tried with the next beta; the cleaning lock is being built (`feat/cleaning-lock`)
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
 **Next:**
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
 - #159, #160: backups lost to a dragged slider, an unreadable option written over
-- #112: the cleaning lock, then repeated letters and the built-in keyboard off (both need the trial's answer about the keyboard's number); #114, in the order of `docs/plan/step-3.md`
+- #112: repeated letters and the built-in keyboard off (both need the trial's answer about the keyboard's number); #114, in the order of `docs/plan/step-3.md`
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
 - #111: run the F1 to F12 trial on the MacBook Air (the command is in PR 162) and send the result
-- #110: try the layout per app and the label's place in a few apps, with the next beta
-- #156: try the permission window where Dexterity has no access yet (the MacBook Air), with the next beta
+- v0.1.0-beta.425: the layout per app and the label's place in a few apps (#110); the permission window where Dexterity has no access yet, the MacBook Air (#156)
 - decide on ADR-0057 (menu shortcuts while Command is held, PR 147)
-- v0.1.0-beta.409: hand check on a real Mac: snippets (PR 142), layers (PR 126), sequences (PR 128), conditions (PR 131), tap-hold (PR 125), Caps Lock beside BetterDisplay (PR 154)
+- since v0.1.0-beta.409: hand check on a real Mac: snippets (PR 142), layers (PR 126), sequences (PR 128), conditions (PR 131), tap-hold (PR 125), Caps Lock beside BetterDisplay (PR 154)
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.195: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-27 — v0.1.0-beta.425 (branch `docs/beta-425`)
+
+Done: the beta is out, from 28a158f. New since 409: a keyboard layout per app with a label after a change (#110), the window that leads
+through macOS 27.3's permission (#156), the rule editor's warnings about clashes (#144). The protection from ⌘Q and ⌘W came into main after it.
+Checked: CI green on that commit; the zip downloaded from GitHub: signature, notarization, stapled ticket, keychain group; the update
+feed serves 425 with the size of that zip.
+Left: the update from 409 through Check for Updates… and the new parts have not been tried on a real Mac. CI got no runner twice and was
+started again each time.
 
 ## 2026-12-26 — Protection from an accidental ⌘Q or ⌘W (branch `feat/keyboard-protection`)
 
