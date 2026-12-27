@@ -54,7 +54,7 @@ struct CleaningContentView: View {
                         .font(.system(size: 13, weight: .medium))
                         .padding(.horizontal, 18)
                         .padding(.vertical, 6)
-                        .overlay(Capsule().stroke(Color.white.opacity(0.6)))
+                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.6)))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
