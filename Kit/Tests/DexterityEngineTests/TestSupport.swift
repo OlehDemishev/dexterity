@@ -283,6 +283,9 @@ final class EngineHarness {
         commandCharacter: @escaping (Data, UInt16) -> String = { _, _ in "" },
         /// Secure Input (#109): never asked of this Mac.
         secureInput: @escaping () -> Bool = { false },
+        /// The cleaning lock's tap for the trackpad and mouse (#112): never a real one.
+        cleaningPointer: CleaningPointerTapping = NoCleaningPointerTap(),
+        cleaningWatchInterval: TimeInterval = CleaningLockController.defaultWatchInterval,
         /// The keyboard layouts (#110): never this Mac's.
         keyboardLayouts: KeyboardLayoutSwitching = NoKeyboardLayouts(),
         /// The module "Keyboard layouts" (ADR-0055), with a fake caret reader.
@@ -313,6 +316,8 @@ final class EngineHarness {
             bootSession: bootSession,
             ruleApprovals: ruleApprovals,
             levels: levels,
+            cleaningPointer: cleaningPointer,
+            cleaningWatchInterval: cleaningWatchInterval,
             pointer: pointer,
             windows: windowList,
             switcherKeys: switcherKeys,

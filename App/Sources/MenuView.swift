@@ -123,6 +123,13 @@ struct MenuView: View {
             }
             .buttonStyle(.link)
             .font(.caption)
+            Button {
+                model.cleaning.start()
+            } label: {
+                Text("Lock Keyboard for Cleaning", comment: "Menu item and button: locks the keyboard for a while, so it can be wiped.")
+            }
+            .buttonStyle(.link)
+            .font(.caption)
             Button("Snippets…") { openSnippets() }
                 .buttonStyle(.link)
                 .font(.caption)

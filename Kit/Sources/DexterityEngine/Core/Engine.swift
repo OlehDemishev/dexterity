@@ -58,6 +58,10 @@ public final class Engine {
     /// panel; never stored or logged.
     public var onLayoutLabel: ((LayoutLabelState) -> Void)?
 
+    /// The windows of the cleaning lock (#112, ADR-0060): show them, or close them. Main thread. Return whether they are
+    /// shown: the lock takes hold only after that, and without a handler it never starts.
+    public var onCleaningScreen: ((CleaningScreenState) -> Bool)?
+
     public private(set) var status = EngineStatus()
     public private(set) var settings = AppSettings()
     public private(set) var ruleFile = RuleFile(profile: "default", rules: [])
@@ -166,6 +170,13 @@ public final class Engine {
     /// A step of the check holds every rule back. Never the user's Pause: ending the check puts back exactly
     /// what the user has chosen, whatever he chose meanwhile.
     private var gestureCheckHoldsRules = false
+    /// The cleaning lock (#112, ADR-0060): no rule runs while it does, whether or not the mouse is locked. Never the user's
+    /// Pause. Main thread.
+    private var cleaningHoldsRules = false
+    /// The lock itself. Any thread.
+    let cleaning: CleaningLockController
+    /// Its tap for the trackpad and mouse. Input thread.
+    private let cleaningPointer: CleaningPointerTapping
     /// What the visualizer's check arms on top of the rules for the step.
     private var gestureCheckArm: Set<Trigger> = []
     /// The run whose folder the touch recording under way is saved in, if any.
@@ -250,6 +261,10 @@ public final class Engine {
             isAccessibilityTrusted: dependencies.isAccessibilityTrusted, timing: dependencies.sliderTiming,
             now: dependencies.monotonicNow)
         self.appKeys = appKeys
+        self.cleaning = CleaningLockController(environment: CleaningLockController.Environment(
+            now: dependencies.monotonicNow, secureInputIsOn: dependencies.secureInputIsOn,
+            isAccessibilityTrusted: dependencies.isAccessibilityTrusted, watchInterval: dependencies.cleaningWatchInterval))
+        self.cleaningPointer = dependencies.cleaningPointer
         // The key tap is what ends a switch of apps when the user types: no tap, no switch. Read on the input thread,
         // where the tap is started and stopped.
         let tapModules = modules.compactMap { $0 as? KeyTapModule }
@@ -266,6 +281,8 @@ public final class Engine {
         slider.onIndicator = { [weak self] indicator in self?.onLevelIndicator?(indicator) }
         slider.onWindowSwitch = { [weak self] state in self?.onWindowSwitch?(state) }
         slider.onStep = { [weak self] in self?.playStepHaptic() }
+        // Keys are free the moment the lock ends; main only tidies up after it, when it gets to it.
+        cleaning.onEnded = { [weak self] _ in DispatchQueue.main.async { self?.finishCleaning() } }
         touchFeed.onUpdate = { [weak self] update in self?.deliverTouchUpdate(update) }
         executor.keySender = dependencies.keySender
         let stopFlags = (paused: paused, asleep: asleep, tapStopping: keyTapStopping, quitting: quitting)
@@ -322,15 +339,17 @@ public final class Engine {
         // A slide never outlives the screen or the session: sleep, display sleep, a switch to another user.
         // The touch visualizer stops reading too, until that same condition ends (#54).
         let center = NSWorkspace.shared.notificationCenter
-        let conditions: [(start: Notification.Name, end: Notification.Name, set: (Engine, Bool) -> Void)] = [
-            (NSWorkspace.willSleepNotification, NSWorkspace.didWakeNotification, { $0.systemAsleep = $1 }),
-            (NSWorkspace.screensDidSleepNotification, NSWorkspace.screensDidWakeNotification, { $0.screensAsleep = $1 }),
+        let conditions: [(start: Notification.Name, end: Notification.Name, lockEnd: CleaningEnd, set: (Engine, Bool) -> Void)] = [
+            (NSWorkspace.willSleepNotification, NSWorkspace.didWakeNotification, .sleep, { $0.systemAsleep = $1 }),
+            (NSWorkspace.screensDidSleepNotification, NSWorkspace.screensDidWakeNotification, .screensSleep,
+             { $0.screensAsleep = $1 }),
             (NSWorkspace.sessionDidResignActiveNotification, NSWorkspace.sessionDidBecomeActiveNotification,
-             { $0.sessionInactive = $1 })
+             .sessionInactive, { $0.sessionInactive = $1 })
         ]
         for condition in conditions {
             sleepObservers.append(center.addObserver(forName: condition.start, object: nil, queue: .main) { [weak self] _ in
                 guard let self else { return }
+                self.endCleaning(condition.lockEnd)
                 self.slider.endAll()
                 // A drawing being recorded is not carried over a sleep (ADR-0046).
                 self.endShapeRecording()
@@ -364,6 +383,7 @@ public final class Engine {
     public func stop() {
         // No sequence of keys posts another key from here on.
         quitting.set(true)
+        endCleaning(.quit)
         closeSnippetMenu()
         // End a recording in progress. One the input thread has just finished is still waiting in
         // the slot and is reported below with its own outcome.
@@ -659,6 +679,7 @@ public final class Engine {
             // Resuming when nothing is paused changes nothing (no clear of the variables, no new flags).
             if !value, !userPaused { return .ok }
             userPaused = value
+            if value { endCleaning(.pause) }
             if value { layoutsModule?.hold() }
             // Pause ends a recording of a shape (ADR-0046).
             if value { endShapeRecording() }
@@ -757,6 +778,20 @@ public final class Engine {
         case .saveQuitProtection(let settings):
             return saveQuitProtection(settings)
 
+        case .getCleaningLock:
+            // The window asks while it is up, so this is also its clock.
+            return .cleaningLock(cleaningState())
+
+        case .saveCleaningLock(let settings):
+            return saveCleaningLock(settings)
+
+        case .startCleaningLock:
+            return startCleaningLock()
+
+        case .endCleaningLock:
+            endCleaning(.button)
+            return .ok
+
         case .getLayers:
             return .layers(layerState())
 
@@ -824,7 +859,7 @@ public final class Engine {
     /// waiting for a second one is dropped (#55), as Pause always did. The flag first: from then on no tap begins
     /// to wait, and the drop, queued after it, takes the one that may just have begun.
     private func applyPause(paused pausing: Bool) {
-        paused.set(userPaused || gestureCheckHoldsRules || recordingShape)
+        paused.set(userPaused || gestureCheckHoldsRules || recordingShape || cleaningHoldsRules)
         if pausing {
             closeSnippetMenu()
             slider.endAll()
@@ -851,6 +886,123 @@ public final class Engine {
     /// run again unless the user paused.
     private func endGestureCheck() {
         setGestureCheck(arm: [], holdRules: false)
+    }
+
+    // MARK: - The cleaning lock (#112, ADR-0060)
+
+    private func cleaningSettings() -> CleaningLockSettings {
+        CleaningLockSettings(settings: moduleSettings[Self.keyboardModuleID] ?? ModuleSettings())
+    }
+
+    private func cleaningState() -> CleaningLockState {
+        CleaningLockState(settings: cleaningSettings(),
+                          moduleRunning: modules.first { $0.id == Self.keyboardModuleID }?.isRunning ?? false,
+                          running: cleaning.progress())
+    }
+
+    /// Writes the option. It is read at each start of a lock, so nothing is restarted; a lock under way with other settings ends.
+    private func saveCleaningLock(_ asked: CleaningLockSettings) -> CommandResult {
+        let requested = asked.normalized
+        let id = Self.keyboardModuleID
+        let url = store.modulesDirectory.appendingPathComponent("\(id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return .failed(message: Loc.string("The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.", comment: "Error when saving key remaps."))
+        }
+        var settings = moduleSettings[id] ?? ModuleSettings()
+        let changed = cleaningSettings() != requested
+        requested.write(into: &settings)
+        guard CleaningLockSettings(settings: settings) == requested, store.save(settings, id: id) else {
+            return .failed(message: Loc.string("Could not save the cleaning lock settings.", comment: "Error when saving the settings of the lock for cleaning the keyboard."))
+        }
+        moduleSettings[id] = settings
+        if changed { endCleaning(.settingsChanged) }
+        keyRemapsRevision += 1
+        refreshStatus()
+        return .ok
+    }
+
+    /// The order matters: every refusal first, then the windows, then everything under way ends, and only then does the lock take
+    /// hold. Main thread.
+    private func startCleaningLock() -> CommandResult {
+        if cleaning.isLocked { return .ok }
+        // One that just ended and was not tidied up yet.
+        finishCleaning()
+        guard started, !quitting.value else { return .failed(message: Self.pausedMessage) }
+        if userPaused || asleep.value { return refuseCleaning(Self.pausedMessage) }
+        if dependencies.secureInputIsOn() {
+            return refuseCleaning(Loc.string("A password field has the keyboard, so nothing was locked.", comment: "Error when the lock for cleaning the keyboard cannot start because a password field (Secure Input) is active."))
+        }
+        guard let keyboard, keyboard.isRunning, keyboard.tapActive, dependencies.isAccessibilityTrusted() else {
+            return refuseCleaning(Loc.string("The keyboard module is not running, so nothing was locked.", comment: "Error when the lock for cleaning the keyboard cannot start because the keyboard module is off or lacks a permission."))
+        }
+        let settings = cleaningSettings()
+        finishTriggerRecording(.cancelled)
+        endShapeRecording()
+        // Input thread. The pointer's tap may fail before the lock takes hold, when there is nothing to end yet.
+        let pointerFailed = Atomic(false)
+        if settings.locksPointer {
+            let tap = cleaningPointer, lock = cleaning
+            let made = inputThread.performSync { () -> Bool in
+                tap.onEvent = { [weak lock] event in lock?.swallows(event) ?? false }
+                tap.onDisabled = { [weak lock] in
+                    pointerFailed.set(true)
+                    lock?.tapFailed()
+                }
+                return tap.start(on: CFRunLoopGetCurrent())
+            }
+            guard made else {
+                return refuseCleaning(Loc.string("The trackpad and mouse could not be locked, so nothing was locked.", comment: "Error when the lock for cleaning cannot start because the trackpad and mouse cannot be locked."))
+            }
+        }
+        // The windows first, so nobody is locked out before seeing why.
+        guard onCleaningScreen?(.open(CleaningScreenInfo(screen: settings.screen, locksPointer: settings.locksPointer,
+                                                            duration: settings.duration))) == true else {
+            removeCleaningTaps()
+            _ = onCleaningScreen?(.closed)
+            return refuseCleaning(Loc.string("The cleaning window could not be shown, so nothing was locked.", comment: "Error when the lock for cleaning the keyboard cannot start because its window cannot be shown."))
+        }
+        cleaningHoldsRules = true
+        // Ends the snippets panel, slides and the app switcher, waiting taps and drawings, the keys the engine holds, sequences,
+        // the protection and a snippet insertion.
+        applyPause(paused: true)
+        let lock = cleaning
+        guard keyboard.beginCleaning(lock, begin: {
+            lock.begin(duration: settings.duration, locksPointer: settings.locksPointer)
+            if pointerFailed.value { lock.tapFailed() }
+        }) else {
+            finishCleaning()
+            return refuseCleaning(Loc.string("The keyboard module is not running, so nothing was locked.", comment: "Error when the lock for cleaning the keyboard cannot start because the keyboard module is off or lacks a permission."))
+        }
+        return .ok
+    }
+
+    private func refuseCleaning(_ message: String) -> CommandResult {
+        onShowHUD?(message)
+        return .failed(message: message)
+    }
+
+    /// Every end from main comes here. Safe to call at any time.
+    private func endCleaning(_ reason: CleaningEnd) {
+        cleaning.end(reason)
+        finishCleaning()
+    }
+
+    /// The lock is over: the rules run again (unless the user paused), its tap and windows go. Once per lock.
+    private func finishCleaning() {
+        guard cleaningHoldsRules, !cleaning.isLocked else { return }
+        cleaningHoldsRules = false
+        removeCleaningTaps()
+        applyPause(paused: false)
+        // Fingers that rest on the trackpad from wiping it must not become a gesture now.
+        trackpad?.dropWaitingTaps()
+        _ = onCleaningScreen?(.closed)
+    }
+
+    private func removeCleaningTaps() {
+        let tap = cleaningPointer
+        inputThread.perform { tap.stop() }
+        keyboard?.retireCleaning()
     }
 
     // MARK: - Crash reports (#10, ADR-0015)
@@ -922,6 +1074,7 @@ public final class Engine {
         finishTriggerRecording(.cancelled)
         endShapeRecording()
         closeSnippetMenu()
+        if cleaning.isLocked { return .failed(message: Self.pausedMessage) }
         // The report's callback may itself have started a recording. That one stands: beginning
         // another here would drop it without a report.
         if case .recording = triggerRecording.state { return .ok }
@@ -1302,6 +1455,7 @@ public final class Engine {
         // Starting again restarts cleanly.
         endShapeRecording()
         finishTriggerRecording(.cancelled)
+        if cleaning.isLocked { return .failed(message: Self.pausedMessage) }
         guard let trackpad, trackpad.isRunning else {
             return .failed(message: Loc.string("The trackpad module is not running", comment: "Error when recording a drawing for a new shape: the module that reads the trackpad is off or lacks a permission. See Settings → Modules."))
         }
@@ -2178,7 +2332,9 @@ public final class Engine {
     }
 
     private func reload() {
+        let cleaningBefore = cleaningSettings()
         loadConfiguration()
+        if cleaningSettings() != cleaningBefore { endCleaning(.settingsChanged) }
         // Start or stop modules whose enabled flag changed in the files.
         for module in modules {
             let enabled = isEnabled(module)
@@ -2674,6 +2830,7 @@ public final class Engine {
     /// slide ends, then the Command key is waited for (bounded), then the tap stops. Main thread; waits for no lock.
     private func stopModule(_ module: DexterityModule) {
         if module is KeyTapModule {
+            endCleaning(.stopped)
             closeSnippetMenu()
             keyTapStopping.set(true)
             slider.endAll()
@@ -2690,6 +2847,10 @@ public final class Engine {
         var handlers: [ActionHandler] = [SnippetMenuActionHandler { [weak self] in
             DispatchQueue.main.async { self?.showSnippetMenu() }
         }]
+        handlers.append(CleaningActionHandler { [weak self] in
+            // Waited for, so the actions that follow in the same rule come after the lock has begun.
+            onMain { _ = self?.startCleaningLock() }
+        })
         handlers.append(LayoutActionHandler { [weak self] target in
             // Waited for, so the actions that follow in the same rule see the new layout.
             onMain { self?.switchLayout(target) }

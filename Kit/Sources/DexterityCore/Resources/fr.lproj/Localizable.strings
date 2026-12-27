@@ -106,6 +106,8 @@
 	<string>Une ligne de la liste, dans le fichier de réglages, n’a pas d’app ou pas de disposition et n’est pas utilisée.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Touche de modification appuyée seule</string>
+	<key>A password field has the keyboard, so nothing was locked.</key>
+	<string>Un champ de mot de passe utilise le clavier : rien n’a été verrouillé.</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Un doigt posé s’est levé avant le doigt qui touchait.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -294,6 +296,8 @@
 	<string>Impossible d’enregistrer %1$@ : %2$@</string>
 	<key>Could not save the Hyper and Super settings.</key>
 	<string>Impossible d’enregistrer les réglages de Hyper et Super.</string>
+	<key>Could not save the cleaning lock settings.</key>
+	<string>Impossible d’enregistrer les réglages du verrouillage pour le nettoyage.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Impossible d’enregistrer les réaffectations de touches.</string>
 	<key>Could not save the keyboard layout settings.</key>
@@ -528,6 +532,8 @@
 	<string>Lettre S</string>
 	<key>Lifting the fingers picks the window</key>
 	<string>Lever les doigts choisit la fenêtre</string>
+	<key>Lock for cleaning</key>
+	<string>Verrouiller pour le nettoyage</string>
 	<key>Lock screen</key>
 	<string>Verrouiller l’écran</string>
 	<key>Look up</key>
@@ -932,6 +938,8 @@
 	<string>L’app « %@ » figure plusieurs fois dans la liste.</string>
 	<key>The built-in keyboard</key>
 	<string>Le clavier intégré</string>
+	<key>The cleaning window could not be shown, so nothing was locked.</key>
+	<string>Impossible d’afficher la fenêtre de nettoyage : rien n’a été verrouillé.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
 	<string>Le contact était plus grand qu’un doigt, comme une paume : ce n’était donc pas un maintien.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
@@ -1030,6 +1038,8 @@
 	<string>La disposition de clavier n’est pas changée tant que macOS protège le clavier (saisie sécurisée).</string>
 	<key>The keyboard layout settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>Le fichier des réglages de disposition a changé sur le disque : rien n’a été enregistré. Les réglages montrent maintenant le fichier tel qu’il est. Vérifiez-le et réessayez.</string>
+	<key>The keyboard module is not running, so nothing was locked.</key>
+	<string>Le module clavier ne fonctionne pas : rien n’a été verrouillé.</string>
 	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Le fichier des réglages du clavier a changé sur le disque : rien n’a été enregistré. La liste montre maintenant le fichier tel qu’il est. Vérifiez-le et réessayez.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
@@ -1122,6 +1132,8 @@
 	<string>Le doigt qui touchait s’est déplacé de plus de %.1f mm, trop pour un toucher.</string>
 	<key>The tapping finger moved more than %@ of the trackpad, too far for a tap.</key>
 	<string>Le doigt qui touchait s’est déplacé de plus de %@ du trackpad, trop pour un toucher.</string>
+	<key>The trackpad and mouse could not be locked, so nothing was locked.</key>
+	<string>Impossible de verrouiller le trackpad et la souris : rien n’a été verrouillé.</string>
 	<key>The trackpad module is not running</key>
 	<string>Le module Trackpad n’est pas actif</string>
 	<key>The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.</key>
@@ -1414,6 +1426,8 @@
 	<string>quart inférieur droit</string>
 	<key>brightness volume sound display slider edge</key>
 	<string>luminosité volume son écran curseur bord</string>
+	<key>clean wipe lock keyboard trackpad screen</key>
+	<string>nettoyer essuyer verrouiller clavier trackpad écran</string>
 	<key>click</key>
 	<string>clic cliquer</string>
 	<key>close exit front</key>

@@ -77,6 +77,24 @@ final class AppModel: ObservableObject {
     private(set) lazy var layers = LayerModel(app: self)
     /// Settings → Keyboard: protection from ⌘Q and ⌘W (#112).
     private(set) lazy var quitProtection = QuitProtectionModel(app: self)
+    /// Settings → Keyboard: the lock for cleaning (#112).
+    private(set) lazy var cleaning = CleaningModel(app: self)
+    /// The windows of that lock, made when the first lock starts.
+    private var cleaningWindowsMade: CleaningWindows?
+
+    /// Their clock asks the engine directly: ten times a second is no reason to refresh the lists.
+    @MainActor private func cleaningWindows() -> CleaningWindows {
+        if let cleaningWindowsMade { return cleaningWindowsMade }
+        let windows = CleaningWindows(
+            read: { [weak self] in
+                guard case .cleaningLock(let state) = self?.engine.execute(.getCleaningLock, from: .ui) else { return nil }
+                return state.running
+            },
+            // After the click is over: ending takes the window with the button away.
+            finish: { [weak self] in DispatchQueue.main.async { self?.run(.endCleaningLock, quiet: true) } })
+        cleaningWindowsMade = windows
+        return windows
+    }
     /// Settings → Keyboard: keyboard layouts per app and the label (#110).
     private(set) lazy var layoutSettings = LayoutSettingsModel(app: self)
     /// The permission window of macOS 27.3 (#156).
@@ -125,6 +143,10 @@ final class AppModel: ObservableObject {
         // The hint of the protection from ⌘Q and ⌘W (ADR-0060).
         engine.onQuitHint = { state in
             MainActor.assumeIsolated { QuitHintPanel.show(generation: state.generation, hint: state.hint) }
+        }
+        // The windows of the cleaning lock (#112): shown before it takes hold, closed with it.
+        engine.onCleaningScreen = { [weak self] state in
+            MainActor.assumeIsolated { self?.cleaningWindows().handle(state) ?? false }
         }
         // The label with the layout's short name (#110, ADR-0055): drawn only.
         engine.onLayoutLabel = { state in

@@ -262,6 +262,15 @@ key types q and w with ⌘, the pure `QuitProtection` machine: given events and 
 (`tap.protection`; off, the tap is as without it). The tap asks it LAST: after `swallowsKey`, the key engine and the rules, before the
 abbreviations' matcher. The engine gives `protectedApp` (nil: keep nothing back) and the keys of the layout (`updateInputWatch`).
 `Engine.onQuitHint` → `App/Sources/QuitHint.swift`. Commands `getQuitProtection` / `saveQuitProtection` (app only).
+The cleaning lock (#112, ADR-0060 point 3): `Keyboard/CleaningLock.swift` (option `cleaningLock` and the pure machine: given events and
+times, what is swallowed, both ⌘ keys, the deadline, which releases are still owed), `Input/CleaningLock.swift`
+(`CleaningLockController`: the machine under its own lock, its timer on a queue of its own, `KeyCleaning`), `Input/CleaningPointerTap`
+(clicks and scrolling; exists only while such a lock runs), `KeyEventTap.cleaning` (asked FIRST, before everything else; nil: the
+tap is as without it). The engine owns it: `startCleaningLock` (refusals, the windows through `onCleaningScreen`, then
+`applyPause` with `cleaningHoldsRules`, then `KeyTapModule.beginCleaning` in one turn of the input thread), `endCleaning` for every
+end from main. Action `lockForCleaning` (needs approval; `Transport.mayRun` lets only the app run such a rule by name). App:
+`App/Sources/Cleaning/` (views that PanelCheck builds, the windows with their clock, the settings section). Commands
+`getCleaningLock` / `saveCleaningLock` / `startCleaningLock` / `endCleaningLock` (app only).
 Layers (#107, ADR-0052): `KeyboardModule.rulesDidChange` arms `layers.recognizers()` after the tap-hold keys. A `LayerRecognizer` match carries
 `KeyMatch.layer`; `KeyArbiter` keeps it in its `holds` and, in `drain`, turns every key down the layer maps (before any recognizer
 sees it, no waiting), with `Fate.mapped` for its repeats and its up. Commands `getLayers` / `saveLayers` (app only).
@@ -598,6 +607,15 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   `QuitProtectionModelTests` (random, `MODEL_SEED`) must stay green. A key the key engine types late is marked `KeyEvent.isTyped`
   by the arbiter and meets the protection in `send` / `ProtectedKeyPosting`: a new way the arbiter lets a user's key go on as
   typed must go through `carrying` (or `.typed`), or it gets past the protection. A rule's or a layer's keys are never marked.
+- **The cleaning lock (#112, ADR-0060): a lock that does not end is the worst bug this app can have.** When in doubt it ends. The
+  deadline is a monotonic time, looked at by the controller's timer, by both taps at every event and by the window's clock; none
+  waits for another, so nothing of it may wait for main (a hung main thread must not keep the keyboard). A new way the engine can
+  stop or go blind calls `endCleaning` and gets a case in `CleaningLockEngineTests`; a new reason says in `CleaningEnd.mayBeBlind`
+  whether releases may have been missed (then none is ever kept back). Otherwise a swallowed press has its release swallowed, also
+  after the end (the tap keeps its full mask until then), and a press that went on has its release go on. Dexterity's own events
+  always pass. No rule runs while locked (`cleaningHoldsRules`, never the user's Pause). No key is logged, stored or shown;
+  `CleaningLockTests` scans the files; `CleaningLockModelTests` (random, `MODEL_SEED`) must stay green. Tests use fake taps;
+  the default `EngineDependencies.cleaningPointer` makes none.
 - **Complex rules (#108, ADR-0053).** A rule whose conditions do not hold does not exist: a new place that asks "is there a rule for this
   trigger?" must take the `RuleContext` (never the bare bundle id) from the same snapshot as the decision that follows. `VariableRules.problem` is the one rule for names and values (ADR-0053 point 2: letters and digits, 2 marks per letter at most, single inner spaces, `- _ . : / +`, apostrophes between letters, nothing `VisibleText` shows as a code point; compared and fingerprinted in NFC; `Rule.hasMisplacedConditionKey` refuses the word `conditions` anywhere but `trigger.conditional.conditions`): quotation marks and invisible characters
   in a name once let a name pass for two conditions in the approval list; `ApprovalDisplay` also escapes each part alone (`oneLine`). Every clash warning goes through

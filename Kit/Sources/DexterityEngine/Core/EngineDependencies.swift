@@ -51,6 +51,11 @@ struct EngineDependencies {
     /// Brightness and volume for edge slides (#65). The default reads nothing and never writes, so a test
     /// cannot change the Mac's levels; `live` uses DisplayServices and CoreAudio.
     var levels: SystemLevelAccess = NoSystemLevels()
+    /// The tap of a cleaning lock that takes the trackpad and mouse too (ADR-0060). The default makes none, so a test never
+    /// taps a real click; `live` makes a real one.
+    var cleaningPointer: CleaningPointerTapping = NoCleaningPointerTap()
+    /// How often a cleaning lock's timer looks. Tests make it short.
+    var cleaningWatchInterval: TimeInterval = CleaningLockController.defaultWatchInterval
     /// Holds the pointer during a slide. The default never touches it; `live` does.
     var pointer: PointerHolding = NoPointerHold()
     /// The windows a window switch lists and raises (#88). The default has none and raises nothing, so a test never
@@ -120,6 +125,7 @@ struct EngineDependencies {
         keyboardProductNames: IORegistryKeyboardProductNames(),
         ruleApprovals: KeychainRuleApprovalStore(),
         levels: LiveSystemLevels(),
+        cleaningPointer: CleaningPointerTap(),
         pointer: WarpPointerHold(),
         windows: LiveWindowList.make(),
         switcherKeys: SystemSwitcherKeys(),
@@ -181,6 +187,11 @@ protocol KeyTapModule: DexterityModule {
     func endKeys()
     /// The protection from ⌘Q and ⌘W forgets what it waits for (ADR-0060): a trigger recording begins. Main thread.
     func endProtection()
+    /// The cleaning lock takes hold (ADR-0060): everything under way ends, the key tap asks `lock` first, then `begin` runs.
+    /// False: there is no key tap, and `begin` was not called. Main thread; waits for the input thread.
+    func beginCleaning(_ lock: KeyCleaning, begin: @escaping () -> Void) -> Bool
+    /// The lock is over: the tap goes back to what it did, once no release is owed. Main thread.
+    func retireCleaning()
     /// Another app came to the front: what the protection waits for is over. Main thread.
     func frontAppChanged()
     /// Begins inserting a snippet picked in the "Show snippets" panel into `front` (ADR-0054 point 9): the user's keys are
@@ -198,6 +209,8 @@ protocol KeyTapModule: DexterityModule {
 extension KeyTapModule {
     func endKeys() {}
     func endProtection() {}
+    func beginCleaning(_ lock: KeyCleaning, begin: @escaping () -> Void) -> Bool { false }
+    func retireCleaning() {}
     func frontAppChanged() {}
     func insertSnippet(_ snippet: Snippet, front: String, panelStays: TimeInterval,
                        keyTyped: @escaping (_ escape: Bool) -> Void, allowed: @escaping () -> Bool) -> Bool { false }

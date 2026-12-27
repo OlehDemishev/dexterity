@@ -112,7 +112,7 @@ public enum ApprovalDisplay {
                 let shown = Self.oneLine(id)
                 return Item(kind: .layout, text: shown.text, lines: 1, characters: id.unicodeScalars.count,
                             hasHiddenCharacters: shown.markedHidden)
-            case .middleClick:
+            case .middleClick, .lockForCleaning:
                 // No text to show: the rule sentence above names it (#56).
                 return nil
             }

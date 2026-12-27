@@ -20,6 +20,7 @@ final class SecurityAuditTests: XCTestCase {
         case listShapes, startShapeRecording, cancelShapeRecording, saveShape, deleteShape
         case listKeyRemaps, refreshKeyboards, saveKeyRemaps, getHyperSuper, saveHyperSuper, getKeyPresses, saveKeyPresses, getLayers, saveLayers
         case getQuitProtection, saveQuitProtection
+        case getCleaningLock, saveCleaningLock, startCleaningLock, endCleaningLock
         case getVariables, turnAllVariablesOff
         case listSnippets, saveSnippet, deleteSnippet, setSnippetEnabled, approveSnippets, importSnippets
         case insertSnippetFromMenu, closeSnippetMenu
@@ -73,6 +74,10 @@ final class SecurityAuditTests: XCTestCase {
         case .saveLayers: return .saveLayers
         case .getQuitProtection: return .getQuitProtection
         case .saveQuitProtection: return .saveQuitProtection
+        case .getCleaningLock: return .getCleaningLock
+        case .saveCleaningLock: return .saveCleaningLock
+        case .startCleaningLock: return .startCleaningLock
+        case .endCleaningLock: return .endCleaningLock
         case .getVariables: return .getVariables
         case .turnAllVariablesOff: return .turnAllVariablesOff
         case .listSnippets: return .listSnippets
@@ -133,6 +138,8 @@ final class SecurityAuditTests: XCTestCase {
             .getKeyPresses, .saveKeyPresses(settings: KeyPressSettings()),
             .getLayers, .saveLayers(settings: LayerSettings()),
             .getQuitProtection, .saveQuitProtection(settings: QuitProtectionSettings()),
+            .getCleaningLock, .saveCleaningLock(settings: CleaningLockSettings()), .startCleaningLock, .endCleaningLock,
+            .runActions(actions: [.lockForCleaning]),
             .getVariables, .listShortcuts, .listKeyboardLayouts, .getLayoutSettings, .saveLayoutSettings(settings: LayoutModuleSettings()), .getFunctionKeys, .requestAccessibility, .listSnippets, .saveSnippet(snippet: Snippet(text: "x")), .deleteSnippet(id: "x"), .setSnippetEnabled(id: "x", enabled: true),
          .approveSnippets(fingerprints: []), .importSnippets(snippets: []),
             .insertSnippetFromMenu(id: "x", session: 1), .closeSnippetMenu(session: 1),
@@ -159,7 +166,8 @@ final class SecurityAuditTests: XCTestCase {
                                          .getVariables, .turnAllVariablesOff,
                                          .listSnippets, .saveSnippet, .deleteSnippet, .setSnippetEnabled, .approveSnippets, .importSnippets,
                                          .insertSnippetFromMenu, .closeSnippetMenu,
-                                         .listShortcuts, .listKeyboardLayouts, .getFunctionKeys, .requestAccessibility]
+                                         .listShortcuts, .listKeyboardLayouts, .getFunctionKeys, .requestAccessibility,
+                                         .getCleaningLock, .saveCleaningLock, .startCleaningLock, .endCleaningLock]
 
     /// Only the app's own windows may send it: the cases of `uiOnly`, and a touch recording that names a run of
     /// the gesture check (an ordinary one stays open to every transport, as before).
@@ -167,6 +175,7 @@ final class SecurityAuditTests: XCTestCase {
         if case .startTouchRecording(_, .some) = command { return true }
         // Setting a variable from outside is refused, as the UI-only commands are (ADR-0053 point 9).
         if case .runActions(let actions) = command, actions.contains(where: \.changesVariable) { return true }
+        if case .runActions(let actions) = command, actions.contains(.lockForCleaning) { return true }
         return uiOnly.contains(caseName(command))
     }
 
