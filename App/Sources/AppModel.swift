@@ -97,6 +97,8 @@ final class AppModel: ObservableObject {
     }
     /// Settings → Keyboard: keyboard layouts per app and the label (#110).
     private(set) lazy var layoutSettings = LayoutSettingsModel(app: self)
+    /// Keep awake (#172): the menu and Settings → System.
+    private(set) lazy var keepAwake = KeepAwakeModel(app: self)
     /// The permission window of macOS 27.3 (#156).
     private(set) lazy var access = AccessModel(app: self)
     /// The Touch Visualizer window's state (#54).

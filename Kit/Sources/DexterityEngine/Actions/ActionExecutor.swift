@@ -235,6 +235,21 @@ final class LayoutActionHandler: ActionHandler {
     }
 }
 
+/// The action "Keep awake" (#172): the engine performs it, on main.
+final class KeepAwakeActionHandler: ActionHandler {
+    private let performRequest: (KeepAwakeRequest) -> Void
+
+    init(perform: @escaping (KeepAwakeRequest) -> Void) {
+        performRequest = perform
+    }
+
+    func handles(_ action: Action) -> Bool { action.kind == .keepAwake }
+
+    func perform(_ action: Action) {
+        if case .keepAwake(let request) = action { performRequest(request) }
+    }
+}
+
 // MARK: - Helpers
 
 /// Presses one key combination: down and up, both posted or neither. False if nothing was posted.

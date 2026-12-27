@@ -16,6 +16,8 @@ public final class ConfigFolderStore {
     /// Dexterity's own state, not configuration: never read as config and not watched, so writing here
     /// never reloads anything.
     public var stateDirectory: URL { root.appendingPathComponent("state", isDirectory: true) }
+    /// The hold by hand of "Keep Awake" (#172): there while one stands, so that it survives a restart.
+    var keepAwakeHoldURL: URL { stateDirectory.appendingPathComponent("keep-awake-hold.json") }
     /// Exists while Dexterity holds the Command key for the app switcher: written before it goes down, removed after
     /// it is up (#90, `AppSwitcherKeys`).
     var appSwitcherMarkerURL: URL { stateDirectory.appendingPathComponent("command-key-held.json") }

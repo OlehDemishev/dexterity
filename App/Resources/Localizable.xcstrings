@@ -247,6 +247,47 @@
         }
       }
     },
+    "%@, keeping the Mac awake" : {
+      "comment" : "VoiceOver label of the menu bar icon while the Mac is held awake. The value is the icon's usual description.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, der Mac wird wach gehalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, le Mac est gardé éveillé"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, Mac не засинає"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, Mac nie zasypia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, el Mac no entra en reposo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, Mac не засыпает"
+          }
+        }
+      }
+    },
     "%lld characters" : {
       "comment" : "Size of a command shown for approval. Plural.",
       "localizations" : {
@@ -1362,6 +1403,129 @@
         }
       }
     },
+    "1 h" : {
+      "comment" : "Menu, Keep Awake: button that keeps the Mac awake for 1 hour.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Std."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 h"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 год"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 godz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 h"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 ч"
+          }
+        }
+      }
+    },
+    "15 min" : {
+      "comment" : "Menu, Keep Awake: button that keeps the Mac awake for 15 minutes.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 Min."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 min"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 хв"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 min"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 мин"
+          }
+        }
+      }
+    },
+    "2 h" : {
+      "comment" : "Menu, Keep Awake: button that keeps the Mac awake for 2 hours.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 Std."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 h"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 год"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 godz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 h"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 ч"
+          }
+        }
+      }
+    },
     "A backup of the rules file is kept in the config folder." : {
       "comment" : "Message of the delete confirmation.",
       "localizations" : {
@@ -2223,6 +2387,47 @@
         }
       }
     },
+    "Adds “Keep Awake” to Dexterity’s menu, with 15 minutes, 1 hour, 2 hours or until you switch it off. Dexterity’s Pause does not end it, and closing the lid still puts the Mac to sleep." : {
+      "comment" : "Settings → System → Keep Awake: under the module's switch. “Pause” is the switch in Dexterity's menu.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt dem Menü von Dexterity „Wach halten“ hinzu: für 15 Minuten, 1 Stunde, 2 Stunden oder bis du es ausschaltest. „Pause“ von Dexterity beendet es nicht, und beim Zuklappen geht der Mac trotzdem in den Ruhezustand."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute « Garder éveillé » au menu de Dexterity : 15 minutes, 1 heure, 2 heures ou jusqu’à ce que vous le désactiviez. La « Pause » de Dexterity ne l’arrête pas, et fermer le capot suspend toujours l’activité du Mac."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додає «Не спати» в меню Dexterity: на 15 хвилин, 1 годину, 2 години або доки не вимкнете. «Пауза» Dexterity цього не припиняє, а закрита кришка все одно присипляє Mac."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaje „Nie usypiaj” do menu Dexterity: na 15 minut, 1 godzinę, 2 godziny lub do wyłączenia. „Pauza” w Dexterity tego nie kończy, a zamknięcie pokrywy i tak usypia Maca."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade «No entrar en reposo» al menú de Dexterity: 15 minutos, 1 hora, 2 horas o hasta que lo desactives. La «Pausa» de Dexterity no lo detiene, y al cerrar la tapa el Mac entra en reposo igualmente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляет «Не спать» в меню Dexterity: на 15 минут, 1 час, 2 часа или пока не выключите. «Пауза» Dexterity это не прекращает, а при закрытой крышке Mac всё равно засыпает."
+          }
+        }
+      }
+    },
     "All" : {
       "comment" : "Filter of the Shortcuts window: every shortcut.",
       "localizations" : {
@@ -2383,6 +2588,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Другое значение"
+          }
+        }
+      }
+    },
+    "Any display that is not the Mac’s own. On a Mac without a built-in display, every display counts." : {
+      "comment" : "Settings → System → Keep Awake: under the rule about an external display.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Bildschirm, der nicht zum Mac selbst gehört. Bei einem Mac ohne integrierten Bildschirm zählt jeder Bildschirm."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout écran autre que celui du Mac. Sur un Mac sans écran intégré, chaque écran compte."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будь-який дисплей, крім власного дисплея Mac. На Mac без вбудованого дисплея враховується кожен дисплей."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każdy wyświetlacz poza własnym wyświetlaczem Maca. Na Macu bez wbudowanego wyświetlacza liczy się każdy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquier pantalla que no sea la del propio Mac. En un Mac sin pantalla integrada, cuentan todas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Любой дисплей, кроме собственного дисплея Mac. На Mac без встроенного дисплея учитывается каждый дисплей."
           }
         }
       }
@@ -2972,6 +3218,349 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Попытки: %lld из %lld"
+          }
+        }
+      }
+    },
+    "Awake for %lld more minutes." : {
+      "comment" : "Menu, Keep Awake: how long the Mac is still held awake. Plural.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Awake for %lld more minute."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Awake for %lld more minutes."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wird noch %lld Minute wach gehalten."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wird noch %lld Minuten wach gehalten."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Éveillé encore %lld minute."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Éveillé encore %lld minutes."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Éveillé encore %lld minutes."
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не спить ще %lld хвилину."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не спить ще %lld хвилини."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не спить ще %lld хвилин."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не спить ще %lld хвилини."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nie uśnie jeszcze przez %lld minutę."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nie uśnie jeszcze przez %lld minuty."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nie uśnie jeszcze przez %lld minut."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nie uśnie jeszcze przez %lld minuty."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Activo %lld minuto más."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Activo %lld minutos más."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Activo %lld minutos más."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не спит ещё %lld минуту."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не спит ещё %lld минуты."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не спит ещё %lld минут."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не спит ещё %lld минуты."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Awake until you switch it off." : {
+      "comment" : "Menu, Keep Awake: the Mac is held awake by hand, with no end.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleibt wach, bis du es ausschaltest."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éveillé jusqu’à ce que vous le désactiviez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спить, доки не вимкнете."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie uśnie, dopóki tego nie wyłączysz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activo hasta que lo desactives."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спит, пока не выключите."
+          }
+        }
+      }
+    },
+    "Awake: an external display is connected." : {
+      "comment" : "Menu, Keep Awake: why the Mac is held awake.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wach: Ein externer Bildschirm ist angeschlossen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éveillé : un écran externe est connecté."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спить: під’єднано зовнішній дисплей."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie śpi: podłączony jest zewnętrzny wyświetlacz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activo: hay una pantalla externa conectada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спит: подключён внешний дисплей."
+          }
+        }
+      }
+    },
+    "Awake: the Mac is on power." : {
+      "comment" : "Menu, Keep Awake: held awake because the Mac runs from its power adapter.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wach: Der Mac ist am Strom angeschlossen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éveillé : le Mac est sur secteur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спить: Mac живиться від мережі."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie śpi: Mac jest podłączony do zasilania."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activo: el Mac está conectado a la corriente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спит: Mac подключён к питанию."
+          }
+        }
+      }
+    },
+    "Awake: “%@” is running." : {
+      "comment" : "Menu, Keep Awake: held awake because a chosen app runs. The value is the app's name. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wach: „%@“ läuft."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éveillé : « %@ » est ouvert."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спить: запущено «%@»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie śpi: działa „%@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activo: «%@» está abierto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спит: запущено приложение «%@»."
           }
         }
       }
@@ -4534,6 +5123,211 @@
         }
       }
     },
+    "Keep Awake" : {
+      "comment" : "The name of the feature that stops the Mac from going to sleep by itself: heading in the menu and in Settings.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wach halten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder éveillé"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спати"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie usypiaj"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No entrar en reposo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спать"
+          }
+        }
+      }
+    },
+    "Keep awake by itself" : {
+      "comment" : "Settings → System → Keep Awake: heading of the rules that hold the Mac awake without a click.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von selbst wach halten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder éveillé automatiquement"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спати автоматично"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie usypiaj automatycznie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener activo automáticamente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не спать автоматически"
+          }
+        }
+      }
+    },
+    "Keep the display on too" : {
+      "comment" : "Keep Awake: switch. Without it only the Mac stays awake and the display still turns off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch den Bildschirm eingeschaltet lassen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder aussi l’écran allumé"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вимикати й дисплей"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wygaszaj też wyświetlacza"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener también la pantalla encendida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не гасить и дисплей"
+          }
+        }
+      }
+    },
+    "Keep the Mac awake until you switch this off" : {
+      "comment" : "Help tag of the switch of Keep Awake in the menu.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den Mac wach halten, bis du dies ausschaltest"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder le Mac éveillé jusqu’à ce que vous désactiviez ceci"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не давати Mac засинати, доки не вимкнете"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie usypiaj Maca, dopóki tego nie wyłączysz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener el Mac activo hasta que lo desactives"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не давать Mac засыпать, пока не выключите"
+          }
+        }
+      }
+    },
+    "Keep the Mac from going to sleep" : {
+      "comment" : "Settings → System: switch of the module “Keep Awake”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhezustand des Mac verhindern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empêcher la suspension d’activité du Mac"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не давати Mac засинати"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie pozwalaj Macowi zasypiać"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impedir que el Mac entre en reposo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не давать Mac засыпать"
+          }
+        }
+      }
+    },
     "Keyboard layout" : {
       "comment" : "Label of the layout picker of the action Switch keyboard layout.",
       "localizations" : {
@@ -4653,6 +5447,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Слой из клавиш"
+          }
+        }
+      }
+    },
+    "macOS refused to keep the display on." : {
+      "comment" : "Menu, Keep Awake: the Mac is held awake, but its display is not.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS hat es abgelehnt, den Bildschirm eingeschaltet zu lassen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS a refusé de garder l’écran allumé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS відмовилася не вимикати дисплей."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS odmówił pozostawienia włączonego wyświetlacza."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS se ha negado a mantener la pantalla encendida."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS отказала в запросе не гасить дисплей."
+          }
+        }
+      }
+    },
+    "macOS refused to keep the Mac awake." : {
+      "comment" : "Menu, Keep Awake: macOS did not accept the request that stops the Mac from going to sleep.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS hat es abgelehnt, den Mac wach zu halten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS a refusé de garder le Mac éveillé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS відмовилася не давати Mac засинати."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS odmówił wstrzymania uśpienia Maca."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS se ha negado a mantener el Mac activo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS отказала в запросе не давать Mac засыпать."
           }
         }
       }
@@ -6092,6 +6968,47 @@
         }
       }
     },
+    "System" : {
+      "comment" : "Settings: tab with what concerns the Mac itself, such as keeping it awake.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Système"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Система"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistema"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Система"
+          }
+        }
+      }
+    },
     "The Fn (Globe) key cannot be changed here. System Settings → Keyboard sets what it does." : {
       "comment" : "Keyboard window: help tag of the Fn key, which is drawn and cannot be chosen. Use the macOS names.",
       "localizations" : {
@@ -6129,6 +7046,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Клавишу Fn (глобус) здесь изменить нельзя. Что она делает, задаётся в Системных настройках → Клавиатура."
+          }
+        }
+      }
+    },
+    "The Mac sleeps as usual." : {
+      "comment" : "Menu, Keep Awake: nothing holds the Mac awake now.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mac geht wie gewohnt in den Ruhezustand."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Mac suspend son activité comme d’habitude."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac засинає як зазвичай."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac zasypia jak zwykle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Mac entra en reposo como siempre."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac засыпает как обычно."
           }
         }
       }
@@ -15429,6 +16387,47 @@
         }
       }
     },
+    "This Mac has no battery, so it is always on power: with this on, it never goes to sleep by itself." : {
+      "comment" : "Settings → System → Keep Awake: under the rule “While the Mac is on power”, on a desktop Mac.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Mac hat keine Batterie und ist immer am Strom: Ist dies eingeschaltet, geht er nie von selbst in den Ruhezustand."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Mac n’a pas de batterie, il est donc toujours sur secteur : avec cette option, il ne suspend jamais son activité de lui-même."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цього Mac немає акумулятора, тож він завжди живиться від мережі: з цією опцією він ніколи не засинатиме сам."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten Mac nie ma baterii, więc zawsze jest podłączony do zasilania: z tą opcją nigdy sam nie uśnie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Mac no tiene batería, así que siempre está conectado a la corriente: con esta opción nunca entra en reposo por sí solo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У этого Mac нет аккумулятора, поэтому он всегда подключён к питанию: с этой настройкой он никогда не уснёт сам."
+          }
+        }
+      }
+    },
     "This rule could not be read" : {
       "comment" : "Heading of the detail of a rule that could not be read.",
       "localizations" : {
@@ -16905,6 +17904,129 @@
         }
       }
     },
+    "While an external display is connected" : {
+      "comment" : "Settings → System → Keep Awake: switch of a rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange ein externer Bildschirm angeschlossen ist"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant qu’un écran externe est connecté"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки під’єднано зовнішній дисплей"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy podłączony jest zewnętrzny wyświetlacz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras haya una pantalla externa conectada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока подключён внешний дисплей"
+          }
+        }
+      }
+    },
+    "While the Mac is on power" : {
+      "comment" : "Settings → System → Keep Awake: switch of a rule. On power: plugged in.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange der Mac am Strom angeschlossen ist"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant que le Mac est sur secteur"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки Mac живиться від мережі"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy Mac jest podłączony do zasilania"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras el Mac esté conectado a la corriente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока Mac подключён к питанию"
+          }
+        }
+      }
+    },
+    "While these apps are running" : {
+      "comment" : "Settings → System → Keep Awake: heading of the list of apps that hold the Mac awake while they run.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange diese Apps laufen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant que ces apps sont ouvertes"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки працюють ці програми"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy działają te aplikacje"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras estas apps estén abiertas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока запущены эти приложения"
+          }
+        }
+      }
+    },
     "With your unsaved changes." : {
       "comment" : "Above a rule's JSON.",
       "localizations" : {
@@ -16942,6 +18064,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "З незбереженими змінами."
+          }
+        }
+      }
+    },
+    "Without this only the Mac stays awake, and its display still turns off." : {
+      "comment" : "Settings → System → Keep Awake: under “Keep the display on too”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne dies bleibt nur der Mac wach, der Bildschirm schaltet sich trotzdem aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans cela, seul le Mac reste éveillé et l’écran s’éteint quand même."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без цього не спить лише Mac, а дисплей усе одно вимикається."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez tego nie usypia tylko Mac, a wyświetlacz i tak się wygasza."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin esto solo el Mac sigue activo y la pantalla se apaga igualmente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без этого не спит только Mac, а дисплей всё равно гаснет."
           }
         }
       }

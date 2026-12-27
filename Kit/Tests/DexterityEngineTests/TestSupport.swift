@@ -292,7 +292,9 @@ final class EngineHarness {
         layoutsModule: DexterityModule? = nil,
         /// What a macro posts and reads (#114): never this Mac.
         macroSystem: MacroSystem = NoMacroSystem(),
-        macroTiming: MacroRunner.Timing = MacroRunner.Timing()
+        macroTiming: MacroRunner.Timing = MacroRunner.Timing(),
+        /// The module "Keep Awake" (ADR-0062), with a fake system: never a real power assertion.
+        keepAwakeModule: DexterityModule? = nil
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -300,7 +302,7 @@ final class EngineHarness {
         permissions = FakePermissions(trusted: accessibilityTrusted)
         let keyboardModule = keyboardModule ?? keyboard
         let modules: [DexterityModule] = withTouchModule ? [touchModule ?? trackpad, keyboardModule, windows] : [keyboardModule, windows]
-        let allModules = modules + (layoutsModule.map { [$0] } ?? [])
+        let allModules = modules + (layoutsModule.map { [$0] } ?? []) + (keepAwakeModule.map { [$0] } ?? [])
         let handler = self.handler
         let permissions = self.permissions
         let systemPreferences = self.systemPreferences

@@ -307,6 +307,13 @@ its title). `KeyboardModule.beginMacro` ends what the key engine holds and widen
 Clicks of the user are noticed from the system's click count and time (no mouse tap). The editor: `App/Sources/RuleEditor/MacroViews.swift`
 and `MacroEditing.swift`.
 
+Keep awake (#172, ADR-0062 point 4): `DexterityCore/KeepAwake` (the pure rules, the hold by hand and its clock checks, settings =
+option `keepAwake` of modules/keepawake.json, state and status; adapted from AI Hub Bar), `Modules/KeepAwakeModule.swift` (off by
+default; the ONE holder of the assertions; observes only what a rule needs, one timer; the hold is kept in state/keep-awake-hold.json)
+behind `System/KeepAwakeSystem.swift` (default asserts and reads nothing; `MacKeepAwakeSystem` only in `.live`). Action
+`keepAwake` (no approval: no code, no key, no input taken away). Commands `getKeepAwake` / `saveKeepAwake` (app only), `holdAwake` /
+`releaseAwake`. App: `App/Sources/System` (model, menu part, Settings → System, the menu bar mark).
+
 Abbreviations (#109, ADR-0054): `DexterityCore/Snippets` (Abbreviation, `AbbreviationMatcher` = the automaton whose whole state
 is a position, `TypedTextReader` = what forgets, Snippet/SnippetFile = snippets.json like shapes.json, SnippetRendering = variables,
 SnippetTransfer = CSV/JSON, SnippetDisplay = approval), `Trigger.typedText`, `RuleFingerprint(snippet:)`. Engine:
@@ -665,6 +672,11 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   cut), each key is posted whole (down and up) through `KeySender.send`, and the sequence stops before the next key on Pause, sleep, the key
   tap stopping and Quit (`ActionExecutor.shouldStopKeys`); a `runActions` command with it is `execute` risk. The "same trigger" editor
   warning ignores rules whose conditions can never hold together (`ConditionCompatibility`); the other clash warnings stay conservative.
+- **Keep awake (#172, ADR-0062): when in doubt, let the Mac sleep.** Only `KeepAwakeModule` takes assertions, at most one of each
+  kind, and it lets go on every end (stop, switched off, Quit, a rule no longer true, the time over); a new way it can stop needs a
+  case in `KeepAwakeEngineTests`, whose random test (`MODEL_SEED`) must stay green. It never touches the lid, `pmset` or `sudo`.
+  The chosen apps are private: never in `dexLog`, the status, `lastEvent`, a summary or a report. Tests use `FakeKeepAwakeSystem`;
+  no test takes a real assertion.
 - A module option that holds JSON text needs an entry in `ModuleOptions.readers` (#160): text that cannot be read is then copied to
   backups/broken-… and named in the menu, before a save in Settings writes over it.
 - Edge slides hold the pointer (ADR-0036) by warping it to its place every 0.1 s; a hold ends by itself after

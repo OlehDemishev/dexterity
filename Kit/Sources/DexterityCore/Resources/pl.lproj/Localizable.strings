@@ -314,6 +314,8 @@
 	<string>Nie udało się zachować %1$@: %2$@</string>
 	<key>Could not save the Hyper and Super settings.</key>
 	<string>Nie udało się zapisać ustawień Hyper i Super.</string>
+	<key>Could not save the Keep Awake settings.</key>
+	<string>Nie udało się zapisać ustawień „Nie usypiaj”.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Nie udało się zachować ustawień blokady na czas czyszczenia.</string>
 	<key>Could not save the key remaps.</key>
@@ -436,6 +438,12 @@
 	<string>Wypełnij</string>
 	<key>Fn (Globe)</key>
 	<string>Fn (globus)</string>
+	<key>For 1 hour</key>
+	<string>Przez 1 godzinę</string>
+	<key>For 15 minutes</key>
+	<string>Przez 15 minut</string>
+	<key>For 2 hours</key>
+	<string>Przez 2 godziny</string>
 	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
 	<string>„Mocne kliknięcie i reakcja haptyczna” jest wyłączone w ustawieniach gładzika, więc ta reguła nie może zadziałać.</string>
 	<key>Force quit app</key>
@@ -488,6 +496,18 @@
 	<string>Odwróć kolory</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Gest poszedł w kierunku, którego nie używa żadna reguła.</string>
+	<key>Keep Awake is off. Switch it on in Settings → System.</key>
+	<string>Funkcja „Nie usypiaj” jest wyłączona. Włącz ją w Ustawienia → System.</string>
+	<key>Keep awake</key>
+	<string>Nie usypiaj</string>
+	<key>Keep awake for 1 hour</key>
+	<string>Nie usypiaj przez 1 godzinę</string>
+	<key>Keep awake for 15 minutes</key>
+	<string>Nie usypiaj przez 15 minut</string>
+	<key>Keep awake for 2 hours</key>
+	<string>Nie usypiaj przez 2 godziny</string>
+	<key>Keep awake until switched off</key>
+	<string>Nie usypiaj do wyłączenia</string>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then tap as you tap anything.</key>
 	<string>Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i stukaj tak, jak zawsze.</string>
 	<key>Key %lld</key>
@@ -930,12 +950,20 @@
 	<string>Przesuń w stronę tego rogu gładzika.</string>
 	<key>Swipes</key>
 	<string>Przesunięcia</string>
+	<key>Switch Keep Awake off</key>
+	<string>Wyłącz „Nie usypiaj”</string>
+	<key>Switch Keep Awake on or off</key>
+	<string>Włącz lub wyłącz „Nie usypiaj”</string>
 	<key>Switch apps</key>
 	<string>Przełącz aplikację</string>
 	<key>Switch between transcribing computer audio and microphone</key>
 	<string>Przełącz między transkrybowaniem dźwięku z komputera a mikrofonu</string>
 	<key>Switch keyboard layout</key>
 	<string>Zmień układ klawiatury</string>
+	<key>Switch off</key>
+	<string>Wyłącz</string>
+	<key>Switch on or off</key>
+	<string>Włącz lub wyłącz</string>
 	<key>Switch to Desktop %lld</key>
 	<string>Przełącz na Biurko %lld</string>
 	<key>Switch to the next keyboard layout</key>
@@ -990,6 +1018,8 @@
 	<string>Tej reguły nie ma już w pliku reguł w pokazanej postaci, więc nic nie usunięto. Sprawdź listę i spróbuj ponownie.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
 	<string>To był gest. Nagraj kombinację klawiszy.</string>
+	<key>The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Plik ustawień „Nie usypiaj” zmienił się na dysku, więc nic nie zapisano. Ustawienia pokazują teraz plik taki, jaki jest. Sprawdź go i spróbuj ponownie.</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
 	<string>Moduł „Gładzik i Magic Mouse” nie działa, więc dotknięcia nie są odczytywane.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
@@ -1422,6 +1452,8 @@
 	<string>Wpisanie „%@”</string>
 	<key>USB keyboard %@</key>
 	<string>Klawiatura USB %@</string>
+	<key>Until switched off</key>
+	<string>Do wyłączenia</string>
 	<key>Untitled</key>
 	<string>Bez nazwy</string>
 	<key>Up Arrow</key>
@@ -1518,6 +1550,8 @@
 	<string>dowolnej aplikacji oprócz %@</string>
 	<key>apps like Safari go back or forward a page</key>
 	<string>aplikacje takie jak Safari przejdą o stronę wstecz lub do przodu</string>
+	<key>awake sleep caffeine insomnia display battery</key>
+	<string>sen uśpienie kofeina bezsenność ekran bateria</string>
 	<key>bottom edge</key>
 	<string>dolna krawędź</string>
 	<key>bottom left corner</key>
@@ -1594,6 +1628,8 @@
 	<string>macOS sprawdzi słowo pod wskaźnikiem</string>
 	<key>macOS moves to the next desktop or full-screen app</key>
 	<string>macOS przejdzie do następnego biurka lub aplikacji pełnoekranowej</string>
+	<key>macOS refused to keep the Mac awake.</key>
+	<string>macOS odmówił wstrzymania uśpienia Maca.</string>
 	<key>macOS right-clicks</key>
 	<string>macOS wykona kliknięcie prawym przyciskiem</string>
 	<key>macOS uses the same keys: %@.</key>

@@ -12,12 +12,28 @@ public final class EngineForChecks {
     private let module: CheckKeyboardModule
     private let preferences = CheckPreferences()
     private let layoutList = CheckKeyboardLayouts()
+    private let awake = CheckKeepAwakeSystem()
 
     /// The keyboard layouts the engine lists (#110): made up, none by default, never this Mac's.
     public var keyboardLayouts: [KeyboardLayoutInfo] {
         get { layoutList.list }
         set { layoutList.list = newValue }
     }
+
+    /// Whether the made-up Mac of "Keep Awake" has a battery (#172).
+    public var hasBattery: Bool {
+        get { awake.hasBattery }
+        set { awake.hasBattery = newValue }
+    }
+
+    /// The made-up apps that run.
+    public var runningApps: Set<String> {
+        get { awake.apps }
+        set { awake.apps = newValue }
+    }
+
+    /// How many power assertions the made-up Mac holds.
+    public var heldAssertions: Int { awake.held.count }
 
     /// What the engine reads as `AppleSymbolicHotKeys` (#113); nil: the Mac has no such preference.
     public var symbolicHotKeys: PreferenceValue? {
@@ -46,7 +62,7 @@ public final class EngineForChecks {
         let module = CheckKeyboardModule()
         self.module = module
         engine = Engine(store: ConfigFolderStore(root: root), dependencies: EngineDependencies(
-            makeModules: { [module, LayoutsModule()] },
+            makeModules: { [module, awake] in [module, LayoutsModule(), KeepAwakeModule(system: awake)] },
             makeActionHandlers: { showHUD in [HUDActionHandler(show: showHUD)] },
             isAccessibilityTrusted: { true },
             requestAccessibility: {},
@@ -84,6 +100,27 @@ private final class CheckPreferences: SystemPreferencesReading {
         guard domain == SystemShortcutMap.domain, let symbolicHotKeys else { return nil }
         return [SystemShortcutMap.key: symbolicHotKeys]
     }
+}
+
+/// Asserts, reads and observes nothing of this Mac: what a check gives it, and every assertion granted.
+private final class CheckKeepAwakeSystem: KeepAwakeSystem {
+    var hasBattery = true
+    var apps: Set<String> = []
+    private(set) var held: Set<UInt32> = []
+    private var lastID: UInt32 = 0
+
+    var now: Date { Date() }
+    func onPower() -> Bool { false }
+    func hasExternalDisplay() -> Bool { false }
+    func runningApps() -> Set<String> { apps }
+    func take(_ kind: KeepAwakeAssertion) -> UInt32? {
+        lastID += 1
+        held.insert(lastID)
+        return lastID
+    }
+    func release(_ id: UInt32) { held.remove(id) }
+    func observe(_ event: KeepAwakeEvent, _ changed: (() -> Void)?) {}
+    func setTimer(_ date: Date?, _ fire: @escaping () -> Void) {}
 }
 
 /// Lists what a check gives it and switches nothing.

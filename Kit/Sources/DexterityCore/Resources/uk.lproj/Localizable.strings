@@ -314,6 +314,8 @@
 	<string>Не вдалося зберегти %1$@: %2$@</string>
 	<key>Could not save the Hyper and Super settings.</key>
 	<string>Не вдалося зберегти налаштування Hyper і Super.</string>
+	<key>Could not save the Keep Awake settings.</key>
+	<string>Не вдалося зберегти параметри «Не спати».</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Не вдалося зберегти параметри блокування для чищення.</string>
 	<key>Could not save the key remaps.</key>
@@ -436,6 +438,12 @@
 	<string>Заповнити</string>
 	<key>Fn (Globe)</key>
 	<string>Fn (глобус)</string>
+	<key>For 1 hour</key>
+	<string>На 1 годину</string>
+	<key>For 15 minutes</key>
+	<string>На 15 хвилин</string>
+	<key>For 2 hours</key>
+	<string>На 2 години</string>
 	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
 	<string>«Сильне натискання й тактильний відгук» вимкнено в параметрах трекпада, тому правило не може спрацювати.</string>
 	<key>Force quit app</key>
@@ -488,6 +496,18 @@
 	<string>Обернути кольори</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Жест пішов у напрямку, який не використовує жодне правило.</string>
+	<key>Keep Awake is off. Switch it on in Settings → System.</key>
+	<string>«Не спати» вимкнено. Увімкніть у Параметри → Система.</string>
+	<key>Keep awake</key>
+	<string>Не спати</string>
+	<key>Keep awake for 1 hour</key>
+	<string>Не спати 1 годину</string>
+	<key>Keep awake for 15 minutes</key>
+	<string>Не спати 15 хвилин</string>
+	<key>Keep awake for 2 hours</key>
+	<string>Не спати 2 години</string>
+	<key>Keep awake until switched off</key>
+	<string>Не спати, доки не вимкнути</string>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then tap as you tap anything.</key>
 	<string>Тримайте вказівник над малюнком трекпеда в цьому вікні й торкайтеся, як завжди.</string>
 	<key>Key %lld</key>
@@ -930,12 +950,20 @@
 	<string>Проведіть у бік цього кута трекпеда.</string>
 	<key>Swipes</key>
 	<string>Проведення</string>
+	<key>Switch Keep Awake off</key>
+	<string>Вимкнути «Не спати»</string>
+	<key>Switch Keep Awake on or off</key>
+	<string>Увімкнути або вимкнути «Не спати»</string>
 	<key>Switch apps</key>
 	<string>Перемкнути програму</string>
 	<key>Switch between transcribing computer audio and microphone</key>
 	<string>Перемикатися між транскрибуванням звуку з компʼютера й мікрофона</string>
 	<key>Switch keyboard layout</key>
 	<string>Змінити розкладку клавіатури</string>
+	<key>Switch off</key>
+	<string>Вимкнути</string>
+	<key>Switch on or off</key>
+	<string>Увімкнути або вимкнути</string>
 	<key>Switch to Desktop %lld</key>
 	<string>Перейти до робочого стола %lld</string>
 	<key>Switch to the next keyboard layout</key>
@@ -990,6 +1018,8 @@
 	<string>Цього правила вже немає у файлі правил у показаному вигляді, тому нічого не видалено. Перевірте список і спробуйте ще раз.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
 	<string>Це був жест. Запишіть комбінацію клавіш.</string>
+	<key>The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Файл параметрів «Не спати» змінився на диску, тому нічого не збережено. Параметри тепер показують файл таким, яким він є. Перевірте його й спробуйте ще раз.</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
 	<string>Модуль «Трекпед і Magic Mouse» не працює, тому дотики не зчитуються.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
@@ -1422,6 +1452,8 @@
 	<string>Введення «%@»</string>
 	<key>USB keyboard %@</key>
 	<string>USB-клавіатура %@</string>
+	<key>Until switched off</key>
+	<string>Доки не вимкнути</string>
 	<key>Untitled</key>
 	<string>Без назви</string>
 	<key>Up Arrow</key>
@@ -1518,6 +1550,8 @@
 	<string>будь-якій програмі, крім %@</string>
 	<key>apps like Safari go back or forward a page</key>
 	<string>програми на кшталт Safari переходять на сторінку назад або вперед</string>
+	<key>awake sleep caffeine insomnia display battery</key>
+	<string>сон спати кофеїн безсоння дисплей батарея</string>
 	<key>bottom edge</key>
 	<string>нижній край</string>
 	<key>bottom left corner</key>
@@ -1594,6 +1628,8 @@
 	<string>macOS шукає тлумачення слова під вказівником</string>
 	<key>macOS moves to the next desktop or full-screen app</key>
 	<string>macOS переходить до наступного робочого столу або повноекранної програми</string>
+	<key>macOS refused to keep the Mac awake.</key>
+	<string>macOS відмовилася не давати Mac засинати.</string>
 	<key>macOS right-clicks</key>
 	<string>macOS виконує допоміжне клацання</string>
 	<key>macOS uses the same keys: %@.</key>

@@ -82,6 +82,9 @@ public enum Action: Hashable, Sendable {
     /// approval. `{"playMacro":{"origin":"window","steps":[…]}}`; anything out of its limits or unknown inside makes the rule
     /// unreadable.
     case playMacro(macro: Macro)
+    /// Starts, ends or switches the hold by hand of the module "Keep Awake" (#172, ADR-0062). `{"keepAwake":{"mode":"hour"}}`;
+    /// an unknown mode or anything else inside makes the rule unreadable.
+    case keepAwake(request: KeepAwakeRequest)
 
     /// Whether the action can be written to a rules file and read back: Press several keys has 1 to 32 keys, a variable's name and a
     /// value have 1 to 40 characters. A file that breaks this is unreadable (ADR-0053), so a rule that does is never saved.
@@ -141,6 +144,8 @@ public enum Action: Hashable, Sendable {
             case .windows: return kind.title
             case .apps: return Loc.string("Switch apps", comment: "Action: the app switcher of macOS (the one Command-Tab opens) follows the fingers and the app chosen comes to the front. Also the action's title in rules.")
             }
+        case .keepAwake(let request):
+            return request.actionTitle
         case .playMacro(let macro):
             // The count only: rule names and summaries are made of titles, and the steps are private (ADR-0015).
             return Loc.format("Play a macro of %lld steps", macro.steps.count, comment: "Action title: play a macro (a list of keys, clicks and pauses). %lld is the number of steps. Plural.")
@@ -188,7 +193,7 @@ public enum Action: Hashable, Sendable {
         case .openURL(let url): return !Self.opensOnlyAPage(url)
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
              .sendShortcut, .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .middleClick, .switchWindows,
-             .pressKeys, .setVariable, .toggleVariable, .showSnippets, .switchLayout, .lockForCleaning, .playMacro:
+             .pressKeys, .setVariable, .toggleVariable, .showSnippets, .switchLayout, .lockForCleaning, .playMacro, .keepAwake:
             return false
         }
     }
@@ -215,7 +220,7 @@ extension Action: Codable {
     private enum Kind: String, CodingKey {
         case quitFrontApp, forceQuitFrontApp, hideFrontApp, closeFrontWindow, minimizeFrontWindow, sendShortcut
         case openApp, openURL, runShell, runAppleScript, snapWindow, system, showHUD, delay, adjustLevel, middleClick
-        case switchWindows, pressKeys, setVariable, toggleVariable, showSnippets, switchLayout, lockForCleaning, playMacro
+        case switchWindows, pressKeys, setVariable, toggleVariable, showSnippets, switchLayout, lockForCleaning, playMacro, keepAwake
     }
 
     private enum Parameters: String, CodingKey {
@@ -236,6 +241,10 @@ extension Action: Codable {
             self = .playMacro(macro: try outer.decode(Macro.self, forKey: .playMacro))
             return
         }
+        if kind == .keepAwake {
+            self = .keepAwake(request: try outer.decode(KeepAwakeRequest.self, forKey: .keepAwake))
+            return
+        }
         let inner = try outer.nestedContainer(keyedBy: Parameters.self, forKey: kind)
         switch kind {
         case .quitFrontApp: self = .quitFrontApp
@@ -248,6 +257,7 @@ extension Action: Codable {
         case .lockForCleaning: self = .lockForCleaning
         case .switchLayout: self = .switchLayout(target: .next)  // never: read above
         case .playMacro: self = .playMacro(macro: Macro())  // never: read above
+        case .keepAwake: self = .keepAwake(request: .off)  // never: read above
         case .sendShortcut: self = .sendShortcut(combo: try inner.decode(KeyCombo.self, forKey: .combo))
         case .openApp: self = .openApp(bundleID: try inner.decode(String.self, forKey: .bundleID))
         case .openURL: self = .openURL(url: try inner.decode(String.self, forKey: .url))
@@ -302,6 +312,7 @@ extension Action: Codable {
         case .lockForCleaning: _ = parameters(.lockForCleaning)
         case .switchLayout(let target): try outer.encode(target, forKey: .switchLayout)
         case .playMacro(let macro): try outer.encode(macro, forKey: .playMacro)
+        case .keepAwake(let request): try outer.encode(request, forKey: .keepAwake)
         case .sendShortcut(let combo):
             var c = parameters(.sendShortcut)
             try c.encode(combo, forKey: .combo)

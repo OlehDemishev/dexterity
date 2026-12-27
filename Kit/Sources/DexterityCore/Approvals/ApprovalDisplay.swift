@@ -108,7 +108,8 @@ public enum ApprovalDisplay {
                             characters: name.unicodeScalars.count, hasHiddenCharacters: n.markedHidden,
                             mixesAlphabets: VariableRules.mixesAlphabets(name))
             case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-                 .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows, .showSnippets:
+                 .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows, .showSnippets,
+                 .keepAwake:
                 return nil
             case .switchLayout(let target):
                 // The identifier as it stands in the file, in one line; next and previous as the editor says them.

@@ -12,6 +12,7 @@ public enum ModuleOptions {
         LayoutModuleSettings.optionKey: reads(LayoutModuleSettings.self),
         QuitProtectionSettings.optionKey: reads(QuitProtectionSettings.self),
         CleaningLockSettings.optionKey: reads(CleaningLockSettings.self),
+        KeepAwakeSettings.optionKey: reads(KeepAwakeSettings.self),
         KeyRemapList.optionKey: { KeyRemapList.isReadable($0) },
         KeyRemapList.legacyOptionKey: { KeyRemapList.isReadable($0) }
     ]
