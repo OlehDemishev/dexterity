@@ -89,6 +89,10 @@ public final class ModuleContext {
     var protectedApp: () -> String? = { nil }
     var protectedKeys: () -> ProtectedKeys = { .ansi }
     var quitHint: (QuitHint?) -> Void = { _ in }
+    /// Whether a slide holds the pointer (ADR-0036): mouse keys do not move it meanwhile (#114). Any thread.
+    var pointerIsHeld: () -> Bool = { false }
+    /// The key of the layer switched on by a tap, for its sign (nil: none). Input thread; never blocks.
+    var layerSign: (String?) -> Void = { _ in }
     /// Tells the leader hint panel what to show (#107, ADR-0052). Input thread; never blocks. The default shows nothing.
     var sequenceHint: (SequenceHintContent) -> Void = { _ in }
     /// What matching and inserting abbreviations needs from the engine (ADR-0054). Without one nothing is ever matched.

@@ -28,6 +28,12 @@ public final class Engine {
         set { sequenceHintFeed.onHint = newValue }
     }
     private let sequenceHintFeed = SequenceHintFeed()
+    /// The sign of a layer switched on by a tap (#114), newest only, on main.
+    public var onLayerSign: ((LayerSignState) -> Void)? {
+        get { layerSignFeed.onSign }
+        set { layerSignFeed.onSign = newValue }
+    }
+    private let layerSignFeed = LayerSignFeed()
     /// What the hint of the protection from ⌘Q and ⌘W says (ADR-0060), newest only, on main.
     public var onQuitHint: ((QuitHintState) -> Void)? {
         get { quitHintFeed.onHint }
@@ -1084,6 +1090,7 @@ public final class Engine {
         let id = triggerRecording.begin()
         trackpad?.setTriggerRecording(true)
         keyboard?.endProtection()
+        keyboard?.endMouseKeys()
         status.recordingTrigger = true
         publish()
         DispatchQueue.main.asyncAfter(deadline: .now() + dependencies.triggerRecordingTimeout) { [weak self] in
@@ -2810,6 +2817,8 @@ public final class Engine {
         context.swallowsTypedKey = { [weak self] in self?.slider.swallowTypedKey() ?? false }
         context.keysMayWait = { [weak self] in self?.keysMayWait() ?? false }
         context.sequenceHint = { [weak self] content in self?.sequenceHintFeed.post(content) }
+        context.pointerIsHeld = { [weak self] in self?.slider.isHoldingPointer ?? false }
+        context.layerSign = { [weak self] key in self?.layerSignFeed.post(key) }
         context.protectedApp = { [weak self] in self?.protectedApp() }
         context.protectedKeys = { [weak self] in self?.protectedKeys.value ?? .ansi }
         context.quitHint = { [weak self] hint in self?.quitHintFeed.post(hint) }

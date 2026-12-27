@@ -911,6 +911,10 @@ final class KeyboardModule: KeyTapModule {
     private let watchInterval: TimeInterval
     private let modifierFlags: () -> KeyFlags?
     private let typingSystem: TypingSystem
+    private let mouseKeys: MouseKeysBackend
+    private let mouseTiming: MouseKeyDriver.Timing
+    /// Works the mouse for the layers (#114); nil while no layer has a mouse key.
+    private(set) var mouseDriver: MouseKeyDriver?
     let pointerActivity: PointerActivityReading
     /// Matching and inserting (ADR-0054); nil while no abbreviation is armed.
     private var typing: TypingController?
@@ -945,6 +949,8 @@ final class KeyboardModule: KeyTapModule {
          modifierFlags: @escaping () -> KeyFlags? = { nil },
          typingSystem: TypingSystem = NoTypingSystem(),
          pointerActivity: PointerActivityReading = NoPointerActivity(),
+         mouseKeys: MouseKeysBackend = NoMouseKeys(),
+         mouseTiming: MouseKeyDriver.Timing = MouseKeyDriver.Timing(),
          recognizers: @escaping (RuleIndex) -> [any KeyRecognizer] = { _ in [] }) {
         self.watchInterval = watchInterval
         self.modifierFlags = modifierFlags
@@ -956,6 +962,8 @@ final class KeyboardModule: KeyTapModule {
         self.recognizers = recognizers
         self.typingSystem = typingSystem
         self.pointerActivity = pointerActivity
+        self.mouseKeys = mouseKeys
+        self.mouseTiming = mouseTiming
     }
 
     func start(context: ModuleContext) -> Bool {
@@ -984,6 +992,25 @@ final class KeyboardModule: KeyTapModule {
         environment.triggerSession = { [weak context] in context?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
         // The leader hint (#107, ADR-0052): what can follow, from the input thread, newest only.
         environment.sequenceHint = { [weak context] content in context?.sequenceHint(content) }
+        // Mouse keys (#114): only with a layer that has one; without, the engine gets none of this.
+        if layers.usesMouse {
+            mouseKeys.start()
+            let driver = MouseKeyDriver(backend: mouseKeys, speed: layers.mouseSpeed, timing: mouseTiming, now: now,
+                                        pointerIsHeld: { [weak context] in context?.pointerIsHeld() ?? false })
+            mouseDriver = driver
+            environment.mouse = { [weak self, driver] changes in
+                driver.apply(changes)
+                // A click by a key ends what a real click ends in typing: the cursor may be anywhere now.
+                if changes.contains(where: { if case .began(let target, _) = $0 { return target.button != nil } else { return false } }) {
+                    self?.typing?.forget()
+                }
+            }
+            environment.mouseEnd = { [driver] in driver.endAll() }
+        }
+        // The sign of a layer switched on by a tap names its key.
+        let layerNames = Dictionary(layers.layers.compactMap { layer in layer.code.map { ($0, LayerSettings.signName(for: layer.key)) } },
+                                    uniquingKeysWith: { first, _ in first })
+        environment.layerSign = { [weak context] code in context?.layerSign(code.flatMap { layerNames[$0] }) }
         // Super stays an ordinary key in the apps the user listed: decided at the key-down, from the front app's snapshot.
         let superSettings = hyperSuper.super
         if superSettings.enabled, !superSettings.ordinaryApps.isEmpty {
@@ -1215,6 +1242,14 @@ final class KeyboardModule: KeyTapModule {
         tap.cleaning = nil
     }
 
+    /// What the mouse keys hold ends (#114): a trigger recording begins. Without any, nothing changes.
+    func endMouseKeys() {
+        guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return }
+        input.perform { [engine] in
+            if engine.hasMouseWork { engine.endAll() }
+        }
+    }
+
     func endProtection() {
         onProtection { $0.end() }
     }
@@ -1261,6 +1296,13 @@ final class KeyboardModule: KeyTapModule {
             }
         }
         keyEngine = nil
+        if let driver = mouseDriver {
+            // Every button is up before the module counts as stopped (Quit goes on right after).
+            driver.endAll()
+            driver.waitUntilIdle(timeout: 0.5)
+            mouseDriver = nil
+            mouseKeys.stop()
+        }
         if appliedRemaps {
             // Does not wait; Quit waits for it in `Engine.stop` (security audit F6).
             context?.hidRemaps.clear()

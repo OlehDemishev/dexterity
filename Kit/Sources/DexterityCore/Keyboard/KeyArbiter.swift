@@ -30,9 +30,12 @@ public struct KeyMatch: Equatable, Sendable {
     /// the key is down and has an entry here is replaced by the entry's key (down, repeats and up), whatever happens to the layer
     /// key afterwards. nil (the default): no layer.
     public var layer: [UInt16: LayerKey]?
+    /// A layer this match switches on, to stay until it is switched off (#114): no key is held for it.
+    public var switchOn: LayerSwitch?
 
     public init(consumed: Int, output: [KeyEvent], release: [KeyEvent] = [], carries: KeyFlags = [], triggers: [Trigger] = [],
-                layer: [UInt16: LayerKey]? = nil) {
+                layer: [UInt16: LayerKey]? = nil, switchOn: LayerSwitch? = nil) {
+        self.switchOn = switchOn
         self.consumed = consumed
         self.output = output
         self.release = release
@@ -42,6 +45,27 @@ public struct KeyMatch: Equatable, Sendable {
     }
 
     public var carriesHeldModifiers: Bool { !carries.isEmpty }
+}
+
+/// A layer switched on by a tap of its key (#114).
+public struct LayerSwitch: Equatable, Sendable {
+    public var layer: [UInt16: LayerKey]
+    /// It goes off by itself after this long without a key of it.
+    public var offAfter: TimeInterval
+
+    public init(layer: [UInt16: LayerKey], offAfter: TimeInterval) {
+        self.layer = layer
+        self.offAfter = offAfter
+    }
+}
+
+/// What began and what ended of the mouse keys (#114), in order. The arbiter posts no mouse event itself. The flags are the
+/// modifiers the events carry: what the user really holds and what Dexterity holds for him.
+public enum MouseKeyChange: Equatable, Sendable {
+    case began(MouseKeyTarget, flags: KeyFlags)
+    case ended(MouseKeyTarget, flags: KeyFlags)
+    /// The modifiers changed while a mouse key is on (a drag goes on with them).
+    case modifiers(KeyFlags)
 }
 
 /// A trigger that is more than one press: tap-hold, a double press, keys together, a sequence (#105, #106). Pure: it
@@ -104,7 +128,23 @@ public struct KeyArbiter {
         case replaced(release: [KeyEvent])
         /// The key was turned into another by a layer (#107): its repeats and its up become that key's.
         case mapped(LayerKey)
+        /// The key works the mouse (#114), for the layer of the key `owner`: nothing of it is typed; its up ends what it began.
+        case mouse(MouseKeyTarget, owner: UInt16)
     }
+
+    /// A layer switched on by a tap of its key (#114).
+    private struct Switched {
+        var code: UInt16
+        var layer: [UInt16: LayerKey]
+        var offAfter: TimeInterval
+        /// When a key of the layer was last pressed, repeated or let go.
+        var lastKey: TimeInterval
+        /// The keys pressed through it that are still down.
+        var down: Set<UInt16> = []
+    }
+
+    /// A switched-on layer whose key is held down stays at least this long: the up may have been lost, so not for ever.
+    public static let heldKeyLimit: TimeInterval = 30
 
     /// A match that holds something for the user while its key is down: modifiers (Hyper, Super, tap-hold) and/or a layer.
     private struct Hold {
@@ -172,6 +212,12 @@ public struct KeyArbiter {
     /// The modifier keys the user holds, from the real modifier changes seen (never from the system's state, which also has what
     /// Dexterity posted). Forgotten by every end: the tap may have been blind.
     private var userDown: Set<UInt16> = []
+    /// The layer switched on by a tap, if one is (#114).
+    private var switched: Switched?
+    /// The mouse targets that are on, in the order they began, and what the engine has not taken yet (#114).
+    private var mouseOn: [MouseKeyTarget] = []
+    private var mouseChanges: [MouseKeyChange] = []
+    private var mouseFlags: KeyFlags = []
     /// The modifier flags of the last real event seen, so the ups we post do not clear a modifier that is held.
     private var lastFlags: KeyFlags = []
     private var lastTime: TimeInterval = 0
@@ -213,7 +259,16 @@ public struct KeyArbiter {
     }
     /// Whether anything is waiting, held down by Dexterity, or carried onto keys for the user (a hold that posted nothing because the
     /// modifier was already down still has to end).
-    public var isIdle: Bool { queue.isEmpty && held.isEmpty && holds.isEmpty && mode == nil }
+    public var isIdle: Bool { queue.isEmpty && held.isEmpty && holds.isEmpty && mode == nil && switched == nil && mouseOn.isEmpty }
+    /// The key of the layer that is switched on (#114), for the sign; nil when none is.
+    public var switchedLayerCode: UInt16? { switched?.code }
+    /// Whether a mouse key is on or a layer is switched on.
+    public var hasMouseWork: Bool { switched != nil || !mouseOn.isEmpty }
+    /// What began and ended of the mouse keys since the last call, in order, once.
+    public mutating func takeMouseChanges() -> [MouseKeyChange] {
+        defer { mouseChanges = [] }
+        return mouseChanges
+    }
     public var waitingCount: Int { queue.count }
     /// Codes of the keys Dexterity holds down now (never shown anywhere).
     public var heldCodes: [UInt16] { held.map(\.code) }
@@ -261,10 +316,11 @@ public struct KeyArbiter {
     /// When `timeUp(now:)` has work: the earliest time a recognizer still waiting runs out of time, or a leader sequence runs out of
     /// time for its next key. nil: nothing waits.
     public var deadline: TimeInterval? {
-        let waiting: TimeInterval? = queue.isEmpty ? nil : nextExpiry
-        guard let mode else { return waiting }
-        let due = mode.lastTime + sequences.timeout
-        return waiting.map { min($0, due) } ?? due
+        var times: [TimeInterval] = []
+        if !queue.isEmpty { times.append(nextExpiry) }
+        if let mode { times.append(mode.lastTime + sequences.timeout) }
+        if let switched { times.append(expiry(of: switched)) }
+        return times.min()
     }
 
     /// Replaces the armed set. Ends everything first (`endAll(flags:)`): what to post is returned.
@@ -312,6 +368,7 @@ public struct KeyArbiter {
         // A leader sequence whose time is up, or that no rule can finish any more, or that may not go on, is over before this event is
         // looked at: the event is then decided as if it had never been on.
         validateSequence(at: event.time, canWait: canWait)
+        validateSwitched(at: event.time, canWait: canWait)
         // A modifier pressed alone: seen in the same way. Whatever Dexterity holds for the user (Hyper, Super, tap-hold, a layer,
         // a leader sequence) means the key is not alone. The mouse is asked about last, and only when all else matched.
         let dexterityHolds = !holds.isEmpty || !held.isEmpty || mode != nil
@@ -326,6 +383,8 @@ public struct KeyArbiter {
             }
         }
         var out = drain(now: event.time, canWait: canWait)
+        // A drag goes on with the modifiers as they are now.
+        defer { noteModifiers(event) }
         if event.isRepeat, event.kind == .down {
             let waiting = queue.contains { $0.code == event.code && $0.isDown == true }
             let swallow: Bool
@@ -336,7 +395,12 @@ public struct KeyArbiter {
                 case nil: swallow = repeatGuard.contains(event.code)
                 case .passed?: swallow = false
                 case .swallowed?, .replaced?: swallow = true
+                case .mouse?:
+                    // A mouse key does nothing more when it repeats; it keeps a switched-on layer on.
+                    noteSwitchedKey(event)
+                    swallow = true
                 case .mapped(let key)?:
+                    noteSwitchedKey(event)
                     // The layer's key repeats as the key it was turned into (arrows keep going while the key is held).
                     // A repeat can put the target down again after it came up early (another key let go of it): so it is a key we hold.
                     let repeated = mappedEvents(key, source: event.code, kind: .down, isRepeat: true, time: event.time, real: event.flags)
@@ -359,6 +423,7 @@ public struct KeyArbiter {
     public mutating func timeUp(now: TimeInterval) -> [KeyEvent] {
         lastTime = max(lastTime, now)
         validateSequence(at: now, canWait: true)
+        validateSwitched(at: now, canWait: true)
         return drain(now: now, canWait: true)
     }
 
@@ -406,12 +471,16 @@ public struct KeyArbiter {
         holds = []
         mode = nil
         sequenceStep = nil
+        switched = nil
         // Which keys were taken from typing: a repeat of one must not start typing now that nothing remembers it.
         for (code, fate) in fates {
             if case .passed = fate { continue }
             repeatGuard.insert(code)
         }
         fates = [:]
+        // No key holds anything any more: every mouse key that was on ends.
+        mouseFlags = Self.mouseFlags(of: real)
+        syncMouse()
         // The waiting ups above are decided with the counts still there; only now are they forgotten.
         extraDowns = [:]
         nextExpiry = 0
@@ -488,6 +557,7 @@ public struct KeyArbiter {
         while let head = queue.first {
             // A sequence that ran out of time (or cannot go on) before this key came is over: the key is decided outside it.
             validateSequence(at: head.time, canWait: canWait)
+            validateSwitched(at: head.time, canWait: canWait)
             // The leader's modifiers the user still holds are the ones the real flags still show: any event's, a key's up too (the
             // modifier's own up may have been missed).
             if mode != nil { mode?.userModifiers.formIntersection(head.flags.modifierKeys) }
@@ -537,12 +607,36 @@ public struct KeyArbiter {
                 if canWait, queueOrdinary.first != true, layerKey(for: head.code) == nil,
                    startSequence(with: head, now: now, out: &out) { continue }
             }
-            // A layer is on (its key is down): the key it maps is turned into the other key, at once, in its place in the queue. What
-            // else the key had (a stale "typed" record) changes nothing but where its old up goes.
-            if canWait, head.kind == .down, !head.isRepeat, let key = layerKey(for: head.code) {
+            // A switched-on layer goes off by its own key or Escape, and that key is swallowed with its up (#114).
+            if canWait, head.kind == .down, !head.isRepeat, leavesSwitchedLayer(head) {
                 dropWaiting()
                 remembered = [:]
                 out += closeTypedPress(head)
+                fates[head.code] = .swallowed
+                endSwitched()
+                continue
+            }
+            // A layer is on (its key is down, or it was switched on): the key it maps is turned into the other key, at once, in its
+            // place in the queue. What else the key had (a stale "typed" record) changes nothing but where its old up goes.
+            if canWait, head.kind == .down, !head.isRepeat, let entry = layerEntry(for: head.code) {
+                let (key, owner) = entry
+                dropWaiting()
+                remembered = [:]
+                out += closeTypedPress(head)
+                noteSwitchedKey(head, pressedThrough: owner)
+                if let target = key.mouse {
+                    fates[head.code] = .mouse(target, owner: owner)
+                    if !mouseOn.contains(target) {
+                        mouseOn.append(target)
+                        var flags = head.flags
+                        var own = KeyFlags.keyOwnFlags(of: head.code)
+                        if userDown.contains(63) { own.subtract(.function) }
+                        flags.subtract(own)
+                        mouseFlags = Self.mouseFlags(of: flags.union(pressedFlags).union(heldModifierFlags))
+                        mouseChanges.append(.began(target, flags: mouseFlags))
+                    }
+                    continue
+                }
                 fates[head.code] = .mapped(key)
                 // The target is put down by every key that turns into it, and let go by every one: it may come up early while another
                 // key still maps to it (harmless), a repeat puts it down again, and whatever is down is in `held`.
@@ -684,6 +778,7 @@ public struct KeyArbiter {
 
     /// An up goes the way its down went; an up with no known down (the key was down before the engine looked) goes on.
     private mutating func decideUp(_ event: KeyEvent, flags current: KeyFlags? = nil) -> [KeyEvent] {
+        noteSwitchedKey(event)
         // The up of another keyboard's press of a key that holds: only the last one lets go.
         if event.kind == .up, let extra = extraDowns[event.code], extra > 0, holds.contains(where: { $0.code == event.code }) {
             extraDowns[event.code] = extra == 1 ? nil : extra - 1
@@ -694,6 +789,9 @@ public struct KeyArbiter {
         case nil, .passed?:
             return [carrying(event)]
         case .swallowed?:
+            return []
+        case .mouse?:
+            syncMouse()
             return []
         case .mapped(let key)?:
             let posts = mappedEvents(key, source: event.code, kind: .up, isRepeat: false, time: event.time, real: current ?? event.flags)
@@ -738,10 +836,89 @@ public struct KeyArbiter {
         return [carrying(KeyEvent(code: down.code, kind: .up, flags: down.flags, time: down.time))]
     }
 
-    /// What a layer that is on turns `code` into: the first hold whose layer has an entry for it.
-    private func layerKey(for code: UInt16) -> LayerKey? {
-        for hold in holds { if let key = hold.layer[code] { return key } }
+    /// What a layer that is on turns `code` into: the first hold whose layer has an entry for it, else the switched-on layer.
+    private func layerKey(for code: UInt16) -> LayerKey? { layerEntry(for: code)?.key }
+
+    private func layerEntry(for code: UInt16) -> (key: LayerKey, owner: UInt16)? {
+        for hold in holds { if let key = hold.layer[code] { return (key, hold.code) } }
+        if let switched, let key = switched.layer[code] { return (key, switched.code) }
         return nil
+    }
+
+    // MARK: - A switched-on layer and the mouse keys (#114)
+
+    /// The layer's own key (not as a shortcut with the user's Command, Control or Option; Caps Lock always), or Escape without
+    /// those, unless a held layer maps it.
+    private func leavesSwitchedLayer(_ head: KeyEvent) -> Bool {
+        guard let switched else { return false }
+        let isShortcut = KeyPressGuard.isShortcut(head.flags.subtracting(heldModifierFlags))
+        if head.code == switched.code { return head.code == HyperKeyChoice.capsLock.eventCode || !isShortcut }
+        return head.code == KeyCodes.escapeCode && !isShortcut && !holds.contains { $0.layer[head.code] != nil }
+    }
+
+    private func expiry(of switched: Switched) -> TimeInterval {
+        switched.lastKey + (switched.down.isEmpty ? switched.offAfter : max(switched.offAfter, Self.heldKeyLimit))
+    }
+
+    /// Goes off when its time without a key is up, and when keys may not wait.
+    private mutating func validateSwitched(at time: TimeInterval, canWait: Bool) {
+        guard let switched else { return }
+        if !canWait || time >= expiry(of: switched) - Self.slack { endSwitched() }
+    }
+
+    /// A key of the switched-on layer was pressed (`pressedThrough` its owner), repeated or let go.
+    private mutating func noteSwitchedKey(_ event: KeyEvent, pressedThrough owner: UInt16? = nil) {
+        guard var current = switched else { return }
+        if event.kind == .down, !event.isRepeat {
+            guard owner == current.code else { return }
+            current.down.insert(event.code)
+        } else if event.kind == .up {
+            guard current.down.remove(event.code) != nil else { return }
+        } else if !current.down.contains(event.code) {
+            return
+        }
+        current.lastKey = max(current.lastKey, event.time)
+        switched = current
+    }
+
+    /// The switched-on layer goes off: its mouse keys end at once (their keys, still down, stay swallowed). A key it turned into
+    /// another key stays until its own up, as for a held layer.
+    private mutating func endSwitched() {
+        guard let ending = switched else { return }
+        switched = nil
+        endMouseKeys(of: ending.code)
+    }
+
+    private mutating func endMouseKeys(of owner: UInt16) {
+        for (code, fate) in fates {
+            if case .mouse(_, owner) = fate { fates[code] = .swallowed }
+        }
+        syncMouse()
+    }
+
+    /// Ends every mouse target no key asks for any more (the same target from two keys stays on until the last is up).
+    private mutating func syncMouse() {
+        guard !mouseOn.isEmpty else { return }
+        var wanted: Set<MouseKeyTarget> = []
+        for fate in fates.values { if case .mouse(let target, _) = fate { wanted.insert(target) } }
+        for target in mouseOn.reversed() where !wanted.contains(target) {
+            mouseChanges.append(.ended(target, flags: mouseFlags))
+        }
+        mouseOn.removeAll { !wanted.contains($0) }
+    }
+
+    /// Only the modifier keys: not Fn or the keypad flag, which the key itself carried.
+    private static func mouseFlags(of flags: KeyFlags) -> KeyFlags { flags.subtracting([.function, .numericPad]) }
+
+    private mutating func noteModifiers(_ event: KeyEvent) {
+        guard !mouseOn.isEmpty else { return }
+        var real = event.flags
+        // A key's own flags (Fn, keypad) are not modifiers the user holds.
+        if event.kind != .flagsChanged { real.subtract(KeyFlags.keyOwnFlags(of: event.code)) }
+        let flags = Self.mouseFlags(of: real.union(pressedFlags).union(heldModifierFlags))
+        guard flags != mouseFlags else { return }
+        mouseFlags = flags
+        mouseChanges.append(.modifiers(flags))
     }
 
     /// The key a layer turns a key into, as it goes out. The DOWN has the output's modifiers go down just before it and up just after
@@ -766,7 +943,8 @@ public struct KeyArbiter {
     private mutating func releaseHold(at index: Int, by event: KeyEvent, flags current: KeyFlags?, userHolds: Set<UInt16>) -> [KeyEvent] {
         let real = current ?? event.flags
         var flags = real.union(pressedFlags)
-        holds.remove(at: index)
+        let layerOwner = holds.remove(at: index).code
+        endMouseKeys(of: layerOwner)
         let stillHeld = heldModifierFlags
         var posts: [KeyEvent] = []
         for key in held.reversed() where key.carried && key.kind == .flagsChanged {
@@ -835,6 +1013,10 @@ public struct KeyArbiter {
         }
         fired += match.triggers
         out += before
+        if let on = match.switchOn, let key = consumed.first {
+            endSwitched()
+            switched = Switched(code: key.code, layer: on.layer, offAfter: on.offAfter, lastKey: consumed.last?.time ?? key.time)
+        }
         out += match.output
         noteHeld(match.output.filter { !reposted.contains($0) }, carried: match.carriesHeldModifiers)
         return true
