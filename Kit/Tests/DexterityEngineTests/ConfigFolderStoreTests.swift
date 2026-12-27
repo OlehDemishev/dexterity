@@ -262,6 +262,59 @@ final class ConfigFolderStoreTests: XCTestCase {
         XCTAssertEqual(newest.excludedApps, ["app.28"])
     }
 
+    /// The app each backup of config.json holds, oldest first.
+    private func backedUpApps() throws -> [String] {
+        try backups(prefix: "config-").map { name in
+            let data = try Data(contentsOf: store.backupsDirectory.appendingPathComponent(name))
+            return try JSONDecoder().decode(AppSettings.self, from: data).excludedApps.first ?? ""
+        }
+    }
+
+    private func save(_ app: String, then seconds: TimeInterval) {
+        var settings = AppSettings()
+        settings.excludedApps = [app]
+        store.save(settings)
+        clock.advance(seconds)
+    }
+
+    /// #159: dragging a slider saves at every step.
+    func testABurstOfSavesKeepsTheOlderBackupsAndWhatItBeganWith() throws {
+        for day in 0..<21 { save("day.\(day)", then: 86_400) }
+        XCTAssertEqual(try backedUpApps(), (0..<20).map { "day.\($0)" })
+        for step in 0..<200 { save("step.\(step)", then: 0.05) }
+        // Two make room: for the state before the drag and for the newest one.
+        XCTAssertEqual(try backedUpApps(), (2..<21).map { "day.\($0)" } + ["step.198"])
+        for step in 0..<200 { save("next.\(step)", then: 0.05) }
+        XCTAssertTrue(try backedUpApps().contains("day.20"), "a second drag right after belongs to the same burst")
+        XCTAssertEqual(try backups(prefix: "config-").count, 20)
+    }
+
+    func testSavesFurtherApartArePrunedOldestFirst() throws {
+        for i in 0..<30 { save("app.\(i)", then: ConfigFolderStore.backupBurst) }
+        XCTAssertEqual(try backedUpApps(), (9..<29).map { "app.\($0)" })
+    }
+
+    /// The names are local time: in autumn, or after a flight, new backups sort before older ones.
+    func testTheBackupJustMadeStaysAlsoAfterTheClockWentBack() throws {
+        for (name, back) in [("an hour", 3_600.0), ("before every backup", 40 * 86_400)] {
+            for day in 0..<25 { save("day.\(day)", then: 86_400) }
+            clock.advance(-back)
+            for step in 0..<40 {
+                save("step.\(step)", then: 0.05)
+                if step > 0 { XCTAssertTrue(try backedUpApps().contains("step.\(step - 1)"), "\(name), step \(step)") }
+            }
+            XCTAssertEqual(try backups(prefix: "config-").count, 20)
+        }
+    }
+
+    func testALongBurstKeepsAStateFromTimeToTime() throws {
+        for step in 0..<1200 { save("step.\(step)", then: 0.05) }
+        let kept = try backedUpApps()
+        XCTAssertEqual(kept.first, "step.0")
+        XCTAssertEqual(kept.last, "step.1198")
+        XCTAssertEqual(kept.count, 20)
+    }
+
     func testPruningOneFileNeverTouchesAnotherFilesBackups() throws {
         // Profiles "work" and "work-old": backups "work-<stamp>.json" and "work-old-<stamp>.json".
         store.save(RuleFile(profile: "work-old", rules: []))

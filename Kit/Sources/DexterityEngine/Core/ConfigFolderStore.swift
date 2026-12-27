@@ -38,6 +38,8 @@ public final class ConfigFolderStore {
     /// user's file is not lost. Cleared when the file is read again.
     private var keptAsIs: Set<URL> = []
     private let maxBackupsPerFile = 20
+    /// Backups closer together than this belong to one change (a slider being dragged saves at every step).
+    static let backupBurst: TimeInterval = 10
     /// File events this soon after our own write are ours, not someone else's.
     private let quietPeriod: TimeInterval
     /// Several events in a row (an editor's save, a git checkout) become one callback.
@@ -411,7 +413,7 @@ public final class ConfigFolderStore {
             let data = try (value as? RuleFile)?.fileData(using: encoder) ?? encoder.encode(value)
             try data.write(to: url, options: .atomic)
             knownContents[url] = data
-            pruneBackups(prefix: url.deletingPathExtension().lastPathComponent)
+            pruneBackups(prefix: url.deletingPathExtension().lastPathComponent, keeping: made)
             return true
         } catch {
             if let made { try? FileManager.default.removeItem(at: made) }
@@ -420,27 +422,42 @@ public final class ConfigFolderStore {
         }
     }
 
-    private func pruneBackups(prefix: String) {
+    /// Over the limit the middle of a burst goes first, then the oldest: dragging a slider must not cost the older backups (#159).
+    /// What a burst began with stays, and so does `newest`, the backup just made: the names are local time, so after the clock went
+    /// back it is not the last one.
+    private func pruneBackups(prefix: String, keeping newest: URL?) {
         let fm = FileManager.default
         guard let files = try? fm.contentsOfDirectory(at: backupsDirectory, includingPropertiesForKeys: [.creationDateKey]) else { return }
         // "<prefix>-yyyyMMdd-HHmmss-SSS.json" exactly, so pruning "work" never touches "work-old" backups.
-        let mine = files
+        var mine = files
             .filter { url in
                 let name = url.lastPathComponent
                 guard name.hasPrefix(prefix + "-"), name.hasSuffix(".json") else { return false }
                 let stamp = name.dropFirst(prefix.count + 1).dropLast(".json".count)
                 return stamp.count == 19 && stamp.allSatisfy { $0.isASCII && ($0.isNumber || $0 == "-") }
             }
-            .sorted { $0.lastPathComponent > $1.lastPathComponent }
-        for old in mine.dropFirst(maxBackupsPerFile) {
-            try? fm.removeItem(at: old)
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        guard mine.count > maxBackupsPerFile else { return }
+        let formatter = Self.stampFormatter()
+        var dates = mine.map { formatter.date(from: String($0.lastPathComponent.dropFirst(prefix.count + 1).dropLast(".json".count))) }
+        let kept = newest?.lastPathComponent
+        while mine.count > maxBackupsPerFile {
+            let middle = mine.indices.dropFirst().first { index in
+                guard mine[index].lastPathComponent != kept, let date = dates[index], let before = dates[index - 1] else { return false }
+                return date.timeIntervalSince(before) < Self.backupBurst
+            }
+            let index = middle ?? (mine[0].lastPathComponent == kept ? 1 : 0)
+            try? fm.removeItem(at: mine.remove(at: index))
+            dates.remove(at: index)
         }
     }
 
-    private func timestamp() -> String {
+    private static func stampFormatter() -> DateFormatter {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyyMMdd-HHmmss-SSS"
         formatter.locale = Locale(identifier: "en_US_POSIX")
-        return formatter.string(from: now())
+        return formatter
     }
+
+    private func timestamp() -> String { Self.stampFormatter().string(from: now()) }
 }
