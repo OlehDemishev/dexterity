@@ -32010,6 +32010,580 @@
           }
         }
       }
+    },
+    "Recorded Steps" : {
+      "comment" : "Title of the list shown after recording a macro.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgezeichnete Schritte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étapes enregistrées"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записані кроки"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagrane kroki"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasos grabados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записанные шаги"
+          }
+        }
+      }
+    },
+    "Left out:" : {
+      "comment" : "Review of a recorded macro: heading of what was not made a step.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgelassen:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laissé de côté :"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропущено:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pominięto:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitido:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропущено:"
+          }
+        }
+      }
+    },
+    "Nothing was recorded." : {
+      "comment" : "Review of a recorded macro: there are no steps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wurde nichts aufgezeichnet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’a été enregistré."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нічого не записано."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niczego nie nagrano."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha grabado nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не записано."
+          }
+        }
+      }
+    },
+    "These steps will stand in the rules file as plain text." : {
+      "comment" : "Review of a recorded macro, above the buttons.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Schritte stehen dann als reiner Text in der Regeldatei."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces étapes figureront en texte brut dans le fichier des règles."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ці кроки будуть у файлі правил звичайним текстом."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te kroki znajdą się w pliku reguł jako zwykły tekst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos pasos quedarán en el archivo de reglas como texto sin formato."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти шаги будут лежать в файле правил обычным текстом."
+          }
+        }
+      }
+    },
+    "Use These Steps" : {
+      "comment" : "Review of a recorded macro: add the steps to the rule's macro.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Schritte verwenden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser ces étapes"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використати ці кроки"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Użyj tych kroków"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar estos pasos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать эти шаги"
+          }
+        }
+      }
+    },
+    "Recording. Switch to the app and do it there." : {
+      "comment" : "Rule editor, action Play macro: while the macro is being recorded.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufnahme läuft. Wechsle zur App und mach es dort."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement en cours. Passez à l’app et faites-le là-bas."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Триває запис. Перейдіть у програму й зробіть це там."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trwa nagrywanie. Przejdź do aplikacji i zrób to tam."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grabando. Cambia a la app y hazlo allí."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Идёт запись. Переключитесь в приложение и сделайте это там."
+          }
+        }
+      }
+    },
+    "Switch to the app and do it there: keys and clicks are written down until you click Stop, for at most 60 seconds." : {
+      "comment" : "Rule editor, action Play macro: under the button Record.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wechsle zur App und mach es dort: Tasten und Klicks werden mitgeschrieben, bis du auf „Beenden“ klickst, höchstens 60 Sekunden lang."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passez à l’app et faites-le là-bas : les touches et les clics sont notés jusqu’à ce que vous cliquiez sur Arrêter, pendant 60 secondes au plus."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перейдіть у програму й зробіть це там: клавіші та кліки записуються, доки ви не натиснете «Зупинити», не довше 60 секунд."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejdź do aplikacji i zrób to tam: klawisze i kliknięcia są zapisywane, aż klikniesz Zatrzymaj, najwyżej przez 60 sekund."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia a la app y hazlo allí: las teclas y los clics se anotan hasta que hagas clic en Detener, durante 60 segundos como máximo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключитесь в приложение и сделайте это там: клавиши и клики записываются, пока вы не нажмёте «Остановить», не дольше 60 секунд."
+          }
+        }
+      }
+    },
+    "New steps are added after these. Steps there is room for: %lld." : {
+      "comment" : "Rule editor, action Play macro: under the button Record, when the macro has steps already.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Schritte werden hinter diesen angefügt. Platz für Schritte: %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les nouvelles étapes sont ajoutées après celles-ci. Étapes qui tiennent encore : %lld."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нові кроки додаються після цих. Місця для кроків: %lld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe kroki są dodawane po tych. Miejsce na kroki: %lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los pasos nuevos se añaden después de estos. Pasos que aún caben: %lld."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новые шаги добавляются после этих. Места для шагов: %lld."
+          }
+        }
+      }
+    },
+    "Clicks are now placed from somewhere else than when these steps were recorded. Choose “%@” again, or discard them." : {
+      "comment" : "Review of a recorded macro: the picker Clicks are placed from was changed. The value is the choice it had.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicks werden jetzt von einer anderen Stelle aus gesetzt als bei der Aufnahme dieser Schritte. Wähle wieder „%@“ oder verwirf sie."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les clics ne sont plus placés depuis le même repère que lors de l’enregistrement de ces étapes. Choisissez de nouveau « %@ » ou abandonnez-les."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кліки тепер відлічуються не звідти, звідки під час запису цих кроків. Знову виберіть «%@» або відкиньте їх."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknięcia są teraz liczone od innego miejsca niż przy nagrywaniu tych kroków. Wybierz ponownie „%@” albo je odrzuć."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los clics se colocan ahora desde otro sitio que cuando se grabaron estos pasos. Vuelve a elegir «%@» o descártalos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клики теперь отсчитываются не оттуда, откуда при записи этих шагов. Снова выберите «%@» или отбросьте их."
+          }
+        }
+      }
+    },
+    "These steps do not fit: a macro has at most 200 steps and 10 minutes of pauses." : {
+      "comment" : "Review of a recorded macro: the steps cannot be added.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Schritte passen nicht: Ein Makro hat höchstens 200 Schritte und 10 Minuten Pausen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces étapes ne tiennent pas : une macro a au plus 200 étapes et 10 minutes de pauses."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ці кроки не вміщуються: у макросі не більше 200 кроків і 10 хвилин пауз."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te kroki się nie mieszczą: makro ma najwyżej 200 kroków i 10 minut pauz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos pasos no caben: una macro tiene como máximo 200 pasos y 10 minutos de pausas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти шаги не помещаются: в макросе не больше 200 шагов и 10 минут пауз."
+          }
+        }
+      }
+    },
+    "Recording a macro" : {
+      "comment" : "Title of the sign on every screen while a macro is being recorded.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro wird aufgezeichnet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement d’une macro"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запис макросу"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagrywanie makra"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grabando una macro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записывается макрос"
+          }
+        }
+      }
+    },
+    "Your keys and clicks are being written down." : {
+      "comment" : "On the sign while a macro is being recorded.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Tasten und Klicks werden mitgeschrieben."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos touches et vos clics sont notés."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваші клавіші та кліки записуються."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje klawisze i kliknięcia są zapisywane."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se están anotando tus teclas y clics."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши клавиши и клики записываются."
+          }
+        }
+      }
+    },
+    "Seconds: %lld of %lld. Steps: %lld." : {
+      "comment" : "On the sign while a macro is being recorded: seconds gone, the most seconds there can be, steps so far.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekunden: %1$lld von %2$lld. Schritte: %3$lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secondes : %1$lld sur %2$lld. Étapes : %3$lld."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Секунди: %1$lld із %2$lld. Кроки: %3$lld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekundy: %1$lld z %2$lld. Kroki: %3$lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segundos: %1$lld de %2$lld. Pasos: %3$lld."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Секунды: %1$lld из %2$lld. Шаги: %3$lld."
+          }
+        }
+      }
+    },
+    "The recording has ended" : {
+      "comment" : "Said by VoiceOver when the recording of a macro ends.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufnahme ist beendet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’enregistrement est terminé"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запис завершено"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagrywanie zakończone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La grabación ha terminado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись закончена"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

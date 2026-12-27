@@ -51,6 +51,11 @@ struct EngineDependencies {
     /// Brightness and volume for edge slides (#65). The default reads nothing and never writes, so a test
     /// cannot change the Mac's levels; `live` uses DisplayServices and CoreAudio.
     var levels: SystemLevelAccess = NoSystemLevels()
+    /// The listen-only tap that exists while a macro is recorded (ADR-0061). The default makes none, so no recording starts
+    /// and a test never taps a real click; `live` makes a real one.
+    var macroPointer: MacroPointerTapping = NoMacroPointerTap()
+    /// How often a recording looks at its time limit, Secure Input and the permission. Tests make it short.
+    var recordingWatchInterval: TimeInterval = 0.1
     /// The tap of a cleaning lock that takes the trackpad and mouse too (ADR-0060). The default makes none, so a test never
     /// taps a real click; `live` makes a real one.
     var cleaningPointer: CleaningPointerTapping = NoCleaningPointerTap()
@@ -129,6 +134,7 @@ struct EngineDependencies {
         keyboardProductNames: IORegistryKeyboardProductNames(),
         ruleApprovals: KeychainRuleApprovalStore(),
         levels: LiveSystemLevels(),
+        macroPointer: MacroPointerTap(),
         cleaningPointer: CleaningPointerTap(),
         pointer: WarpPointerHold(),
         windows: LiveWindowList.make(),
@@ -199,6 +205,11 @@ protocol KeyTapModule: DexterityModule {
     func beginMacro() -> Bool
     /// No macro plays any more. Main thread.
     func endMacro()
+    /// A macro is recorded from now on (ADR-0061): everything under way ends and the key tap only hands the user's events
+    /// to `sink`. False: there is no key tap. Main thread; waits for the input thread.
+    func beginRecording(_ sink: MacroKeySink) -> Bool
+    /// The recording is over. Main thread.
+    func endRecording()
     /// The cleaning lock takes hold (ADR-0060): everything under way ends, the key tap asks `lock` first, then `begin` runs.
     /// False: there is no key tap, and `begin` was not called. Main thread; waits for the input thread.
     func beginCleaning(_ lock: KeyCleaning, begin: @escaping () -> Void) -> Bool
@@ -222,6 +233,8 @@ extension KeyTapModule {
     func endKeys() {}
     func beginMacro() -> Bool { true }
     func endMacro() {}
+    func beginRecording(_ sink: MacroKeySink) -> Bool { false }
+    func endRecording() {}
     func endProtection() {}
     func endMouseKeys() {}
     func beginCleaning(_ lock: KeyCleaning, begin: @escaping () -> Void) -> Bool { false }

@@ -8,11 +8,16 @@ import DexterityCore
 final class RuleEditorModel: ObservableObject {
     @Published private(set) var session: RuleEditorSession {
         // Any change of a draft, also one that came from outside: a recording of a key in a list that is not the list now ends.
-        didSet { endStaleRecording() }
+        didSet {
+            endStaleRecording()
+            endStaleMacroRecording()
+        }
     }
     /// The selected rule. Selecting one clears the other selections: one thing is selected at a time.
     @Published var selection: UUID? {
         didSet {
+            // Another rule chosen, or none: a recording of a macro and its review end (ADR-0061).
+            if selection != oldValue { endMacroRecording(unlessFor: selection) }
             if selection != nil {
                 unreadableSelection = nil
                 if waitingListSelected { waitingListSelected = false }
@@ -50,6 +55,11 @@ final class RuleEditorModel: ObservableObject {
     /// "Pauses" of a macro, by action: what was chosen and what the steps were before (MacroEditing). Published: a choice that
     /// changes no step still shows in the picker.
     @Published var macroPauseBases: [UUID: MacroPauseBase] = [:]
+    /// The macro being recorded for this editor, and what was recorded and waits for the user (MacroRecordingModel).
+    @Published var macroRecording: MacroRecordingTarget?
+    @Published var macroReview: MacroReview?
+    /// Why a recording did not start, beside its button.
+    @Published var macroRecordingRefusal: (actionID: UUID, message: String)?
     /// A command that failed (save, delete, switch, duplicate), shown at the top of the Rules window.
     @Published var failure: String?
     /// The macOS trackpad gestures that are on (#7). Read when the Rules window opens or becomes active,
@@ -66,7 +76,7 @@ final class RuleEditorModel: ObservableObject {
     /// The JSON shown for each unreadable rule, built once per list.
     private var jsonCache: [UnreadableRuleID: UnreadableRuleDisplay.JSONText] = [:]
 
-    private unowned let app: AppModel
+    unowned let app: AppModel
     /// Whether closing its window ends a drawing recorded for a new shape: only the Rules window makes shapes.
     private let recordsShapes: Bool
     private var cancellables: Set<AnyCancellable> = []
@@ -112,6 +122,7 @@ final class RuleEditorModel: ObservableObject {
         // Drafts stay: they live as long as the app.
         windowTracker.onClose = { [weak self] in
             self?.cancelRecording(silently: true)
+            self?.discardMacroRecording()
             // A drawing recorded for a new shape ends with the window too (ADR-0046); nothing if none is.
             if self?.recordsShapes == true { self?.app.run(.cancelShapeRecording) }
         }

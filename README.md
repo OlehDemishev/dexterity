@@ -444,10 +444,18 @@ latest. Mouse keys, like layers, do nothing while a window of Dexterity is in fr
 ## Macros
 
 The action **Play macro** presses keys, clicks and pauses, step by step: 1 to 200 steps, a pause of at most 30 s and 10 minutes
-of pauses in all. You write the steps in the Rules window (there is no recorder yet): a key combination, a click (left, right or
+of pauses in all. You write the steps in the Rules window, or record them. A step is a key combination, a click (left, right or
 middle, once to three times, at a place) or a pause, each key and click for any app or for one app that must be in front (the macro
 waits up to 2 s for it). Places are counted from the top left corner of the front window, of the main screen, or from where the
 pointer is when the macro starts. **Pauses** keeps them, leaves them out, or makes them the same everywhere.
+
+**Record** (under the steps) writes down what you do: switch to the app and do it there. While it records, a sign on every screen
+shows the seconds and steps so far and has a **Stop** button, no rule runs, and your keys and clicks reach the app as always. It
+ends by itself after 60 s or 200 steps, at a password field (nothing typed there is recorded), on pause, sleep, the cleaning lock,
+when rules or settings change and when anything else is recorded. Drags, clicks with ⌘, ⌥, ⌃ or ⇧ held, other mouse buttons,
+media and Fn keys and the repeats of a held key are left out, and the list that follows says how many. That list lets you remove
+steps and change the pauses; only **Use These Steps** puts them into the rule, and only **Save** writes them. **Discard**, another
+rule, closing the window or quitting forgets them.
 
 A macro repeats places and does not look at the screen. It stops at any key or click of yours, when another app than the step's is
 in front, on pause, sleep, in password fields, when rules or settings change, while you record a trigger, at the cleaning lock,

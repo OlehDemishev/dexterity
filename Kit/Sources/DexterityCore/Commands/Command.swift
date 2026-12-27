@@ -53,6 +53,19 @@ public enum Command: Codable, Hashable, Sendable {
     /// `cancelShapeRecording`, a saved shape, Pause, sleep, Quit or a module that stops. The app's windows only.
     case startShapeRecording
     case cancelShapeRecording
+
+    // Recording a macro (#114, ADR-0061 part 2)
+    /// Takes down the user's keys and clicks as the steps of a macro until it is stopped: at most 60 s and `room` steps.
+    /// Meanwhile no rule runs and every key and click goes on to its app. Answered with `macroRecordingStarted`; what was
+    /// recorded arrives once through `Engine.onMacroRecording`, never in a CommandResult, the status or a log (ADR-0015).
+    /// A sign (`Engine.onMacroSign`) is on every screen for as long as it records, or it does not start. The app's windows only.
+    case startMacroRecording(origin: MacroOrigin, room: Int)
+    /// Ends recording `number` and delivers what it made. The app's windows only.
+    case stopMacroRecording(number: Int)
+    /// Ends recording `number` and forgets what it made. The app's windows only.
+    case cancelMacroRecording(number: Int)
+    /// How far the recording under way is (`macroRecording`), for the sign. The app's windows only.
+    case getMacroRecording
     /// Saves a shape, new or changed (the one with its `id`) in shapes.json. Nothing else writes the file. The app's
     /// windows only.
     case saveShape(shape: OwnShape)
@@ -202,7 +215,7 @@ public enum Command: Codable, Hashable, Sendable {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
              .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers, .getQuitProtection, .getCleaningLock,
-             .getVariables, .listSnippets, .listShortcuts, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings:
+             .getVariables, .listSnippets, .listShortcuts, .getMacroRecording, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings:
             return .read
         case .requestAccessibility:
             return .modify
@@ -230,6 +243,7 @@ public enum Command: Codable, Hashable, Sendable {
              .setPaused, .reloadConfig, .startTouchRecording, .stopTouchRecording,
              .setLaunchAtLogin, .startTriggerRecording, .cancelTriggerRecording, .markCrashReportShown,
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
+             .startMacroRecording, .stopMacroRecording, .cancelMacroRecording,
              .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveQuitProtection, .saveLayoutSettings,
              .saveCleaningLock, .startCleaningLock, .endCleaningLock,
              .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
@@ -266,6 +280,10 @@ public enum Command: Codable, Hashable, Sendable {
         case .startTriggerRecording: return "Record the next gesture or key combo"
         case .cancelTriggerRecording: return "Cancel trigger recording"
         case .listShapes: return "Read your own drawn shapes"
+        case .startMacroRecording: return "Record keys and clicks for a macro"
+        case .stopMacroRecording: return "Stop recording a macro"
+        case .cancelMacroRecording: return "Discard a macro recording"
+        case .getMacroRecording: return "Read how far a macro recording is"
         case .startShapeRecording: return "Record a drawing for a new shape"
         case .cancelShapeRecording: return "Stop recording a drawing"
         case .saveShape: return "Save a drawn shape"
@@ -374,7 +392,16 @@ public enum Command: Codable, Hashable, Sendable {
 
     /// Only the app's own windows may send it: approvals (ADR-0034), the touch visualizer (ADR-0037) and its
     /// gesture check (ADR-0045), own shapes (ADR-0046) and key remaps (#103).
-    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest || isCleaningCommand }
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest || isCleaningCommand || isMacroRecordingCommand }
+
+    /// Recording a macro writes down what the user types (ADR-0061 part 2): never for a link, a script, a local program or
+    /// an agent.
+    public var isMacroRecordingCommand: Bool {
+        switch self {
+        case .startMacroRecording, .stopMacroRecording, .cancelMacroRecording, .getMacroRecording: return true
+        default: return false
+        }
+    }
 
     /// The cleaning lock takes the keyboard away (ADR-0060): never for a link, a script, a local program or an agent.
     public var isCleaningCommand: Bool {
@@ -702,6 +729,10 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case unreadableRules([UnreadableRule])
     /// `listWaitingRules`: in file order (ADR-0034).
     case waitingRules([WaitingRule])
+    /// `startMacroRecording`: the number of this recording.
+    case macroRecordingStarted(number: Int)
+    /// `getMacroRecording`: nil when none is under way.
+    case macroRecording(MacroRecordingProgress?)
     /// `listShapes`: the user's own shapes (ADR-0046).
     case shapes(ShapeList)
     /// `listKeyRemaps`: the user's key remaps (#103).

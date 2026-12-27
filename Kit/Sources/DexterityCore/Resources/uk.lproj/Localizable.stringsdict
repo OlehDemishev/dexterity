@@ -2,6 +2,86 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%lld clicks of other mouse buttons</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld кліки іншими кнопками миші</string>
+			<key>many</key>
+			<string>%lld кліків іншими кнопками миші</string>
+			<key>one</key>
+			<string>%lld клік іншою кнопкою миші</string>
+			<key>other</key>
+			<string>%lld кліку іншою кнопкою миші</string>
+		</dict>
+	</dict>
+	<key>%lld clicks with no window to count the place from</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld кліки без вікна, від якого рахувати місце</string>
+			<key>many</key>
+			<string>%lld кліків без вікна, від якого рахувати місце</string>
+			<key>one</key>
+			<string>%lld клік без вікна, від якого рахувати місце</string>
+			<key>other</key>
+			<string>%lld кліку без вікна, від якого рахувати місце</string>
+		</dict>
+	</dict>
+	<key>%lld clicks with ⌘, ⌥, ⌃ or ⇧ held</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld кліки з натиснутою ⌘, ⌥, ⌃ або ⇧</string>
+			<key>many</key>
+			<string>%lld кліків із натиснутою ⌘, ⌥, ⌃ або ⇧</string>
+			<key>one</key>
+			<string>%lld клік із натиснутою ⌘, ⌥, ⌃ або ⇧</string>
+			<key>other</key>
+			<string>%lld кліку з натиснутою ⌘, ⌥, ⌃ або ⇧</string>
+		</dict>
+	</dict>
+	<key>%lld drags or held buttons</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld перетягування або утримані кнопки</string>
+			<key>many</key>
+			<string>%lld перетягувань або утриманих кнопок</string>
+			<key>one</key>
+			<string>%lld перетягування або утримана кнопка</string>
+			<key>other</key>
+			<string>%lld перетягування або утриманої кнопки</string>
+		</dict>
+	</dict>
 	<key>%lld fingers touched: more than this gesture uses.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -20,6 +100,66 @@
 			<string>Торкнувся %lld палець: більше, ніж потрібно для цього жесту.</string>
 			<key>other</key>
 			<string>Торкнулися %lld пальця: більше, ніж потрібно для цього жесту.</string>
+		</dict>
+	</dict>
+	<key>%lld keys or clicks in apps where Dexterity is off</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld клавіші або кліки в програмах, де Dexterity вимкнено</string>
+			<key>many</key>
+			<string>%lld клавіш або кліків у програмах, де Dexterity вимкнено</string>
+			<key>one</key>
+			<string>%lld клавіша або клік у програмі, де Dexterity вимкнено</string>
+			<key>other</key>
+			<string>%lld клавіші або кліку в програмах, де Dexterity вимкнено</string>
+		</dict>
+	</dict>
+	<key>%lld media or Fn keys</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld мультимедійні клавіші або з Fn</string>
+			<key>many</key>
+			<string>%lld мультимедійних клавіш або з Fn</string>
+			<key>one</key>
+			<string>%lld мультимедійна клавіша або з Fn</string>
+			<key>other</key>
+			<string>%lld мультимедійної клавіші або з Fn</string>
+		</dict>
+	</dict>
+	<key>%lld repeats of a held key</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld повтори утриманої клавіші</string>
+			<key>many</key>
+			<string>%lld повторів утриманої клавіші</string>
+			<key>one</key>
+			<string>%lld повтор утриманої клавіші</string>
+			<key>other</key>
+			<string>%lld повтору утриманої клавіші</string>
 		</dict>
 	</dict>
 	<key>%lld rules changed after they were shown and still wait. Look at them again.</key>
