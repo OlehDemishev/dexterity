@@ -147,6 +147,8 @@ public final class Engine {
     /// The user's own Pause (the menu, `setPaused`): what the status shows. Main thread.
     private var userPaused = false
     private let triggerRecording = TriggerRecordingSlot()
+    /// Plays macros (#114, ADR-0061): the only owner that posts their keys and clicks. Internal for tests.
+    private(set) lazy var macros: MacroRunner = makeMacroRunner()
     /// Follows continuous gestures and holds the pointer meanwhile (ADR-0036). Internal for tests.
     let slider: Slider
     /// The Command key of the app switcher (#90). Only the slider presses it; the engine starts and settles it.
@@ -290,6 +292,11 @@ public final class Engine {
         // Keys are free the moment the lock ends; main only tidies up after it, when it gets to it.
         cleaning.onEnded = { [weak self] _ in DispatchQueue.main.async { self?.finishCleaning() } }
         touchFeed.onUpdate = { [weak self] update in self?.deliverTouchUpdate(update) }
+        macros.onStopped = { [weak self] reason in DispatchQueue.main.async { self?.macroStopped(reason) } }
+        executor.playMacro = { [weak self] macro, rest, ticket in
+            // Not waited for: what stops a macro meanwhile is in the ticket.
+            DispatchQueue.main.async { self?.startMacro(macro, rest: rest, ticket: ticket) }
+        }
         executor.keySender = dependencies.keySender
         let stopFlags = (paused: paused, asleep: asleep, tapStopping: keyTapStopping, quitting: quitting)
         executor.shouldStopKeys = { stopFlags.paused.value || stopFlags.asleep.value || stopFlags.tapStopping.value || stopFlags.quitting.value }
@@ -355,6 +362,7 @@ public final class Engine {
         for condition in conditions {
             sleepObservers.append(center.addObserver(forName: condition.start, object: nil, queue: .main) { [weak self] _ in
                 guard let self else { return }
+                self.macros.stop(.asleep)
                 self.endCleaning(condition.lockEnd)
                 self.slider.endAll()
                 // A drawing being recorded is not carried over a sleep (ADR-0046).
@@ -389,6 +397,8 @@ public final class Engine {
     public func stop() {
         // No sequence of keys posts another key from here on.
         quitting.set(true)
+        // Nor does a macro. Nothing waits for its pauses.
+        macros.close()
         endCleaning(.quit)
         closeSnippetMenu()
         // End a recording in progress. One the input thread has just finished is still waiting in
@@ -597,6 +607,10 @@ public final class Engine {
             return .ok
 
         case .runActions(let actions):
+            // A macro plays only as a saved rule that was approved: the one door is `runIfApproved` (ADR-0061).
+            guard !actions.contains(where: \.isMacro) else {
+                return .failed(message: Loc.string("A macro plays only from a saved rule.", comment: "Error when a script or the command line asks to play a macro that is not part of a saved rule."))
+            }
             guard actions.allSatisfy(\.canBeStored) else {
                 return .failed(message: Self.cannotBeStoredMessage(actions))
             }
@@ -685,6 +699,7 @@ public final class Engine {
             // Resuming when nothing is paused changes nothing (no clear of the variables, no new flags).
             if !value, !userPaused { return .ok }
             userPaused = value
+            if value { macros.stop(.paused) }
             if value { endCleaning(.pause) }
             if value { layoutsModule?.hold() }
             // Pause ends a recording of a shape (ADR-0046).
@@ -867,6 +882,7 @@ public final class Engine {
     private func applyPause(paused pausing: Bool) {
         paused.set(userPaused || gestureCheckHoldsRules || recordingShape || cleaningHoldsRules)
         if pausing {
+            macros.stop(.paused)
             closeSnippetMenu()
             slider.endAll()
             trackpad?.dropWaitingTaps()
@@ -969,6 +985,7 @@ public final class Engine {
             return refuseCleaning(Loc.string("The cleaning window could not be shown, so nothing was locked.", comment: "Error when the lock for cleaning the keyboard cannot start because its window cannot be shown."))
         }
         cleaningHoldsRules = true
+        macros.stop(.cleaning)
         // Ends the snippets panel, slides and the app switcher, waiting taps and drawings, the keys the engine holds, sequences,
         // the protection and a snippet insertion.
         applyPause(paused: true)
@@ -1009,6 +1026,80 @@ public final class Engine {
         let tap = cleaningPointer
         inputThread.perform { tap.stop() }
         keyboard?.retireCleaning()
+    }
+
+    // MARK: - Macros (#114, ADR-0061 part 2)
+
+    private func makeMacroRunner() -> MacroRunner {
+        var environment = MacroRunner.Environment(now: dependencies.monotonicNow, frontApp: { nil }, blocked: { .quit })
+        environment.frontApp = { [weak self] in self?.frontApp.bundleID.value }
+        environment.blocked = { [weak self] in
+            guard let self else { return .quit }
+            return self.macroBlocker()
+        }
+        return MacroRunner(system: dependencies.macroSystem, environment: environment, timing: dependencies.macroTiming)
+    }
+
+    /// Why nothing of a macro may be posted now. Any thread: snapshots only. When in doubt, a reason.
+    private func macroBlocker() -> MacroStop? {
+        if quitting.value { return .quit }
+        if cleaning.isLocked { return .cleaning }
+        if asleep.value { return .asleep }
+        if triggerRecording.state != .idle { return .recording }
+        if paused.value { return .paused }
+        if keyTapStopping.value { return .keyboardStopped }
+        if dependencies.secureInputIsOn() { return .secureInput }
+        if !dependencies.isAccessibilityTrusted() { return .noPermission }
+        if snippetMenuOpen.value || ownUI.value.menusOpen > 0 { return .ownWindow }
+        if let front = frontApp.bundleID.value {
+            if front == ownBundleID { return .ownWindow }
+            if excludedApps.value.contains(front) { return .otherApp }
+        }
+        return nil
+    }
+
+    /// Main thread, from the actions queue that waits.
+    private func startMacro(_ macro: Macro, rest: [Action], ticket: MacroTicket) {
+        guard started, !quitting.value else { return }
+        if let reason = macroBlocker() { return macroStopped(reason) }
+        guard let keyboard, keyboard.isRunning, keyboard.tapActive else { return macroStopped(.keyboardStopped) }
+        guard !slider.isBusy else { return macroStopped(.slide) }
+        switch macros.begin(macro, ticket: ticket) {
+        case .busy:
+            status.lastEvent = Loc.string("A macro is already playing, so nothing was started.", comment: "Menu status line: a rule wanted to play a macro while another one was still playing.")
+            publish()
+        case .refused(let reason):
+            macroStopped(reason)
+        case .run(let run):
+            guard keyboard.beginMacro() else { return macros.stop(.snippet) }
+            let began = macros.ticket()
+            macros.play(run) { [weak self] in
+                DispatchQueue.main.async { self?.macroFinished(rest: rest, began: began) }
+            }
+        }
+    }
+
+    /// Main thread. It got to its end: the rest of the rule's actions run.
+    private func macroFinished(rest: [Action], began: MacroTicket) {
+        endMacroWatch()
+        guard started, !quitting.value, !rest.isEmpty else { return }
+        // Something that would have stopped it came right after its last step: the rest is dropped too.
+        if let reason = macroBlocker() { return macroStopped(reason) }
+        let now = macros.ticket()
+        guard now.stops == began.stops, now.presses == began.presses else { return }
+        executor.run(rest, ticket: now)
+    }
+
+    /// Main thread. Why, never what was typed or where.
+    private func macroStopped(_ reason: MacroStop) {
+        endMacroWatch()
+        if let message = reason.message { onShowHUD?(message) }
+    }
+
+    private func endMacroWatch() {
+        // What was typed before the macro counts no more: it moved the cursor or changed the text.
+        ruleRuns.increment()
+        if !macros.isPlaying { keyboard?.endMacro() }
     }
 
     // MARK: - Crash reports (#10, ADR-0015)
@@ -1077,6 +1168,7 @@ public final class Engine {
         // Starting again restarts cleanly: the old recording is reported first, as cancelled, or with
         // its own outcome if the input thread already finished it and the report is still queued.
         // Done before the module check, so a failed start still ends the old recording.
+        macros.stop(.recording)
         finishTriggerRecording(.cancelled)
         endShapeRecording()
         closeSnippetMenu()
@@ -1238,6 +1330,9 @@ public final class Engine {
     private static func cannotBeStoredMessage(_ actions: [Action]) -> String {
         if actions.contains(where: { $0.isLayoutSwitch && !$0.canBeStored }) {
             return Loc.string("A keyboard layout's identifier must have 1 to 255 characters. Nothing was saved or run.", comment: "Error when a rule or a list of actions comes from a script or the command line with a Switch keyboard layout action whose layout (input source) identifier is empty or too long.")
+        }
+        if actions.contains(where: { $0.isMacro && !$0.canBeStored }) {
+            return Loc.string("A macro needs 1 to 200 steps, pauses of at most 30 seconds, and at most 10 minutes of pauses in all. Nothing was saved or run.", comment: "Error when a rule comes from a script or the command line with a macro that is out of its limits.")
         }
         return Loc.string("A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.", comment: "Error when a rule or a list of actions comes from a script or the command line with a variable name or value that is empty or too long, or with the action Press several keys holding no keys or more than 32.")
     }
@@ -1413,6 +1508,9 @@ public final class Engine {
             // The click goes on; the rule fires at the up through `fire`, which checks everything again.
             return ClickDecision(plan: .passAndFireAtUp, outcome: .unexplained)
         }
+        // A click kept back never gets into macOS's count of clicks, which a macro that plays watches (ADR-0061). Before the
+        // rule runs: the rule's own macro is measured from after this click.
+        macros.userPressed()
         guard runIfApproved(rule, fingerprint: fingerprint) else {
             return ClickDecision(plan: .pass, outcome: .waitsForApproval(rule: rule.name))
         }
@@ -1466,6 +1564,7 @@ public final class Engine {
         guard let trackpad, trackpad.isRunning else {
             return .failed(message: Loc.string("The trackpad module is not running", comment: "Error when recording a drawing for a new shape: the module that reads the trackpad is off or lacks a permission. See Settings → Modules."))
         }
+        macros.stop(.recording)
         recordingShape = true
         recordingNumber += 1
         trackpad.setShapeRecording(recordingNumber)
@@ -1698,6 +1797,7 @@ public final class Engine {
         let prints = Dictionary(listed.map { ($0.id, snippetPrints.of($0)) }, uniquingKeysWith: { first, _ in first })
         snippetMenu = (snippetSessions, front, prints)
         snippetMenuOpen.set(true)
+        macros.stop(.ownWindow)
         // What was typed before the panel counts no more.
         ruleRuns.increment()
         // What Hyper, a tap-hold key or a layer holds down is let go now, not at the next key: the panel takes the keyboard
@@ -2414,6 +2514,8 @@ public final class Engine {
     }
 
     private func rebuildIndex() {
+        // Rules changed or were reloaded: a macro under way may be gone or different.
+        macros.stop(.rulesChanged)
         hapticMode.set(settings.gestures.haptics)
         // Rules or snippets changed or were reloaded: the panel would list what may be gone.
         closeSnippetMenu()
@@ -2468,6 +2570,8 @@ public final class Engine {
                 case .apps: target = .apps(pick: pick, axis: rule.trigger.followAxis)
                 }
             }
+            // The finger takes over: a slide may hold the pointer a macro would click with.
+            macros.stop(.userInput)
             return slider.begin(target: target, device: device, holdsPointer: rule.trigger.holdsPointer, isPaused: { self.paused.value })
         }
         // A variable changes here, on the thread that decided the rule, before its other actions are queued: the next key already
@@ -2484,13 +2588,15 @@ public final class Engine {
     /// Changes the variables the actions name, then queues the others. Any thread.
     func runActions(_ actions: [Action]) {
         ruleRuns.increment()
+        // What a macro among them is measured against: taken now, at the decision.
+        let ticket = actions.contains(where: \.isMacro) ? macros.ticket() : nil
         guard actions.contains(where: \.changesVariable) else {
-            executor.run(actions)
+            executor.run(actions, ticket: ticket)
             return
         }
         if variables.apply(actions, while: { !paused.value && !asleep.value }) { variablesDidChange() }
         let rest = actions.filter { !$0.changesVariable }
-        if !rest.isEmpty { executor.run(rest) }
+        if !rest.isEmpty { executor.run(rest, ticket: ticket) }
     }
 
     /// A variable changed value: the menu learns the count (never the names). Posted to main, never waited for.
@@ -2814,6 +2920,8 @@ public final class Engine {
                 DispatchQueue.main.async { self?.refreshStatus() }
             }
         )
+        context.userPressedKey = { [weak self] in self?.macros.userPressed() }
+        context.keyTapFailed = { [weak self] in self?.macros.stop(.keyboardStopped) }
         context.swallowsTypedKey = { [weak self] in self?.slider.swallowTypedKey() ?? false }
         context.keysMayWait = { [weak self] in self?.keysMayWait() ?? false }
         context.sequenceHint = { [weak self] content in self?.sequenceHintFeed.post(content) }
@@ -2839,6 +2947,7 @@ public final class Engine {
     /// slide ends, then the Command key is waited for (bounded), then the tap stops. Main thread; waits for no lock.
     private func stopModule(_ module: DexterityModule) {
         if module is KeyTapModule {
+            macros.stop(.keyboardStopped)
             endCleaning(.stopped)
             closeSnippetMenu()
             keyTapStopping.set(true)

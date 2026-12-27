@@ -289,7 +289,10 @@ final class EngineHarness {
         /// The keyboard layouts (#110): never this Mac's.
         keyboardLayouts: KeyboardLayoutSwitching = NoKeyboardLayouts(),
         /// The module "Keyboard layouts" (ADR-0055), with a fake caret reader.
-        layoutsModule: DexterityModule? = nil
+        layoutsModule: DexterityModule? = nil,
+        /// What a macro posts and reads (#114): never this Mac.
+        macroSystem: MacroSystem = NoMacroSystem(),
+        macroTiming: MacroRunner.Timing = MacroRunner.Timing()
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -325,6 +328,8 @@ final class EngineHarness {
             monotonicNow: monotonicNow ?? { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 },
             haptics: haptics,
             keySender: keySender,
+            macroSystem: macroSystem,
+            macroTiming: macroTiming,
             clipboard: clipboard,
             inputMethods: inputMethods,
             commandCharacter: commandCharacter,

@@ -376,6 +376,16 @@ final class MouseKeyEngineTests: XCTestCase {
         XCTAssertEqual(mouse.stops, 1)
     }
 
+    /// A macro is about to play (#114): the button is up before its first click.
+    func testAMacroStarting() {
+        start()
+        save()
+        holdButton()
+        XCTAssertTrue(module.beginMacro())
+        assertLetGo("a macro")
+        module.endMacro()
+    }
+
     func testTheModuleStopping() {
         start()
         save()

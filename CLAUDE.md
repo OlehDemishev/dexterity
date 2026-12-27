@@ -298,6 +298,15 @@ and gives out what began and ended (`takeMouseChanges`); a layer with `toggles` 
 while something moves, its own watchdog) over `MouseKeysBackend` (default does nothing; `SystemMouseKeys` only in `.live`). The driver
 exists only while a layer has a mouse target. `Engine.onLayerSign` → `App/Sources/LayerSign.swift`.
 
+Macros (#114, ADR-0061 part 2): `Action.playMacro` (`DexterityCore/Macro`: `Macro`, its steps, strict reading, `MacroPauses`; the pure
+`MacroPlayer` state machine, `MacroClickWatch`, `MacroStop` with what the user is told). `Engine.runActions` takes a `MacroTicket` at the
+decision; `ActionExecutor` hands the macro and the rule's later actions to `Engine.startMacro` (main) and returns, so nothing waits.
+`Actions/MacroRunner.swift` is the ONE owner: its own queue, waits on a condition, each key or click posted whole under the lock `stop`
+takes. `System/MacroSystem.swift` (default posts and reads nothing; `SystemMacroSystem` only in `.live`; the front window's frame, never
+its title). `KeyboardModule.beginMacro` ends what the key engine holds and widens the tap to modifier changes (`KeyTapping.onUserPress`).
+Clicks of the user are noticed from the system's click count and time (no mouse tap). The editor: `App/Sources/RuleEditor/MacroViews.swift`
+and `MacroEditing.swift`.
+
 Abbreviations (#109, ADR-0054): `DexterityCore/Snippets` (Abbreviation, `AbbreviationMatcher` = the automaton whose whole state
 is a position, `TypedTextReader` = what forgets, Snippet/SnippetFile = snippets.json like shapes.json, SnippetRendering = variables,
 SnippetTransfer = CSV/JSON, SnippetDisplay = approval), `Trigger.typedText`, `RuleFingerprint(snippet:)`. Engine:
@@ -616,6 +625,15 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   is down), `canWait` false, every end; a new way the engine can stop needs a case in `MouseKeyEngineTests`. `KeyModelTests`
   (`testRandomStreamsWithMouseKeys`) and the `mouse-*` timelines must stay true. A slide that holds the pointer wins over movement. A click by
   a key forgets an abbreviation under way. Tests use `FakeMouseKeys`; no test moves the pointer or posts a mouse event.
+- **Macros (#114, ADR-0061): one that goes on when it should stop types and clicks in the wrong place. When in doubt it stops.**
+  Only `MacroRunner` posts for a macro, only whole (down and up), only after `mayGoOn` under its lock; nothing is posted after a stop.
+  **A new way the engine can stop, go blind or hand the screen to something else calls `macros.stop(reason)`** and gets a case in
+  `MacroEngineTests` (and, if it is a state the runner can ask, in `Engine.macroBlocker`). A new thing that can be under way when one
+  starts (held keys, a mode, a pointer hold, an insertion) is ended or keeps it from starting (`startMacro`, `beginMacro`). A macro plays
+  only from `runIfApproved` (the `runActions` command refuses it). Dexterity's own events are marked, so they start no rule; a click
+  Dexterity posts for something else counts as the user's (the safe side). Steps, places, apps and pauses are never in `dexLog`, the
+  status, `lastEvent` or a report (the title says the count only). `MacroModelTests` (random, `MODEL_SEED`) must stay green. Tests use
+  `FakeMacroSystem`; no test posts a key or a click or asks for a window.
 - **Quit and close protection (#112, ADR-0060): an up follows its down.** A down that went on never has its up kept back
   (`passedDown`). An end (`QuitProtection.end`: module stop, settings, Pause, sleep, Secure Input, disabled tap, trigger recording,
   Quit) sends nothing and forgets everything but the repeats of a taken key (`repeatGuard`, carried over a module restart), or a

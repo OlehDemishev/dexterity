@@ -6,7 +6,7 @@
 
 **Now:**
 - v0.1.0-beta.451 waits for its hand check: ⌘Q and ⌘W, the cleaning lock (#112), what 425 and 409 brought
-- #114: mouse keys (ADR-0061) are in main, to be tried with the next beta; next: playing and editing a macro, then the recorder
+- #114 (ADR-0061): mouse keys, playing and editing a macro are in main, to be tried with the next beta; next: the recorder
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
@@ -19,6 +19,7 @@
 - #111: run the F1 to F12 trial on the MacBook Air (the command is in PR 162) and send the result
 - v0.1.0-beta.451: update through Check for Updates…; hold ⌘Q and ⌘W in a few apps; the cleaning lock with both ⌘ keys and with its clock (#112)
 - after the next beta: mouse keys on a real Mac: speed, a drag, a double click, two displays, the sign (#114)
+- after the next beta: a macro on a real Mac: keys and clicks in the right place, stopped by a key and by a click (#114, the list is in PR 171)
 - since v0.1.0-beta.425: the layout per app and the label's place in a few apps (#110); the permission window where Dexterity has no access yet, the MacBook Air (#156)
 - decide on ADR-0057 (menu shortcuts while Command is held, PR 147)
 - since v0.1.0-beta.409: hand check on a real Mac: snippets (PR 142), layers (PR 126), sequences (PR 128), conditions (PR 131), tap-hold (PR 125), Caps Lock beside BetterDisplay (PR 154)
@@ -28,6 +29,16 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-27 — Playing and editing a macro (branch `feat/macros`)
+
+Done: #114, second part (ADR-0061). A new action, Play macro: 1 to 200 steps of key presses, clicks and pauses, edited in the Rules window; it
+always waits for approval, which shows every step. Any key or click of the user, another app than the step's in front, Pause, sleep, Secure
+Input, a recording, the cleaning lock, a change of rules and Quit stop it, and a small text says why. All texts in seven languages.
+Checked: `check.sh` on the Mac mini, the pictures seen by Oleh; Gemini's review in three parts and my own, the findings fixed with tests (a click a rule keeps back, another
+app in front while the window is asked, a key right after the last step, old pauses coming back in the editor, a number still being typed).
+Left: never tried on a real Mac. The user's clicks are noticed from macOS's count of clicks, tested only with fakes; scrolling and media keys do
+not stop a macro. No recorder yet: it is the third part.
 
 ## 2026-12-27 — Mouse keys (branch `feat/mouse-keys`)
 

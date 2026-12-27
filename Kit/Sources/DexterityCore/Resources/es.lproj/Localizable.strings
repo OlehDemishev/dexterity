@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%1$@ %2$lld× at %3$@, %4$@ in %5$@</key>
+	<string>%1$@ %2$lld× en %3$@, %4$@ en %5$@</string>
 	<key>%1$@ (%2$lld connected)</key>
 	<string>%1$@ (%2$lld conectados)</string>
 	<key>%1$@ (U+%2$@) is not allowed here. Use only letters, digits, single spaces, apostrophes inside a word, and - _ . : / +</key>
@@ -108,10 +110,18 @@
 	<string>Una capa usa esta tecla.</string>
 	<key>A line of the list in the settings file has no app or no layout and is not used.</key>
 	<string>Una línea de la lista del archivo de ajustes no tiene app o distribución y no se usa.</string>
+	<key>A macro is already playing, so nothing was started.</key>
+	<string>Ya se está reproduciendo una macro, así que no se ha iniciado nada.</string>
+	<key>A macro needs 1 to 200 steps, pauses of at most 30 seconds, and at most 10 minutes of pauses in all. Nothing was saved or run.</key>
+	<string>Una macro necesita de 1 a 200 pasos, pausas de 30 segundos como máximo y 10 minutos de pausas en total como máximo. No se ha guardado ni ejecutado nada.</string>
+	<key>A macro plays only from a saved rule.</key>
+	<string>Una macro solo se reproduce desde una regla guardada.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Tecla de modificación pulsada sola</string>
 	<key>A password field has the keyboard, so nothing was locked.</key>
 	<string>Un campo de contraseña tiene el teclado, así que no se ha bloqueado nada.</string>
+	<key>A pause is at most %1$lld seconds, all pauses together at most %2$lld minutes, and a click’s place at most %3$lld points away</key>
+	<string>Una pausa dura como máximo %1$lld segundos, todas las pausas juntas como máximo %2$lld minutos, y el lugar de un clic está como máximo a %3$lld puntos</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Un dedo apoyado se levantó antes que el dedo que tocaba.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
@@ -152,6 +162,8 @@
 	<string>Añade una regla para mantener con 3 dedos. Apoya tres dedos en el trackpad; mientras reposan, activa la pausa con el ratón, desactívala de nuevo y levanta los dedos. ¿Es cierto que no se ejecutó nada, ni durante la pausa ni al levantar los dedos?</string>
 	<key>Add at least one action.</key>
 	<string>Añadir al menos una acción.</string>
+	<key>Add at least one step</key>
+	<string>Añade al menos un paso</string>
 	<key>Adjust brightness</key>
 	<string>Ajustar el brillo</string>
 	<key>Adjust level</key>
@@ -276,6 +288,8 @@
 	<string>Clic</string>
 	<key>Clicks</key>
 	<string>Clics</string>
+	<key>Clicks are placed from: %@</key>
+	<string>Los clics se sitúan desde: %@</string>
 	<key>Close window</key>
 	<string>Cerrar la ventana</string>
 	<key>Command</key>
@@ -428,6 +442,8 @@
 	<string>Forzar la salida de la app</string>
 	<key>Forward Delete</key>
 	<string>Borrar hacia delante</string>
+	<key>Front window’s top left corner</key>
+	<string>Esquina superior izquierda de la ventana en primer plano</string>
 	<key>Full Screen Tile Left</key>
 	<string>Ventana a pantalla completa a la izquierda</string>
 	<key>Full Screen Tile Right</key>
@@ -532,6 +548,8 @@
 	<string>Mayúsculas izquierda</string>
 	<key>Left Shift pressed alone</key>
 	<string>Mayúsculas izquierda pulsada sola</string>
+	<key>Left click</key>
+	<string>Clic izquierdo</string>
 	<key>Left half</key>
 	<string>Mitad izquierda</string>
 	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
@@ -700,6 +718,12 @@
 	<string>Pellizcar</string>
 	<key>Pinch carelessly, letting the fingers turn a little as they go.</key>
 	<string>Pellizca sin cuidado, dejando que los dedos giren un poco.</string>
+	<key>Play macro</key>
+	<string>Reproducir macro</string>
+	<key>Pointer’s place at the start</key>
+	<string>Posición del puntero al empezar</string>
+	<key>Press %1$@ in %2$@</key>
+	<string>Pulsar %1$@ en %2$@</string>
 	<key>Press %@</key>
 	<string>Pulsar %@</string>
 	<key>Press %@ again to close</key>
@@ -772,6 +796,8 @@
 	<string>Mayúsculas derecha</string>
 	<key>Right Shift pressed alone</key>
 	<string>Mayúsculas derecha pulsada sola</string>
+	<key>Right click</key>
+	<string>Clic derecho</string>
 	<key>Right half</key>
 	<string>Mitad derecha</string>
 	<key>Rotate</key>
@@ -800,6 +826,8 @@
 	<string>Guardar imagen de la Touch Bar como archivo</string>
 	<key>Screenshot and recording options</key>
 	<string>Opciones de grabación y captura de pantalla</string>
+	<key>Screen’s top left corner</key>
+	<string>Esquina superior izquierda de la pantalla</string>
 	<key>Scripts</key>
 	<string>Scripts</string>
 	<key>Scroll Down</key>
@@ -1112,6 +1140,40 @@
 	<string>El líder de la regla «%1$@» nunca empieza: su tecla, %2$@, ya es la tecla de Hyper, de Super, de una tecla de toque y mantener o de una capa.</string>
 	<key>The list of keys changed while recording. Record the key again.</key>
 	<string>La lista de teclas cambió durante la grabación. Vuelve a grabar la tecla.</string>
+	<key>The list of steps changed while recording. Record the key again.</key>
+	<string>La lista de pasos cambió durante la grabación. Vuelve a grabar la tecla.</string>
+	<key>The macro did not start: a snippet is being inserted.</key>
+	<string>La macro no se inició: se está insertando un fragmento.</string>
+	<key>The macro did not start: another gesture is under way.</key>
+	<string>La macro no se inició: hay otro gesto en curso.</string>
+	<key>The macro stopped: Dexterity lost the permission to control the Mac.</key>
+	<string>La macro se detuvo: Dexterity ya no tiene permiso para controlar el Mac.</string>
+	<key>The macro stopped: Dexterity was paused.</key>
+	<string>La macro se detuvo: Dexterity se puso en pausa.</string>
+	<key>The macro stopped: a Dexterity window or menu is in front.</key>
+	<string>La macro se detuvo: hay una ventana o un menú de Dexterity en primer plano.</string>
+	<key>The macro stopped: a click’s place is on no screen.</key>
+	<string>La macro se detuvo: el lugar de un clic no está en ninguna pantalla.</string>
+	<key>The macro stopped: a key or a click could not be sent.</key>
+	<string>La macro se detuvo: no se pudo enviar una tecla o un clic.</string>
+	<key>The macro stopped: a password field or Secure Input is active.</key>
+	<string>La macro se detuvo: hay un campo de contraseña o la entrada segura activa.</string>
+	<key>The macro stopped: a recording started.</key>
+	<string>La macro se detuvo: empezó una grabación.</string>
+	<key>The macro stopped: another app is in front.</key>
+	<string>La macro se detuvo: hay otra app en primer plano.</string>
+	<key>The macro stopped: the Mac or its screen went to sleep.</key>
+	<string>La macro se detuvo: el Mac o su pantalla entraron en reposo.</string>
+	<key>The macro stopped: the Mac was locked for cleaning.</key>
+	<string>La macro se detuvo: el Mac se bloqueó para limpiarlo.</string>
+	<key>The macro stopped: the keyboard module is not running.</key>
+	<string>La macro se detuvo: el módulo de teclado no está en marcha.</string>
+	<key>The macro stopped: the rules or settings changed.</key>
+	<string>La macro se detuvo: cambiaron las reglas o los ajustes.</string>
+	<key>The macro stopped: there is no window to place a click in.</key>
+	<string>La macro se detuvo: no hay ninguna ventana donde hacer clic.</string>
+	<key>The macro stopped: you pressed a key or clicked.</key>
+	<string>La macro se detuvo: pulsaste una tecla o hiciste clic.</string>
 	<key>The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.</key>
 	<string>El módulo está desactivado, pero no se ha podido guardar la elección: volverá a estar activado al reiniciar Dexterity.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -1540,6 +1602,8 @@
 	<string>macOS usa estas teclas junto con fn: %@.</string>
 	<key>macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.</key>
 	<string>macOS usa este gesto para «%1$@». Ocurren ambas cosas: %2$@, y se ejecuta esta regla.</string>
+	<key>macro record replay automate steps clicks</key>
+	<string>macro grabar repetir automatizar pasos clics</string>
 	<key>missing</key>
 	<string>falta</string>
 	<key>missing value</key>
