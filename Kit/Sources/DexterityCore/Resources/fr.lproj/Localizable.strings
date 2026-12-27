@@ -359,7 +359,7 @@
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Impossible d’enregistrer les réglages des touches à appui court/long.</string>
 	<key>Dark Mode could not be switched.</key>
-	<string>Impossible de changer le mode sombre.</string>
+	<string>Impossible d’activer ou de désactiver le mode sombre.</string>
 	<key>Decrease contrast</key>
 	<string>Diminuer le contraste</string>
 	<key>Decrease display brightness</key>
@@ -707,7 +707,7 @@
 	<key>No windows to switch to</key>
 	<string>Aucune fenêtre vers laquelle basculer</string>
 	<key>Not ejected, may still be in use: %@</key>
-	<string>Non éjecté, peut-être encore utilisé : %@</string>
+	<string>Éjection impossible, peut-être encore en cours d’utilisation : %@</string>
 	<key>Not shown: %lld.</key>
 	<string>Non affichées : %lld.</string>
 	<key>Nothing is protected: “only the listed apps” is chosen and the list is empty.</key>

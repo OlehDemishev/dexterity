@@ -2393,19 +2393,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fügt dem Menü von Dexterity Tasten hinzu. Für Gesten und Kurzbefehle funktionieren dieselben Aktionen auch ohne dies. Zum Umschalten des Dunkelmodus und zum Entleeren des Papierkorbs braucht es die Erlaubnis von macOS unter „Automation“, die beim ersten Mal erfragt wird."
+            "value" : "Fügt dem Menü von Dexterity Tasten hinzu. Für Gesten und Tastatur funktionieren dieselben Aktionen auch ohne dies. Zum Umschalten des Dunkelmodus und zum Entleeren des Papierkorbs braucht es die Erlaubnis von macOS unter „Automation“, die beim ersten Mal erfragt wird."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añade botones al menú de Dexterity. Las mismas acciones funcionan con gestos y teclas sin esto. Cambiar el modo oscuro y vaciar la papelera necesitan el permiso de macOS en Automatización, que se pide la primera vez."
+            "value" : "Añade botones al menú de Dexterity. Las mismas acciones funcionan con gestos y teclas sin esto. Activar o desactivar el modo oscuro y vaciar la papelera necesitan el permiso de macOS en Automatización, que se pide la primera vez."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajoute des boutons au menu de Dexterity. Les mêmes actions fonctionnent avec les gestes et les touches sans cela. Changer le mode sombre et vider la corbeille nécessitent l’autorisation de macOS sous « Automatisation », demandée à la première utilisation."
+            "value" : "Ajoute des boutons au menu de Dexterity. Les mêmes actions fonctionnent avec les gestes et les touches sans cela. Activer ou désactiver le mode sombre et vider la corbeille nécessitent l’autorisation de macOS sous « Automatisation », demandée à la première utilisation."
           }
         },
         "pl" : {
@@ -4825,7 +4825,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тема"
+            "value" : "Тёмная"
           }
         },
         "uk" : {
@@ -5768,7 +5768,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Замок"
+            "value" : "Блокировка"
           }
         },
         "uk" : {

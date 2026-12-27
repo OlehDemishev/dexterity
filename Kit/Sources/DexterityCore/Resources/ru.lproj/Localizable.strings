@@ -707,7 +707,7 @@
 	<key>No windows to switch to</key>
 	<string>Нет окон для переключения</string>
 	<key>Not ejected, may still be in use: %@</key>
-	<string>Не извлечено, возможно, ещё используется: %@</string>
+	<string>Не удалось извлечь: %@. Возможно, с этим ещё работает какое-то приложение.</string>
 	<key>Not shown: %lld.</key>
 	<string>Не показано: %lld.</string>
 	<key>Nothing is protected: “only the listed apps” is chosen and the list is empty.</key>
@@ -1697,9 +1697,9 @@
 	<key>macOS did not answer in time, so Dark Mode may not have changed.</key>
 	<string>macOS не ответила вовремя, поэтому тёмный режим мог не переключиться.</string>
 	<key>macOS does not let Dexterity control Finder. Allow it in System Settings → Privacy &amp; Security → Automation.</key>
-	<string>macOS не разрешает Dexterity управлять Finder. Разрешите это в меню «Системные настройки» → «Конфиденциальность и безопасность» → «Автоматизация».</string>
+	<string>macOS не разрешает Dexterity управлять Finder. Разрешите это в приложении «Системные настройки» → «Конфиденциальность и безопасность» → «Автоматизация».</string>
 	<key>macOS does not let Dexterity control System Events. Allow it in System Settings → Privacy &amp; Security → Automation.</key>
-	<string>macOS не разрешает Dexterity управлять System Events. Разрешите это в меню «Системные настройки» → «Конфиденциальность и безопасность» → «Автоматизация».</string>
+	<string>macOS не разрешает Dexterity управлять System Events. Разрешите это в приложении «Системные настройки» → «Конфиденциальность и безопасность» → «Автоматизация».</string>
 	<key>macOS looks up the word under the pointer</key>
 	<string>macOS покажет значение слова под указателем</string>
 	<key>macOS moves to the next desktop or full-screen app</key>

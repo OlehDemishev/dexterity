@@ -15748,13 +15748,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo cambiar el modo oscuro."
+            "value" : "No se pudo activar o desactivar el modo oscuro."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de changer le mode sombre."
+            "value" : "Impossible d’activer ou de désactiver le mode sombre."
           }
         },
         "pl" : {
@@ -17013,7 +17013,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS lässt Dexterity nicht den Finder steuern. Erlaube es unter Systemeinstellungen → Datenschutz & Sicherheit → Automation."
+            "value" : "macOS erlaubt Dexterity nicht, den Finder zu steuern. Erlaube es unter Systemeinstellungen → Datenschutz & Sicherheit → Automation."
           }
         },
         "es" : {
@@ -17037,13 +17037,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS не разрешает Dexterity управлять Finder. Разрешите это в меню «Системные настройки» → «Конфиденциальность и безопасность» → «Автоматизация»."
+            "value" : "macOS не разрешает Dexterity управлять Finder. Разрешите это в приложении «Системные настройки» → «Конфиденциальность и безопасность» → «Автоматизация»."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS не дає Dexterity керувати Finder. Дозвольте це в меню «Системні параметри» → «Приватність і безпека» → «Автоматизація»."
+            "value" : "macOS не дає Dexterity керувати Finder. Дозвольте це у програмі «Системні параметри» → «Приватність і безпека» → «Автоматизація»."
           }
         }
       }
@@ -17054,7 +17054,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS lässt Dexterity nicht „System Events“ steuern. Erlaube es unter Systemeinstellungen → Datenschutz & Sicherheit → Automation."
+            "value" : "macOS erlaubt Dexterity nicht, „System Events“ zu steuern. Erlaube es unter Systemeinstellungen → Datenschutz & Sicherheit → Automation."
           }
         },
         "es" : {
@@ -17078,13 +17078,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS не разрешает Dexterity управлять System Events. Разрешите это в меню «Системные настройки» → «Конфиденциальность и безопасность» → «Автоматизация»."
+            "value" : "macOS не разрешает Dexterity управлять System Events. Разрешите это в приложении «Системные настройки» → «Конфиденциальность и безопасность» → «Автоматизация»."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS не дає Dexterity керувати System Events. Дозвольте це в меню «Системні параметри» → «Приватність і безпека» → «Автоматизація»."
+            "value" : "macOS не дає Dexterity керувати System Events. Дозвольте це у програмі «Системні параметри» → «Приватність і безпека» → «Автоматизація»."
           }
         }
       }
@@ -17552,13 +17552,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No expulsado, puede que aún esté en uso: %@"
+            "value" : "Sin expulsar, posiblemente aún en uso: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non éjecté, peut-être encore utilisé : %@"
+            "value" : "Éjection impossible, peut-être encore en cours d’utilisation : %@"
           }
         },
         "pl" : {
@@ -17570,13 +17570,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не извлечено, возможно, ещё используется: %@"
+            "value" : "Не удалось извлечь: %@. Возможно, с этим ещё работает какое-то приложение."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не вийнято, можливо, ще використовується: %@"
+            "value" : "Не вдалося вийняти: %@. Можливо, з цим ще працює якась програма."
           }
         }
       }

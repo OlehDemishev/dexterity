@@ -1697,9 +1697,9 @@
 	<key>macOS did not answer in time, so Dark Mode may not have changed.</key>
 	<string>macOS hat nicht rechtzeitig geantwortet; der Dunkelmodus wurde vielleicht nicht umgeschaltet.</string>
 	<key>macOS does not let Dexterity control Finder. Allow it in System Settings → Privacy &amp; Security → Automation.</key>
-	<string>macOS lässt Dexterity nicht den Finder steuern. Erlaube es unter Systemeinstellungen → Datenschutz &amp; Sicherheit → Automation.</string>
+	<string>macOS erlaubt Dexterity nicht, den Finder zu steuern. Erlaube es unter Systemeinstellungen → Datenschutz &amp; Sicherheit → Automation.</string>
 	<key>macOS does not let Dexterity control System Events. Allow it in System Settings → Privacy &amp; Security → Automation.</key>
-	<string>macOS lässt Dexterity nicht „System Events“ steuern. Erlaube es unter Systemeinstellungen → Datenschutz &amp; Sicherheit → Automation.</string>
+	<string>macOS erlaubt Dexterity nicht, „System Events“ zu steuern. Erlaube es unter Systemeinstellungen → Datenschutz &amp; Sicherheit → Automation.</string>
 	<key>macOS looks up the word under the pointer</key>
 	<string>macOS schlägt das Wort unter dem Zeiger nach</string>
 	<key>macOS moves to the next desktop or full-screen app</key>

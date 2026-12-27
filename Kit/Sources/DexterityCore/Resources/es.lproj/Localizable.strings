@@ -359,7 +359,7 @@
 	<key>Could not save the tap-hold key settings.</key>
 	<string>No se pudieron guardar los ajustes de las teclas de toque y mantener.</string>
 	<key>Dark Mode could not be switched.</key>
-	<string>No se pudo cambiar el modo oscuro.</string>
+	<string>No se pudo activar o desactivar el modo oscuro.</string>
 	<key>Decrease contrast</key>
 	<string>Reducir contraste</string>
 	<key>Decrease display brightness</key>
@@ -707,7 +707,7 @@
 	<key>No windows to switch to</key>
 	<string>No hay ventanas a las que cambiar</string>
 	<key>Not ejected, may still be in use: %@</key>
-	<string>No expulsado, puede que aún esté en uso: %@</string>
+	<string>Sin expulsar, posiblemente aún en uso: %@</string>
 	<key>Not shown: %lld.</key>
 	<string>No se muestran: %lld.</string>
 	<key>Nothing is protected: “only the listed apps” is chosen and the list is empty.</key>
