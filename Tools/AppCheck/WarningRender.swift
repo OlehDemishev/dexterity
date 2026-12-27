@@ -154,7 +154,7 @@ func renderWarnings(into directory: String, dark: Bool) -> Int32 {
 
     // MARK: Menu
 
-    draw("menu", NSSize(width: 360, height: 700), prepare: {
+    draw("menu", NSSize(width: MenuLook.size.width, height: MenuLook.size.height), prepare: {
         app.showForRender {
             $0.accessibilityGranted = false
             $0.keyRemapProblem = remapProblem

@@ -23,6 +23,11 @@ final class UpdaterModel: NSObject, ObservableObject {
     @Published private(set) var automaticallyChecks = false
     @Published private(set) var channel: UpdateChannel
 
+    #if DEBUG
+    /// Shows a waiting update, for the pictures of `AppCheck --render`. Never in the shipped app.
+    func showWaitingForRender() { updateWaiting = true }
+    #endif
+
     private var controller: SPUStandardUpdaterController?
     private var observers: Set<AnyCancellable> = []
 
@@ -136,29 +141,20 @@ extension UpdaterModel: SPUStandardUserDriverDelegate {
 
 // MARK: - Views
 
-/// The update row in the menu bar window.
-struct UpdatesMenuRow: View {
+/// The update items of the menu's "More": the command, with its reason below it while it is off.
+struct UpdatesMenuItems: View {
     @EnvironmentObject var updater: UpdaterModel
 
     var body: some View {
-        HStack {
-            Button {
-                updater.checkForUpdates()
-            } label: {
-                updater.updateWaiting ? Text("Install Update…") : Text("Check for Updates…")
-            }
-            .disabled(!updater.availability.isReady || !updater.canCheckForUpdates)
-            .accessibilityHint(updater.availability.explanation.map { Text($0) } ?? Text("Looks for a newer version of Dexterity."))
-            if updater.updateWaiting {
-                Label("Update available", systemImage: "arrow.down.circle.fill")
-                    .font(.caption)
-                    .foregroundStyle(.tint)
-            } else if let explanation = updater.availability.explanation {
-                Text(explanation)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-            }
+        Button {
+            updater.checkForUpdates()
+        } label: {
+            updater.updateWaiting ? Text("Install Update…") : Text("Check for Updates…")
+        }
+        .disabled(!updater.availability.isReady || !updater.canCheckForUpdates)
+        .accessibilityHint(updater.availability.explanation.map { Text($0) } ?? Text("Looks for a newer version of Dexterity."))
+        if let explanation = updater.availability.explanation {
+            Text(explanation)
         }
     }
 }

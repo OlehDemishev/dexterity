@@ -43,6 +43,12 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
 ```
 project.yml                 XcodeGen spec of the app (ADR-0020)
 App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the engine ONLY via commands.
+  Menu/                     the window under the menu bar icon (#175, ADR-0063): one fixed size (MenuLook, MenuStyle.swift), a
+                            strip of sections (MenuStrip) and the chosen one (NowSection + NowAttention + KeepAwakeCard,
+                            KeyboardSection, TouchesSection). MenuModel.swift holds the pure parts AppCheck tests: the section
+                            enum and its order, the remembered choice, `MenuWarning.list` (the ONE list behind the warning rows
+                            and the dot on Now: a new warning goes there), what the Keep Awake card offers. A module that is
+                            off has no section
   SceneWindow.swift         follows a Window scene's NSWindow (open/close), not onAppear/onDisappear (#31)
   RuleEditor/               Rules window (#6): thin views + RuleEditorModel; installed-apps scan;
                             unreadable rules listed read-only, deletable (#26, ADR-0033); rules that wait
@@ -54,7 +60,7 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             and off from the NSWindow (SceneWindowTracker); keeps nothing after closing.
                             GestureCheckModel/Panel: the guided gesture check (#79, ADR-0045) in its side
                             column; ends (saves, gives rules back) on Stop, the last step, close, Quit, restart
-  RuleEditor/ConditionViews.swift  "While" (#108): conditions of a rule; MenuView lists the variables that are on with Turn All Off
+  RuleEditor/ConditionViews.swift  "While" (#108): conditions of a rule; the menu (NowSection) lists the variables that are on with Turn All Off
   Keyboard/                 Keyboard window (#149, ADR-0058): a drawn keyboard (KeyboardBoardView), one role per key; the
                             thin views + KeyboardWindowModel, which reads `KeyRoles` and writes only with existing commands. Its
                             action drafts are a second `RuleEditorModel` (`AppModel.recorder` = the one that records)

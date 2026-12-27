@@ -23,6 +23,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var shapesUnused = 0
     private var shapesRevisionSeen: Int?
     @Published var message: String?
+    /// The last message that only says something went well: the menu shows it without a warning sign.
+    @Published private(set) var noticeMessage: String?
 
     #if DEBUG
     /// Shows a made-up status and module list, for the pictures of `AppCheck --render` (#146). Never in the shipped app.
@@ -99,6 +101,8 @@ final class AppModel: ObservableObject {
     private(set) lazy var layoutSettings = LayoutSettingsModel(app: self)
     /// Keep awake (#172): the menu and Settings → System.
     private(set) lazy var keepAwake = KeepAwakeModel(app: self)
+    /// The window under the menu bar icon: which section is chosen (#175).
+    private(set) lazy var menu = MenuModel()
     /// The permission window of macOS 27.3 (#156).
     private(set) lazy var access = AccessModel(app: self)
     /// The Touch Visualizer window's state (#54).
@@ -215,6 +219,7 @@ final class AppModel: ObservableObject {
             message = text
         case .recordingSaved(let path) where !quiet:
             message = String(localized: "Recording saved: \(path)", comment: "After recording touches. The value is the file's path.")
+            noticeMessage = message
             if revealRecording { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
         default:
             break

@@ -167,6 +167,8 @@ permissions you gave Dexterity, and a file put into the folder works at once, wi
    `v0.1.0-beta.N`. Each build is signed and notarized by Apple.
 2. Unzip it and move **Dexterity** to your **Applications** folder.
 3. Open it. A hand icon appears in the menu bar; there is no Dock icon.
+   Its window has a strip of sections on the left: **Now** (pause, anything that needs you, the last thing
+   recognized, Keep Awake, quick actions), **Keyboard** and **Touches**, with Settings at the foot of the strip.
 4. Allow Dexterity to see and press keys (see [Permissions](#permissions)).
 
 Requirements: macOS 14 Sonoma or newer. The app is a universal build for Apple silicon and Intel Macs;
@@ -174,7 +176,7 @@ it is developed and tested on Apple silicon, and Intel has not been tested yet.
 
 ### Updates
 
-Dexterity updates itself with [Sparkle](https://sparkle-project.org). Use **Check for Updates…** in the
+Dexterity updates itself with [Sparkle](https://sparkle-project.org). Use **More → Check for Updates…** in the
 menu, or **Settings… → General → Updates**, where you can also turn automatic checks on or off and pick a
 channel:
 
@@ -207,7 +209,7 @@ later Dexterity also opens a window with the steps:
 3. Confirm each item with **OK**, then click **Allow System & App Protection Override**; enter your password if asked.
 
 If Dexterity is in the list but does not work, select it, click **–** and add it again. The keyboard starts working
-within a few seconds, no restart needed. The menu shows **Keyboard: active** or **Keyboard: needs Accessibility**, and
+within a few seconds, no restart needed. The menu says **Keyboard: needs Accessibility** when the permission is missing, and
 **Settings… → Permissions** shows the status with buttons that open the right place in System Settings.
 
 To revoke a permission, turn Dexterity off (or remove it with **–**) in the same list in
@@ -223,7 +225,7 @@ never turns it back on.
 
 - **No analytics, no account, no server of our own.** Dexterity does not track how you use it.
 - **Keys.** Dexterity sees every key press to find your shortcuts. A key press that matches no rule is
-  never stored, logged or shown, not even in the menu's "Last gesture" line.
+  never stored, logged or shown, not even in the menu's "Last recognized" card.
 - **What it keeps on your Mac**, in `~/Library/Application Support/Dexterity/`:
   - `config.json` (settings), `modules/` (which features are on), `rules/` (your rules), `shapes.json` (the shapes
     you drew yourself; made only when you save the first one);
@@ -245,7 +247,7 @@ never turns it back on.
 
 ## Report a problem
 
-Choose **Report a Problem…** in the menu. After a crash Dexterity opens the same window once by itself,
+Choose **More → Report a Problem…** in the menu. After a crash Dexterity opens the same window once by itself,
 and the menu says **Dexterity quit unexpectedly last time. See the report…**.
 
 The window shows the full text of the report before anything happens. It holds only the Dexterity version,
@@ -287,16 +289,16 @@ its name and never any key. **Show in Finder** and **Copy Results** at the end h
 If a gesture is not recognized, or fires when it should not, a touch recording shows exactly what the
 trackpad reported.
 
-1. Turn **Pause** on in the Dexterity menu, so the gesture does not run your rules while you record.
-2. Choose **Record touches**. Use a mouse for the menu if you have one; if you click with the trackpad,
+1. Press the pause button in the Dexterity menu (**Now**), so the gesture does not run your rules while you record.
+2. Choose **Record touches** in **Touches**. Use a mouse for the menu if you have one; if you click with the trackpad,
    the clicks on the menu (here and in step 4) are recorded too, which is fine: just say so in the report.
 3. Repeat the gesture several times, the way you normally make it.
 4. Choose **Stop recording**. The file is saved in
    `~/Library/Application Support/Dexterity/recordings/` as `<date and time>.dexterity-touches.jsonl`
    (with the name you gave, if you recorded from the Touch Visualizer).
-5. Choose **Report a Problem…**, turn on **Attach a touch recording**, open the issue and drag the file
+5. Choose **More → Report a Problem…**, turn on **Attach a touch recording**, open the issue and drag the file
    into it (**Show in Finder** helps). If GitHub refuses the file, compress it in Finder and drag the zip.
-   Turn Pause off again.
+   Press **Resume** again.
 
 A recording holds only finger numbers, their positions on the trackpad (0 to 1) and timestamps. It holds
 no keys, no text, no app names and nothing from your screen; open it in any text editor to see.
@@ -312,11 +314,11 @@ no keys, no text, no app names and nothing from your screen; open it in any text
   Apple does not document. A macOS update can break gestures until Dexterity is updated. Keyboard
   shortcuts do not depend on it.
 - **Connecting a Magic Trackpad.** A trackpad or Magic Mouse that connects, sleeps or reconnects while
-  Dexterity runs is picked up within a second or two; the menu's **Multitouch devices** line shows how many
+  Dexterity runs is picked up within a second or two; the menu's **Touches** section shows how many
   are read. Each device has its own touches: two trackpads used at once never mix their fingers.
 - **Gesture tuning.** If taps, swipes or pinches are missed or fire too easily, adjust the thresholds in
   **Settings… → Gestures**. There is also an **Invert Y axis** switch in case up and down are swapped.
-  The menu's **Last gesture** line shows what Dexterity recognized.
+  The menu's **Last recognized** card shows what Dexterity recognized.
 - **Languages.** Dexterity speaks English, German, French, Ukrainian, Polish, Spanish and Russian,
   following the Mac's language. To use another language for Dexterity only, choose it in
   **Settings… → General → Language** and click **Restart Dexterity**; your rules and permissions stay as
@@ -331,13 +333,13 @@ no keys, no text, no app names and nothing from your screen; open it in any text
   so, and **Rules…** lists them with the full text of what they would run, with **Approve** and **Delete**.
   Approve only rules you added yourself. Approvals are kept in the keychain of this Mac; if it cannot keep
   them, an approval lasts until Dexterity quits, and the Rules window says so.
-- **Pause and quit.** **Pause** in the menu stops all rules until you turn it off or Dexterity restarts;
-  the icon changes while paused. **Quit** is in the menu too. Single features can be switched off in
+- **Pause and quit.** The pause button in the menu stops all rules until you resume or Dexterity restarts;
+  the icon changes while paused. **Quit Dexterity** is under **More** (or ⌘Q while the menu is open). Single features can be switched off in
   **Settings… → Modules**.
 
 ### Uninstall
 
-1. Turn off **Open Dexterity at login** in **Settings… → General**, then choose **Quit** in the menu.
+1. Turn off **Open Dexterity at login** in **Settings… → General**, then choose **More → Quit Dexterity** in the menu.
 2. Move **Dexterity** from Applications to the Trash.
 3. Remove it from the **System Settings → Privacy & Security** list named under [Permissions](#permissions)
    (select it, press **–**), and from **Input Monitoring** and **Automation** if it is listed there.
@@ -484,9 +486,9 @@ pointer still moves. It does not start while a password field is active or Dexte
 ## Keep Awake
 
 **Keep Awake** (Settings → System) stops the Mac from going to sleep by itself. It is off until you switch it on. The menu then has
-a switch and 15 minutes, 1 hour, 2 hours or until you switch it off, and says what holds the Mac awake and how long still; the menu
+a card with 15 minutes, 1 hour, 2 hours and Always (until you switch it off) and a Turn Off button, and says what holds the Mac awake and how long still; the menu
 bar icon gets a small dot. It can also keep awake by itself: while the Mac is on power (a Mac without a battery always is), while an
-external display is connected, or while apps you choose are running. **Keep the display on too** is a separate choice. A rule can do
+external display is connected, or while apps you choose are running. **Keep the display on too** is a separate choice, in Settings. A rule can do
 it with the action "Keep awake".
 
 A hold you set by hand survives a restart of Dexterity, but not its time. Dexterity's Pause does not end it. Closing the lid still
