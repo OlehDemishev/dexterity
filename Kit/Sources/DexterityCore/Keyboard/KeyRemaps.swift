@@ -172,6 +172,11 @@ public struct KeyRemapList: Hashable, Sendable {
         return result
     }
 
+    /// Is the text a list at all? What an entry holds does not matter: an unreadable one is kept in `unreadable`.
+    static func isReadable(_ text: String) -> Bool {
+        (try? JSONDecoder().decode([Slot].self, from: Data(text.utf8))) != nil
+    }
+
     private struct Slot: Decodable {
         let remap: KeyRemap?
         let json: RawJSON?

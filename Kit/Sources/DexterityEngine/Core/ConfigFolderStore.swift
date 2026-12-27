@@ -109,7 +109,32 @@ public final class ConfigFolderStore {
 
     /// `enabledByDefault`: what a module without a file of its own is.
     public func loadModuleSettings(id: String, enabledByDefault: Bool = true) -> ModuleSettings {
-        read(modulesDirectory.appendingPathComponent("\(id).json"), default: ModuleSettings(enabled: enabledByDefault))
+        let url = modulesDirectory.appendingPathComponent("\(id).json")
+        let settings = read(url, default: ModuleSettings(enabled: enabledByDefault))
+        keepUnreadableOptions(of: settings, at: url)
+        return settings
+    }
+
+    /// An option whose text cannot be read (a typo made by hand) counts as its defaults, and the next change in Settings writes over it.
+    /// So the file is copied to backups/broken-… first, once per content, and the menu says so (#160).
+    private func keepUnreadableOptions(of settings: ModuleSettings, at url: URL) {
+        let names = ModuleOptions.unreadable(in: settings).joined(separator: ", ")
+        guard !names.isEmpty, let data = knownContents[url] else { return }
+        if let copy = brokenCopy(of: data, name: url.lastPathComponent)
+            ?? putAside(url.lastPathComponent, by: { try data.write(to: $0, options: .withoutOverwriting) }) {
+            errors.append(Loc.format("%1$@, unreadable: %2$@. The defaults are used instead. A copy of the file is in backups/%3$@.", url.lastPathComponent, names, copy.lastPathComponent, comment: "Error in the menu: some settings in a config file could not be read; the rest of the file is used. %1$@ is its file name, %2$@ the names of the settings as they are in the file (one or more, with commas), %3$@ the copy's file name. Keep “backups/” as it is: it is a folder name."))
+        } else {
+            keptAsIs.insert(url)
+            errors.append(Loc.format("%1$@, unreadable: %2$@. The defaults are used instead. The file could not be copied to backups/, so it is not saved over.", url.lastPathComponent, names, comment: "Error in the menu: some settings in a config file could not be read, and the file could not be copied either. %1$@ is its file name, %2$@ the names of the settings as they are in the file (one or more, with commas). Keep “backups/” as it is: it is a folder name."))
+        }
+    }
+
+    private func brokenCopy(of data: Data, name: String) -> URL? {
+        let files = (try? FileManager.default.contentsOfDirectory(at: backupsDirectory, includingPropertiesForKeys: nil)) ?? []
+        return files.first { file in
+            file.lastPathComponent.hasPrefix("broken-") && file.lastPathComponent.hasSuffix("-\(name)")
+                && Self.fileSize(file) == UInt64(data.count) && (try? Self.readCapped(file)) == data
+        }
     }
 
     /// Always inside rules/: a name that is not valid (`RuleFile.isValidProfileName`) gives the default file,
@@ -335,16 +360,19 @@ public final class ConfigFolderStore {
     /// could not be moved. Never onto another file: config.json and rules/config.json, or two moves within
     /// the same millisecond, get "-2", "-3", … instead.
     private func moveAside(_ url: URL) -> URL? {
+        putAside(url.lastPathComponent) { try FileManager.default.moveItem(at: url, to: $0) }
+    }
+
+    private func putAside(_ name: String, by put: (URL) throws -> Void) -> URL? {
         let fm = FileManager.default
         let stamp = timestamp()
-        let name = url.lastPathComponent
         for attempt in 1...100 {
             let suffix = attempt == 1 ? "" : "-\(attempt)"
             let broken = backupsDirectory.appendingPathComponent("broken-\(stamp)\(suffix)-\(name)")
             // Checked without following links, so a dangling link in the way counts too.
             if (try? fm.attributesOfItem(atPath: broken.path)) != nil { continue }
             do {
-                try fm.moveItem(at: url, to: broken)
+                try put(broken)
                 return broken
             } catch CocoaError.fileWriteFileExists {
                 continue // taken in between
