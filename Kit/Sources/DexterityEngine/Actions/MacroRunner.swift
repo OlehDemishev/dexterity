@@ -120,18 +120,19 @@ final class MacroRunner {
     /// Takes the one slot for this macro, if nothing says otherwise. Posts nothing: `play` does.
     func begin(_ macro: Macro, ticket: MacroTicket) -> Start {
         let pointer = macro.origin == .pointer ? system.pointer() : nil
+        let glance = look()
         return locked {
             guard !closed else { return .refused(.quit) }
             guard current == nil else { return .busy }
-            if let reason = environment.blocked() { return .refused(reason) }
+            if let reason = glance.blocked { return .refused(reason) }
             let now = environment.now()
             // Something happened since the rule was decided: a key, a stop, or a click well after it (the click that ran
             // the rule may be counted a moment late).
-            guard ticket.presses == presses, system.secondsSinceClick() >= now - ticket.decidedAt - MacroClickWatch.margin
+            guard ticket.presses == presses, glance.secondsSinceClick >= now - ticket.decidedAt - MacroClickWatch.margin
             else { return .refused(.userInput) }
             guard ticket.stops == stops else { return .refused(.rulesChanged) }
             let run = Run(player: MacroPlayer(macro, gap: timing.gap, appWait: timing.appWait),
-                          clicks: MacroClickWatch(count: system.clickCount(), now: now), origin: macro.origin,
+                          clicks: MacroClickWatch(count: glance.clicks, now: now), origin: macro.origin,
                           pointer: pointer)
             current = run
             return .run(run)
@@ -153,8 +154,9 @@ final class MacroRunner {
 
     /// One turn of the player: how long to wait before the next, or nil when the macro is over. Tests call it themselves.
     func step(_ run: Run) -> TimeInterval? {
+        let glance = look()
         condition.lock()
-        guard current === run, mayGoOn(run) else {
+        guard current === run, mayGoOn(run, glance) else {
             condition.unlock()
             return nil
         }
@@ -185,13 +187,25 @@ final class MacroRunner {
         }
     }
 
-    /// Under the lock: everything that is looked at before anything is posted and at every turn.
-    private func mayGoOn(_ run: Run) -> Bool {
-        if let reason = environment.blocked() {
+    /// Everything that is asked before anything is posted and at every turn. NOT under the lock: asking the system can take
+    /// a moment, and the input thread takes the lock at every key of the user's.
+    private struct Glance {
+        var blocked: MacroStop?
+        var clicks: Int
+        var secondsSinceClick: TimeInterval
+    }
+
+    private func look() -> Glance {
+        Glance(blocked: environment.blocked(), clicks: system.clickCount(), secondsSinceClick: system.secondsSinceClick())
+    }
+
+    /// Under the lock.
+    private func mayGoOn(_ run: Run, _ glance: Glance) -> Bool {
+        if let reason = glance.blocked {
             stopCurrent(reason)
             return false
         }
-        if run.clicks.userClicked(count: system.clickCount(), secondsSince: system.secondsSinceClick(), now: environment.now()) {
+        if run.clicks.userClicked(count: glance.clicks, secondsSince: glance.secondsSinceClick, now: environment.now()) {
             stopCurrent(.userInput)
             return false
         }
@@ -207,9 +221,10 @@ final class MacroRunner {
         }
         let front = environment.frontApp()
         let screens = system.screens()
+        let glance = look()
         return locked {
             // Stopped, or something changed while the window was asked.
-            guard current === run, mayGoOn(run) else { return false }
+            guard current === run, mayGoOn(run, glance) else { return false }
             guard MacroPlayer.accepts(app: click.app, front: environment.frontApp()),
                   run.origin != .window || front == environment.frontApp() else {
                 stopCurrent(.otherApp)

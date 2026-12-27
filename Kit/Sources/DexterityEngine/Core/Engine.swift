@@ -1072,17 +1072,22 @@ public final class Engine {
             macroStopped(reason)
         case .run(let run):
             guard keyboard.beginMacro() else { return macros.stop(.snippet) }
+            let began = macros.ticket()
             macros.play(run) { [weak self] in
-                DispatchQueue.main.async { self?.macroFinished(rest: rest) }
+                DispatchQueue.main.async { self?.macroFinished(rest: rest, began: began) }
             }
         }
     }
 
     /// Main thread. It got to its end: the rest of the rule's actions run.
-    private func macroFinished(rest: [Action]) {
+    private func macroFinished(rest: [Action], began: MacroTicket) {
         endMacroWatch()
         guard started, !quitting.value, !rest.isEmpty else { return }
-        executor.run(rest, ticket: macros.ticket())
+        // Something that would have stopped it came right after its last step: the rest is dropped too.
+        if let reason = macroBlocker() { return macroStopped(reason) }
+        let now = macros.ticket()
+        guard now.stops == began.stops else { return }
+        executor.run(rest, ticket: now)
     }
 
     /// Main thread. Why, never what was typed or where.

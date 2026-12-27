@@ -65,13 +65,12 @@ struct MacroEditorView: View {
                 Button(String(localized: "Add Pause", comment: "Rule editor, action Play macro: adds a step that waits.")) {
                     editor.addMacroStep(ruleID: ruleID, actionID: actionID, .pause)
                 }
-                Spacer()
-                Text("Steps: \(macro.steps.count) of \(Macro.maxSteps)", comment: "Rule editor, action Play macro: how many steps there are, and how many there may be.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
             }
             .disabled(macro.steps.count >= Macro.maxSteps)
+            Text("Steps: \(macro.steps.count) of \(Macro.maxSteps)", comment: "Rule editor, action Play macro: how many steps there are, and how many there may be.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
         }
     }
 
@@ -162,8 +161,8 @@ private struct MacroStepRow: View {
     private var title: Text {
         switch step {
         case .key: return Text("Key press", comment: "A step of a macro: a key combination is pressed.")
-        case .click(let click): return Text(verbatim: click.button.macroTitle)
-        case .pause: return Text("Pause", comment: "A step of a macro: wait.")
+        case .click: return Text("Click", comment: "A step of a macro: a mouse click.")
+        case .pause: return Text("Wait", comment: "A step of a macro: wait for some seconds.")
         }
     }
 
