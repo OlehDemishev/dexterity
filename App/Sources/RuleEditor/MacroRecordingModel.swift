@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import DexterityCore
 
 /// The recording this editor started and waits for.
@@ -48,6 +48,17 @@ struct MacroReview: Identifiable, Equatable {
 
 /// "Record" of "Play macro" as the Rules and Keyboard windows use it.
 extension RuleEditorModel {
+    /// The button: what is still being typed in a field is taken over first, so it starts a moment later, and not at all if the
+    /// window closed or another rule was chosen meanwhile.
+    func requestMacroRecording(ruleID: UUID, actionID: UUID) {
+        discardMacroRecording()
+        let discards = macroDiscards
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.macroDiscards == discards else { return }
+            self.startMacroRecording(ruleID: ruleID, actionID: actionID)
+        }
+    }
+
     func startMacroRecording(ruleID: UUID, actionID: UUID) {
         guard let macro = macro(ruleID: ruleID, actionID: actionID) else { return }
         discardMacroRecording()
@@ -80,10 +91,25 @@ extension RuleEditorModel {
         macroReview = MacroReview(id: target.number, ruleID: target.ruleID, actionID: target.actionID, origin: target.origin,
                                   base: finished.recording.steps, leftOut: finished.recording.leftOut,
                                   end: finished.recording.end)
+        showRecordedSteps(finished.recording)
+    }
+
+    /// The list is a sheet of this editor's window, which lies behind the app the user recorded in. After Stop it comes to the
+    /// front. Ended in any other way, the user may be typing: nothing takes the keyboard from them, a short note says it.
+    private func showRecordedSteps(_ recording: MacroRecording) {
+        // No window: a check.
+        guard let window else { return }
+        if recording.end == .stopped || NSApp.isActive {
+            NSApp.activate(ignoringOtherApps: true)
+            window.makeKeyAndOrderFront(nil)
+        } else if let ended = recording.end.message {
+            HUD.show(recording.steps.isEmpty ? ended : ended + " " + String(localized: "The recorded steps are waiting in Dexterity’s window.", comment: "Short note on screen when the recording of a macro ended by itself, after the sentence that says why. The list of steps is open in the Rules or Keyboard window."))
+        }
     }
 
     /// Ends a recording under way and forgets what was recorded and not taken.
     func discardMacroRecording() {
+        macroDiscards += 1
         let target = macroRecording
         macroRecording = nil
         macroReview = nil

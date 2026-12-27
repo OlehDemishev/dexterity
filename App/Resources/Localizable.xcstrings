@@ -5108,6 +5108,47 @@
         }
       }
     },
+    "Password fields end the recording. A password typed where macOS does not hide it, for example in Terminal, is recorded." : {
+      "comment" : "Rule editor, action Play macro: under the button Record Macro.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passwortfelder beenden die Aufzeichnung. Ein Passwort, das an einer von macOS nicht geschützten Stelle eingegeben wird, zum Beispiel im Terminal, wird aufgezeichnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los campos de contraseña finalizan la grabación. Una contraseña escrita donde macOS no la protege, por ejemplo en Terminal, se graba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les champs de mot de passe mettent fin à l’enregistrement. Un mot de passe saisi là où macOS ne le protège pas, par exemple dans Terminal, est enregistré."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pola haseł kończą nagrywanie. Hasło wpisane tam, gdzie macOS go nie chroni, na przykład w Terminalu, zostanie nagrane."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поля паролей останавливают запись. Пароль, введённый там, где macOS его не защищает, например в Терминале, будет записан."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поля паролів завершують запис. Пароль, введений там, де macOS його не захищає, наприклад у Терміналі, буде записано."
+          }
+        }
+      }
+    },
     "Pick a trigger from the list" : {
       "comment" : "Rules window: help tag of the button that opens the list of triggers.",
       "localizations" : {
@@ -5514,6 +5555,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Защита от случайного завершения и закрытия"
+          }
+        }
+      }
+    },
+    "Record Macro" : {
+      "comment" : "Rule editor, action Play macro: a button that starts writing down the user's keys and clicks as steps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makro aufzeichnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grabar macro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer la macro"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagraj makro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записать макрос"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записати макрос"
           }
         }
       }
@@ -6129,6 +6211,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Клавишу Fn (глобус) здесь изменить нельзя. Что она делает, задаётся в Системных настройках → Клавиатура."
+          }
+        }
+      }
+    },
+    "The recorded steps are waiting in Dexterity’s window." : {
+      "comment" : "Short note on screen when the recording of a macro ended by itself, after the sentence that says why. The list of steps is open in the Rules or Keyboard window.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die aufgezeichneten Schritte warten im Fenster von Dexterity."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los pasos grabados esperan en la ventana de Dexterity."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les étapes enregistrées vous attendent dans la fenêtre de Dexterity."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagrane kroki czekają w oknie Dexterity."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записанные шаги ждут в окне Dexterity."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записані кроки чекають у вікні Dexterity."
           }
         }
       }
@@ -32170,7 +32293,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эти шаги будут лежать в файле правил обычным текстом."
+            "value" : "Эти шаги будут записаны в файл правил обычным текстом."
           }
         }
       }
@@ -32275,7 +32398,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перейдіть у програму й зробіть це там: клавіші та кліки записуються, доки ви не натиснете «Зупинити», не довше 60 секунд."
+            "value" : "Перейдіть у програму й зробіть це там: клавіші та клацання записуються, доки ви не натиснете «Зупинити», не довше 60 секунд."
           }
         },
         "pl" : {
@@ -32293,7 +32416,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переключитесь в приложение и сделайте это там: клавиши и клики записываются, пока вы не нажмёте «Остановить», не дольше 60 секунд."
+            "value" : "Переключитесь в приложение и сделайте это там: клавиши и нажатия мышью записываются, пока вы не нажмёте «Остановить», не дольше 60 секунд."
           }
         }
       }
@@ -32357,7 +32480,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кліки тепер відлічуються не звідти, звідки під час запису цих кроків. Знову виберіть «%@» або відкиньте їх."
+            "value" : "Клацання тепер відлічуються не звідти, звідки під час запису цих кроків. Знову виберіть «%@» або відкиньте їх."
           }
         },
         "pl" : {
@@ -32375,7 +32498,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Клики теперь отсчитываются не оттуда, откуда при записи этих шагов. Снова выберите «%@» или отбросьте их."
+            "value" : "Нажатия мышью теперь отсчитываются не от того места, что при записи этих шагов. Снова выберите «%@» или сбросьте эти шаги."
           }
         }
       }
@@ -32480,7 +32603,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваші клавіші та кліки записуються."
+            "value" : "Ваші клавіші та клацання записуються."
           }
         },
         "pl" : {
@@ -32498,7 +32621,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваши клавиши и клики записываются."
+            "value" : "Ваши клавиши и нажатия мышью записываются."
           }
         }
       }

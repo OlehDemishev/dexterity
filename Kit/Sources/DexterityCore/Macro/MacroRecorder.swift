@@ -170,6 +170,8 @@ public struct MacroRecorder: Sendable {
         var id: Int
         var kind: Kind
         var app: String
+        /// Where the pointer was at it.
+        var pointer: CGPoint?
         /// The press that began it, and the latest press of it (a double click's second).
         var began: TimeInterval
         var pressed: TimeInterval
@@ -193,8 +195,6 @@ public struct MacroRecorder: Sendable {
     private var held: [Held] = []
     private var leftOut = MacroLeftOut()
     private var nextID = 0
-    /// Where the pointer was at the first step, for places counted from it.
-    private var pointerStart: CGPoint?
 
     public init(origin: MacroOrigin, room: Int, startedAt: TimeInterval) {
         self.origin = origin
@@ -242,10 +242,7 @@ public struct MacroRecorder: Sendable {
             leftOut.repeats += 1
             return
         }
-        if add(.key(combo), app: app, time: time) != nil {
-            notePointer(pointer)
-            fullCheck()
-        }
+        if add(.key(combo), app: app, pointer: pointer, time: time) != nil { fullCheck() }
     }
 
     /// A media key, or a key with Fn that would not be the same key without it.
@@ -277,9 +274,10 @@ public struct MacroRecorder: Sendable {
             leftOut.modifiedClicks += 1
             return nil
         }
+        // The system counts the clicks in a row. The app in front may have changed between them: the first click brought it there.
         if clickState > 1, clickState <= Macro.maxClickCount, let last = entries.last,
            case .click(let lastButton, let lastPoint, let lastOrigin, let count) = last.kind, lastButton == button,
-           count == clickState - 1, last.app == app, !held.contains(where: { $0.id == last.id }),
+           count == clickState - 1, !held.contains(where: { $0.id == last.id }),
            Self.distance(lastPoint, point) <= Self.doubleClickDistance {
             entries[entries.count - 1].kind = .click(button: button, point: lastPoint, origin: lastOrigin, count: clickState)
             entries[entries.count - 1].pressed = time
@@ -289,13 +287,14 @@ public struct MacroRecorder: Sendable {
         let known: CGPoint?
         switch origin {
         case .screen: known = .zero
-        case .pointer: known = pointerStart ?? point
+        // Worked out at the end, from the first step that stands.
+        case .pointer: known = .zero
         case .window: known = nil
         }
-        guard let id = add(.click(button: button, point: point, origin: known, count: 1), app: app, time: time) else {
+        guard let id = add(.click(button: button, point: point, origin: known, count: 1), app: app, pointer: point,
+                           time: time) else {
             return nil
         }
-        notePointer(point)
         held.append(Held(button: number, point: point, id: id, earlier: 0))
         return origin == .window ? id : nil
     }
@@ -304,6 +303,7 @@ public struct MacroRecorder: Sendable {
         guard end == nil, let index = held.firstIndex(where: { $0.button == number }),
               Self.distance(held[index].point, point) > Self.dragDistance else { return }
         drop(held.remove(at: index))
+        fullCheck()
     }
 
     public mutating func buttonUp(_ number: Int, at point: CGPoint, time: TimeInterval) {
@@ -335,17 +335,21 @@ public struct MacroRecorder: Sendable {
         var steps: [MacroStep] = []
         var left = leftOut
         var previous: TimeInterval?
+        // For places counted from the pointer: where it was at the first step that stands. What was left out before it (a drag)
+        // is not played, so it does not count.
+        var pointerStart: CGPoint?
         for entry in entries {
             if let press = held.first(where: { $0.id == entry.id }), press.earlier == 0 {
                 left.drags += 1
                 continue
             }
+            if pointerStart == nil { pointerStart = entry.pointer }
             let step: MacroStep
             switch entry.kind {
             case .key(let combo):
                 step = .key(combo: combo, app: entry.app)
             case .click(let button, let point, let corner, let count):
-                guard let corner else {
+                guard let corner = origin == .pointer ? pointerStart ?? point : corner else {
                     left.unplaced += 1
                     continue
                 }
@@ -372,7 +376,7 @@ public struct MacroRecorder: Sendable {
 
     // MARK: - Inside
 
-    private mutating func add(_ kind: Entry.Kind, app: String, time: TimeInterval) -> Int? {
+    private mutating func add(_ kind: Entry.Kind, app: String, pointer: CGPoint?, time: TimeInterval) -> Int? {
         let count = stepCount
         let needed = entries.last.map { Self.pause(from: $0.pressed, to: time) == nil ? 1 : 2 } ?? 1
         guard count + needed <= room else {
@@ -380,7 +384,7 @@ public struct MacroRecorder: Sendable {
             return nil
         }
         nextID += 1
-        entries.append(Entry(id: nextID, kind: kind, app: app, began: time, pressed: time))
+        entries.append(Entry(id: nextID, kind: kind, app: app, pointer: pointer, began: time, pressed: time))
         return nextID
     }
 
@@ -399,10 +403,6 @@ public struct MacroRecorder: Sendable {
         } else {
             entries[index].kind = .click(button: button, point: point, origin: corner, count: press.earlier)
         }
-    }
-
-    private mutating func notePointer(_ point: CGPoint?) {
-        if pointerStart == nil { pointerStart = point }
     }
 
     private static func pause(from: TimeInterval, to: TimeInterval) -> Double? {

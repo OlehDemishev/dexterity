@@ -297,7 +297,7 @@
 	<key>Clicks are placed from: %@</key>
 	<string>Клацання відлічуються від: %@</string>
 	<key>Clicks could not be listened to, so nothing was recorded.</key>
-	<string>Не вдалося стежити за кліками, тому нічого не записано.</string>
+	<string>Не вдалося стежити за клацаннями, тому нічого не записано.</string>
 	<key>Close window</key>
 	<string>Закрити вікно</string>
 	<key>Command</key>
@@ -1201,7 +1201,7 @@
 	<key>The recording ended because another recording started.</key>
 	<string>Запис завершився, бо почався інший запис.</string>
 	<key>The recording ended because macOS stopped sending keys and clicks to Dexterity.</key>
-	<string>Запис завершився, бо macOS припинила передавати Dexterity клавіші та кліки.</string>
+	<string>Запис завершився, бо macOS припинила передавати Dexterity клавіші та клацання.</string>
 	<key>The recording ended because rules or settings changed.</key>
 	<string>Запис завершився, бо змінилися правила або параметри.</string>
 	<key>The recording ended because the Mac or its screen went to sleep.</key>

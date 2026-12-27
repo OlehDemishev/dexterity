@@ -58,6 +58,8 @@ final class RuleEditorModel: ObservableObject {
     /// The macro being recorded for this editor, and what was recorded and waits for the user (MacroRecordingModel).
     @Published var macroRecording: MacroRecordingTarget?
     @Published var macroReview: MacroReview?
+    /// Counts every discard, so that a start still on its way is dropped with it.
+    var macroDiscards = 0
     /// Why a recording did not start, beside its button.
     @Published var macroRecordingRefusal: (actionID: UUID, message: String)?
     /// A command that failed (save, delete, switch, duplicate), shown at the top of the Rules window.
@@ -158,6 +160,9 @@ final class RuleEditorModel: ObservableObject {
     func attachWindow(_ window: NSWindow) {
         windowTracker.attach(window)
     }
+
+    /// The window this editor is shown in.
+    var window: NSWindow? { windowTracker.window }
 
     /// Every time the window opens, however it was opened.
     private func windowOpened() {

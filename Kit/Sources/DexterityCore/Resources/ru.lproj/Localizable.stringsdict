@@ -13,13 +13,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>few</key>
-			<string>%lld клика другими кнопками мыши</string>
+			<string>%lld нажатия других кнопок мыши</string>
 			<key>many</key>
-			<string>%lld кликов другими кнопками мыши</string>
+			<string>%lld нажатий других кнопок мыши</string>
 			<key>one</key>
-			<string>%lld клик другой кнопкой мыши</string>
+			<string>%lld нажатие другой кнопки мыши</string>
 			<key>other</key>
-			<string>%lld клика другой кнопкой мыши</string>
+			<string>%lld нажатия другой кнопки мыши</string>
 		</dict>
 	</dict>
 	<key>%lld clicks with no window to count the place from</key>
@@ -33,13 +33,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>few</key>
-			<string>%lld клика без окна, от которого считать место</string>
+			<string>%lld нажатия мышью без окна, от которого считать место</string>
 			<key>many</key>
-			<string>%lld кликов без окна, от которого считать место</string>
+			<string>%lld нажатий мышью без окна, от которого считать место</string>
 			<key>one</key>
-			<string>%lld клик без окна, от которого считать место</string>
+			<string>%lld нажатие мышью без окна, от которого считать место</string>
 			<key>other</key>
-			<string>%lld клика без окна, от которого считать место</string>
+			<string>%lld нажатия мышью без окна, от которого считать место</string>
 		</dict>
 	</dict>
 	<key>%lld clicks with ⌘, ⌥, ⌃ or ⇧ held</key>
@@ -53,13 +53,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>few</key>
-			<string>%lld клика с нажатой ⌘, ⌥, ⌃ или ⇧</string>
+			<string>%lld нажатия мышью с нажатой ⌘, ⌥, ⌃ или ⇧</string>
 			<key>many</key>
-			<string>%lld кликов с нажатой ⌘, ⌥, ⌃ или ⇧</string>
+			<string>%lld нажатий мышью с нажатой ⌘, ⌥, ⌃ или ⇧</string>
 			<key>one</key>
-			<string>%lld клик с нажатой ⌘, ⌥, ⌃ или ⇧</string>
+			<string>%lld нажатие мышью с нажатой ⌘, ⌥, ⌃ или ⇧</string>
 			<key>other</key>
-			<string>%lld клика с нажатой ⌘, ⌥, ⌃ или ⇧</string>
+			<string>%lld нажатия мышью с нажатой ⌘, ⌥, ⌃ или ⇧</string>
 		</dict>
 	</dict>
 	<key>%lld drags or held buttons</key>
@@ -113,13 +113,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>few</key>
-			<string>%lld клавиши или клика в приложениях, где Dexterity выключен</string>
+			<string>%lld клавиши или нажатия мышью в приложениях, где Dexterity выключен</string>
 			<key>many</key>
-			<string>%lld клавиш или кликов в приложениях, где Dexterity выключен</string>
+			<string>%lld клавиш или нажатий мышью в приложениях, где Dexterity выключен</string>
 			<key>one</key>
-			<string>%lld клавиша или клик в приложении, где Dexterity выключен</string>
+			<string>%lld клавиша или нажатие мышью в приложении, где Dexterity выключен</string>
 			<key>other</key>
-			<string>%lld клавиши или клика в приложениях, где Dexterity выключен</string>
+			<string>%lld клавиши или нажатия мышью в приложениях, где Dexterity выключен</string>
 		</dict>
 	</dict>
 	<key>%lld media or Fn keys</key>

@@ -69,6 +69,8 @@ struct MacroReviewView: View {
         }
         .padding(16)
         .frame(width: 500)
+        // Other steps: what was refused before may fit now.
+        .onChange(of: review.steps) { pauseRefused = false }
     }
 
     private var pauses: some View {
@@ -157,12 +159,16 @@ struct MacroRecordRow: View {
                     Button("Stop") { editor.stopMacroRecording() }
                 }
             } else {
-                Button("Record") {
+                Button(String(localized: "Record Macro", comment: "Rule editor, action Play macro: a button that starts writing down the user's keys and clicks as steps.")) {
                     NSApp.keyWindow?.makeFirstResponder(nil)
-                    DispatchQueue.main.async { editor.startMacroRecording(ruleID: ruleID, actionID: actionID) }
+                    editor.requestMacroRecording(ruleID: ruleID, actionID: actionID)
                 }
                 .disabled(steps >= Macro.maxSteps)
                 Text("Switch to the app and do it there: keys and clicks are written down until you click Stop, for at most 60 seconds.", comment: "Rule editor, action Play macro: under the button Record.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Password fields end the recording. A password typed where macOS does not hide it, for example in Terminal, is recorded.", comment: "Rule editor, action Play macro: under the button Record Macro.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

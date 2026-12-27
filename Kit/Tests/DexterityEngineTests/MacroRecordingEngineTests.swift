@@ -9,12 +9,15 @@ final class FakeMacroPointerTap: MacroPointerTapping {
     var onMediaKey: ((Bool) -> Void)?
     var onDisabled: (() -> Void)?
     var canStart = true
+    /// macOS takes the tap away as soon as it is made.
+    var isDisabledAtOnce = false
     private(set) var isRunning = false
     private(set) var starts = 0
 
     func start(on runLoop: CFRunLoop) -> Bool {
         starts += 1
         isRunning = canStart
+        if isDisabledAtOnce { onDisabled?() }
         return canStart
     }
 
@@ -75,6 +78,11 @@ final class MacroRecordingEngineTests: XCTestCase {
         let result = engine.execute(.startMacroRecording(origin: origin, room: room), from: .ui)
         if case .macroRecordingStarted(let n) = result { number = n }
         return result
+    }
+
+    private func assertRefused(room: Int = 200, file: StaticString = #filePath, line: UInt = #line) {
+        if case .macroRecordingStarted = record(room: room) { XCTFail("it started", file: file, line: line) }
+        XCTAssertNil(engine.macroRecording.recordingNumber, file: file, line: line)
     }
 
     private func pump(_ seconds: TimeInterval = 0.02) {
@@ -171,6 +179,8 @@ final class MacroRecordingEngineTests: XCTestCase {
         click(CGPoint(x: 10, y: 100), window: 88)
         engine.ownUI.set(OwnUISnapshot(menusOpen: 1))
         key("c")
+        click(CGPoint(x: 10, y: 100))
+        engine.inputThread.performSync { [pointerTap] in pointerTap.onMediaKey?(false) }
         engine.ownUI.set(OwnUISnapshot())
         engine.frontApp.bundleID.set(Bundle.main.bundleIdentifier)
         key("d")
@@ -199,12 +209,13 @@ final class MacroRecordingEngineTests: XCTestCase {
         engine.inputThread.performSync { [pointerTap] in pointerTap.onMediaKey?(false) }
         engine.frontApp.bundleID.set("test.excluded")
         key("b")
+        engine.inputThread.performSync { [pointerTap] in pointerTap.onMediaKey?(false) }
         engine.execute(.stopMacroRecording(number: number), from: .ui)
         let result = recorded()
         XCTAssertEqual(result.steps, [step("left")])
         var expected = MacroLeftOut()
         (expected.specialKeys, expected.repeats, expected.drags) = (2, 1, 1)
-        (expected.modifiedClicks, expected.otherButtons, expected.excluded) = (1, 1, 1)
+        (expected.modifiedClicks, expected.otherButtons, expected.excluded) = (1, 1, 2)
         XCTAssertEqual(result.leftOut, expected)
     }
 
@@ -391,18 +402,22 @@ final class MacroRecordingEngineTests: XCTestCase {
     func testItDoesNotStartWithoutASignATapOrARunningKeyboard() throws {
         try start()
         signShown = nil
-        XCTAssertNotEqual(record(), .macroRecordingStarted(number: 1))
+        assertRefused()
         XCTAssertFalse(isListening)
         signShown = MacroSignShown()
         pointerTap.canStart = false
-        XCTAssertNotEqual(record(), .macroRecordingStarted(number: 1))
+        assertRefused()
         pointerTap.canStart = true
-        XCTAssertNotEqual(record(room: 0), .macroRecordingStarted(number: 1))
+        pointerTap.isDisabledAtOnce = true
+        assertRefused()
+        XCTAssertFalse(isListening)
+        pointerTap.isDisabledAtOnce = false
+        assertRefused(room: 0)
         engine.execute(.setPaused(paused: true), from: .ui)
-        XCTAssertNotEqual(record(), .macroRecordingStarted(number: 1))
+        assertRefused()
         engine.execute(.setPaused(paused: false), from: .ui)
         engine.execute(.setModuleEnabled(moduleID: "keyboard", enabled: false), from: .ui)
-        XCTAssertNotEqual(record(), .macroRecordingStarted(number: 1))
+        assertRefused()
         XCTAssertFalse(isListening)
         pump()
         XCTAssertEqual(results, [])
@@ -423,6 +438,23 @@ final class MacroRecordingEngineTests: XCTestCase {
         XCTAssertEqual(recorded().steps, [step("b")])
     }
 
+    /// The end of a recording is told from any thread, so it can come after the next one began: it must not take that one's tap.
+    func testALateEndOfAnOlderRecordingLeavesTheNewTapAlone() throws {
+        try start()
+        record()
+        let first = number
+        record()
+        engine.macroRecording.onEnded(first, .time)
+        pump()
+        engine.inputThread.performSync {}
+        XCTAssertTrue(pointerTap.isRunning)
+        XCTAssertEqual(engine.macroRecording.recordingNumber, number)
+        click()
+        engine.execute(.stopMacroRecording(number: number), from: .ui)
+        XCTAssertEqual(recorded().steps.count, 1)
+        XCTAssertFalse(pointerTap.isRunning)
+    }
+
     func testAResultNotYetHandedOverIsForgottenByCancel() throws {
         try start()
         let release = DispatchSemaphore(value: 0)
@@ -435,6 +467,40 @@ final class MacroRecordingEngineTests: XCTestCase {
         pump(0.05)
         XCTAssertEqual(results, [])
         XCTAssertNil(Mirror(reflecting: engine.macroRecording).descendant("machine", "some"))
+    }
+
+    /// The steps are already on their way to main when the cancel, or Quit, comes.
+    func testAResultOnItsWayIsDroppedByCancelAndQuit() throws {
+        for quits in [false, true] {
+            try start()
+            record()
+            key("a")
+            engine.execute(.stopMacroRecording(number: number), from: .ui)
+            // Main is busy here, so the hand-over can only be queued behind this.
+            Thread.sleep(forTimeInterval: 0.05)
+            if quits { engine.stop() } else { engine.execute(.cancelMacroRecording(number: number), from: .ui) }
+            pump(0.05)
+            XCTAssertEqual(results, [], "quits: \(quits)")
+            h.tearDown()
+            h = nil
+        }
+    }
+
+    /// The questions of a cancelled recording are not put to a slow app: the next recording's would wait for them.
+    func testACancelledRecordingAsksNoMoreWindows() throws {
+        try start()
+        let release = DispatchSemaphore(value: 0), asked = Atomic(0)
+        system.set { $0.onWindow = {
+            asked.set(asked.value + 1)
+            _ = release.wait(timeout: .now() + 10)
+        } }
+        record()
+        for _ in 0..<3 { click() }
+        wait(until: "the first question") { asked.value == 1 }
+        engine.execute(.cancelMacroRecording(number: number), from: .ui)
+        for _ in 0..<3 { release.signal() }
+        pump(0.05)
+        XCTAssertEqual(asked.value, 1)
     }
 
     func testTheProgressOfTheSignAndNothingInTheStatus() throws {
@@ -503,7 +569,7 @@ final class MacroRecordingEngineTests: XCTestCase {
                 engine.execute(.stopMacroRecording(number: number), from: .ui)
             }
             wait(until: "the result of seed \(seed)") { !results.isEmpty && !isListening }
-            let steps = results[0].recording.steps
+            guard let steps = results.first?.recording.steps else { return }
             XCTAssertTrue(steps.isEmpty || Macro(steps: steps).isStorable, "seed \(seed)")
             if endsAt < 30 {
                 XCTAssertFalse(steps.contains { if case .key(let combo, _) = $0 { return combo.key == "z" } else { return false } },

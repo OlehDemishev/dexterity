@@ -171,6 +171,11 @@ let macroChecks: [Check] = [
         record(stop: false)
         h.editor.selection = nil
         expectNothing("another rule")
+        // The button was clicked, and the rule left before the recording began.
+        h.editor.selection = rule
+        h.editor.requestMacroRecording(ruleID: rule, actionID: action)
+        h.editor.selection = nil
+        expectNothing("another rule before it began")
         record(stop: true)
         h.editor.newRule()
         expectNothing("a new rule during the review")

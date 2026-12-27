@@ -297,7 +297,7 @@
 	<key>Clicks are placed from: %@</key>
 	<string>Нажатия отсчитываются от: %@</string>
 	<key>Clicks could not be listened to, so nothing was recorded.</key>
-	<string>Не удалось отслеживать клики, поэтому ничего не записано.</string>
+	<string>Не удалось отслеживать нажатия мышью, поэтому ничего не записано.</string>
 	<key>Close window</key>
 	<string>Закрыть окно</string>
 	<key>Command</key>
@@ -1201,7 +1201,7 @@
 	<key>The recording ended because another recording started.</key>
 	<string>Запись закончилась, потому что началась другая запись.</string>
 	<key>The recording ended because macOS stopped sending keys and clicks to Dexterity.</key>
-	<string>Запись закончилась, потому что macOS перестала передавать Dexterity клавиши и клики.</string>
+	<string>Запись закончилась, потому что macOS перестала передавать Dexterity клавиши и нажатия мышью.</string>
 	<key>The recording ended because rules or settings changed.</key>
 	<string>Запись закончилась, потому что изменились правила или настройки.</string>
 	<key>The recording ended because the Mac or its screen went to sleep.</key>
@@ -1217,7 +1217,7 @@
 	<key>The recording ended when a password field got the keyboard. Nothing typed there was recorded.</key>
 	<string>Запись закончилась, когда клавиатуру получило поле пароля. Набранное в нём не записано.</string>
 	<key>The recording sign could not be shown, so nothing was recorded.</key>
-	<string>Не удалось показать значок записи, поэтому ничего не записано.</string>
+	<string>Не удалось показать табличку записи, поэтому ничего не записано.</string>
 	<key>The rule “%@” also runs while fn is held.</key>
 	<string>Правило «%@» срабатывает и при удерживаемой клавише fn.</string>
 	<key>The rule “%@” has the same abbreviation, and the rule wins.</key>

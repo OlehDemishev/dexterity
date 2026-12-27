@@ -136,6 +136,36 @@ final class MacroRecorderTests: XCTestCase {
         XCTAssertEqual(clickFirst.result().steps, [.click(MacroClick(app: app))])
     }
 
+    /// A drag is not played, so places are counted from the first step that is.
+    func testPlacesFromThePointerDoNotCountFromADragThatWasLeftOut() {
+        var r = recorder(.pointer)
+        _ = r.buttonDown(0, at: CGPoint(x: 100, y: 100), modified: false, clickState: 1, app: app, time: 101)
+        r.dragged(0, to: CGPoint(x: 400, y: 400))
+        r.buttonUp(0, at: CGPoint(x: 400, y: 400), time: 101.05)
+        click(&r, CGPoint(x: 400, y: 400), at: 101.1)
+        click(&r, CGPoint(x: 410, y: 420), at: 101.2)
+        XCTAssertEqual(r.result().steps, [.click(MacroClick(app: app)), .click(MacroClick(x: 10, y: 20, app: app))])
+    }
+
+    /// The first click of a double click brings the other app to the front: still one double click.
+    func testADoubleClickThatBringsAnotherAppForwardIsOneStep() {
+        var r = recorder()
+        click(&r, at: 101)
+        _ = r.buttonDown(0, at: CGPoint(x: 30, y: 40), modified: false, clickState: 2, app: "com.apple.finder", time: 101.1)
+        r.buttonUp(0, at: CGPoint(x: 30, y: 40), time: 101.15)
+        XCTAssertEqual(r.result().steps, [.click(MacroClick(x: 30, y: 40, count: 2, app: app))])
+    }
+
+    func testItEndsFullWhenADragLetsGoOfTheLastHeldButton() {
+        var r = recorder(room: 2)
+        click(&r, .zero, at: 101)
+        _ = r.buttonDown(0, at: .zero, modified: false, clickState: 2, app: app, time: 101.1)
+        press(&r, "a", at: 101.2)
+        XCTAssertNil(r.end, "the button is still down")
+        r.dragged(0, to: CGPoint(x: 40, y: 0))
+        XCTAssertEqual(r.end, .full)
+    }
+
     func testAClickNotAnsweredYetAndOneOutOfAllLimitsAreNeverGuessed() {
         var r = recorder(.window)
         click(&r, at: 101)

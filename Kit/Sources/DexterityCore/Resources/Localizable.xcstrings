@@ -51492,7 +51492,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запис завершився, бо macOS припинила передавати Dexterity клавіші та кліки."
+            "value" : "Запис завершився, бо macOS припинила передавати Dexterity клавіші та клацання."
           }
         },
         "pl" : {
@@ -51510,7 +51510,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запись закончилась, потому что macOS перестала передавать Dexterity клавиши и клики."
+            "value" : "Запись закончилась, потому что macOS перестала передавать Dexterity клавиши и нажатия мышью."
           }
         }
       }
@@ -51804,25 +51804,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клік із натиснутою ⌘, ⌥, ⌃ або ⇧"
+                  "value" : "%lld клацання з натиснутою ⌘, ⌥, ⌃ або ⇧"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld кліки з натиснутою ⌘, ⌥, ⌃ або ⇧"
+                  "value" : "%lld клацання з натиснутою ⌘, ⌥, ⌃ або ⇧"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld кліків із натиснутою ⌘, ⌥, ⌃ або ⇧"
+                  "value" : "%lld клацань із натиснутою ⌘, ⌥, ⌃ або ⇧"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld кліку з натиснутою ⌘, ⌥, ⌃ або ⇧"
+                  "value" : "%lld клацання з натиснутою ⌘, ⌥, ⌃ або ⇧"
                 }
               }
             }
@@ -51888,25 +51888,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клик с нажатой ⌘, ⌥, ⌃ или ⇧"
+                  "value" : "%lld нажатие мышью с нажатой ⌘, ⌥, ⌃ или ⇧"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клика с нажатой ⌘, ⌥, ⌃ или ⇧"
+                  "value" : "%lld нажатия мышью с нажатой ⌘, ⌥, ⌃ или ⇧"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld кликов с нажатой ⌘, ⌥, ⌃ или ⇧"
+                  "value" : "%lld нажатий мышью с нажатой ⌘, ⌥, ⌃ или ⇧"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клика с нажатой ⌘, ⌥, ⌃ или ⇧"
+                  "value" : "%lld нажатия мышью с нажатой ⌘, ⌥, ⌃ или ⇧"
                 }
               }
             }
@@ -51983,25 +51983,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клік іншою кнопкою миші"
+                  "value" : "%lld клацання іншою кнопкою миші"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld кліки іншими кнопками миші"
+                  "value" : "%lld клацання іншими кнопками миші"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld кліків іншими кнопками миші"
+                  "value" : "%lld клацань іншими кнопками миші"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld кліку іншою кнопкою миші"
+                  "value" : "%lld клацання іншою кнопкою миші"
                 }
               }
             }
@@ -52067,25 +52067,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клик другой кнопкой мыши"
+                  "value" : "%lld нажатие другой кнопки мыши"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клика другими кнопками мыши"
+                  "value" : "%lld нажатия других кнопок мыши"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld кликов другими кнопками мыши"
+                  "value" : "%lld нажатий других кнопок мыши"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клика другой кнопкой мыши"
+                  "value" : "%lld нажатия другой кнопки мыши"
                 }
               }
             }
@@ -52520,25 +52520,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клік без вікна, від якого рахувати місце"
+                  "value" : "%lld клацання без вікна, від якого рахувати місце"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld кліки без вікна, від якого рахувати місце"
+                  "value" : "%lld клацання без вікна, від якого рахувати місце"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld кліків без вікна, від якого рахувати місце"
+                  "value" : "%lld клацань без вікна, від якого рахувати місце"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld кліку без вікна, від якого рахувати місце"
+                  "value" : "%lld клацання без вікна, від якого рахувати місце"
                 }
               }
             }
@@ -52604,25 +52604,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клик без окна, от которого считать место"
+                  "value" : "%lld нажатие мышью без окна, от которого считать место"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клика без окна, от которого считать место"
+                  "value" : "%lld нажатия мышью без окна, от которого считать место"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld кликов без окна, от которого считать место"
+                  "value" : "%lld нажатий мышью без окна, от которого считать место"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клика без окна, от которого считать место"
+                  "value" : "%lld нажатия мышью без окна, от которого считать место"
                 }
               }
             }
@@ -52699,25 +52699,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клавіша або клік у програмі, де Dexterity вимкнено"
+                  "value" : "%lld клавіша або клацання у програмі, де Dexterity вимкнено"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клавіші або кліки в програмах, де Dexterity вимкнено"
+                  "value" : "%lld клавіші або клацання в програмах, де Dexterity вимкнено"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клавіш або кліків у програмах, де Dexterity вимкнено"
+                  "value" : "%lld клавіш або клацань у програмах, де Dexterity вимкнено"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клавіші або кліку в програмах, де Dexterity вимкнено"
+                  "value" : "%lld клавіші або клацання в програмах, де Dexterity вимкнено"
                 }
               }
             }
@@ -52783,25 +52783,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клавиша или клик в приложении, где Dexterity выключен"
+                  "value" : "%lld клавиша или нажатие мышью в приложении, где Dexterity выключен"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клавиши или клика в приложениях, где Dexterity выключен"
+                  "value" : "%lld клавиши или нажатия мышью в приложениях, где Dexterity выключен"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клавиш или кликов в приложениях, где Dexterity выключен"
+                  "value" : "%lld клавиш или нажатий мышью в приложениях, где Dexterity выключен"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld клавиши или клика в приложениях, где Dexterity выключен"
+                  "value" : "%lld клавиши или нажатия мышью в приложениях, где Dexterity выключен"
                 }
               }
             }
@@ -53032,7 +53032,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не вдалося стежити за кліками, тому нічого не записано."
+            "value" : "Не вдалося стежити за клацаннями, тому нічого не записано."
           }
         },
         "pl" : {
@@ -53050,7 +53050,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось отслеживать клики, поэтому ничего не записано."
+            "value" : "Не удалось отслеживать нажатия мышью, поэтому ничего не записано."
           }
         }
       }
@@ -53091,7 +53091,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось показать значок записи, поэтому ничего не записано."
+            "value" : "Не удалось показать табличку записи, поэтому ничего не записано."
           }
         }
       }

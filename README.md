@@ -449,10 +449,11 @@ middle, once to three times, at a place) or a pause, each key and click for any 
 waits up to 2 s for it). Places are counted from the top left corner of the front window, of the main screen, or from where the
 pointer is when the macro starts. **Pauses** keeps them, leaves them out, or makes them the same everywhere.
 
-**Record** (under the steps) writes down what you do: switch to the app and do it there. While it records, a sign on every screen
+**Record Macro** (under the steps) writes down what you do: switch to the app and do it there. While it records, a sign on every screen
 shows the seconds and steps so far and has a **Stop** button, no rule runs, and your keys and clicks reach the app as always. It
-ends by itself after 60 s or 200 steps, at a password field (nothing typed there is recorded), on pause, sleep, the cleaning lock,
-when rules or settings change and when anything else is recorded. Drags, clicks with ⌘, ⌥, ⌃ or ⇧ held, other mouse buttons,
+ends by itself after 60 s or 200 steps, at a password field (nothing typed there is recorded; a password typed where macOS does
+not hide it, for example in Terminal, is), on pause, sleep, the cleaning lock, when rules or settings change and when anything
+else is recorded. The click that switches from Dexterity to the app is not a step. Drags, clicks with ⌘, ⌥, ⌃ or ⇧ held, other mouse buttons,
 media and Fn keys and the repeats of a held key are left out, and the list that follows says how many. That list lets you remove
 steps and change the pauses; only **Use These Steps** puts them into the rule, and only **Save** writes them. **Discard**, another
 rule, closing the window or quitting forgets them.

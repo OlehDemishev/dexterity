@@ -159,6 +159,10 @@ public final class Engine {
     private(set) lazy var macroRecording: MacroRecordingController = makeMacroRecording()
     /// Its listen-only tap for clicks. Input thread.
     private let macroPointer: MacroPointerTapping
+    /// The recording that tap was made for, so that a late end of an older one leaves it alone. Input thread.
+    private var macroPointerNumber = 0
+    /// The recording that ended and is about to be handed over. Main thread. A cancel, a new start and Quit clear it.
+    private var macroToDeliver: Int?
     /// The recording that holds rules back, from its start until main has tidied it up. Main thread.
     private var recordingMacroNumber: Int?
     /// The same for any thread: no rule runs while a macro is recorded.
@@ -420,6 +424,7 @@ public final class Engine {
         // Nor does a macro. Nothing waits for its pauses.
         macros.close()
         endMacroRecording(.quit)
+        macroToDeliver = nil
         endCleaning(.quit)
         closeSnippetMenu()
         // End a recording in progress. One the input thread has just finished is still waiting in
@@ -498,6 +503,7 @@ public final class Engine {
 
         case .cancelMacroRecording(let number):
             if number == recordingMacroNumber { endMacroRecording(.dismissed) } else { macroRecording.forget(number) }
+            if number == macroToDeliver { macroToDeliver = nil }
             return .ok
 
         case .getMacroRecording:
@@ -1111,6 +1117,7 @@ public final class Engine {
     private func startMacroRecording(origin: MacroOrigin, room: Int) -> CommandResult {
         // Starting again restarts cleanly: the one before is forgotten.
         endMacroRecording(.dismissed)
+        macroToDeliver = nil
         func refuse(_ message: String) -> CommandResult { .failed(message: message) }
         guard started, !quitting.value, !userPaused, !asleep.value, !gestureCheckHoldsRules, !cleaning.isLocked else {
             return refuse(Self.pausedMessage)
@@ -1132,18 +1139,25 @@ public final class Engine {
         endShapeRecording()
         closeSnippetMenu()
         macros.stop(.recording)
+        let deaf = Loc.string("Clicks could not be listened to, so nothing was recorded.", comment: "Error when recording a macro cannot start because Dexterity cannot hear the mouse clicks.")
         let tap = macroPointer, recorder = macroRecording
+        let number = recorder.nextNumber
+        // macOS disabled the tap before the recording began: it would be deaf to clicks.
+        let lost = Atomic(false)
         let made = inputThread.performSync { () -> Bool in
+            self.macroPointerNumber = number
             tap.onEvent = { [weak recorder] type, event in recorder?.pointer(type, event) }
             tap.onMediaKey = { [weak recorder] isRepeat in recorder?.mediaKey(isRepeat: isRepeat) }
-            tap.onDisabled = { [weak recorder] in recorder?.end(.tapFailed) }
+            tap.onDisabled = { [weak recorder] in
+                lost.set(true)
+                recorder?.end(.tapFailed)
+            }
             return tap.start(on: CFRunLoopGetCurrent())
         }
         guard made else {
             removeMacroPointer()
-            return refuse(Loc.string("Clicks could not be listened to, so nothing was recorded.", comment: "Error when recording a macro cannot start because Dexterity cannot hear the mouse clicks."))
+            return refuse(deaf)
         }
-        let number = recorder.nextNumber
         // No sign, no recording.
         guard let sign = onMacroSign?(.open(number: number)) else {
             removeMacroPointer()
@@ -1160,6 +1174,10 @@ public final class Engine {
             endMacroRecording(.dismissed)
             return refuse(notRunning)
         }
+        guard !lost.value else {
+            endMacroRecording(.dismissed)
+            return refuse(deaf)
+        }
         return .macroRecordingStarted(number: number)
     }
 
@@ -1173,8 +1191,11 @@ public final class Engine {
     /// From any thread, once for each recording, whoever ended it. The tap for clicks goes at once, from the input thread:
     /// not even a main thread that hangs keeps it (the key tap asks the recording itself, which says no from now on).
     private func macroRecordingEnded(_ number: Int, _ reason: MacroRecordingEnd) {
-        let tap = macroPointer
-        inputThread.perform { tap.stop() }
+        inputThread.perform { [weak self] in
+            // Another recording may have begun before this ran: its tap is not this one's to take.
+            guard let self, self.macroPointerNumber == number else { return }
+            self.macroPointer.stop()
+        }
         DispatchQueue.main.async { [weak self] in self?.finishMacroRecording(number, reason) }
     }
 
@@ -1191,8 +1212,11 @@ public final class Engine {
         // Fingers that rest on the trackpad must not become a gesture now.
         trackpad?.dropWaitingTaps()
         guard reason != .dismissed, reason != .quit else { return macroRecording.forget(number) }
+        macroToDeliver = number
         macroRecording.take(number) { [weak self] recording in
-            self?.onMacroRecording?(MacroRecordingFinished(number: number, recording: recording))
+            guard let self, self.macroToDeliver == number else { return }
+            self.macroToDeliver = nil
+            self.onMacroRecording?(MacroRecordingFinished(number: number, recording: recording))
         }
     }
 

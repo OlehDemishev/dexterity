@@ -276,8 +276,15 @@ final class MacroRecordingController: MacroKeySink {
     func mediaKey(isRepeat: Bool) {
         guard isRecording else { return }
         if environment.secureInputIsOn() { return end(.secureInput) }
-        guard let app = environment.frontApp(), app != environment.ownBundleID else { return }
-        change { $0.specialKey(isRepeat: isRepeat, time: environment.now()) }
+        guard let app = environment.frontApp(), app != environment.ownBundleID, environment.ownUI().menusOpen == 0 else { return }
+        let excluded = environment.excludedApps().contains(app)
+        change { machine in
+            if !excluded {
+                machine.specialKey(isRepeat: isRepeat, time: environment.now())
+            } else if !isRepeat {
+                machine.excluded(time: environment.now())
+            }
+        }
     }
 
     func pointer(_ type: CGEventType, _ event: CGEvent) {
@@ -306,7 +313,7 @@ final class MacroRecordingController: MacroKeySink {
         let sign = locked { self.sign }
         let app = environment.frontApp()
         // A click on the sign (Stop) or on a window or menu of Dexterity's is never a step.
-        guard let app, app != environment.ownBundleID, !own.covers(windows), !sign.covers(point),
+        guard let app, app != environment.ownBundleID, own.menusOpen == 0, !own.covers(windows), !sign.covers(point),
               !sign.windows.contains(windows.underPointer), !sign.windows.contains(windows.handling) else {
             change { $0.check(now: time) }
             return
@@ -327,7 +334,8 @@ final class MacroRecordingController: MacroKeySink {
         guard let ask else { return }
         // Off the input thread: the app may be slow to answer. Asked at once, so as near to the press as can be.
         windowQueue.async { [weak self] in
-            guard let self else { return }
+            // Forgotten or begun again meanwhile: another recording's questions do not wait for this one.
+            guard let self, self.locked({ ask.number == self.number && self.machine != nil }) else { return }
             let corner = self.environment.windowOrigin(app)
             self.locked {
                 // Also after the end: the question belongs to the press.
