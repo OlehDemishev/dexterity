@@ -14,6 +14,9 @@ extension Action {
         case .pressKeys:
             // Several key presses in one go: as much as "Send shortcut", and more (ADR-0053).
             return true
+        case .playMacro:
+            // Types and clicks (ADR-0061): the same as pressing keys, and more.
+            return true
         case .lockForCleaning:
             // It takes the keyboard away (ADR-0060): a rules file from elsewhere must not do that by itself.
             return true
@@ -286,6 +289,18 @@ private struct CanonicalWriter {
         case .pressKeys(let combos):
             atom("pressKeys"); number(combos.count)
             for combo in combos { self.combo(combo) }
+        case .playMacro(let macro):
+            atom("playMacro"); atom(macro.origin.rawValue); number(macro.steps.count)
+            for step in macro.steps {
+                switch step {
+                case .key(let combo, let app): atom("key"); self.combo(combo); atom(app ?? "")
+                case .click(let click):
+                    // + 0: a place of -0 is the same place as 0.
+                    atom("click"); atom(click.button.macroName); number(click.x + 0); number(click.y + 0); number(click.count)
+                    atom(click.app ?? "")
+                case .pause(let seconds): atom("pause"); number(seconds + 0)
+                }
+            }
         case .setVariable(let name, let value): atom("setVariable"); atom(VariableRules.canonical(name)); atom(VariableRules.canonical(value))
         case .toggleVariable(let name): atom("toggleVariable"); atom(VariableRules.canonical(name))
         }

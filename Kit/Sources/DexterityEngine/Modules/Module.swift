@@ -93,6 +93,9 @@ public final class ModuleContext {
     var pointerIsHeld: () -> Bool = { false }
     /// The key of the layer switched on by a tap, for its sign (nil: none). Input thread; never blocks.
     var layerSign: (String?) -> Void = { _ in }
+    /// The user pressed a key (ADR-0061: a macro stops), and the key tap went blind for a moment. Input thread.
+    var userPressedKey: () -> Void = {}
+    var keyTapFailed: () -> Void = {}
     /// Tells the leader hint panel what to show (#107, ADR-0052). Input thread; never blocks. The default shows nothing.
     var sequenceHint: (SequenceHintContent) -> Void = { _ in }
     /// What matching and inserting abbreviations needs from the engine (ADR-0054). Without one nothing is ever matched.
