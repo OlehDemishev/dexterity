@@ -77,23 +77,29 @@ struct MacroEditorView: View {
     /// Keep, leave out, or the same everywhere.
     private var pauses: some View {
         let choice = editor.macroPauseChoice(ruleID: ruleID, actionID: actionID)
+        let steps = editor.macro(ruleID: ruleID, actionID: actionID)?.steps ?? []
         let same: Bool = { if case .same = choice { return true } else { return false } }()
         return VStack(alignment: .leading, spacing: 4) {
             Picker(String(localized: "Pauses", comment: "Rule editor, action Play macro: a picker of what happens with the pauses between the steps."), selection: Binding(
                 get: { same ? 2 : choice == .leaveOut ? 1 : 0 },
-                set: { tag in choose(tag == 2 ? .same(seconds: pauseSeconds) : tag == 1 ? .leaveOut : .keep) }
+                set: { tag in
+                    afterEditing { choose(tag == 2 ? .same(seconds: pauseSeconds) : tag == 1 ? .leaveOut : .keep) }
+                }
             )) {
                 Text("Keep as they are", comment: "A choice of the picker Pauses of a macro.").tag(0)
                 Text("Leave out", comment: "A choice of the picker Pauses of a macro: remove all pauses.").tag(1)
                 Text("The same everywhere", comment: "A choice of the picker Pauses of a macro: one pause of the same length between every two steps.").tag(2)
             }
+            // With nothing to press or click there is nothing to put pauses between.
+            .disabled(steps.allSatisfy(\.isPause))
             if same {
                 HStack {
                     TextField("Seconds", value: Binding(
                         get: { pauseSeconds },
                         set: { value in
-                            pauseSeconds = min(max(value, 0), Macro.maxPause)
-                            choose(.same(seconds: pauseSeconds))
+                            // A refused one is not kept: the field shows what the steps have.
+                            let seconds = min(max(value, 0), Macro.maxPause)
+                            if choose(.same(seconds: seconds)) { pauseSeconds = seconds }
                         }), format: .number.precision(.fractionLength(0...2)))
                         .labelsHidden()
                         .multilineTextAlignment(.trailing)
@@ -106,14 +112,26 @@ struct MacroEditorView: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .onChange(of: steps) { pauseRefused = false }
         .onAppear {
             if case .same(let seconds) = editor.macroPauseChoice(ruleID: ruleID, actionID: actionID) { pauseSeconds = seconds }
         }
     }
 
-    private func choose(_ choice: MacroPauses) {
-        pauseRefused = !editor.setMacroPauses(ruleID: ruleID, actionID: actionID, choice)
+    @discardableResult
+    private func choose(_ choice: MacroPauses) -> Bool {
+        let done = editor.setMacroPauses(ruleID: ruleID, actionID: actionID, choice)
+        pauseRefused = !done
+        return done
     }
+}
+
+/// Ends editing first, so that a number still being typed goes into the step it was typed for; then `change` moves the
+/// steps, on the next turn of the run loop (as Save does).
+@MainActor
+private func afterEditing(_ change: @escaping @MainActor () -> Void) {
+    NSApp.keyWindow?.makeFirstResponder(nil)
+    DispatchQueue.main.async { change() }
 }
 
 /// One step: its number and what it does, the buttons to move and remove it, and under them its values.
@@ -133,18 +151,18 @@ private struct MacroStepRow: View {
                 Text(verbatim: "\(index + 1).").foregroundStyle(.secondary).monospacedDigit()
                 title
                 Spacer()
-                Button { editor.editMacro(ruleID: ruleID, actionID: actionID) { $0.move(at: index, by: -1) } } label: {
+                Button { edit { $0.move(at: index, by: -1) } } label: {
                     Label("Move Up", systemImage: "chevron.up").labelStyle(.iconOnly)
                 }
                 .disabled(index == 0)
                 .help("Move up")
-                Button { editor.editMacro(ruleID: ruleID, actionID: actionID) { $0.move(at: index, by: 1) } } label: {
+                Button { edit { $0.move(at: index, by: 1) } } label: {
                     Label("Move Down", systemImage: "chevron.down").labelStyle(.iconOnly)
                 }
                 .disabled(index == steps.count - 1)
                 .help("Move down")
                 Button(role: .destructive) {
-                    editor.editMacro(ruleID: ruleID, actionID: actionID) { $0.remove(at: index) }
+                    edit { $0.remove(at: index) }
                 } label: {
                     Label(String(localized: "Remove step", comment: "Rule editor, action Play macro: a button that removes one step."), systemImage: "minus.circle").labelStyle(.iconOnly)
                 }
@@ -164,6 +182,10 @@ private struct MacroStepRow: View {
         case .click: return Text("Click", comment: "A step of a macro: a mouse click.")
         case .pause: return Text("Wait", comment: "A step of a macro: wait for some seconds.")
         }
+    }
+
+    private func edit(_ change: @escaping (inout Macro) -> Void) {
+        afterEditing { editor.editMacro(ruleID: ruleID, actionID: actionID, change) }
     }
 
     private func change(_ change: (inout MacroStep) -> Void) {
@@ -216,7 +238,12 @@ private struct MacroStepRow: View {
         case .pause(let seconds):
             TextField("Seconds", value: Binding(
                 get: { seconds },
-                set: { value in change { $0 = .pause(seconds: min(max(value, 0), Macro.maxPause)) } }),
+                set: { value in
+                    change { step in
+                        guard step.isPause else { return }
+                        step = .pause(seconds: min(max(value, 0), Macro.maxPause))
+                    }
+                }),
                       format: .number.precision(.fractionLength(0...2)))
                 .labelsHidden()
                 .multilineTextAlignment(.trailing)

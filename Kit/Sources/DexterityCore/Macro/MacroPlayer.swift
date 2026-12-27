@@ -99,7 +99,8 @@ public struct MacroPlayer: Sendable {
         if let stop { return .stopped(stop) }
         if posted {
             posted = false
-            holdUntil = now + gap
+            // After the last step there is nothing to leave a gap before: it is over, and nothing can stop it any more.
+            if index < steps.count { holdUntil = now + gap }
         }
         if let until = holdUntil {
             if now < until { return .wait(until - now) }

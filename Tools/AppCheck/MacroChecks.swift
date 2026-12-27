@@ -76,6 +76,20 @@ let macroChecks: [Check] = [
         h.expect(h.editor.macroPauseChoice(ruleID: rule, actionID: action) == .same(seconds: 1), "the choice is lost")
     },
 
+    Check(name: "macro: steps edited and edited back do not bring old pauses back") { h in
+        let steps: [MacroStep] = [key("a"), .pause(seconds: 2), key("b")]
+        let (rule, action) = macroDraft(h, steps: steps)
+        h.editor.setMacroPauses(ruleID: rule, actionID: action, .leaveOut)
+        h.editor.addMacroStep(ruleID: rule, actionID: action, .click)
+        h.editor.editMacro(ruleID: rule, actionID: action) { $0.remove(at: 2) }
+        h.expect(h.editor.macroPauseChoice(ruleID: rule, actionID: action) == .keep, "the old choice came back")
+        h.editor.setMacroPauses(ruleID: rule, actionID: action, .keep)
+        h.expect(h.editor.macro(ruleID: rule, actionID: action)?.steps == [key("a"), key("b")], "the old pauses came back")
+        h.editor.setMacroPauses(ruleID: rule, actionID: action, .same(seconds: 1))
+        h.editor.discardChanges(rule)
+        h.expect(h.editor.macroPauseBases.isEmpty, "steps are kept after the changes were discarded")
+    },
+
     Check(name: "macro: a recorded key goes into its step, and a change of the steps ends the recording") { h in
         let (rule, action) = macroDraft(h, steps: [key("a"), key("b")])
         @MainActor func steps() -> [MacroStep] { h.editor.macro(ruleID: rule, actionID: action)?.steps ?? [] }

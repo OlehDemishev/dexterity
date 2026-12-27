@@ -392,6 +392,49 @@ final class MacroEngineTests: XCTestCase {
         XCTAssertEqual(shown, [MacroStop.userInput.message!])
     }
 
+    /// The place belongs to the window that was asked about, not to the app that came to the front meanwhile.
+    func testAnotherAppInFrontWhileTheWindowIsAskedPostsNoClick() throws {
+        try start(Macro(steps: [.click(MacroClick(x: 1, y: 1))]))
+        system.set { $0.onWindow = { [engine] in engine.frontApp.bundleID.set("test.other") } }
+        XCTAssertTrue(fire())
+        wait(until: "it stops") { shown == [MacroStop.otherApp.message!] }
+        XCTAssertEqual(system.posted, [])
+    }
+
+    func testAKeyRightAfterTheLastStepDropsTheRestOfTheRule() throws {
+        try start(Macro(steps: [.click(MacroClick(x: 1, y: 1))]), then: [.hideFrontApp])
+        var pressed = false
+        system.set { [unowned self] settings in
+            settings.onWindow = {
+                // On main before the news that the macro got to its end.
+                DispatchQueue.main.async {
+                    while self.engine.macros.isPlaying { usleep(200) }
+                    _ = self.press(.keyDown, code: 7)
+                    pressed = true
+                }
+            }
+        }
+        XCTAssertTrue(fire())
+        wait(until: "the key") { pressed }
+        pump()
+        XCTAssertEqual(system.posted.count, 1)
+        let done = h.handler.expectation(for: sentinel, in: self)
+        XCTAssertEqual(engine.execute(.runActions(actions: [sentinel]), from: .ui), .ok)
+        wait(for: [done], timeout: 10)
+        XCTAssertFalse(h.handler.performed.contains(.hideFrontApp))
+    }
+
+    /// Paused and resumed before the start: it does not play, and what is said is what happened.
+    func testAStopBeforeTheStartSaysWhichOneItWas() throws {
+        try start(Macro(steps: [Self.key("a")]))
+        XCTAssertTrue(fire())
+        XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .ui), .ok)
+        XCTAssertEqual(engine.execute(.setPaused(paused: false), from: .ui), .ok)
+        pump()
+        XCTAssertEqual(system.posted, [])
+        XCTAssertEqual(shown, [MacroStop.paused.message!])
+    }
+
     func testAKeyBetweenTheDecisionAndTheStartKeepsItFromStarting() throws {
         try start(Macro(steps: [Self.key("a")]))
         // Both before main gets to the start.

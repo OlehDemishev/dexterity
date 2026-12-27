@@ -36,7 +36,14 @@ extension RuleEditorModel {
         if new.steps != old.steps, case .macroKey(_, let recorded, _, _)? = recording, recorded == actionID {
             cancelRecording(silently: true)
         }
+        // What the pauses were before a choice counts only until the steps are edited: no later state brings it back.
+        if new.steps != old.steps { macroPauseBases[actionID] = nil }
         update(ruleID) { draft in draft.updateAction(id: actionID) { $0.withMacro(new) } }
+    }
+
+    /// The rule was saved, discarded or deleted: its steps from before a choice of the pauses are not kept.
+    func forgetMacroPauses(of actions: [UUID]) {
+        for id in actions where macroPauseBases[id] != nil { macroPauseBases[id] = nil }
     }
 
     func addMacroStep(ruleID: UUID, actionID: UUID, _ kind: MacroStepKind) {
@@ -64,8 +71,8 @@ extension RuleEditorModel {
         var original = steps
         if let base = macroPauseBases[actionID], base.applied == steps { original = base.original }
         guard let new = choice.apply(to: original), !new.isEmpty else { return false }
-        macroPauseBases[actionID] = choice == .keep ? nil : MacroPauseBase(original: original, applied: new, choice: choice)
         editMacro(ruleID: ruleID, actionID: actionID) { $0.steps = new }
+        macroPauseBases[actionID] = choice == .keep ? nil : MacroPauseBase(original: original, applied: new, choice: choice)
         return true
     }
 }

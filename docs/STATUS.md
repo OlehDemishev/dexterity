@@ -6,7 +6,7 @@
 
 **Now:**
 - v0.1.0-beta.451 waits for its hand check: ⌘Q and ⌘W, the cleaning lock (#112), what 425 and 409 brought
-- #114: mouse keys (ADR-0061) are in main, to be tried with the next beta; next: playing and editing a macro, then the recorder
+- #114: mouse keys (ADR-0061) are in main, to be tried with the next beta; playing and editing a macro waits for Oleh's look (PR 171); then the recorder
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
@@ -28,6 +28,16 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-27 — Playing and editing a macro (branch `feat/macros`)
+
+Done: #114, second part (ADR-0061). A new action, Play macro: 1 to 200 steps of key presses, clicks and pauses, edited in the Rules window; it
+always waits for approval, which shows every step. Any key or click of the user, another app than the step's in front, Pause, sleep, Secure
+Input, a recording, the cleaning lock, a change of rules and Quit stop it, and a small text says why. All texts in seven languages.
+Checked: `check.sh` on the Mac mini; Gemini's review in three parts and my own, the findings fixed with tests (a click a rule keeps back, another
+app in front while the window is asked, a key right after the last step, old pauses coming back in the editor, a number still being typed).
+Left: never tried on a real Mac. The user's clicks are noticed from macOS's count of clicks, tested only with fakes; scrolling and media keys do
+not stop a macro. No recorder yet: it is the third part.
 
 ## 2026-12-27 — Mouse keys (branch `feat/mouse-keys`)
 

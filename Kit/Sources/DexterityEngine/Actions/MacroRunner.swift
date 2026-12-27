@@ -62,6 +62,8 @@ final class MacroRunner {
     private let queue = DispatchQueue(label: "app.dexterity.macro", qos: .userInitiated, attributes: .concurrent)
     private var current: Run?
     private var stops = 0
+    /// Why the last of `stops` came: what a macro that does not start because of it says.
+    private var lastStop = MacroStop.rulesChanged
     private var presses = 0
     private var closed = false
 
@@ -95,6 +97,7 @@ final class MacroRunner {
     func stop(_ reason: MacroStop) {
         locked {
             stops += 1
+            lastStop = reason
             stopCurrent(reason)
         }
     }
@@ -104,6 +107,7 @@ final class MacroRunner {
         locked {
             closed = true
             stops += 1
+            lastStop = .quit
             stopCurrent(.quit)
         }
     }
@@ -130,7 +134,7 @@ final class MacroRunner {
             // the rule may be counted a moment late).
             guard ticket.presses == presses, glance.secondsSinceClick >= now - ticket.decidedAt - MacroClickWatch.margin
             else { return .refused(.userInput) }
-            guard ticket.stops == stops else { return .refused(.rulesChanged) }
+            guard ticket.stops == stops else { return .refused(lastStop) }
             let run = Run(player: MacroPlayer(macro, gap: timing.gap, appWait: timing.appWait),
                           clicks: MacroClickWatch(count: glance.clicks, now: now), origin: macro.origin,
                           pointer: pointer)
@@ -172,6 +176,7 @@ final class MacroRunner {
             return nil
         case .stopped(let reason):
             stops += 1
+            lastStop = reason
             stopCurrent(reason)
             condition.unlock()
             return nil
@@ -213,13 +218,14 @@ final class MacroRunner {
     }
 
     private func post(_ click: MacroClick, of run: Run) -> Bool {
+        // Before the window is asked, which takes time: the place belongs to this app's window and to no other's.
+        let front = environment.frontApp()
         let origin: CGPoint?
         switch run.origin {
         case .screen: origin = .zero
         case .pointer: origin = run.pointer
-        case .window: origin = environment.frontApp().flatMap { system.windowOrigin(bundleID: $0) }
+        case .window: origin = front.flatMap { system.windowOrigin(bundleID: $0) }
         }
-        let front = environment.frontApp()
         let screens = system.screens()
         let glance = look()
         return locked {

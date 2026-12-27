@@ -134,6 +134,7 @@ final class MacroTests: XCTestCase {
             XCTAssertEqual(lines[198], "198. Press ⌘Q   (cmd + “q”) in “com.apple.Safari”")
             XCTAssertEqual(lines[199], "199. Wait 2.5 s")
             XCTAssertTrue(item.hasHiddenCharacters)
+            XCTAssertEqual(item.characters, item.text.unicodeScalars.count, "the size of what is shown")
             XCTAssertFalse(item.text.unicodeScalars.contains { $0 == "\u{202E}" || $0 == "\u{200B}" })
         }
     }
@@ -193,6 +194,13 @@ final class MacroTests: XCTestCase {
         let (only, stopped) = run(macro)
         XCTAssertEqual(stopped, .stopped(.otherApp))
         XCTAssertEqual(only.count, 1)
+    }
+
+    /// Otherwise what the last step brings about (a password field, another app) would be told as a stop.
+    func testItIsOverAtOnceAfterItsLastStep() {
+        var player = MacroPlayer(Macro(steps: [key("a")]))
+        XCTAssertEqual(player.next(now: 0, front: "a"), .press(KeyCombo(key: "a", modifiers: []), app: nil))
+        XCTAssertEqual(player.next(now: 0, front: "a"), .finished)
     }
 
     func testUnknownInFrontMeansNoAndAStopStays() {

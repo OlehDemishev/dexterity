@@ -1086,7 +1086,7 @@ public final class Engine {
         // Something that would have stopped it came right after its last step: the rest is dropped too.
         if let reason = macroBlocker() { return macroStopped(reason) }
         let now = macros.ticket()
-        guard now.stops == began.stops else { return }
+        guard now.stops == began.stops, now.presses == began.presses else { return }
         executor.run(rest, ticket: now)
     }
 

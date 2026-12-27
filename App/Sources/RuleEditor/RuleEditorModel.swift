@@ -337,12 +337,16 @@ final class RuleEditorModel: ObservableObject {
         // On failure nothing was saved: the draft keeps its changes. `basedOn` lets the engine approve only
         // what was made from a rule allowed to run that is still in the file.
         let basedOn = session.madeFrom(id)?.fingerprint.value
-        report(app.run(.upsertRule(rule: rule, basedOn: basedOn)), doing: .save)
+        let actions = actionIDs(of: id)
+        if report(app.run(.upsertRule(rule: rule, basedOn: basedOn)), doing: .save) { forgetMacroPauses(of: actions) }
     }
+
+    private func actionIDs(of rule: UUID) -> [UUID] { session.draft(for: rule)?.actions.map(\.id) ?? [] }
 
     func discardChanges(_ id: UUID) {
         if recording?.ruleID == id { cancelRecording(silently: true) }
         let wasNew = session.savedRule(id) == nil
+        forgetMacroPauses(of: actionIDs(of: id))
         session.discardChanges(id)
         if wasNew && selection == id { selection = nil }
     }
@@ -354,6 +358,7 @@ final class RuleEditorModel: ObservableObject {
             // A failed delete keeps the rule and its unsaved edits.
             guard report(app.run(.deleteRule(id: id)), doing: .deleteRule) else { return }
         }
+        forgetMacroPauses(of: actionIDs(of: id))
         session.discardChanges(id)
         if selection == id, let index = rows.firstIndex(of: id) {
             let remaining = rows.filter { $0 != id }

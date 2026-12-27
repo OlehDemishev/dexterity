@@ -128,11 +128,9 @@ public enum ApprovalDisplay {
     /// one.
     private static func macroItem(_ macro: Macro) -> Item {
         var hidden = false
-        var characters = 0
         func safe(_ text: String) -> String {
             let visible = oneLine(text)
             hidden = hidden || visible.markedHidden
-            characters += text.unicodeScalars.count
             return visible.text
         }
         func app(_ app: String?) -> String {
@@ -158,7 +156,8 @@ public enum ApprovalDisplay {
             }
             lines.append("\(index + 1). " + line)
         }
-        return Item(kind: .macro, text: lines.joined(separator: "\n"), lines: lines.count, characters: characters,
+        let text = lines.joined(separator: "\n")
+        return Item(kind: .macro, text: text, lines: lines.count, characters: text.unicodeScalars.count,
                     hasHiddenCharacters: hidden)
     }
 
