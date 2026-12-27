@@ -62,3 +62,4 @@ Decided on 2026-12-16. One page per decision: what we decided and why. Change a 
 - [0058. A Keyboard window: click a key, choose what it does](0058-keyboard-window.md)
 - [0059. Function keys: the mode of a keyboard per app, media keys on keyboards that have none](0059-function-keys.md)
 - [0060. Protection from ⌘Q and ⌘W, repeated letters, the cleaning lock, the built-in keyboard off](0060-keyboard-protection.md)
+- [0061. Mouse keys, and a recorder for macros](0061-mouse-keys-and-macros.md) (proposed)
