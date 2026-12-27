@@ -14,6 +14,8 @@ final class KeyFixtureTests: XCTestCase {
             case "double-press-key": return DoublePressRecognizer(code: 8, window: 0.3, trigger: .doublePress("escape"))
             case "layer": return KeyFixtureTests.layer(tap: .escape)
             case "layer-itself": return KeyFixtureTests.layer(tap: .itself)
+            case "mouse": return KeyFixtureTests.mouseLayer(toggles: false)
+            case "mouse-toggle": return KeyFixtureTests.mouseLayer(toggles: true)
             case "hyper": return KeyTest.hyper(tap: .key(KeyCombo(key: "escape", modifiers: [])))
             case "hyper-nothing": return KeyTest.hyper(tap: .nothing)
             case "hyper-itself": return KeyTest.hyper(tap: .itself)
@@ -27,6 +29,23 @@ final class KeyFixtureTests: XCTestCase {
     private static func layer(tap: LayerTap) -> LayerRecognizer {
         LayerRecognizer(code: 12, remaps: [13: LayerKey(code: 123), 14: LayerKey(code: 125, modifiers: [.cmd])], tap: tap,
                         holdTime: 0.2, decision: .onRelease)
+    }
+
+    /// Mouse keys (#114) on the same made-up key 12: 13 is the left button, 14 moves up. With `toggles` a tap switches it on, for 5 s.
+    private static func mouseLayer(toggles: Bool) -> LayerRecognizer {
+        LayerRecognizer(code: 12, remaps: [13: LayerKey(mouse: .leftClick), 14: LayerKey(mouse: .moveUp)], tap: toggles ? .nothing : .escape,
+                        holdTime: 0.2, decision: .onRelease, toggles: toggles, offAfter: 5)
+    }
+
+    /// "+click -up": what began and ended of the mouse keys.
+    private func worked(_ changes: [MouseKeyChange]) -> String {
+        changes.compactMap {
+            switch $0 {
+            case .began(let target, _): return "+\(target.rawValue.dropFirst(6))"
+            case .ended(let target, _): return "-\(target.rawValue.dropFirst(6))"
+            case .modifiers: return nil
+            }
+        }.joined(separator: " ")
     }
 
     private func tokens(_ events: [KeyEvent]) -> String {
@@ -76,6 +95,7 @@ final class KeyFixtureTests: XCTestCase {
                 if kind == "timeUp" {
                     let posted = arbiter.timeUp(now: time)
                     world.receive(posted)
+                    XCTAssertEqual(worked(arbiter.takeMouseChanges()), row["did"] as? String ?? "", "\(place): the mouse")
                     XCTAssertEqual("post \(tokens(posted))".trimmingCharacters(in: .whitespaces), expect, place)
                     continue
                 }
@@ -98,6 +118,7 @@ final class KeyFixtureTests: XCTestCase {
                     XCTAssertEqual(fired, row["fired"] as? String ?? "", "\(place): rules run")
                 }
                 world.apply(decision, to: event)
+                XCTAssertEqual(worked(arbiter.takeMouseChanges()), row["did"] as? String ?? "", "\(place): the mouse")
                 switch decision {
                 case .pass: XCTAssertEqual(expect, "pass", place)
                 case .swallow: XCTAssertEqual(expect, "swallow", place)
@@ -118,7 +139,7 @@ final class KeyFixtureTests: XCTestCase {
         for file in try fixtureFiles() {
             for line in try String(contentsOf: file, encoding: .utf8).split(separator: "\n") {
                 let row = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any])
-                XCTAssertTrue(Set(row.keys).isSubset(of: ["recognizers", "sequences", "modifierTaps", "t", "e", "k", "expect", "flags", "on", "fired", "mouse"]), file.lastPathComponent)
+                XCTAssertTrue(Set(row.keys).isSubset(of: ["recognizers", "sequences", "modifierTaps", "t", "e", "k", "expect", "flags", "on", "fired", "mouse", "did"]), file.lastPathComponent)
             }
         }
     }

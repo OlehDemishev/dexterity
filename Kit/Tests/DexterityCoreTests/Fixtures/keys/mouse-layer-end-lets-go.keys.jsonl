@@ -1,0 +1,6 @@
+{"recognizers": ["mouse"]}
+{"t": 1.0, "e": "down", "k": 12, "expect": "swallow"}
+{"t": 1.25, "e": "timeUp", "expect": "post"}
+{"t": 1.3, "e": "down", "k": 14, "expect": "swallow", "did": "+up"}
+{"t": 1.6, "e": "up", "k": 12, "expect": "swallow", "did": "-up"}
+{"t": 1.7, "e": "up", "k": 14, "expect": "swallow"}

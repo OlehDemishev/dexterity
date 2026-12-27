@@ -16,7 +16,7 @@ import XCTest
 /// - ups that are really lost (never given to the arbiter, no end after them) heal: once every key that is no holder is pressed and let
 ///   go once more, nothing is down and every key types normally (a holder's lost up is ADR-0050 point 7's case, left out by name).
 final class KeyModelTests: XCTestCase {
-    private struct Generator {
+    private struct Generator: RandomNumberGenerator {
         var state: UInt64
         mutating func next() -> UInt64 {
             state &+= 0x9E37_79B9_7F4A_7C15
@@ -779,6 +779,175 @@ final class KeyModelTests: XCTestCase {
         if !world.kindViolations.isEmpty { failures.append("a modifier came out as a key or the other way: \(world.kindViolations)") }
         if !world.down.isEmpty { failures.append("keys left down in the world: \(world.down.sorted())") }
         if worstWait > cap + 1e-6 { failures.append("a key waited \(worstWait) s, over the \(cap) s cap") }
+        if !failures.isEmpty { failures.append(trace.joined(separator: "\n")) }
+        return failures
+    }
+
+    // MARK: Mouse keys and switched-on layers (#114)
+
+    /// Random streams over a held layer and two that a tap switches on, all with mouse targets, with repeats, a second keyboard,
+    /// lost ups, keys that may not wait, ends and timer calls. Always true: a target begins only when it is off and ends only when it
+    /// is on; after an end nothing is on and no layer is switched on; a key that is of no layer is never swallowed with nothing
+    /// waiting; once everything is let go and time has passed, nothing is on, no layer is switched on and no key is down.
+    func testRandomStreamsWithMouseKeys() {
+        let seed = ProcessInfo.processInfo.environment["MODEL_SEED"].flatMap(UInt64.init) ?? 0x114
+        print("KeyModelTests mouse seed: \(seed) (MODEL_SEED to change)")
+        var random = Generator(state: seed)
+        var switchedOn = 0, began = 0
+        for round in 0..<3000 {
+            let failures = mouseRound(&random, switchedOn: &switchedOn, began: &began)
+            if !failures.isEmpty { return XCTFail("seed \(seed), round \(round): \(failures.prefix(3).joined(separator: "\n"))") }
+        }
+        XCTAssertGreaterThan(switchedOn, 500, "the layers were really switched on")
+        XCTAssertGreaterThan(began, 2000, "the mouse was really worked")
+    }
+
+    private static func mouseLayers(holdTime: Double, offAfter: Double) -> [any KeyRecognizer] {
+        func remaps(_ list: [(String, String)]) -> [LayerRemap] { list.map { LayerRemap(from: $0.0, to: $0.1) } }
+        return LayerSettings(layers: [
+            Layer(key: "space", remaps: remaps([("i", "mouse.up"), ("u", "mouse.click"), ("e", "mouse.click"), ("h", "left")])),
+            Layer(key: "tab", remaps: remaps([("i", "mouse.down"), ("o", "mouse.rightclick"), ("f", "mouse.slower")]),
+                  toggles: true, offAfter: offAfter),
+            Layer(key: "a", remaps: remaps([("u", "mouse.middleclick"), ("h", "down")]), toggles: true, offAfter: offAfter),
+        ], holdTime: holdTime).recognizers()
+    }
+
+    private func mouseRound(_ random: inout Generator, switchedOn: inout Int, began: inout Int) -> [String] {
+        // Space, Tab, A hold the layers; I U E H O F are mapped; Escape; 7 and 11 are of no layer; 55 is Command.
+        let holders: [UInt16] = [49, 48, 0]
+        let mapped: [UInt16] = [34, 32, 14, 4, 31, 3]
+        let strangers: [UInt16] = [7, 11]
+        let offAfter = Double(5 + random.int(10))
+        var arbiter = KeyArbiter(recognizers: Self.mouseLayers(holdTime: 0.2, offAfter: offAfter))
+        var world = KeyWorld()
+        var on: Set<MouseKeyTarget> = []
+        // The keys held, with how many keyboards hold each (every keyboard lets go with an up of its own).
+        var physical: [UInt16: Int] = [:]
+        var now = 1.0
+        var failures: [String] = []
+        var trace: [String] = []
+        var wasSwitched = false
+        // A lost up followed by an end: the end forgets every record (ADR-0048), so nobody can let that typed press go any more.
+        var lost: Set<UInt16> = [], forgotten: Set<UInt16> = []
+
+        func note() {
+            for change in arbiter.takeMouseChanges() {
+                switch change {
+                case .began(let target, _):
+                    if !on.insert(target).inserted { failures.append("\(target) began twice") }
+                    began += 1
+                case .ended(let target, _):
+                    if on.remove(target) == nil { failures.append("\(target) ended while off") }
+                case .modifiers:
+                    if on.isEmpty { failures.append("modifiers with no mouse key on") }
+                }
+            }
+            if on.isEmpty == arbiter.hasMouseWork, arbiter.switchedLayerCode == nil { failures.append("hasMouseWork disagrees: \(on)") }
+            let isSwitched = arbiter.switchedLayerCode != nil
+            if isSwitched, !wasSwitched { switchedOn += 1 }
+            wasSwitched = isSwitched
+        }
+        func flags() -> KeyFlags { physical[55] != nil ? [.command, KeyFlags(rawValue: 0x8)] : [] }
+        func give(_ event: KeyEvent, canWait: Bool = true) {
+            trace.append("\(event.kind) \(event.code)\(event.isRepeat ? " repeat" : "") at \(event.time) canWait \(canWait)")
+            let idle = arbiter.waitingCount == 0
+            let decision = arbiter.handle(event, canWait: canWait)
+            if idle, event.kind == .down, !event.isRepeat, strangers.contains(event.code), decision == .swallow {
+                failures.append("key \(event.code), of no layer, was swallowed")
+            }
+            world.apply(decision, to: event)
+            note()
+            if !canWait, arbiter.switchedLayerCode != nil { failures.append("still switched on although keys may not wait") }
+        }
+        func end() {
+            trace.append("endAll")
+            forgotten.formUnion(lost)
+            world.receive(arbiter.endAll(flags: flags()))
+            note()
+            if !on.isEmpty { failures.append("on after an end: \(on)") }
+            if arbiter.switchedLayerCode != nil { failures.append("switched on after an end") }
+        }
+
+        for _ in 0..<(30 + random.int(60)) where failures.isEmpty {
+            now += random.chance(3) ? Double(random.int(40)) : Double(random.int(random.chance(50) ? 6 : 35)) / 100
+            while let deadline = arbiter.deadline, deadline <= now, failures.isEmpty {
+                world.receive(arbiter.timeUp(now: deadline))
+                note()
+                if let next = arbiter.deadline, next <= deadline { failures.append("the deadline does not move on") }
+            }
+            let group = random.int(100)
+            let code: UInt16 = group < 30 ? holders[random.int(3)] : group < 80 ? mapped[random.int(6)]
+                : group < 88 ? 53 : group < 96 ? strangers[random.int(2)] : 55
+            switch random.int(100) {
+            case 0..<45:
+                if code == 55 {
+                    physical[55] = 1
+                    give(KeyEvent(code: 55, kind: .flagsChanged, flags: flags(), time: now))
+                } else if physical[code] == nil || random.chance(20) {
+                    physical[code, default: 0] += 1
+                    give(.down(code, at: now, flags: flags()), canWait: !random.chance(3))
+                }
+            case 45..<85:
+                guard let up = physical.keys.sorted().randomElement(using: &random) else { break }
+                physical[up]! -= 1
+                if physical[up] == 0 { physical[up] = nil }
+                if up == 55 {
+                    give(KeyEvent(code: 55, kind: .flagsChanged, flags: [], time: now))
+                } else if physical[up] == nil, random.chance(6) {
+                    trace.append("lost up of \(up)")
+                    lost.insert(up)
+                    world.receive([.up(up, at: now)])
+                } else {
+                    give(.up(up, at: now, flags: flags()))
+                }
+            case 85..<95:
+                if physical[code] != nil, code != 55 { give(.down(code, at: now, flags: flags(), isRepeat: true)) }
+            default:
+                end()
+            }
+        }
+        for code in physical.keys.sorted() where failures.isEmpty {
+            let presses = physical[code] ?? 1
+            physical[code] = nil
+            for _ in 0..<presses {
+                now += 0.01
+                give(code == 55 ? KeyEvent(code: 55, kind: .flagsChanged, flags: [], time: now) : .up(code, at: now, flags: flags()))
+            }
+        }
+        var calls = 0
+        while let deadline = arbiter.deadline, failures.isEmpty {
+            now = max(now, deadline)
+            world.receive(arbiter.timeUp(now: now))
+            note()
+            calls += 1
+            if calls > 50 { failures.append("a layer never goes off") }
+        }
+        // What a lost up left behind heals at the key's next press: each layer key once more (a held layer whose key's up was
+        // lost ends), then, with every switched-on layer off again, each mapped key as itself.
+        for code in holders + [53] + mapped + strangers where failures.isEmpty {
+            // A switched-on layer goes off by its time first, or the mapped keys would not be typed.
+            if mapped.contains(code) || strangers.contains(code) { now += 400 }
+            while let deadline = arbiter.deadline, deadline <= now, failures.isEmpty {
+                world.receive(arbiter.timeUp(now: deadline))
+                note()
+            }
+            now += 1
+            give(.down(code, at: now))
+            now += 0.05
+            give(.up(code, at: now))
+        }
+        while let deadline = arbiter.deadline, failures.isEmpty {
+            now = max(now, deadline)
+            world.receive(arbiter.timeUp(now: now))
+            note()
+        }
+        if failures.isEmpty {
+            if !on.isEmpty { failures.append("on at the end: \(on)") }
+            if arbiter.switchedLayerCode != nil { failures.append("switched on at the end") }
+            let stuck = world.down.subtracting(forgotten)
+            if !stuck.isEmpty { failures.append("keys left down: \(stuck.sorted())") }
+            if !arbiter.isIdle { failures.append("not idle at the end") }
+        }
         if !failures.isEmpty { failures.append(trace.joined(separator: "\n")) }
         return failures
     }
