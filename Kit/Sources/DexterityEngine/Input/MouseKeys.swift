@@ -312,7 +312,8 @@ final class MouseKeyDriver {
         watchdog?.cancel()
         watchdog = nil
         guard let oldest = since.values.min() else { return }
-        let timer = DispatchSource.makeTimerSource(queue: queue)
+        // Strict: macOS puts off other timers of an app in the background, here by up to 0.1 s.
+        let timer = DispatchSource.makeTimerSource(flags: .strict, queue: queue)
         // Looked at again shortly if the clock says it is not time yet.
         timer.schedule(deadline: .now() + max(0, oldest + timing.limit - now()), repeating: min(max(timing.limit / 10, 0.05), 0.25))
         timer.setEventHandler { [weak self] in self?.releaseOverdue() }

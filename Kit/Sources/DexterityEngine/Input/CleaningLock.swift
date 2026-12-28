@@ -55,7 +55,8 @@ final class CleaningLockController: KeyCleaning, @unchecked Sendable {
         session += 1
         machine.start(now: environment.now(), duration: duration, locksPointer: locksPointer)
         timer?.cancel()
-        let timer = DispatchSource.makeTimerSource(queue: queue)
+        // Strict: macOS puts off other timers of an app in the background, here by up to 0.1 s.
+        let timer = DispatchSource.makeTimerSource(flags: .strict, queue: queue)
         timer.schedule(deadline: .now() + environment.watchInterval, repeating: environment.watchInterval)
         timer.setEventHandler { [weak self] in self?.tick() }
         self.timer = timer

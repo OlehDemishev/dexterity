@@ -478,7 +478,8 @@ final class Slider {
 
     private func startWatchdog() {
         watchdog?.cancel()
-        let timer = DispatchSource.makeTimerSource(queue: pointerQueue)
+        // Strict: macOS puts off other timers of an app in the background, here by up to 0.1 s.
+        let timer = DispatchSource.makeTimerSource(flags: .strict, queue: pointerQueue)
         timer.schedule(deadline: .now() + timing.watchdogInterval, repeating: timing.watchdogInterval)
         timer.setEventHandler { [weak self] in self?.checkWatchdog() }
         watchdog = timer

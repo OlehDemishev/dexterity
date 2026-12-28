@@ -2,11 +2,12 @@
 
 <!-- summary:start -->
 **Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.495 is out (new: the menu in sections, Keep Awake, mouse keys, macros with their recorder)
-**Updated:** 2026-12-27
+**Updated:** 2026-12-28
 
 **Now:**
 - v0.1.0-beta.495 waits for its hand check, with what 451, 425 and 409 brought
-- #172 (ADR-0062): system tools from AI Hub Bar: Keep Awake is out; the Mac's load is approved (PR 178); quick actions are ready for the owner's look (branch `feat/quick-actions`)
+- #180 (ADR-0064): one window with sections; the first part, the window with Rules, is being reviewed (branch `feat/main-window`)
+- #172 (ADR-0062) is done: the Mac's load and quick actions are in main and wait for the next beta
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
@@ -30,6 +31,15 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-28 — Punctual safety timers (branch `fix/strict-watch-timers`)
+
+Done: the timers that end a cleaning lock, a held pointer, a mouse button held by a key and a macro recording are strict. macOS puts off
+other timers of a process in the background: measured here, 10 ms became 100 ms and 250 ms up to 346 ms. Two tests of the cleaning lock
+failed for it in almost every run on the Mac mini.
+Checked: the measurement with and without the flag; the four test classes five times in a row (96 tests, 0 failures), before that the
+cleaning lock's failed in four runs of four; `./scripts/check.sh`.
+Left: run loop timers are put off in the same way (20 ms became 116 ms) and have no such flag: whether the running app is affected is a task of its own.
 
 ## 2026-12-27 — Quick actions (branch `feat/quick-actions`)
 
