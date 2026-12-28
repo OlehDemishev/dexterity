@@ -32,6 +32,16 @@
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
 
+## 2026-12-28 — The main window with the section Rules (branch `feat/main-window`)
+
+Done: ADR-0064 (one window with sections). The Rules window is now the main window: a sidebar whose other entries still open their old
+windows (marked with an arrow); the list of rules with search and the chips All, Trackpad, Keyboard, Others; the rule in four cards with a
+drawn trackpad for gestures; Save always in sight. The look, light and dark, is in one place (`App/Sources/Look`); Settings → General →
+Appearance: automatic, light or dark. Gemini's findings are fixed (PR has the list).
+Checked: `./scripts/check.sh`; pictures of the window in en, de and ru, light and dark, at the default and the smallest size.
+Left: never opened on a real Mac: moving the window by its top, full screen, Tab and VoiceOver, dragging actions, recording inside the
+cards. Overview and the other sections come one by one (#180); what opens the window from elsewhere must then also choose Rules.
+
 ## 2026-12-28 — Punctual safety timers (branch `fix/strict-watch-timers`)
 
 Done: the timers that end a cleaning lock, a held pointer, a mouse button held by a key and a macro recording are strict. macOS puts off
