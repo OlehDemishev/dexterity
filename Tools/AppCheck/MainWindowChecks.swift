@@ -107,10 +107,22 @@ let mainWindowChecks: [Check] = [
             .frame(width: width)
         }
         let host = NSHostingView(rootView: row(300))
+        // Never ordered in: AppKit views are made only for a view that lies in a window.
+        let place = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 300, height: 60), styleMask: [.borderless],
+                             backing: .buffered, defer: false)
+        place.contentView = host
+        defer { place.contentView = nil }
+        @MainActor func settle() {
+            host.layoutSubtreeIfNeeded()
+            h.pump(0.05)
+        }
+        settle()
         h.expect(host.fittingSize.height == 20, "one line is \(host.fittingSize.height) high")
         host.rootView = row(200)
+        settle()
         h.expect(host.fittingSize.height == 46, "two lines are \(host.fittingSize.height) high")
         host.rootView = row(300)
+        settle()
         h.expect(host.fittingSize.height == 20, "it did not go back to one line")
         h.expect(made.count == 1, "the field was made \(made.count) times")
     },
