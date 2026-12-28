@@ -2715,100 +2715,6 @@
         }
       }
     },
-    "Appearance: Dark" : {
-      "comment" : "Appearance picker. Use the word of System Settings → Appearance.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dark"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dunkel"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sombre"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Темне"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ciemny"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oscuro"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Тёмное"
-          }
-        }
-      }
-    },
-    "Appearance: Light" : {
-      "comment" : "Appearance picker. Use the word of System Settings → Appearance.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Light"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hell"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clair"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Світле"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jasny"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Claro"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Светлое"
-          }
-        }
-      }
-    },
     "Approvals cannot be saved on this Mac right now. Rules you approve work until Dexterity quits; after that they wait again." : {
       "comment" : "Banner in the Rules window when the keychain cannot keep approvals. A technical reason follows below it.",
       "localizations" : {
@@ -5013,7 +4919,7 @@
       }
     },
     "Dark" : {
-      "comment" : "Menu, quick actions: short name of the button that switches Dark Mode on or off.",
+      "comment" : "Menu, quick actions: short name of the button that switches Dark Mode on or off. Also the appearance picker in Settings → General. Use the word of System Settings → Appearance.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5042,13 +4948,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тёмная"
+            "value" : "Тёмное"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Темна"
+            "value" : "Темне"
           }
         }
       }
@@ -5992,6 +5898,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Слой из клавиш"
+          }
+        }
+      }
+    },
+    "Light" : {
+      "comment" : "Appearance picker. Use the word of System Settings → Appearance.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hell"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clair"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Світле"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jasny"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Светлое"
           }
         }
       }
