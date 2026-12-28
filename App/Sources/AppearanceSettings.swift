@@ -19,8 +19,8 @@ enum AppearanceChoice: String, CaseIterable, Hashable {
     var title: String {
         switch self {
         case .auto: return String(localized: "Auto", comment: "Appearance picker: follow macOS. Use the word of System Settings → Appearance.")
-        case .light: return String(localized: "Light", comment: "Appearance picker. Use the word of System Settings → Appearance.")
-        case .dark: return String(localized: "Dark", comment: "Appearance picker. Use the word of System Settings → Appearance.")
+        case .light: return String(localized: "Appearance: Light", defaultValue: "Light", comment: "Appearance picker. Use the word of System Settings → Appearance.")
+        case .dark: return String(localized: "Appearance: Dark", defaultValue: "Dark", comment: "Appearance picker. Use the word of System Settings → Appearance.")
         }
     }
 }

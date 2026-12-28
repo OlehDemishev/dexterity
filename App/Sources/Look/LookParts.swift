@@ -3,19 +3,23 @@ import DexterityCore
 
 /// The shared parts of the app's windows (#180): card, key cap, chip, buttons, switch, sidebar row. No animations. With Increase
 /// Contrast every surface gets an outline.
-private struct LookOutline: ViewModifier {
-    var radius: CGFloat
+private struct LookOutline<Outline: InsettableShape>: ViewModifier {
+    var shape: Outline
     var line: Color
     @Environment(\.colorSchemeContrast) private var contrast
 
     func body(content: Content) -> some View {
-        content.overlay(RoundedRectangle(cornerRadius: radius)
-            .strokeBorder(contrast == .increased ? Look.text : line, lineWidth: contrast == .increased ? 1.5 : 1))
+        content.overlay(shape.strokeBorder(contrast == .increased ? Look.text : line, lineWidth: contrast == .increased ? 1.5 : 1))
     }
 }
 
 extension View {
-    func lookOutline(radius: CGFloat, line: Color = Look.line) -> some View { modifier(LookOutline(radius: radius, line: line)) }
+    func lookOutline(radius: CGFloat, line: Color = Look.line) -> some View {
+        modifier(LookOutline(shape: RoundedRectangle(cornerRadius: radius), line: line))
+    }
+
+    /// The outline of a chip or a switch: a rounded rectangle of half the height draws ticks at its ends.
+    func lookCapsuleOutline(_ line: Color) -> some View { modifier(LookOutline(shape: Capsule(style: .circular), line: line)) }
 
     /// A card: its fill and edge.
     func lookCard(fill: Color = Look.card, line: Color = Look.line, radius: CGFloat = 12) -> some View {
@@ -90,11 +94,11 @@ struct LookSwitchStyle: ToggleStyle {
             configuration.isOn.toggle()
         } label: {
             ZStack(alignment: configuration.isOn ? .trailing : .leading) {
-                Capsule().fill(track)
+                Capsule(style: .circular).fill(track)
                 Circle().fill(knob).frame(width: 16, height: 16).padding(2)
             }
             .frame(width: 34, height: 20)
-            .lookOutline(radius: 10, line: .clear)
+            .lookCapsuleOutline(.clear)
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -119,9 +123,9 @@ struct LookChip: View {
                 .fixedSize()
                 .padding(.horizontal, 11)
                 .frame(height: 26)
-                .background(Capsule().fill(selected ? Look.selection : Color.clear))
-                .lookOutline(radius: 13, line: selected ? Look.selection : Look.strongLine)
-                .contentShape(Capsule())
+                .background(Capsule(style: .circular).fill(selected ? Look.selection : Color.clear))
+                .lookCapsuleOutline(selected ? Look.selection : Look.strongLine)
+                .contentShape(Capsule(style: .circular))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
@@ -154,10 +158,10 @@ struct LookSidebarRow: View {
     @State private var hovering = false
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             Image(systemName: symbol).frame(width: 18).accessibilityHidden(true)
-            Text(verbatim: title).lineLimit(1)
-            Spacer(minLength: 4)
+            Text(verbatim: title).lineLimit(1).minimumScaleFactor(0.85)
+            Spacer(minLength: 0)
             if let count {
                 Text(verbatim: Loc.integer(count)).font(.system(size: 11)).monospacedDigit()
             }
@@ -167,7 +171,7 @@ struct LookSidebarRow: View {
         }
         .font(.system(size: 13))
         .foregroundStyle(selected ? Look.selectionText : hovering ? Look.text : Look.mid)
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 8)
         .frame(height: 30)
         .background(RoundedRectangle(cornerRadius: 7)
             .fill(selected ? Look.selection : hovering ? Color.primary.opacity(0.06) : Color.clear))

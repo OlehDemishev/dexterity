@@ -404,7 +404,11 @@ struct ChipsLayout: Layout {
         var x: CGFloat = 0, y: CGFloat = 0, line: CGFloat = 0, widest: CGFloat = 0
         for view in subviews {
             var size = view.sizeThatFits(.unspecified)
-            size.width = min(size.width, width)
+            // Wider than a line: it gets the line, and the height it needs there.
+            if size.width > width {
+                size = view.sizeThatFits(ProposedViewSize(width: width, height: nil))
+                size.width = min(size.width, width)
+            }
             if x > 0, x + size.width > width {
                 x = 0
                 y += line + spacing

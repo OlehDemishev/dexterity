@@ -31,7 +31,7 @@ struct RuleDetailView: View {
                 }
                 Rectangle().fill(Look.line).frame(height: 1)
                 bottomBar(draft: draft, state: state)
-                    .padding(.horizontal, 22)
+                    .padding(.horizontal, 18)
                     .padding(.vertical, 12)
             }
         }
@@ -107,7 +107,7 @@ struct RuleDetailView: View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
                 ruleButtons
-                Spacer(minLength: 12)
+                Spacer(minLength: 4)
                 saveButtons(draft: draft, state: state)
             }
             VStack(alignment: .trailing, spacing: 8) {
@@ -134,7 +134,7 @@ struct RuleDetailView: View {
         .buttonStyle(LookButtonStyle(square: true))
         .menuIndicator(.hidden)
         .fixedSize()
-        .accessibilityLabel(Text("More", comment: "Read by VoiceOver for the menu with the rarer things to do with a rule, such as Show JSON."))
+        .accessibilityLabel(Text("More Actions", comment: "Read by VoiceOver for the menu with the rarer things to do with a rule, such as Show JSON."))
         .help("Show JSON")
     }
 

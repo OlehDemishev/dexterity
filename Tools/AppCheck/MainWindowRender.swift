@@ -49,6 +49,9 @@ func renderMainWindow(into directory: String, dark: Bool) -> Int32 {
         window.contentView = nil
     }
 
+    // Only the made-up rules: the rules of a first launch go.
+    for rule in app.rules { app.run(.deleteRule(id: rule.id), quiet: true) }
+
     func add(_ name: String, _ trigger: Trigger, _ actions: [Action], enabled: Bool = true, except: [String]? = nil) -> UUID {
         let rule = Rule(name: name, enabled: enabled, trigger: trigger, exceptApps: except, actions: actions)
         app.run(.upsertRule(rule: rule), quiet: true)
@@ -95,7 +98,7 @@ func renderMainWindow(into directory: String, dark: Bool) -> Int32 {
     }
 
     editor.selection = close
-    editor.update(close) { $0.name = "Quit the app " }
+    editor.update(close) { $0.name = "Quit the app now" }
     window("rules", full)
     window("rules-small", small)
     editor.discardChanges(close)
@@ -103,6 +106,8 @@ func renderMainWindow(into directory: String, dark: Bool) -> Int32 {
     window("long", full)
     window("long-small", small)
     draw("long-tall", NSSize(width: 900, height: 1500)) { RuleDetailView(ruleID: long.id) }
+    // The editor as narrow as it gets: the smallest window with the list at its default width.
+    draw("long-narrow", NSSize(width: 395, height: 2400)) { RuleDetailView(ruleID: long.id) }
     editor.selection = nil
     window("nothing-selected", full)
     editor.selection = close

@@ -101,7 +101,11 @@ struct RuleListColumn: View {
         .padding(.horizontal, 18)
         // ⌘F goes to the field.
         .background {
-            Button("") { searchFocused = true }
+            Button {
+                searchFocused = true
+            } label: {
+                EmptyView()
+            }
                 .keyboardShortcut("f", modifiers: .command)
                 .opacity(0)
                 .accessibilityHidden(true)

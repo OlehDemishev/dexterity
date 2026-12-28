@@ -32,6 +32,11 @@ func runAll() -> Int32 {
         return 1
     }
     if arguments.first == "--render", arguments.count > 1 {
+        // `--render DIR window` draws the main window's pictures alone (#180).
+        if arguments.dropFirst(2).first == "window" {
+            for dark in [false, true] { _ = renderMainWindow(into: arguments[1], dark: dark) }
+            return 0
+        }
         for dark in [false, true] {
             _ = renderSnippetWindows(into: arguments[1], dark: dark)
             _ = renderShortcutsWindow(into: arguments[1], dark: dark)

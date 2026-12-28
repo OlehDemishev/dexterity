@@ -15,7 +15,7 @@ struct SidebarView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Room for the window's own buttons, and a place to move the window by.
-            Color.clear.frame(height: 36).background(WindowDragArea()).accessibilityHidden(true)
+            Color.clear.frame(height: 42).background(WindowDragArea()).accessibilityHidden(true)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(MainSection.Group.allCases, id: \.self) { group in

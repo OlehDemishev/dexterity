@@ -15,15 +15,23 @@ struct TriggerField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
+            // Record goes to the next line where both do not fit.
+            ChipsLayout(spacing: 8) {
                 Button {
                     showPicker = true
                 } label: {
-                    if let trigger {
-                        Label(trigger.title(shapes: editor.shapes), systemImage: TriggerCatalog.symbol(for: trigger))
-                    } else {
-                        Label("Choose Trigger…", systemImage: "hand.tap")
+                    Group {
+                        if let trigger {
+                            Label(trigger.title(shapes: editor.shapes), systemImage: TriggerCatalog.symbol(for: trigger))
+                        } else {
+                            Label("Choose Trigger…", systemImage: "hand.tap")
+                        }
                     }
+                    // A long trigger is read whole, on two lines.
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 4)
                 }
                 .buttonStyle(LookButtonStyle(kind: .field))
                 .popover(isPresented: $showPicker, arrowEdge: .bottom) {
