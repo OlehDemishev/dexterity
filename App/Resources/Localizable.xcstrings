@@ -4919,7 +4919,48 @@
       }
     },
     "Dark" : {
-      "comment" : "Menu, quick actions: short name of the button that switches Dark Mode on or off.",
+      "comment" : "Appearance picker. Use the word of System Settings → Appearance.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dunkel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscuro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sombre"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciemny"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тёмное"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Темний"
+          }
+        }
+      }
+    },
+    "Dark Mode" : {
+      "comment" : "Menu, quick actions: short name of the button that switches Dark Mode on or off. One word is best.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4955,53 +4996,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Темна"
-          }
-        }
-      }
-    },
-    "Dark (appearance)" : {
-      "comment" : "Appearance picker. Use the word of System Settings → Appearance. (The menu's Dark Mode button is a text of its own.)",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dunkel"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dark"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oscuro"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sombre"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ciemny"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Тёмное"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Темний"
           }
         }
       }

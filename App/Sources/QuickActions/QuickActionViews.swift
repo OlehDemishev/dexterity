@@ -79,7 +79,7 @@ struct QuickActionsCard: View {
 
     private func shortName(_ action: QuickAction) -> Text {
         switch action {
-        case .darkMode: return Text("Dark", comment: "Menu, quick actions: short name of the button that switches Dark Mode on or off.")
+        case .darkMode: return Text("Dark Mode", comment: "Menu, quick actions: short name of the button that switches Dark Mode on or off. One word is best.")
         case .lockScreen: return Text("Lock", comment: "Menu, quick actions: short name of the button that locks the screen.")
         case .displayOff: return Text("Display", comment: "Menu, quick actions: short name of the button that turns the display off.")
         case .ejectDisks: return Text("Eject", comment: "Menu, quick actions: short name of the button that ejects disks. Use Finder's word.")
