@@ -156,7 +156,7 @@ private struct MenuFoot: View {
         VStack(spacing: 0) {
             Divider()
             HStack {
-                link(Text("Rules…")) { openWindow.front(RulesWindow.id) }
+                link(Text("Rules…")) { openWindow.front(MainWindow.id) }
                 Spacer()
                 link(Text("Snippets…")) { openWindow.front(SnippetsWindow.id) }
                 Spacer()
