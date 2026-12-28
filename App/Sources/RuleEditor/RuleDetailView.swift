@@ -105,9 +105,9 @@ struct RuleDetailView: View {
     /// longer languages and a narrow window, two, never cut off (#41).
     private func bottomBar(draft: RuleDraft, state: RuleEditorSession.DraftState) -> some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) {
-                ruleButtons
-                Spacer(minLength: 4)
+            HStack(spacing: 0) {
+                HStack(spacing: 8) { ruleButtons }
+                Spacer(minLength: 6)
                 saveButtons(draft: draft, state: state)
             }
             VStack(alignment: .trailing, spacing: 8) {
