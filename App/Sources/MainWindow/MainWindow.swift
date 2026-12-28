@@ -43,6 +43,8 @@ struct RulesSection: View {
     @EnvironmentObject var model: AppModel
     /// The width of the list when a drag began.
     @State private var dragFrom: CGFloat?
+    /// The pointer is over the line and has its cursor.
+    @State private var overDivider = false
 
     var body: some View {
         GeometryReader { geometry in
@@ -50,7 +52,7 @@ struct RulesSection: View {
             HStack(spacing: 0) {
                 RuleListColumn()
                     .frame(width: width)
-                divider(width)
+                divider(width, most: most(in: geometry.size.width))
                 VStack(spacing: 0) {
                     if let reason = model.status.approvalStoreProblem {
                         ApprovalStoreBanner(reason: reason)
@@ -67,12 +69,23 @@ struct RulesSection: View {
     }
 
     private func listWidth(in total: CGFloat) -> CGFloat {
-        let limits = MainWindowModel.listWidths
-        let most = max(limits.lowerBound, min(limits.upperBound, total - Self.detailWidth))
-        return min(max(window.listWidth, limits.lowerBound), most)
+        min(max(window.listWidth, MainWindowModel.listWidths.lowerBound), most(in: total))
     }
 
-    private func divider(_ width: CGFloat) -> some View {
+    /// The widest the list may be in a window of this width.
+    private func most(in total: CGFloat) -> CGFloat {
+        let limits = MainWindowModel.listWidths
+        return max(limits.lowerBound, min(limits.upperBound, total - Self.detailWidth))
+    }
+
+    /// Every push has its pop, also while a drag leaves the line or the line goes away.
+    private func showCursor(_ show: Bool) {
+        guard show != overDivider else { return }
+        overDivider = show
+        if show { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }
+    }
+
+    private func divider(_ width: CGFloat, most: CGFloat) -> some View {
         Rectangle()
             .fill(Look.line)
             .frame(width: 1)
@@ -80,29 +93,30 @@ struct RulesSection: View {
                 Color.clear
                     .frame(width: 9)
                     .contentShape(Rectangle())
-                    .onHover { inside in
-                        if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }
-                    }
+                    .onHover { inside in showCursor(inside || dragFrom != nil) }
+                    .onDisappear { showCursor(false) }
                     .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
                         .onChanged { drag in
                             let from = dragFrom ?? width
                             dragFrom = from
-                            resize(to: from + drag.translation.width)
+                            resize(to: from + drag.translation.width, most: most)
                         }
-                        .onEnded { _ in dragFrom = nil })
+                        .onEnded { _ in
+                            dragFrom = nil
+                            showCursor(false)
+                        })
                     .accessibilityElement()
                     .accessibilityLabel(Text("Width of the rule list", comment: "Read by VoiceOver for the line that is dragged to make the list of rules wider."))
                     .accessibilityValue(Text(verbatim: Loc.integer(Int(width))))
                     .accessibilityAdjustableAction { direction in
-                        resize(to: width + (direction == .increment ? 20 : -20))
+                        resize(to: width + (direction == .increment ? 20 : -20), most: most)
                     }
             }
             .zIndex(1)
     }
 
-    private func resize(to width: CGFloat) {
-        let limits = MainWindowModel.listWidths
-        window.listWidth = min(max(width, limits.lowerBound), limits.upperBound)
+    private func resize(to width: CGFloat, most: CGFloat) {
+        window.listWidth = min(max(width, MainWindowModel.listWidths.lowerBound), most)
     }
 
     @ViewBuilder private var detail: some View {

@@ -103,7 +103,8 @@ struct LookSwitchStyle: ToggleStyle {
         }
         .buttonStyle(.plain)
         .accessibilityRepresentation {
-            Toggle(isOn: configuration.$isOn) { configuration.label }
+            // Its own style named: with this one it would represent itself, without end.
+            Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch)
         }
     }
 }
@@ -178,5 +179,56 @@ struct LookSidebarRow: View {
         .lookOutline(radius: 7, line: .clear)
         .contentShape(RoundedRectangle(cornerRadius: 7))
         .onHover { hovering = $0 }
+    }
+}
+
+/// Up to three parts in a row: the first takes the room that is left, the last stands at the right end. Where they do not fit, the
+/// second goes to a line of its own. Every part is one view at every width, so a field keeps its focus and a popover stays open
+/// while the window is resized (`ViewThatFits` makes a new view).
+struct LookWrappingRow: Layout {
+    var spacing: CGFloat = 8
+    var lineSpacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        arrange(width: proposal.width, subviews: subviews).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (index, frame) in arrange(width: bounds.width, subviews: subviews).frames.enumerated() {
+            subviews[index].place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), anchor: .topLeading,
+                                  proposal: ProposedViewSize(frame.size))
+        }
+    }
+
+    private func arrange(width proposed: CGFloat?, subviews: Subviews) -> (size: CGSize, frames: [CGRect]) {
+        let ideal = subviews.map { $0.sizeThatFits(.unspecified) }
+        guard let first = ideal.first else { return (.zero, []) }
+        let second = ideal.count > 1 ? ideal[1] : .zero, last = ideal.count > 2 ? ideal[2] : .zero
+        let secondRoom = second.width > 0 ? second.width + spacing : 0
+        let lastRoom = last.width > 0 ? last.width + spacing : 0
+        let whole = first.width + secondRoom + lastRoom
+        var width = whole
+        if let proposed, proposed.isFinite { width = proposed }
+        let oneLine = whole <= width
+        let firstRoom = max(0, width - lastRoom - (oneLine ? secondRoom : 0))
+        let firstSize = subviews[0].sizeThatFits(ProposedViewSize(width: firstRoom, height: nil))
+        var line = max(firstSize.height, last.height)
+        if oneLine { line = max(line, second.height) }
+        var frames = [CGRect(x: 0, y: (line - firstSize.height) / 2, width: min(firstSize.width, firstRoom), height: firstSize.height)]
+        var height = line
+        if ideal.count > 1 {
+            if oneLine {
+                frames.append(CGRect(x: width - lastRoom - second.width, y: (line - second.height) / 2, width: second.width,
+                                     height: second.height))
+            } else {
+                let size = subviews[1].sizeThatFits(ProposedViewSize(width: width, height: nil))
+                frames.append(CGRect(x: 0, y: line + lineSpacing, width: min(size.width, width), height: size.height))
+                if size.height > 0 { height = line + lineSpacing + size.height }
+            }
+        }
+        if ideal.count > 2 {
+            frames.append(CGRect(x: width - last.width, y: (line - last.height) / 2, width: last.width, height: last.height))
+        }
+        return (CGSize(width: width, height: height), frames)
     }
 }

@@ -7,6 +7,12 @@ enum RuleListItem: Hashable {
     case rule(UUID)
     case unreadable(UnreadableRuleID)
     case waitingList
+
+    /// The item an arrow key goes to; with none of them chosen, the first or the last.
+    static func next(from selected: RuleListItem?, down: Bool, in items: [RuleListItem]) -> RuleListItem? {
+        guard let index = selected.flatMap(items.firstIndex) else { return down ? items.first : items.last }
+        return items[min(max(index + (down ? 1 : -1), 0), items.count - 1)]
+    }
 }
 
 /// The list of rules (#180): title, ready-made and new, search, the chips, then the rows. Each row reads "When … in … do …".
@@ -23,12 +29,13 @@ struct RuleListColumn: View {
     @FocusState private var searchFocused: Bool
 
     var body: some View {
-        let rows = editor.visibleRows(editor.session.rows)
+        let all = editor.session.rows
+        let rows = editor.visibleRows(all)
         VStack(alignment: .leading, spacing: 0) {
             header
             searchField
             chips
-            list(rows)
+            list(rows, hidesAll: rows.isEmpty && !all.isEmpty)
         }
         .background(Look.page)
         .confirmDeleteRule(id: $confirmDelete)
@@ -108,6 +115,7 @@ struct RuleListColumn: View {
             }
                 .keyboardShortcut("f", modifiers: .command)
                 .opacity(0)
+                .focusable(false)
                 .accessibilityHidden(true)
         }
     }
@@ -156,23 +164,23 @@ struct RuleListColumn: View {
         }
     }
 
-    private func move(_ offset: Int, in items: [RuleListItem]) -> KeyPress.Result {
-        guard !items.isEmpty else { return .ignored }
-        let index = selected.flatMap(items.firstIndex)
-        let next = index.map { min(max($0 + offset, 0), items.count - 1) } ?? (offset > 0 ? 0 : items.count - 1)
-        select(items[next])
+    private func go(to item: RuleListItem?) -> KeyPress.Result {
+        guard let item else { return .ignored }
+        select(item)
         return .handled
     }
 
-    private func deleteSelected() {
-        if let id = editor.unreadableSelection {
-            confirmDeleteUnreadable = id
-        } else if let id = editor.selection {
-            confirmDelete = id
+    /// Only what the list shows: the Delete key must not ask about a rule that the search or a chip hides.
+    private func deleteSelected(in items: [RuleListItem]) {
+        guard let selected, items.contains(selected) else { return }
+        switch selected {
+        case .rule(let id): confirmDelete = id
+        case .unreadable(let id): confirmDeleteUnreadable = id
+        case .waitingList: break
         }
     }
 
-    private func list(_ rows: [RuleEditorSession.Row]) -> some View {
+    private func list(_ rows: [RuleEditorSession.Row], hidesAll: Bool) -> some View {
         let items = items(rows)
         let selected = selected
         return ScrollViewReader { proxy in
@@ -186,7 +194,7 @@ struct RuleListColumn: View {
                         ruleRow(row, selected: selected == .rule(row.id))
                             .id(RuleListItem.rule(row.id))
                     }
-                    if rows.isEmpty && !editor.session.rows.isEmpty { nothingFound }
+                    if hidesAll { nothingFound }
                     if !editor.unreadableRules.isEmpty {
                         UnreadableSectionHeader(count: editor.unreadableRules.count)
                             .padding(.horizontal, 11)
@@ -204,11 +212,11 @@ struct RuleListColumn: View {
             .focusable()
             .focused($listFocused)
             .focusEffectDisabled()
-            .onKeyPress(.upArrow) { move(-1, in: items) }
-            .onKeyPress(.downArrow) { move(1, in: items) }
-            .onKeyPress(.home) { move(-items.count, in: items) }
-            .onKeyPress(.end) { move(items.count, in: items) }
-            .onDeleteCommand { deleteSelected() }
+            .onKeyPress(.upArrow) { go(to: .next(from: selected, down: false, in: items)) }
+            .onKeyPress(.downArrow) { go(to: .next(from: selected, down: true, in: items)) }
+            .onKeyPress(.home) { go(to: items.first) }
+            .onKeyPress(.end) { go(to: items.last) }
+            .onDeleteCommand { deleteSelected(in: items) }
             .onChange(of: selected) {
                 if let item = self.selected { proxy.scrollTo(item) }
             }
@@ -249,17 +257,14 @@ struct RuleListColumn: View {
     }
 
     private func ruleRow(_ row: RuleEditorSession.Row, selected: Bool) -> some View {
-        RuleRow(row: row, selected: selected, focused: listFocused) { select(.rule(row.id)) }
+        RuleRow(row: row, selected: selected, focused: listFocused, choose: { select(.rule(row.id)) },
+                duplicate: editor.isWaiting(row.id) ? nil : { editor.duplicate(row.id) }, delete: { confirmDelete = row.id })
             .contextMenu {
                 Button("Duplicate") { editor.duplicate(row.id) }
                     .disabled(editor.isWaiting(row.id))
                 Divider()
                 Button("Delete…", role: .destructive) { confirmDelete = row.id }
             }
-            .accessibilityAction(named: Text("Duplicate")) {
-                if !editor.isWaiting(row.id) { editor.duplicate(row.id) }
-            }
-            .accessibilityAction(named: Text("Delete…")) { confirmDelete = row.id }
     }
 
     private func unreadableRow(_ rule: UnreadableRule, selected: Bool) -> some View {
@@ -286,18 +291,22 @@ private struct RuleRow: View {
     let selected: Bool
     let focused: Bool
     let choose: () -> Void
+    /// nil: a waiting rule cannot be copied.
+    let duplicate: (() -> Void)?
+    let delete: () -> Void
 
     var body: some View {
         let sentence = editor.sentence(row.draft)
         // Invisible and direction characters in a name from the file are shown, not obeyed (ADR-0034).
         let name = VisibleText.make(row.draft.displayName(isNew: row.state == .new)).text
-        let primary = selected ? Look.selectionText : Look.text
+        // A rule that is off is quieter, but never too faint to read: no opacity.
+        let primary = selected ? Look.selectionText : row.draft.enabled ? Look.text : Look.quiet
         let secondary = selected ? Look.selectionText : Look.quiet
         return HStack(alignment: .top, spacing: 11) {
             Image(systemName: row.draft.trigger.map(TriggerCatalog.symbol(for:)) ?? "questionmark.circle")
                 .font(.system(size: 15))
                 .frame(width: 18)
-                .foregroundStyle(selected ? Look.selectionText : Look.accentText)
+                .foregroundStyle(selected ? Look.selectionText : row.draft.enabled ? Look.accentText : Look.quiet)
                 .padding(.top, 1)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
@@ -316,7 +325,6 @@ private struct RuleRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .opacity(row.draft.enabled || selected ? 1 : 0.75)
             .contentShape(Rectangle())
             .onTapGesture(perform: choose)
             .accessibilityElement(children: .ignore)
@@ -324,6 +332,11 @@ private struct RuleRow: View {
             .accessibilityValue(Text(verbatim: sentence.text))
             .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
             .accessibilityAction(.default, choose)
+            // On the rule itself, not on its switch.
+            .accessibilityActions {
+                if let duplicate { Button("Duplicate", action: duplicate) }
+                Button("Delete…", action: delete)
+            }
             Toggle(isOn: Binding(get: { row.draft.enabled }, set: { editor.setEnabled(row.id, $0) })) {
                 Text(verbatim: name)
             }
@@ -334,7 +347,11 @@ private struct RuleRow: View {
         .padding(.horizontal, 11)
         .padding(.vertical, 10)
         .background(RoundedRectangle(cornerRadius: 9).fill(selected ? Look.selection : Color.clear))
-        .lookOutline(radius: 9, line: selected && focused ? Look.accentText : .clear)
+        .lookOutline(radius: 9, line: .clear)
+        // Inside the outline, so that Increase Contrast does not cover it.
+        .overlay {
+            if selected && focused { RoundedRectangle(cornerRadius: 7).strokeBorder(Look.selectionText, lineWidth: 1).padding(2) }
+        }
         .contentShape(Rectangle())
         .onTapGesture(perform: choose)
     }

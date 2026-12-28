@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import DexterityCore
 import DexterityEngine
 
@@ -85,6 +86,34 @@ let mainWindowChecks: [Check] = [
         h.editor.delete(first)
         h.expect(h.editor.selection == third, "a hidden rule was chosen")
     },
+    Check(name: "window: the arrow keys stay in the list, and with nothing chosen begin at its ends") { h in
+        let items: [RuleListItem] = [.waitingList, .rule(UUID()), .rule(UUID())]
+        h.expect(RuleListItem.next(from: nil, down: true, in: items) == items[0], "down does not begin at the top")
+        h.expect(RuleListItem.next(from: nil, down: false, in: items) == items[2], "up does not begin at the end")
+        h.expect(RuleListItem.next(from: .rule(UUID()), down: true, in: items) == items[0], "a hidden rule was counted from")
+        h.expect(RuleListItem.next(from: items[0], down: true, in: items) == items[1], "down")
+        h.expect(RuleListItem.next(from: items[2], down: true, in: items) == items[2], "past the end")
+        h.expect(RuleListItem.next(from: items[0], down: false, in: items) == items[0], "past the top")
+        h.expect(RuleListItem.next(from: nil, down: true, in: []) == nil, "something in an empty list")
+    },
+    Check(name: "window: a row that no longer fits wraps and keeps its fields") { h in
+        let made = MadeViews()
+        @MainActor func row(_ width: CGFloat) -> some View {
+            LookWrappingRow(spacing: 10, lineSpacing: 6) {
+                Color.clear.frame(width: 100, height: 20)
+                CountedField(made: made).frame(width: 100, height: 20)
+                Color.clear.frame(width: 40, height: 20)
+            }
+            .frame(width: width)
+        }
+        let host = NSHostingView(rootView: row(300))
+        h.expect(host.fittingSize.height == 20, "one line is \(host.fittingSize.height) high")
+        host.rootView = row(200)
+        h.expect(host.fittingSize.height == 46, "two lines are \(host.fittingSize.height) high")
+        host.rootView = row(300)
+        h.expect(host.fittingSize.height == 20, "it did not go back to one line")
+        h.expect(made.count == 1, "the field was made \(made.count) times")
+    },
     Check(name: "window: leaving Rules ends a recording") { h in
         let window = MainWindowModel(app: h.app, ready: [.rules, .system])
         let rule = h.savedRule().id
@@ -112,3 +141,20 @@ let mainWindowChecks: [Check] = [
         h.expect(applied.last == .some(nil) && defaults.string(forKey: "appearance") == nil, "Auto stayed stored")
     }
 ]
+
+/// Counts the AppKit views made for a field: a second one means that the first lost its focus.
+@MainActor
+private final class MadeViews {
+    var count = 0
+}
+
+private struct CountedField: NSViewRepresentable {
+    let made: MadeViews
+
+    func makeNSView(context: Context) -> NSTextField {
+        made.count += 1
+        return NSTextField()
+    }
+
+    func updateNSView(_ view: NSTextField, context: Context) {}
+}

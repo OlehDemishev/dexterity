@@ -146,21 +146,27 @@ final class RuleEditorModel: ObservableObject {
     @Published var search = ""
     @Published var filter = RuleFilter.all
     /// What is searched for each rule, built once per draft: typing makes no new copies.
-    private var searchTexts: [UUID: (draft: RuleDraft, parts: [String])] = [:]
+    private var searchTexts: [UUID: (draft: RuleDraft, isNew: Bool, parts: [String])] = [:]
 
     /// The rows the search and the chip leave. The waiting list and unreadable rules are never filtered.
     func visibleRows(_ rows: [RuleEditorSession.Row]) -> [RuleEditorSession.Row] {
         let words = RuleSearch.words(search)
         guard filter != .all || !words.isEmpty else { return rows }
+        // Rules that are gone are not kept here.
+        if searchTexts.count > rows.count {
+            let present = Set(rows.map(\.id))
+            searchTexts = searchTexts.filter { present.contains($0.key) }
+        }
         return rows.filter { row in
             filter.shows(row.draft.trigger) && (words.isEmpty || RuleSearch.matches(words, in: searchParts(row)))
         }
     }
 
     private func searchParts(_ row: RuleEditorSession.Row) -> [String] {
-        if let cached = searchTexts[row.id], cached.draft == row.draft { return cached.parts }
-        let parts = [row.draft.displayName(isNew: row.state == .new), sentence(row.draft).text]
-        searchTexts[row.id] = (row.draft, parts)
+        let isNew = row.state == .new
+        if let cached = searchTexts[row.id], cached.isNew == isNew, cached.draft == row.draft { return cached.parts }
+        let parts = [row.draft.displayName(isNew: isNew), sentence(row.draft).text]
+        searchTexts[row.id] = (row.draft, isNew, parts)
         return parts
     }
 

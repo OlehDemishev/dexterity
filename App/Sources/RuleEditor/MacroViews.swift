@@ -30,6 +30,7 @@ struct MacroEditorView: View {
                 originPicker(macro)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Clicks are placed from", comment: "Rule editor, action Play macro: a picker (front window, screen, or pointer).")
+                        .accessibilityHidden(true)
                     originPicker(macro).labelsHidden()
                 }
             }
@@ -184,17 +185,10 @@ private struct MacroStepRow: View {
             }
             .buttonStyle(.borderless)
 
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
-                    values
-                    Spacer(minLength: 0)
-                    if step.takesApp { app }
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 8) { values }
-                    if step.takesApp {
-                        HStack(spacing: 8) { app }
-                    }
+            LookWrappingRow(lineSpacing: 4) {
+                HStack(spacing: 8) { values }
+                if step.takesApp {
+                    HStack(spacing: 8) { app }
                 }
             }
             .controlSize(.small)

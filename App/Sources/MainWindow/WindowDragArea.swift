@@ -10,10 +10,19 @@ struct WindowDragArea: NSViewRepresentable {
     final class Area: NSView {
         override func mouseDown(with event: NSEvent) {
             guard event.clickCount < 2 else {
-                window?.performZoom(nil)
+                if event.clickCount == 2 { doubleClicked() }
                 return
             }
             window?.performDrag(with: event)
+        }
+
+        /// What System Settings → Desktop & Dock says a double click on a title bar does. Read only.
+        private func doubleClicked() {
+            switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") {
+            case "Minimize": window?.performMiniaturize(nil)
+            case "None": break
+            default: window?.performZoom(nil)
+            }
         }
     }
 }

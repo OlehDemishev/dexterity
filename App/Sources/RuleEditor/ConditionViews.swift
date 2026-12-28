@@ -48,20 +48,10 @@ private struct ConditionRow: View {
 
     var body: some View {
         // One line where it fits; in a narrow card the variable above, what it is compared with below.
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 6) {
-                variable
-                test
-                removeButton
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) { variable }
-                HStack(spacing: 6) {
-                    test
-                    Spacer(minLength: 0)
-                    removeButton
-                }
-            }
+        LookWrappingRow(spacing: 6) {
+            HStack(spacing: 6) { variable }
+            HStack(spacing: 6) { test }
+            removeButton
         }
     }
 

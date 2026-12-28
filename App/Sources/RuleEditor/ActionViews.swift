@@ -27,10 +27,10 @@ struct ActionListEditor: View {
                 )
                 // Dropped on another action, it takes that one's place.
                 .dropDestination(for: String.self) { dropped, _ in
-                    guard let from = draft.actions.firstIndex(where: { dropped.first == $0.id.uuidString }), from != index else {
-                        return false
-                    }
-                    draft.moveActions(fromOffsets: [from], toOffset: from < index ? index + 1 : index)
+                    // Both looked up now: the rule may have been read again during the drag.
+                    guard let from = draft.actions.firstIndex(where: { dropped.first == $0.id.uuidString }),
+                          let to = draft.actions.firstIndex(where: { $0.id == item.id }), from != to else { return false }
+                    draft.moveActions(fromOffsets: [from], toOffset: from < to ? to + 1 : to)
                     return true
                 }
             }
@@ -63,21 +63,10 @@ private struct ActionRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             // The parameter beside the title when there is room, else under it.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) {
-                    title
-                    Spacer(minLength: 8)
-                    parameter
-                    buttons
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 10) {
-                        title
-                        Spacer(minLength: 8)
-                        buttons
-                    }
-                    HStack { parameter }
-                }
+            LookWrappingRow(spacing: 10) {
+                title
+                HStack(spacing: 10) { parameter }
+                buttons
             }
 
             ActionParameterBlock(ruleID: ruleID, actionID: item.id, action: $action, valueChoice: $valueChoice)

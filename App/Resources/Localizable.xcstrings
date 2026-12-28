@@ -2692,7 +2692,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Оформлення"
+            "value" : "Вигляд"
           }
         },
         "pl" : {
@@ -3363,7 +3363,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Авто"
+            "value" : "Автоматично"
           }
         },
         "pl" : {
@@ -3381,7 +3381,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Авто"
+            "value" : "Автоматически"
           }
         }
       }
@@ -4919,12 +4919,59 @@
       }
     },
     "Dark" : {
-      "comment" : "Menu, quick actions: short name of the button that switches Dark Mode on or off. Also the appearance picker in Settings → General. Use the word of System Settings → Appearance.",
+      "comment" : "Menu, quick actions: short name of the button that switches Dark Mode on or off.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dunkel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscuro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sombre"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciemny"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тёмная"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Темна"
+          }
+        }
+      }
+    },
+    "Dark (appearance)" : {
+      "comment" : "Appearance picker. Use the word of System Settings → Appearance. (The menu's Dark Mode button is a text of its own.)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dunkel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
           }
         },
         "es" : {
@@ -4954,7 +5001,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Темне"
+            "value" : "Темний"
           }
         }
       }
@@ -5545,7 +5592,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saisie"
+            "value" : "Entrées"
           }
         },
         "uk" : {
@@ -5920,7 +5967,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Світле"
+            "value" : "Світлий"
           }
         },
         "pl" : {
@@ -7261,13 +7308,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vorlagen"
+            "value" : "Vorgefertigt"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modèles"
+            "value" : "Prêtes à l’emploi"
           }
         },
         "uk" : {
