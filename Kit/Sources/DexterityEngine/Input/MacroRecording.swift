@@ -162,7 +162,8 @@ final class MacroRecordingController: MacroKeySink {
             reported = false
             self.sign = sign
             machine = MacroRecorder(origin: origin, room: room, startedAt: environment.now())
-            let timer = DispatchSource.makeTimerSource(queue: timerQueue)
+            // Strict: macOS puts off other timers of an app in the background, here by up to 0.1 s.
+            let timer = DispatchSource.makeTimerSource(flags: .strict, queue: timerQueue)
             timer.schedule(deadline: .now() + environment.watchInterval, repeating: environment.watchInterval)
             timer.setEventHandler { [weak self] in self?.watch() }
             self.timer = timer
