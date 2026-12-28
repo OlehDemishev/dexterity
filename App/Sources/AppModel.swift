@@ -74,6 +74,8 @@ final class AppModel: ObservableObject {
     /// drawing goes to the sheet and nowhere else: not to `message`, logs or status (ADR-0015).
     var onShapeRecording: ((ShapeRecordingEvent) -> Void)?
 
+    /// The main window: which section it shows (#180).
+    private(set) lazy var mainWindow = MainWindowModel(app: self)
     /// The rule editor's state (#6). Lives as long as the app, so unsaved drafts survive closing the window.
     private(set) lazy var editor = RuleEditorModel(app: self)
     /// The "Report a Problem" window's state (#10).

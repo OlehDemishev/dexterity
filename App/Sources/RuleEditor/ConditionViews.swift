@@ -10,11 +10,15 @@ struct ConditionListEditor: View {
 
     var body: some View {
         if draft.conditions.isEmpty {
-            Text("The rule always works. Add a condition to make it work only while a variable is on, or off, or has a value.",
-                 comment: "Rule editor, under the heading “While”: no conditions yet. A variable is a named switch that rules set and test.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text("The rule always works. Add a condition to make it work only while a variable is on, or off, or has a value.",
+                     comment: "Rule editor, under the heading “While”: no conditions yet. A variable is a named switch that rules set and test.")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Look.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                addButton
+            }
         }
         ForEach(draft.conditions) { item in
             ConditionRow(
@@ -26,7 +30,13 @@ struct ConditionListEditor: View {
                 remove: { draft.removeCondition(id: item.id) }
             )
         }
+        if !draft.conditions.isEmpty { addButton }
+    }
+
+    private var addButton: some View {
         Button("Add Condition") { draft.addCondition() }
+            .buttonStyle(LookButtonStyle())
+            .fixedSize()
             .help(Text("Make the rule work only while a variable is, or is not, a value", comment: "Help tag of the Add Condition button in the rule editor."))
     }
 }

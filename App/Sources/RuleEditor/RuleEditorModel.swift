@@ -110,7 +110,10 @@ final class RuleEditorModel: ObservableObject {
             .store(in: &cancellables)
         // The shapes in the pickers follow the known shapes (a save, a delete, an edit of the file outside).
         app.$shapes
-            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .sink { [weak self] _ in
+                self?.searchTexts = [:]
+                self?.objectWillChange.send()
+            }
             .store(in: &cancellables)
         // The counts of shapes that cannot be read and of those not used follow the file too.
         app.$shapesUnreadable
@@ -122,12 +125,49 @@ final class RuleEditorModel: ObservableObject {
         windowTracker.onOpen = { [weak self] in self?.windowOpened() }
         // The editor no longer needs the recording: stop it so the trackpad and keys work as usual.
         // Drafts stay: they live as long as the app.
-        windowTracker.onClose = { [weak self] in
-            self?.cancelRecording(silently: true)
-            self?.discardMacroRecording()
-            // A drawing recorded for a new shape ends with the window too (ADR-0046); nothing if none is.
-            if self?.recordsShapes == true { self?.app.run(.cancelShapeRecording) }
+        windowTracker.onClose = { [weak self] in self?.endRecordings() }
+        apps.objectWillChange
+            .sink { [weak self] in self?.searchTexts = [:] }
+            .store(in: &cancellables)
+    }
+
+    /// Every recording only the Rules screen may run: trigger, macro, shape. The window closing and leaving the section end them
+    /// (ADR-0064 point 6).
+    func endRecordings() {
+        cancelRecording(silently: true)
+        discardMacroRecording()
+        // A drawing recorded for a new shape ends too (ADR-0046); nothing if none is.
+        if recordsShapes { app.run(.cancelShapeRecording) }
+    }
+
+    // MARK: - The list (#180)
+
+    /// What the search field of the list holds, and the chip that is chosen.
+    @Published var search = ""
+    @Published var filter = RuleFilter.all
+    /// What is searched for each rule, built once per draft: typing makes no new copies.
+    private var searchTexts: [UUID: (draft: RuleDraft, parts: [String])] = [:]
+
+    /// The rows the search and the chip leave. The waiting list and unreadable rules are never filtered.
+    func visibleRows(_ rows: [RuleEditorSession.Row]) -> [RuleEditorSession.Row] {
+        let words = RuleSearch.words(search)
+        guard filter != .all || !words.isEmpty else { return rows }
+        return rows.filter { row in
+            filter.shows(row.draft.trigger) && (words.isEmpty || RuleSearch.matches(words, in: searchParts(row)))
         }
+    }
+
+    private func searchParts(_ row: RuleEditorSession.Row) -> [String] {
+        if let cached = searchTexts[row.id], cached.draft == row.draft { return cached.parts }
+        let parts = [row.draft.displayName(isNew: row.state == .new), sentence(row.draft).text]
+        searchTexts[row.id] = (row.draft, parts)
+        return parts
+    }
+
+    /// Shows every rule again. A rule just made must be seen.
+    func clearFilter() {
+        if !search.isEmpty { search = "" }
+        if filter != .all { filter = .all }
     }
 
     // MARK: - Own shapes (ADR-0046)
@@ -177,6 +217,7 @@ final class RuleEditorModel: ObservableObject {
     func refreshLayouts() {
         if case .keyboardLayouts(let list) = app.engine.execute(.listKeyboardLayouts, from: .ui), list != layouts {
             layouts = list
+            searchTexts = [:]
         }
     }
 
@@ -317,6 +358,7 @@ final class RuleEditorModel: ObservableObject {
     // MARK: - Commands
 
     func newRule() {
+        clearFilter()
         selection = session.newDraft()
     }
 
@@ -336,6 +378,7 @@ final class RuleEditorModel: ObservableObject {
     /// Saved from the Rules window, so it is the user's own and needs no approval (ADR-0034).
     func addReadyMade(_ rule: Rule) {
         if report(app.run(.upsertRule(rule: rule, basedOn: nil)), doing: .save) {
+            clearFilter()
             selection = rule.id
         }
     }
@@ -369,7 +412,10 @@ final class RuleEditorModel: ObservableObject {
 
     func delete(_ id: UUID) {
         if recording?.ruleID == id { cancelRecording(silently: true) }
-        let rows = session.rows.map(\.id)
+        // The next selection comes from what the list shows, if this rule is in it.
+        let all = session.rows
+        let shown = visibleRows(all)
+        let rows = (shown.contains { $0.id == id } ? shown : all).map(\.id)
         if session.savedRule(id) != nil {
             // A failed delete keeps the rule and its unsaved edits.
             guard report(app.run(.deleteRule(id: id)), doing: .deleteRule) else { return }
@@ -389,9 +435,11 @@ final class RuleEditorModel: ObservableObject {
         let source = session.madeFrom(id)
         if let rule = copy.rule {
             if report(app.run(.upsertRule(rule: rule, basedOn: source?.fingerprint.value)), doing: .duplicate) {
+                clearFilter()
                 selection = copy.id
             }
         } else {
+            clearFilter()
             selection = session.newDraft(copy, madeFrom: source)
         }
     }

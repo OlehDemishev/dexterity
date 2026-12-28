@@ -57,7 +57,7 @@ struct MacroEditorView: View {
                 Label(notice, systemImage: "info.circle").foregroundStyle(.secondary)
             }
 
-            HStack {
+            ChipsLayout(spacing: 8) {
                 Button(String(localized: "Add Key Press", comment: "Rule editor, action Play macro: adds a step that presses a key combination.")) {
                     editor.addMacroStep(ruleID: ruleID, actionID: actionID, .key)
                 }

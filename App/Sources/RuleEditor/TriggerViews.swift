@@ -25,6 +25,7 @@ struct TriggerField: View {
                         Label("Choose Trigger…", systemImage: "hand.tap")
                     }
                 }
+                .buttonStyle(LookButtonStyle(kind: .field))
                 .popover(isPresented: $showPicker, arrowEdge: .bottom) {
                     TriggerPicker { picked in
                         // A pick replaces whatever was being recorded for this trigger.
@@ -38,14 +39,14 @@ struct TriggerField: View {
                 }
                 .help("Pick a trigger from the list")
 
-                Spacer()
-
                 if !editor.isRecording(target) {
                     Button {
                         editor.startRecording(target)
                     } label: {
                         Label("Record", systemImage: "record.circle")
                     }
+                    .buttonStyle(LookButtonStyle())
+                    .fixedSize()
                     .help("Do the gesture or press the key combo instead of picking it")
                 }
             }
@@ -198,7 +199,7 @@ private struct ShapeOptions: View {
             .help(Text("Keys: hold them, draw with one finger, let go to run the rule. Fingers: put them down together, draw, lift to run the rule.", comment: "Tooltip of the Draw with picker in the rule editor."))
 
             if way.fingers == 1 {
-                HStack(spacing: 12) {
+                ChipsLayout(spacing: 12) {
                     keyToggle(.ctrl, Text("Control key", comment: "Rule editor: a checkbox for a modifier key held while drawing a shape. Use the name of the key on a Mac keyboard in your language."))
                     keyToggle(.opt, Text("Option key", comment: "Rule editor: a checkbox for a modifier key held while drawing a shape. Use the name of the key on a Mac keyboard in your language."))
                     keyToggle(.shift, Text("Shift key", comment: "Rule editor: a checkbox for a modifier key held while drawing a shape. Use the name of the key on a Mac keyboard in your language."))
@@ -319,7 +320,7 @@ private struct KeyPressOptions: View {
     @ViewBuilder
     private func sequence(leader: KeyCombo, keys: [String]) -> some View {
         let modifiers = ModifierKeys(leader.modifiers)
-        HStack(spacing: 12) {
+        ChipsLayout(spacing: 12) {
             Picker(selection: Binding(get: { leader.key }, set: { trigger = keys0.withSequenceLeader(key: $0, modifiers: modifiers) })) {
                 ForEach(Trigger.sequenceLeaderChoices(including: leader.key), id: \.self) { name in
                     Text(keyName(name)).tag(name)
@@ -410,7 +411,7 @@ struct RecordingStatus: View {
                 .keyboardShortcut(.cancelAction)
         }
         .padding(8)
-        .background(.tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 6))
+        .lookCard(fill: Look.accentFill.opacity(0.12), line: Look.accentFill.opacity(0.4), radius: 9)
     }
 }
 

@@ -373,7 +373,7 @@ private struct KeyPanel: View {
         switch place {
         case .rules, .waiting, .unreadable:
             model.showInRules(reading)
-            openWindow(id: RulesWindow.id)
+            openWindow(id: MainWindow.id)
         case .keyRemaps:
             model.showingRemaps = true
         case .settings:

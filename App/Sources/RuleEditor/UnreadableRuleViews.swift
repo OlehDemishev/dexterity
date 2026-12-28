@@ -32,6 +32,7 @@ struct UnreadableSectionHeader: View {
 
 struct UnreadableRuleRow: View {
     let rule: UnreadableRule
+    var selected = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -42,9 +43,8 @@ struct UnreadableRuleRow: View {
                 .font(.callout)
                 .lineLimit(2)
         }
-        .foregroundStyle(.secondary)
+        .foregroundStyle(selected ? Look.selectionText : Look.quiet)
         .padding(.vertical, 3)
-        .opacity(0.75)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(UnreadableRuleDisplay.title(rule)), could not be read, off")
         .accessibilityValue(rule.reason)
@@ -83,18 +83,21 @@ struct UnreadableRuleDetail: View {
             json
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            Divider()
+            Rectangle().fill(Look.line).frame(height: 1)
             HStack {
                 Button("Show in Finder") { model.revealRulesFile() }
+                    .buttonStyle(LookButtonStyle())
                     .help("Show the rules file in Finder")
                 Button("Open Rules File") { model.openRulesFile() }
+                    .buttonStyle(LookButtonStyle())
                     .help("Open the rules file in your default app for JSON")
                 Spacer()
                 Button("Delete…", role: .destructive) { confirmDelete = rule.id }
+                    .buttonStyle(LookButtonStyle())
                     .help("Remove this rule from the rules file")
             }
         }
-        .padding(16)
+        .padding(EdgeInsets(top: 18, leading: 22, bottom: 14, trailing: 22))
         // The split view asks for the smallest size at almost no width. The text above never truncates, so
         // without a minimum it would wrap letter by letter and make the content taller than the window.
         .frame(minWidth: 320)

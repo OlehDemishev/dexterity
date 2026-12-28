@@ -1,270 +1,365 @@
 import SwiftUI
 import DexterityCore
 
-/// The Rules window (#6, ADR-0017): the rules on the left, each reading as a sentence; the selected
-/// rule's editor on the right. A SwiftUI `Window` scene, not a hand-made NSWindow (#17).
-struct RulesWindow: View {
-    static let id = "rules"
-
-    @EnvironmentObject var editor: RuleEditorModel
-    @EnvironmentObject var model: AppModel
-    @Environment(\.controlActiveState) private var controlActiveState
-
-    var body: some View {
-        NavigationSplitView {
-            RuleList()
-                .navigationSplitViewColumnWidth(min: 240, ideal: 300, max: 440)
-        } detail: {
-            VStack(spacing: 0) {
-                if let reason = model.status.approvalStoreProblem {
-                    ApprovalStoreBanner(reason: reason)
-                    Divider()
-                }
-                if let failure = editor.failure {
-                    FailureBanner(text: failure) { editor.failure = nil }
-                    Divider()
-                }
-                detail
-                    .frame(maxHeight: .infinity)
-            }
-        }
-        .frame(minWidth: 760, minHeight: 480)
-        // Opening (rescan apps, read system gestures) and closing (stop a recording) are read from the
-        // NSWindow, not from onAppear and onDisappear (#31).
-        .background(WindowFinder { editor.attachWindow($0) })
-        .onChange(of: editor.selection) { editor.cancelRecording(silently: true) }
-        // Inactive app or minimized window: a forgotten recording must not take another app's key.
-        .onChange(of: controlActiveState) {
-            editor.windowActivityChanged(active: controlActiveState != .inactive)
-        }
-    }
-
-    @ViewBuilder private var detail: some View {
-        if editor.waitingListSelected {
-            WaitingRulesDetail()
-        } else if let id = editor.unreadableSelection, let rule = editor.unreadableRule(id) {
-            UnreadableRuleDetail(rule: rule)
-                .id(id)
-        } else if let id = editor.selection, let waiting = editor.waitingEntry(id) {
-            // Read-only until approved (ADR-0034).
-            WaitingRuleDetail(waiting: waiting)
-                .id(waiting.id)
-        } else if let id = editor.selection, editor.draft(id) != nil {
-            RuleDetailView(ruleID: id)
-                .id(id)
-        } else {
-            ContentUnavailableView {
-                Label("No Rule Selected", systemImage: "list.bullet.rectangle")
-            } description: {
-                Text("Select a rule, or add one with the + button.")
-            } actions: {
-                Button("Add Rule") { editor.newRule() }
-            }
-        }
-    }
-}
-
-/// A failed command, at the top of the window until dismissed or the next command succeeds.
-private struct FailureBanner: View {
-    let text: String
-    let dismiss: () -> Void
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Image(systemName: "exclamationmark.octagon.fill")
-                .foregroundStyle(.red)
-                .accessibilityHidden(true)
-            Text(text)
-                .textSelection(.enabled)
-            Spacer()
-            Button("Dismiss", action: dismiss)
-        }
-        .padding(10)
-        .background(.red.opacity(0.1))
-    }
-}
-
 /// One row of the list: a rule, a rule that could not be read (#26), or the list of rules that wait for
 /// approval (ADR-0034).
-private enum ListItem: Hashable {
+enum RuleListItem: Hashable {
     case rule(UUID)
     case unreadable(UnreadableRuleID)
     case waitingList
 }
 
-/// The list of rules. Rows read "When … in … do …". Rules that could not be read come last, greyed out.
-private struct RuleList: View {
-    @Environment(\.openWindow) private var openWindow
+/// The list of rules (#180): title, ready-made and new, search, the chips, then the rows. Each row reads "When … in … do …".
+/// Rules that could not be read come last, greyed out. The waiting list and unreadable rules are never filtered away.
+///
+/// Its own selection, keys and VoiceOver: a `List` cannot take this look.
+struct RuleListColumn: View {
     @EnvironmentObject var editor: RuleEditorModel
+    /// Observed so the sentences show app names once the scan is done.
+    @EnvironmentObject var apps: InstalledApps
     @State private var confirmDelete: UUID?
     @State private var confirmDeleteUnreadable: UnreadableRuleID?
-
-    /// One selection for both kinds of rows.
-    private var selection: Binding<ListItem?> {
-        Binding(
-            get: {
-                if editor.waitingListSelected { return .waitingList }
-                if let id = editor.unreadableSelection { return .unreadable(id) }
-                return editor.selection.map(ListItem.rule)
-            },
-            set: { item in
-                switch item {
-                case .rule(let id): editor.selection = id
-                case .unreadable(let id): editor.unreadableSelection = id
-                case .waitingList: editor.waitingListSelected = true
-                case nil:
-                    editor.selection = nil
-                    editor.unreadableSelection = nil
-                    editor.waitingListSelected = false
-                }
-            }
-        )
-    }
+    @FocusState private var listFocused: Bool
+    @FocusState private var searchFocused: Bool
 
     var body: some View {
-        List(selection: selection) {
-            if !editor.waitingRules.isEmpty {
-                WaitingListRow(count: editor.waitingRules.count)
-                    .tag(ListItem.waitingList)
-            }
-            ForEach(editor.session.rows) { row in
-                RuleRow(row: row)
-                    .tag(ListItem.rule(row.id))
-                    .contextMenu {
-                        Button("Duplicate") { editor.duplicate(row.id) }
-                            .disabled(editor.isWaiting(row.id))
-                        Divider()
-                        Button("Delete…", role: .destructive) { confirmDelete = row.id }
-                    }
-            }
-            if !editor.unreadableRules.isEmpty {
-                Section {
-                    ForEach(editor.unreadableRules, id: \.id) { rule in
-                        UnreadableRuleRow(rule: rule)
-                            .tag(ListItem.unreadable(rule.id))
-                            .contextMenu {
-                                Button("Delete…", role: .destructive) { confirmDeleteUnreadable = rule.id }
-                            }
-                    }
-                } header: {
-                    UnreadableSectionHeader(count: editor.unreadableRules.count)
-                }
-            }
+        let rows = editor.visibleRows(editor.session.rows)
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            searchField
+            chips
+            list(rows)
         }
-        .onDeleteCommand {
-            if let id = editor.unreadableSelection {
-                confirmDeleteUnreadable = id
-            } else if let id = editor.selection {
-                confirmDelete = id
-            }
-        }
-        .toolbar {
-            ToolbarItem {
-                Button {
-                    editor.newRule()
-                } label: {
-                    Label("Add Rule", systemImage: "plus")
-                }
-                .help("Add a rule")
-                .keyboardShortcut("n", modifiers: .command)
-            }
-            // The keyboard (#149): what every key does, and from there the remaps of one keyboard (#103).
-            ToolbarItem {
-                Button {
-                    openWindow(id: KeyboardWindow.id)
-                } label: {
-                    Label(String(localized: "Keyboard…", comment: "Opens the Keyboard window, where a key is chosen on a drawn keyboard and given something to do."), systemImage: "keyboard")
-                }
-                .help(Text("Click a key and choose what it does.", comment: "Tooltip of the Keyboard button in the Rules window."))
-            }
-            // Snippets (#109) have their own window.
-            ToolbarItem {
-                Button {
-                    openWindow(id: SnippetsWindow.id)
-                } label: {
-                    Label(String(localized: "Snippets…", comment: "Opens the Snippets window: saved texts that typing an abbreviation inserts."), systemImage: "text.quote")
-                }
-                .help(Text("Texts that are inserted when you type their abbreviation.", comment: "Tooltip of the Snippets button in the Rules window."))
-            }
-            // Every keyboard shortcut, with conflicts (#113).
-            ToolbarItem {
-                Button {
-                    openWindow(id: ShortcutsWindow.id)
-                } label: {
-                    Label(String(localized: "Keyboard Shortcuts…", comment: "Opens the Shortcuts window: every keyboard shortcut of Dexterity and macOS in one list."), systemImage: "command")
-                }
-                .help(Text("Every keyboard shortcut of Dexterity and macOS, with conflicts.", comment: "Tooltip of the Shortcuts button in the Rules window."))
-            }
-            // Ready-made rules missing from the file, e.g. the middle click rules for an older file (#56).
-            ToolbarItem {
-                let readyMade = editor.readyMadeRules
-                Menu {
-                    ForEach(readyMade) { rule in
-                        Button(rule.name) { editor.addReadyMade(rule) }
-                    }
-                } label: {
-                    Label(String(localized: "Add Ready-Made Rule", comment: "Toolbar menu of the Rules window: adds one of Dexterity's ready-made rules (e.g. a middle click) that is not in the rule list."), systemImage: "text.badge.plus")
-                }
-                .disabled(readyMade.isEmpty)
-                .help(Text("Add one of Dexterity's ready-made rules that is not in your list. It is added switched off.", comment: "Tooltip of the Add Ready-Made Rule menu in the Rules window."))
-            }
-        }
+        .background(Look.page)
         .confirmDeleteRule(id: $confirmDelete)
         .confirmDeleteUnreadableRule(id: $confirmDeleteUnreadable)
     }
+
+    private var header: some View {
+        let readyMade = editor.readyMadeRules
+        return HStack(spacing: 8) {
+            Text("Rules")
+                .font(.system(size: 22, weight: .bold))
+                .foregroundStyle(Look.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 4)
+            // Ready-made rules missing from the file, e.g. the middle click rules for an older file (#56).
+            Menu {
+                ForEach(readyMade) { rule in
+                    Button(rule.name) { editor.addReadyMade(rule) }
+                }
+            } label: {
+                Text("Ready-made", comment: "Button above the list of rules: a menu of Dexterity's ready-made rules that are not in the list.")
+            }
+            .menuStyle(.button)
+            .buttonStyle(LookButtonStyle())
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .disabled(readyMade.isEmpty)
+            .accessibilityLabel(Text("Add Ready-Made Rule", comment: "Toolbar menu of the Rules window: adds one of Dexterity's ready-made rules (e.g. a middle click) that is not in the rule list."))
+            .help(Text("Add one of Dexterity's ready-made rules that is not in your list. It is added switched off.", comment: "Tooltip of the Add Ready-Made Rule menu in the Rules window."))
+            Button {
+                editor.newRule()
+            } label: {
+                Image(systemName: "plus")
+            }
+            .buttonStyle(LookButtonStyle(kind: .prominent, square: true))
+            .accessibilityLabel(Text("Add Rule"))
+            .help("Add a rule")
+            .keyboardShortcut("n", modifiers: .command)
+        }
+        .padding(.horizontal, 18)
+        .padding(.top, 16)
+        .padding(.bottom, 12)
+        .background(WindowDragArea())
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 6) {
+            TextField("Search", text: $editor.search, prompt: Text("Search", comment: "Prompt of the search field above the list of rules."))
+                .textFieldStyle(.plain)
+                .labelsHidden()
+                .focused($searchFocused)
+                .accessibilityLabel(Text("Search rules", comment: "Read by VoiceOver for the search field above the list of rules."))
+            if !editor.search.isEmpty {
+                Button {
+                    editor.search = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Look.quiet)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Clear Search", comment: "Read by VoiceOver for the button that empties the search field."))
+            }
+        }
+        .font(.system(size: 13))
+        .padding(.horizontal, 11)
+        .frame(height: 30)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Look.field))
+        .lookOutline(radius: 8, line: Look.strongLine)
+        .padding(.horizontal, 18)
+        // ⌘F goes to the field.
+        .background {
+            Button("") { searchFocused = true }
+                .keyboardShortcut("f", modifiers: .command)
+                .opacity(0)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var chips: some View {
+        ChipsLayout(spacing: 6) {
+            ForEach(RuleFilter.allCases, id: \.self) { filter in
+                LookChip(title: Self.title(of: filter), selected: editor.filter == filter) { editor.filter = filter }
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.top, 10)
+        .padding(.bottom, 8)
+    }
+
+    static func title(of filter: RuleFilter) -> String {
+        switch filter {
+        case .all: return String(localized: "All", comment: "Filter chip above the list of rules: every rule.")
+        case .trackpad: return String(localized: "Trackpad")
+        case .keyboard: return String(localized: "Keyboard")
+        case .others: return String(localized: "Others", comment: "Filter chip above the list of rules: rules that are neither trackpad nor keyboard rules (typed abbreviations).")
+        }
+    }
+
+    // MARK: Rows
+
+    private func items(_ rows: [RuleEditorSession.Row]) -> [RuleListItem] {
+        var items: [RuleListItem] = editor.waitingRules.isEmpty ? [] : [.waitingList]
+        items += rows.map { .rule($0.id) }
+        items += editor.unreadableRules.map { .unreadable($0.id) }
+        return items
+    }
+
+    private var selected: RuleListItem? {
+        if editor.waitingListSelected { return .waitingList }
+        if let id = editor.unreadableSelection { return .unreadable(id) }
+        return editor.selection.map(RuleListItem.rule)
+    }
+
+    private func select(_ item: RuleListItem) {
+        listFocused = true
+        switch item {
+        case .rule(let id): editor.selection = id
+        case .unreadable(let id): editor.unreadableSelection = id
+        case .waitingList: editor.selectWaitingList()
+        }
+    }
+
+    private func move(_ offset: Int, in items: [RuleListItem]) -> KeyPress.Result {
+        guard !items.isEmpty else { return .ignored }
+        let index = selected.flatMap(items.firstIndex)
+        let next = index.map { min(max($0 + offset, 0), items.count - 1) } ?? (offset > 0 ? 0 : items.count - 1)
+        select(items[next])
+        return .handled
+    }
+
+    private func deleteSelected() {
+        if let id = editor.unreadableSelection {
+            confirmDeleteUnreadable = id
+        } else if let id = editor.selection {
+            confirmDelete = id
+        }
+    }
+
+    private func list(_ rows: [RuleEditorSession.Row]) -> some View {
+        let items = items(rows)
+        let selected = selected
+        return ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 2) {
+                    if !editor.waitingRules.isEmpty {
+                        waitingRow(selected: selected == .waitingList)
+                            .id(RuleListItem.waitingList)
+                    }
+                    ForEach(rows) { row in
+                        ruleRow(row, selected: selected == .rule(row.id))
+                            .id(RuleListItem.rule(row.id))
+                    }
+                    if rows.isEmpty && !editor.session.rows.isEmpty { nothingFound }
+                    if !editor.unreadableRules.isEmpty {
+                        UnreadableSectionHeader(count: editor.unreadableRules.count)
+                            .padding(.horizontal, 11)
+                            .padding(.top, 12)
+                            .padding(.bottom, 4)
+                        ForEach(editor.unreadableRules, id: \.id) { rule in
+                            unreadableRow(rule, selected: selected == .unreadable(rule.id))
+                                .id(RuleListItem.unreadable(rule.id))
+                        }
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.bottom, 12)
+            }
+            .focusable()
+            .focused($listFocused)
+            .focusEffectDisabled()
+            .onKeyPress(.upArrow) { move(-1, in: items) }
+            .onKeyPress(.downArrow) { move(1, in: items) }
+            .onKeyPress(.home) { move(-items.count, in: items) }
+            .onKeyPress(.end) { move(items.count, in: items) }
+            .onDeleteCommand { deleteSelected() }
+            .onChange(of: selected) {
+                if let item = self.selected { proxy.scrollTo(item) }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(Text("Rules"))
+        }
+    }
+
+    private var nothingFound: some View {
+        VStack(spacing: 10) {
+            Text("No rules found", comment: "In the list of rules when the search or the filter leaves none.")
+                .font(.system(size: 13))
+                .foregroundStyle(Look.quiet)
+            Button(String(localized: "Show All Rules", comment: "Button under “No rules found”: empties the search field and chooses the filter All.")) {
+                editor.clearFilter()
+            }
+            .buttonStyle(LookButtonStyle())
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 24)
+    }
+
+    private func waitingRow(selected: Bool) -> some View {
+        WaitingListRow(count: editor.waitingRules.count)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 11)
+            .padding(.vertical, 4)
+            .lookWarningBox()
+            .overlay {
+                if selected { RoundedRectangle(cornerRadius: 9).strokeBorder(Look.accentText, lineWidth: 2) }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { select(.waitingList) }
+            .padding(.bottom, 4)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction { select(.waitingList) }
+    }
+
+    private func ruleRow(_ row: RuleEditorSession.Row, selected: Bool) -> some View {
+        RuleRow(row: row, selected: selected, focused: listFocused) { select(.rule(row.id)) }
+            .contextMenu {
+                Button("Duplicate") { editor.duplicate(row.id) }
+                    .disabled(editor.isWaiting(row.id))
+                Divider()
+                Button("Delete…", role: .destructive) { confirmDelete = row.id }
+            }
+            .accessibilityAction(named: Text("Duplicate")) {
+                if !editor.isWaiting(row.id) { editor.duplicate(row.id) }
+            }
+            .accessibilityAction(named: Text("Delete…")) { confirmDelete = row.id }
+    }
+
+    private func unreadableRow(_ rule: UnreadableRule, selected: Bool) -> some View {
+        UnreadableRuleRow(rule: rule, selected: selected)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 11)
+            .padding(.vertical, 6)
+            .background(RoundedRectangle(cornerRadius: 9).fill(selected ? Look.selection : Color.clear))
+            .contentShape(Rectangle())
+            .onTapGesture { select(.unreadable(rule.id)) }
+            .contextMenu {
+                Button("Delete…", role: .destructive) { confirmDeleteUnreadable = rule.id }
+            }
+            .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction { select(.unreadable(rule.id)) }
+            .accessibilityAction(named: Text("Delete…")) { confirmDeleteUnreadable = rule.id }
+    }
 }
 
+/// One rule: the symbol of its trigger, its name, the sentence, its signs and its switch.
 private struct RuleRow: View {
     @EnvironmentObject var editor: RuleEditorModel
-    /// Observed so the sentence shows app names once the scan is done.
-    @EnvironmentObject var apps: InstalledApps
     let row: RuleEditorSession.Row
+    let selected: Bool
+    let focused: Bool
+    let choose: () -> Void
 
     var body: some View {
         let sentence = editor.sentence(row.draft)
-        HStack(alignment: .top, spacing: 8) {
-            Toggle("Enabled", isOn: Binding(
-                get: { row.draft.enabled },
-                set: { editor.setEnabled(row.id, $0) }
-            ))
-            .labelsHidden()
-            .toggleStyle(.switch)
-            .controlSize(.mini)
-            .help(row.draft.enabled ? Text("Turn this rule off") : Text("Turn this rule on"))
-
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 4) {
-                    // Invisible and direction characters in a name from the file are shown, not obeyed (ADR-0034).
-                    Text(verbatim: VisibleText.make(row.draft.displayName(isNew: row.state == .new)).text)
-                        .font(.headline)
+        // Invisible and direction characters in a name from the file are shown, not obeyed (ADR-0034).
+        let name = VisibleText.make(row.draft.displayName(isNew: row.state == .new)).text
+        let primary = selected ? Look.selectionText : Look.text
+        let secondary = selected ? Look.selectionText : Look.quiet
+        return HStack(alignment: .top, spacing: 11) {
+            Image(systemName: row.draft.trigger.map(TriggerCatalog.symbol(for:)) ?? "questionmark.circle")
+                .font(.system(size: 15))
+                .frame(width: 18)
+                .foregroundStyle(selected ? Look.selectionText : Look.accentText)
+                .padding(.top, 1)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(verbatim: name)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(primary)
                         .lineLimit(1)
-                    if let conflict = conflictText {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.caption)
-                            .foregroundStyle(.orange)
-                            .accessibilityLabel(conflict)
-                            .help(conflict)
-                    }
-                    if editor.isWaiting(row.id) {
-                        WaitingBadge()
-                    }
-                    if row.state.hasUnsavedChanges {
-                        Image(systemName: "circle.fill")
-                            .font(.system(size: 6))
-                            .foregroundStyle(.tint)
-                            .accessibilityLabel("Unsaved changes")
-                            .help("Unsaved changes")
-                    }
+                    signs
                 }
                 // One localized sentence from DexterityCore; its three values in medium weight (#41).
                 Text(Self.styled(sentence))
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 12))
+                    .foregroundStyle(secondary)
                     .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .opacity(row.draft.enabled || selected ? 1 : 0.75)
+            .contentShape(Rectangle())
+            .onTapGesture(perform: choose)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: ([name] + signTexts).joined(separator: ", ")))
+            .accessibilityValue(Text(verbatim: sentence.text))
+            .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction(.default, choose)
+            Toggle(isOn: Binding(get: { row.draft.enabled }, set: { editor.setEnabled(row.id, $0) })) {
+                Text(verbatim: name)
+            }
+            .labelsHidden()
+            .toggleStyle(LookSwitchStyle(onSelection: selected))
+            .help(row.draft.enabled ? Text("Turn this rule off") : Text("Turn this rule on"))
         }
-        .padding(.vertical, 3)
-        .opacity(row.draft.enabled ? 1 : 0.6)
+        .padding(.horizontal, 11)
+        .padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 9).fill(selected ? Look.selection : Color.clear))
+        .lookOutline(radius: 9, line: selected && focused ? Look.accentText : .clear)
+        .contentShape(Rectangle())
+        .onTapGesture(perform: choose)
+    }
+
+    @ViewBuilder private var signs: some View {
+        if let conflict = conflictText {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 11))
+                .foregroundStyle(selected ? Look.selectionText : Look.warningText)
+                .help(conflict)
+        }
+        if editor.isWaiting(row.id) {
+            WaitingBadge(onSelection: selected)
+        }
+        if row.state.hasUnsavedChanges {
+            Image(systemName: "circle.fill")
+                .font(.system(size: 6))
+                .foregroundStyle(selected ? Look.selectionText : Look.dot)
+                .help("Unsaved changes")
+        }
+    }
+
+    private var signTexts: [String] {
+        var texts: [String] = []
+        if let conflict = conflictText { texts.append(conflict) }
+        if editor.isWaiting(row.id) { texts.append(String(localized: "Waits for your approval")) }
+        if row.state.hasUnsavedChanges { texts.append(String(localized: "Unsaved changes")) }
+        if !row.draft.enabled { texts.append(String(localized: "Off", comment: "Settings → Gestures → Edge sliders: no rule for this edge is on.")) }
+        return texts
     }
 
     /// "macOS also uses this gesture: Mission Control", or nil.
@@ -280,7 +375,7 @@ private struct RuleRow: View {
         var result = AttributedString()
         for segment in sentence.segments {
             var part = AttributedString(segment.text)
-            if segment.argument != nil { part.font = .callout.weight(.medium) }
+            if segment.argument != nil { part.font = .system(size: 12, weight: .medium) }
             result += part
         }
         return result
