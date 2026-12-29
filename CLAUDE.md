@@ -54,7 +54,12 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             it too) and LookParts (card, buttons, chip, switch, key cap, sidebar row; Increase Contrast outlines)
   MainWindow/               the main window (#180, ADR-0064; scene id `rules`): MainSection (the one enum of the sidebar, pure),
                             MainWindowModel (chosen section, list width), SidebarView, RuleListColumn (search, chips; pure parts
-                            RuleSearch and RuleFilter in DexterityCore/Editor), TrackpadPictureView (draws TriggerPicture)
+                            RuleSearch and RuleFilter in DexterityCore/Editor), TrackpadPictureView (draws TriggerPicture).
+                            Overview (the section shown first after launch): OverviewModel (reads when on screen and on a change,
+                            drops when it goes; `OverviewTile.list` is the pure list, one tile per module, an unknown one too),
+                            OverviewView (head, notices, grid), OverviewTileView and Overview*Tiles. The tiles are where modules are
+                            switched (no Settings → Modules). What a warning says and where it leads is `Menu/AttentionContent.swift`,
+                            shared with the menu. Whoever opens the window to show rules calls `MainWindowModel.showRules()`
   AppearanceSettings.swift  Auto / Light / Dark: a key in the app's own defaults, applied through NSApp.appearance. UI-only
   RuleEditor/               the rule's cards and everything in them (#6): thin views + RuleEditorModel; installed-apps scan;
                             unreadable rules listed read-only, deletable (#26, ADR-0033); rules that wait
@@ -452,7 +457,8 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   of recording goes into that function, and a section that moves into the window goes into `MainWindowModel.ready` (its
   `choose` is the one way to change sections). The list never hides the waiting row or an unreadable rule behind its search or
   chips, and a new rule clears both. A new trigger kind must be given a chip (`RuleFilter.kind`) and a picture or none
-  (`TriggerPicture`): both switches are exhaustive on purpose.
+  (`TriggerPicture`): both switches are exhaustive on purpose. The window may be open on Overview: what Rules does "when the
+  window opens" asks whether Rules is on screen (`RuleEditorModel`), and approving or recording stays possible only there.
 - System gestures cannot be intercepted; ours and the system's both fire. Warn the user instead:
   `SystemGestureMap` (Gestures/SystemGestures.swift) maps the trackpad preferences, read-only, to triggers.
   Never write the user's system settings.
@@ -731,7 +737,8 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
 - **Mac load (#172): a tool that watches the load must not be the load.** With nothing asking (`MacLoadRhythm`) there is no timer
   and nothing is read. Nothing of it runs on main or the input thread. The menu's window keeps its views when it goes, so the
   section follows the window's visibility (and looks again every 2 s while it is shown), never `onDisappear`: if it failed, the 2 s
-  reading would go on. A new way the engine can
+  reading would go on. The readings have two viewers (menu, Overview): `MacLoadModel.setViewer` tells the engine only of the first
+  and the last; the Overview counts only while its window is visible and uncovered and Dexterity is active. A new way the engine can
   stop or sleep reaches the module and gets a case in `MacLoadEngineTests`; its random test (`MODEL_SEED`) must stay green. Readings
   and process names are never in `dexLog`, the status, a file or a report (a test scans the files). Tests use
   `FakeMacLoadSystem` and a fake notification sender; no test posts a notification or asks for the permission.

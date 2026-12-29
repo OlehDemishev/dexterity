@@ -336,7 +336,7 @@ no keys, no text, no app names and nothing from your screen; open it in any text
   them, an approval lasts until Dexterity quits, and the Rules window says so.
 - **Pause and quit.** The pause button in the menu stops all rules until you resume or Dexterity restarts;
   the icon changes while paused. **Quit Dexterity** is under **More** (or ⌘Q while the menu is open). Single features can be switched off in
-  **Settings… → Modules**.
+  their tiles of the [Overview](#main-window).
 
 ### Uninstall
 
@@ -352,7 +352,13 @@ If Dexterity still shows up in **System Settings → General → Login Items**, 
 
 ## Main window
 
-**Rules…** opens the main window: a sidebar, and the rules. The list has a search field (⌘F; name, what the rule says, apps)
+**More → Open Dexterity…** in the menu opens the main window: a sidebar and the **Overview**. The window shows the Overview the
+first time after launch, later the section you left it on. The Overview lists what needs your attention (the same warnings as the
+menu, Pause, an update that waits) and has a tile for every feature: its switch, what it does now, and a title that leads to it
+(Protection from ⌘Q and ⌘W and the lock for cleaning have a tile of their own). The tiles read when the Overview is on screen;
+the Mac's load is read only while you can see it.
+
+**Rules…** opens the same window at its section **Rules**. The list has a search field (⌘F; name, what the rule says, apps)
 and the chips **All**, **Trackpad**, **Keyboard** and **Others**; drag the line beside it to make it wider. The chosen rule is
 shown as **When**, **In**, **While** and **Do**, with a drawn trackpad for a gesture, and a bar with **Save** that is always in
 sight. The sidebar entries with a small arrow (Keyboard, Snippets, Keyboard Shortcuts, Settings) still open their own windows.
@@ -420,7 +426,7 @@ paused, during Secure Input or while a Dexterity window is in front.
 
 ## A keyboard layout per app, and a label
 
-**Keyboard layouts** is a module of its own, off until you switch it on (Settings → Keyboard, or Settings → Modules). First turn
+**Keyboard layouts** is a module of its own, off until you switch it on (its tile in the Overview, or Settings → Keyboard). First turn
 off macOS's own “Automatically switch to a document’s input source” (System Settings → Keyboard → Text Input → Edit).
 
 - Give apps a layout in a list, choose one for all other apps (or leave the layout as it is), and, if you like, have Dexterity
