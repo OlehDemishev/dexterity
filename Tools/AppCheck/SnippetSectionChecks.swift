@@ -152,11 +152,14 @@ let snippetSectionChecks: [Check] = [
     Check(name: "snippets section: open and closed follow the section and the window") { h in
         let window = h.app.mainWindow
         let model = h.snippetsModel
-        h.app.mainWindow.showSnippets()
+        h.writeOutside([Snippet(name: "A", abbreviation: ";aa", text: "one")])
+        window.showSnippets()
         h.expect(window.section == .snippets && model.list.snippets.isEmpty, "read with the window closed")
+        h.expect(!h.editor.apps.isScanning, "the installed apps were asked for with the window closed")
         window.windowOpened()
+        h.expect(model.list.snippets.count == 1, "not read as the window opened")
         h.expect(h.editor.apps.isScanning, "the installed apps were not asked for")
-        h.makeSnippet("A", ";aa", "one")
+        h.makeSnippet("B", ";bb", "two")
         for (what, leave) in [("another section", { _ = window.choose(.rules) }), ("closing", { window.windowClosed() })] {
             if !model.list.snippets.isEmpty { model.discard() }
             h.app.snippetImport.load(h.temporaryFile("in.csv", "N,;nn,hello\n"))
@@ -206,6 +209,8 @@ let snippetSectionChecks: [Check] = [
             h.app.mainWindow.showRules()
             h.pump(1)
             h.expect(window.attachedSheet == nil, "\(what): it stayed over the section Rules")
+            // Still asked for, it would come up again with the section.
+            h.expect(model.pendingDelete == nil && model.pendingSelection == nil && !h.app.snippetImport.isPresented, "\(what): still asked for")
             model.discard()
         }
         h.app.mainWindow.windowClosed()
@@ -230,8 +235,12 @@ let snippetSectionChecks: [Check] = [
         h.pump(0.3)
         h.command("s", code: 1, in: window)
         h.expect(h.savedSnippets().count == 3, "⌘S did not save")
+        model.draft?.text = "unsaved"
         h.app.mainWindow.showRules()
         h.pump(0.6)
+        h.expect(model.draft?.text == "unsaved" && model.canSave, "no draft to save, so nothing is checked")
+        h.command("s", code: 1, in: window)
+        h.expect(!h.savedSnippets().contains { $0.text == "unsaved" }, "⌘S in Rules saved the snippet")
         model.discard()
         h.command("n", code: 45, in: window)
         h.expect(h.editor.session.rows.count == rules + 1, "⌘N made no rule in Rules")
