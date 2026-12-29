@@ -1,29 +1,29 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.495 is out (new: the menu in sections, Keep Awake, mouse keys, macros with their recorder)
+**Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.542 is out (new: one main window with Overview, Rules and Keyboard; the Mac's load; quick actions)
 **Updated:** 2026-12-29
 
 **Now:**
-- v0.1.0-beta.495 waits for its hand check, with what 451, 425 and 409 brought
-- #180 (ADR-0064): one window with sections; Overview, Rules and Keyboard are in main, Trackpad waits for the owner's look (branch `feat/trackpad-section`)
-- in main for the next beta: the main window with Overview, Rules and Keyboard (#180), the Mac's load and quick actions (#172)
+- v0.1.0-beta.542 waits for its hand check, with what 495, 451, 425 and 409 brought
+- #180 (ADR-0064): one window with sections; Overview, Rules, Keyboard and Trackpad are in main; Snippets is being built (branch `feat/snippets-section`)
+- in main for the next beta: the section Trackpad (#180)
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
 **Next:**
-- #180: the sections Snippets, Keyboard Shortcuts, System, General and Permissions, one by one
+- #180: the sections Keyboard Shortcuts, System, General and Permissions, one by one
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
 - #112: repeated letters and the built-in keyboard off (both need the trial's answer about the keyboard's number)
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
 - #111: run the F1 to F12 trial on the MacBook Air (the command is in PR 162) and send the result
-- v0.1.0-beta.495: update through Check for Updates…; the menu in sections: every icon, ⌘Q, More (#175); Keep Awake: switch it on in Settings → System (#172)
+- v0.1.0-beta.542: update through Check for Updates…; the new window (#180): the lists in PRs 183, 184 and 185; the Mac's load: close the menu on its section and see that Dexterity goes quiet, numbers against Activity Monitor, a notification (#172); quick actions, the Trash question above all (#172)
+- 495: the menu in sections: every icon, ⌘Q, More (#175); Keep Awake: switch it on in Settings → System (#172)
 - 495: mouse keys: speed, a drag, a double click, two displays, the sign (#114)
 - 495: a macro: keys and clicks in the right place, stopped by a key and by a click (#114, the list is in PR 171); recording one and playing it back
 - since 451: ⌘Q and ⌘W held in a few apps, the cleaning lock with both ⌘ keys and with its clock (#112); since 425: the layout per app and its label (#110), the permission window on the MacBook Air (#156)
-- after the next beta: the Mac's load (#172): close the menu on its section and see that Dexterity goes quiet; numbers against Activity Monitor; a notification
 - decide on ADR-0057 (menu shortcuts while Command is held, PR 147)
 - since v0.1.0-beta.409: hand check on a real Mac: snippets (PR 142), layers (PR 126), sequences (PR 128), conditions (PR 131), tap-hold (PR 125), Caps Lock beside BetterDisplay (PR 154)
 - #65: try brightness on the MacBook Air (its own display)
@@ -32,6 +32,15 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-29 — v0.1.0-beta.542 (branch `chore/release-542`)
+
+Done: released v0.1.0-beta.542 from 8d00b8b with the owner's yes: the main window with Overview, Rules and Keyboard (#180), light and dark,
+the Mac's load and quick actions (#172), punctual safety timers in the background. The section Trackpad (PR 186) was merged after it, with
+the owner's yes, for the next beta.
+Checked: CI green on 8d00b8b before the build. The published zip: signed with the Developer ID, notarized, ticket stapled, keychain group,
+build 542, 9,060,459 bytes as the signed appcast says.
+Left: the hand checks in the header; not installed on the owner's Mac yet (451 is).
 
 ## 2026-12-29 — The section Trackpad (branch `feat/trackpad-section`)
 
