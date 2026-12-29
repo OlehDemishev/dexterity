@@ -126,7 +126,7 @@ struct SnippetFullDisplay: View {
                     }
                 }
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Look.quiet)
             }
             if !shown.onlyInApps.isEmpty {
                 line(Text("Only in these apps", comment: "Snippet editor: heading of the apps in which alone the snippet is inserted. None: every app."), shown.onlyInApps.map(\.text).joined(separator: "\n"))
@@ -149,7 +149,7 @@ struct SnippetFullDisplay: View {
                 Text("\(shown.characters) characters", comment: "Size of a command shown for approval. Plural.")
             }
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Look.quiet)
             ReadOnlyTextView(text: shown.text.text, wraps: true) { needed = $0 }
                 .frame(height: min(needed ?? Self.maxHeight, Self.maxHeight))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))

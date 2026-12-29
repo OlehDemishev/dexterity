@@ -30541,31 +30541,31 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sélectionnez un extrait ou ajoutez-en un avec le bouton +."
+            "value" : "Sélectionnez un extrait ou ajoutez-en un avec le bouton +."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Виберіть фрагмент або додайте новий кнопкою +."
+            "value" : "Виберіть фрагмент або додайте новий кнопкою +."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz fragment lub dodaj nowy przyciskiem +."
+            "value" : "Wybierz fragment lub dodaj nowy przyciskiem +."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selecciona un fragmento o añade uno con el botón +."
+            "value" : "Selecciona un fragmento o añade uno con el botón +."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите фрагмент или добавьте новый кнопкой +."
+            "value" : "Выберите фрагмент или добавьте новый кнопкой +."
           }
         }
       }

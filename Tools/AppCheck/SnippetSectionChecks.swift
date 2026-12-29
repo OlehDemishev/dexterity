@@ -7,7 +7,8 @@ import DexterityEngine
 /// sight in the smallest window, and its list.
 extension Harness {
     /// A view in a window that is see-through and far off screen, as accessibility sees it.
-    func hosted(_ view: some View, _ size: CGSize = MainWindow.minimumSize) -> FreeWindow {
+    func hosted(_ view: some View, _ wanted: CGSize? = nil) -> FreeWindow {
+        let size = wanted ?? MainWindow.minimumSize
         let window = FreeWindow(contentRect: NSRect(x: -20000, y: -20000, width: size.width, height: size.height),
                                 styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false

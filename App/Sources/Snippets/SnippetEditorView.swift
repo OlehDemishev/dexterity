@@ -215,7 +215,7 @@ struct SnippetEditorView: View {
             Button {
                 showingHelp = true
             } label: {
-                Image(systemName: "questionmark.circle")
+                Image(systemName: "questionmark.circle").foregroundStyle(Look.accentText)
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(Text("About variables"))
