@@ -297,6 +297,9 @@ let keyboardSectionChecks: [Check] = [
         let model = h.keyboardModel()
         h.app.mainWindow.windowOpened()
         h.app.mainWindow.showKeyboard(.keys)
+        // With a list of changed keys there is less room under the drawing.
+        h.app.run(.saveKeyRemaps(remaps: [KeyRemap(fromUsage: 0x04, toUsage: 0x29)]), quiet: true)
+        h.pump()
         model.selection = rightCommand
         let size = MainWindow.minimumSize
         let view = MainWindow(window: h.app.mainWindow)
@@ -316,10 +319,10 @@ let keyboardSectionChecks: [Check] = [
         _ = choice?.accessibilityPerformPress?()
         h.pump(0.5)
         h.expect(model.choice == .action, "not chosen")
-        // Above the footer: the frame of the button is whole inside what scrolls.
+        // Whole above the footer, whose edge is 12 points over Save.
         let add = shownButton("Add Action…", in: window)?.accessibilityFrame?() ?? .zero
         let save = shownButton("Save", in: window)?.accessibilityFrame?() ?? .zero
-        h.expect(!add.isEmpty && !save.isEmpty && add.minY >= save.maxY, "Add Action is under the footer: \(add), Save \(save)")
+        h.expect(!add.isEmpty && !save.isEmpty && add.minY >= save.maxY + 12, "Add Action is under the footer: \(add), Save \(save)")
         h.app.mainWindow.windowClosed()
         window.orderOut(nil)
         window.contentView = nil

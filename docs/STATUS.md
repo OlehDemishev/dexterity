@@ -6,13 +6,13 @@
 
 **Now:**
 - v0.1.0-beta.495 waits for its hand check, with what 451, 425 and 409 brought
-- #180 (ADR-0064): one window with sections; the window with Rules is in main, Overview waits for the owner's look (branch `feat/overview`)
-- in main for the next beta: the main window with Rules (#180), the Mac's load and quick actions (#172)
+- #180 (ADR-0064): one window with sections; Overview and Rules are in main, Keyboard waits for the owner's look (branch `feat/keyboard-section`)
+- in main for the next beta: the main window with Overview and Rules (#180), the Mac's load and quick actions (#172)
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
 - #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
 
 **Next:**
-- #180: the sections Keyboard, Trackpad, Snippets, Keyboard Shortcuts, System, General and Permissions, one by one
+- #180: the sections Trackpad, Snippets, Keyboard Shortcuts, System, General and Permissions, one by one
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
 - #112: repeated letters and the built-in keyboard off (both need the trial's answer about the keyboard's number)
 - the few points of #93 still open; #39 remaining hardening from the security audit
@@ -32,6 +32,16 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-29 — The section Keyboard (branch `feat/keyboard-section`)
+
+Done: the Keyboard window and the tab Settings → Keyboard are one section of the main window with five pages: Keys, Hyper and Super, Timing
+and Layers, Layouts, Protection. The menu, the tiles of Overview and "Open Settings" lead to the right page. Save stays in sight; in a low
+window the drawing gets smaller, and a choice brings what it opens into sight. Leaving the page, the section or the window ends a recording;
+unsaved actions stay with their key. The engine did not change.
+Checked: full check.sh on d4f54b0 (1,810 Kit tests, 180 app checks, 118 panels, 872 catalog keys); after the later changes AppCheck
+(181 checks). Pictures in German and Russian, two sizes, light and dark. Read by Gemini.
+Left: a hand check in the running app (the list is in the pull request).
 
 ## 2026-12-29 — The section Overview (branch `feat/overview`)
 
