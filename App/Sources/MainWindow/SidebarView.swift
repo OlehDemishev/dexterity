@@ -2,13 +2,12 @@ import SwiftUI
 import DexterityCore
 
 /// The sidebar of the main window (#180): the sections in their groups. Arrow keys move among them, Return or Space chooses.
-/// A section that is still a window of its own has an arrow, and choosing it opens that window.
+/// A section that is not yet in this window has an arrow, and choosing it opens where it is.
 struct SidebarView: View {
     static let width: CGFloat = 208
 
     @ObservedObject var window: MainWindowModel
     @EnvironmentObject var model: AppModel
-    @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
     @FocusState private var focused: MainSection?
 
@@ -79,8 +78,6 @@ struct SidebarView: View {
         switch window.choose(section) {
         case nil, .here?, .keyboard?, .trackpad?:
             break
-        case .window(let id)?:
-            openWindow.front(id)
         case .settings(let tab)?:
             model.settingsTab = tab
             openSettings()

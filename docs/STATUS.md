@@ -6,7 +6,7 @@
 
 **Now:**
 - v0.1.0-beta.542 is on the owner's Mac mini and works (2026-12-29); the detailed hand checks below are open
-- #180 (ADR-0064): one window with sections; Overview, Rules, Keyboard and Trackpad are in main; Snippets waits for the owner's look (branch `feat/snippets-section`)
+- #180 (ADR-0064): one window with sections; Overview, Rules, Trackpad, Keyboard and Snippets are in main; Keyboard Shortcuts waits for the owner's look (branch `feat/shortcuts-section`)
 - in main for the next beta: the section Trackpad (#180)
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
 - #113: the front app's menu shortcuts while Command is held: approved (ADR-0057, PR 147), built after #180; the list of all shortcuts is in main
@@ -33,6 +33,17 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-29 — The section Keyboard Shortcuts (branch `feat/shortcuts-section`)
+
+Done: the Keyboard Shortcuts window is a section of the main window: search, four filters as chips (with the number of conflicts), single
+combinations drawn as key caps. A rule's row leads to the rule in Rules, past a search or chip there that would hide it; the rule list now
+scrolls to a rule chosen from elsewhere. macOS's shortcuts are read again when the window comes to the front. "Off" is written in full in
+Russian and Ukrainian.
+Checked: check.sh here; pictures in two sizes, light and dark, looked at in German and Russian. Read by Gemini: two points about the keyboard in the
+list fixed, one (the list does not follow the keys) shown to be wrong by a new check.
+Left: by hand in the running app: a click and Tab bring the keyboard into the list; VoiceOver. With 3,000 rules coming to the section takes about
+0.3 s and one letter in the search 0.13 s (debug build), as in the window before.
 
 ## 2026-12-29 — The section Snippets (branch `feat/snippets-section`)
 

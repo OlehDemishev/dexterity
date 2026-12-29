@@ -19,9 +19,12 @@ struct KeyboardSection: View {
                     Text("Keyboard…", comment: "Opens the Keyboard section of the main window, where a key is chosen on a drawn keyboard and given something to do.")
                 }
                 MenuRow(symbol: "command",
-                        subtitle: Text("Every shortcut of Dexterity and macOS in one list", comment: "Menu, Keyboard section: what the Keyboard Shortcuts window is for."),
-                        action: { openWindow.front(ShortcutsWindow.id) }) {
-                    Text("Keyboard Shortcuts…", comment: "Opens the Shortcuts window: every keyboard shortcut of Dexterity and macOS in one list.")
+                        subtitle: Text("Every shortcut of Dexterity and macOS in one list", comment: "Menu, Keyboard section: what the section Keyboard Shortcuts of the main window is for."),
+                        action: {
+                            model.mainWindow.showShortcuts()
+                            openWindow.front(MainWindow.id)
+                        }) {
+                    Text("Keyboard Shortcuts…", comment: "Opens the section Keyboard Shortcuts of the main window: every keyboard shortcut of Dexterity and macOS in one list.")
                 }
                 MenuRow(symbol: "text.cursor",
                         subtitle: Text("Saved texts, inserted by an abbreviation", comment: "Menu, Keyboard section: what the section Snippets of the main window is for."),

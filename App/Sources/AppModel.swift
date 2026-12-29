@@ -85,7 +85,7 @@ final class AppModel: ObservableObject {
     /// The state of the section Snippets, and its import and export (#109).
     private(set) lazy var snippets = SnippetsModel(app: self)
     private(set) lazy var snippetImport = SnippetImportModel(app: self)
-    /// The Shortcuts window's state (#113).
+    /// The section Keyboard Shortcuts's state (#113).
     private(set) lazy var shortcuts = ShortcutsModel(app: self)
     /// The Key Remaps sheet's state (#103).
     private(set) lazy var keyRemaps = KeyRemapModel(app: self)

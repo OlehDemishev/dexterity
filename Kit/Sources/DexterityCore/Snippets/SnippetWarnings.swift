@@ -112,7 +112,7 @@ public enum SnippetAbbreviationClash: Hashable, Sendable {
         case .contains(let name):
             return Loc.format("The abbreviation of “%@” is part of this one and fires first.", name, comment: "Warning about abbreviations: the other one is found in the middle of this one, so it fires while this one is typed. %@ is the name of another snippet or rule. Use the quotation marks of your language.")
         case .endOf(let name) where isRule:
-            return Loc.format("This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule.", name, comment: "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of another such rule whose longer abbreviation ends with this one. Use the quotation marks of your language.")
+            return Loc.format("This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule.", name, comment: "Conflict in the list of the section Keyboard Shortcuts, on a rule that runs when an abbreviation is typed. %@ is the name of another such rule whose longer abbreviation ends with this one. Use the quotation marks of your language.")
         case .endOf(let name):
             return Loc.format("This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.", name, comment: "Warning in the snippet editor. %@ is the name of another snippet or rule. Use the quotation marks of your language.")
         case .endsWith(let name):

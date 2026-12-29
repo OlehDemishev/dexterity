@@ -15327,7 +15327,7 @@
       }
     },
     "Another macOS shortcut" : {
-      "comment" : "In the list of the Shortcuts window: a keyboard shortcut of macOS whose meaning Dexterity does not know.",
+      "comment" : "In the list of the section Keyboard Shortcuts: a keyboard shortcut of macOS whose meaning Dexterity does not know.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19386,7 +19386,7 @@
       }
     },
     "Application windows" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19591,7 +19591,7 @@
       }
     },
     "Arrange Bottom and Top" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19632,7 +19632,7 @@
       }
     },
     "Arrange in Quarters" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19673,7 +19673,7 @@
       }
     },
     "Arrange Left and Right" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19714,7 +19714,7 @@
       }
     },
     "Arrange Right and Left" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19755,7 +19755,7 @@
       }
     },
     "Arrange Top and Bottom" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19796,7 +19796,7 @@
       }
     },
     "Ask Siri about active window" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19837,7 +19837,7 @@
       }
     },
     "Ask Siri about selected area" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20164,7 +20164,7 @@
       }
     },
     "Cancel speech" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20328,7 +20328,7 @@
       }
     },
     "Center the window" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20410,7 +20410,7 @@
       }
     },
     "Change the way Tab moves focus" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20779,7 +20779,7 @@
       }
     },
     "Copy picture of screen to the clipboard" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20820,7 +20820,7 @@
       }
     },
     "Copy picture of selected area to the clipboard" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20861,7 +20861,7 @@
       }
     },
     "Copy picture of the Touch Bar to the clipboard" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21189,7 +21189,7 @@
       }
     },
     "Decrease contrast" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21230,7 +21230,7 @@
       }
     },
     "Decrease display brightness" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21803,7 +21803,7 @@
       }
     },
     "Fill" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21926,7 +21926,7 @@
       }
     },
     "Full Screen Tile Left" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21967,7 +21967,7 @@
       }
     },
     "Full Screen Tile Right" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22008,7 +22008,7 @@
       }
     },
     "Game Overlay" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22090,7 +22090,7 @@
       }
     },
     "Hide or show phrases" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22295,7 +22295,7 @@
       }
     },
     "Increase contrast" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22336,7 +22336,7 @@
       }
     },
     "Increase display brightness" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22377,7 +22377,7 @@
       }
     },
     "Invert colors" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22858,7 +22858,7 @@
       }
     },
     "Key %lld" : {
-      "comment" : "A key Dexterity has no name for, in the list of the Shortcuts window. %lld is its number (the macOS key code).",
+      "comment" : "A key Dexterity has no name for, in the list of the section Keyboard Shortcuts. %lld is its number (the macOS key code).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22981,7 +22981,7 @@
       }
     },
     "Keyboard Settings…" : {
-      "comment" : "Button in the Shortcuts window: opens System Settings → Keyboard. Use the macOS name of the pane.",
+      "comment" : "Button in the section Keyboard Shortcuts: opens System Settings → Keyboard. Use the macOS name of the pane.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -23350,7 +23350,7 @@
       }
     },
     "macOS uses the same keys: %@." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on one of the user's rules. %@ is the name of the macOS keyboard shortcut with the same keys.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on one of the user's rules. %@ is the name of the macOS keyboard shortcut with the same keys.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -23391,7 +23391,7 @@
       }
     },
     "macOS uses these keys together with fn: %@." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on one of the user's rules: the rule also runs while the fn (Globe) key is held, and macOS has a shortcut with fn and the same keys. %@ is the name of that macOS shortcut.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on one of the user's rules: the rule also runs while the fn (Globe) key is held, and macOS has a shortcut with fn and the same keys. %@ is the name of that macOS shortcut.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -23965,7 +23965,7 @@
       }
     },
     "The rule “%@” also runs while fn is held." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a macOS shortcut that is made with the fn (Globe) key. %@ is the name of the user's rule with the same keys without fn. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a macOS shortcut that is made with the fn (Globe) key. %@ is the name of the user's rule with the same keys without fn. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24375,7 +24375,7 @@
       }
     },
     "Minimize" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24621,7 +24621,7 @@
       }
     },
     "Move focus to active or next window" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24662,7 +24662,7 @@
       }
     },
     "Move focus to next window" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24703,7 +24703,7 @@
       }
     },
     "Move focus to status menus" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24744,7 +24744,7 @@
       }
     },
     "Move focus to the Dock" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24785,7 +24785,7 @@
       }
     },
     "Move focus to the floating window" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24826,7 +24826,7 @@
       }
     },
     "Move focus to the menu bar" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24867,7 +24867,7 @@
       }
     },
     "Move focus to the window toolbar" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24908,7 +24908,7 @@
       }
     },
     "Move left a Space" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24949,7 +24949,7 @@
       }
     },
     "Move right a Space" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26633,7 +26633,7 @@
       }
     },
     "Pause or resume speech" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26674,7 +26674,7 @@
       }
     },
     "Pause or resume transcription" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27181,7 +27181,7 @@
       }
     },
     "Quick Note" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27714,7 +27714,7 @@
       }
     },
     "Return to Previous Size" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -28164,7 +28164,7 @@
       }
     },
     "Save picture of screen as a file" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -28205,7 +28205,7 @@
       }
     },
     "Save picture of selected area as a file" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -28246,7 +28246,7 @@
       }
     },
     "Save picture of the Touch Bar as a file" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -28287,7 +28287,7 @@
       }
     },
     "Screenshot and recording options" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -28574,7 +28574,7 @@
       }
     },
     "Select next source in Input menu" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -28615,7 +28615,7 @@
       }
     },
     "Select the previous input source" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -28738,7 +28738,7 @@
       }
     },
     "Show Accessibility controls" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -28779,7 +28779,7 @@
       }
     },
     "Show Apps" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -28820,7 +28820,7 @@
       }
     },
     "Show contextual menu" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -28902,7 +28902,7 @@
       }
     },
     "Show the Desktop" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -28943,7 +28943,7 @@
       }
     },
     "Show Finder search window" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -28984,7 +28984,7 @@
       }
     },
     "Show Help menu" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -29025,7 +29025,7 @@
       }
     },
     "Show Notification Center" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -29066,7 +29066,7 @@
       }
     },
     "Show Spotlight search" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -29189,7 +29189,7 @@
       }
     },
     "Show/Hide Trackpad Handwriting" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -29802,7 +29802,7 @@
       }
     },
     "Switch between transcribing computer audio and microphone" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -29843,7 +29843,7 @@
       }
     },
     "Switch to Desktop %lld" : {
-      "comment" : "Name of a macOS keyboard shortcut (Mission Control), in the list of the Shortcuts window. %lld is the number of the desktop. Use exactly macOS's own name.",
+      "comment" : "Name of a macOS keyboard shortcut (Mission Control), in the list of the section Keyboard Shortcuts. %lld is the number of the desktop. Use exactly macOS's own name.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31118,7 +31118,7 @@
       }
     },
     "The rule “%@” has the same abbreviation." : {
-      "comment" : "Conflict in the list of the Shortcuts window, for a rule that runs when an abbreviation is typed. %@ is the name of another rule with the same abbreviation. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, for a rule that runs when an abbreviation is typed. %@ is the name of another rule with the same abbreviation. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31159,7 +31159,7 @@
       }
     },
     "The rule “%@” uses the same keys." : {
-      "comment" : "Conflict in the list of the Shortcuts window. %@ is the name of another of the user's rules with the same keys. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts. %@ is the name of another of the user's rules with the same keys. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31200,7 +31200,7 @@
       }
     },
     "and %lld more" : {
-      "comment" : "In the list of the Shortcuts window, after five conflicts of one shortcut. %lld is how many more there are. Plural.",
+      "comment" : "In the list of the section Keyboard Shortcuts, after five conflicts of one shortcut. %lld is how many more there are. Plural.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -31502,7 +31502,7 @@
       }
     },
     "This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of another such rule whose longer abbreviation ends with this one. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a rule that runs when an abbreviation is typed. %@ is the name of another such rule whose longer abbreviation ends with this one. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31543,7 +31543,7 @@
       }
     },
     "This abbreviation ends with the abbreviation of “%@”: typing this one runs only this rule." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of another such rule whose shorter abbreviation is the end of this one. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a rule that runs when an abbreviation is typed. %@ is the name of another such rule whose shorter abbreviation is the end of this one. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31584,7 +31584,7 @@
       }
     },
     "The shorter sequence of “%@” runs first, so this one never runs where both work." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a rule with a leader sequence. %@ is the name of another rule whose sequence is the first part of this one. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a rule with a leader sequence. %@ is the name of another rule whose sequence is the first part of this one. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31912,7 +31912,7 @@
       }
     },
     "This sequence runs first, so the longer one of “%@” never runs where both work." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a rule with a leader sequence. %@ is the name of another rule whose sequence begins with this one. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a rule with a leader sequence. %@ is the name of another rule whose sequence begins with this one. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31953,7 +31953,7 @@
       }
     },
     "The leader is taken first, so the double press of “%@” never runs where this sequence works." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a rule with a leader sequence. %@ is the name of a rule that is a double press of the leader key. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a rule with a leader sequence. %@ is the name of a rule that is a double press of the leader key. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31994,7 +31994,7 @@
       }
     },
     "This key is the leader of “%@”, so this double press never runs where that sequence works." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a rule that is a double press of a key. %@ is the name of a leader sequence rule whose plain leader is that key. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a rule that is a double press of a key. %@ is the name of a leader sequence rule whose plain leader is that key. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32035,7 +32035,7 @@
       }
     },
     "Pressed first, the leader starts this sequence instead of the keys pressed together of “%@”." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a rule with a leader sequence. %@ is the name of a rule on two keys pressed together, one of them the leader key. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a rule with a leader sequence. %@ is the name of a rule on two keys pressed together, one of them the leader key. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32076,7 +32076,7 @@
       }
     },
     "One of these keys is the leader of “%@”: pressed first, it starts that sequence instead." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a rule on two keys pressed together. %@ is the name of a leader sequence rule whose plain leader is one of the two keys. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a rule on two keys pressed together. %@ is the name of a leader sequence rule whose plain leader is one of the two keys. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32117,7 +32117,7 @@
       }
     },
     "The snippet “%@” has the same abbreviation. The rule wins." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text) with the same abbreviation. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text) with the same abbreviation. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32158,7 +32158,7 @@
       }
     },
     "The snippet “%@” has the same abbreviation. The snippet runs when the capitals match." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed in any capitals. %@ is the name of a snippet (a saved text) with the same abbreviation that asks for exact capitals. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a rule that runs when an abbreviation is typed in any capitals. %@ is the name of a snippet (a saved text) with the same abbreviation that asks for exact capitals. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32199,7 +32199,7 @@
       }
     },
     "This key is held for the double press of “%@”, so this shortcut does not run where that rule works." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a rule with a shortcut of one key. %@ is the name of a rule that is a double press of that key. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a rule with a shortcut of one key. %@ is the name of a rule that is a double press of that key. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32240,7 +32240,7 @@
       }
     },
     "A single press is held for this double press, so the shortcut of “%@” does not run where both work." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a rule that is a double press of a key. %@ is the name of a rule with a shortcut of that one key. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a rule that is a double press of a key. %@ is the name of a rule with a shortcut of that one key. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32281,7 +32281,7 @@
       }
     },
     "This key is held for the keys pressed together of “%@”, so this shortcut does not run where that rule works." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a rule with a shortcut of one key, with or without Shift. %@ is the name of a rule on two keys pressed together, one of them that key. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a rule with a shortcut of one key, with or without Shift. %@ is the name of a rule on two keys pressed together, one of them that key. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32322,7 +32322,7 @@
       }
     },
     "Each of these keys is held for the other, so the shortcut of “%@” does not run where both work." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a rule on two keys pressed together. %@ is the name of a rule with a shortcut of one of the two keys, with or without Shift. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a rule on two keys pressed together. %@ is the name of a rule with a shortcut of one of the two keys, with or without Shift. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32363,7 +32363,7 @@
       }
     },
     "The abbreviation of the snippet “%@” is the start of this one and fires first." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text). Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text). Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32404,7 +32404,7 @@
       }
     },
     "This abbreviation is the start of the one of the snippet “%@”, which can then never be typed to the end." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text). Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text). Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32445,7 +32445,7 @@
       }
     },
     "This abbreviation is the end of the one of the snippet “%@”: typing that one inserts the snippet, not this rule." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text) with a longer abbreviation. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text) with a longer abbreviation. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32486,7 +32486,7 @@
       }
     },
     "This abbreviation ends with the one of the snippet “%@”: typing this one runs this rule, not the snippet." : {
-      "comment" : "Conflict in the list of the Shortcuts window, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text) with a shorter abbreviation. Use the quotation marks of your language.",
+      "comment" : "Conflict in the list of the section Keyboard Shortcuts, on a rule that runs when an abbreviation is typed. %@ is the name of a snippet (a saved text) with a shorter abbreviation. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34877,7 +34877,7 @@
       }
     },
     "Tile Bottom Half" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34918,7 +34918,7 @@
       }
     },
     "Tile Bottom Left Quarter" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34959,7 +34959,7 @@
       }
     },
     "Tile Bottom Right Quarter" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35000,7 +35000,7 @@
       }
     },
     "Tile Left Half" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35041,7 +35041,7 @@
       }
     },
     "Tile Right Half" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35082,7 +35082,7 @@
       }
     },
     "Tile Top Half" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35123,7 +35123,7 @@
       }
     },
     "Tile Top Left Quarter" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35164,7 +35164,7 @@
       }
     },
     "Tile Top Right Quarter" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35205,7 +35205,7 @@
       }
     },
     "Toggle visibility" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35533,7 +35533,7 @@
       }
     },
     "Turn Do Not Disturb on/off" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35574,7 +35574,7 @@
       }
     },
     "Turn Dock hiding on/off" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35615,7 +35615,7 @@
       }
     },
     "Turn focus following on or off" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35656,7 +35656,7 @@
       }
     },
     "Turn image smoothing on or off" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35697,7 +35697,7 @@
       }
     },
     "Turn keep onscreen on or off" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35738,7 +35738,7 @@
       }
     },
     "Turn keyboard access on or off" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35779,7 +35779,7 @@
       }
     },
     "Turn Live Captions on or off" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35820,7 +35820,7 @@
       }
     },
     "Turn Live Speech on or off" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35861,7 +35861,7 @@
       }
     },
     "Turn Presenter Overlay (large) on or off" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35902,7 +35902,7 @@
       }
     },
     "Turn Presenter Overlay (small) on or off" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35943,7 +35943,7 @@
       }
     },
     "Turn speak item under the pointer on or off" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35984,7 +35984,7 @@
       }
     },
     "Turn speak selection on or off" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -36025,7 +36025,7 @@
       }
     },
     "Turn Stage Manager on/off" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -36107,7 +36107,7 @@
       }
     },
     "Turn type to speak on or off" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -36148,7 +36148,7 @@
       }
     },
     "Turn typing feedback on or off" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -36189,7 +36189,7 @@
       }
     },
     "Turn VoiceOver on or off" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -36230,7 +36230,7 @@
       }
     },
     "Turn zoom on or off" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -37869,7 +37869,7 @@
       }
     },
     "Zoom" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -37910,7 +37910,7 @@
       }
     },
     "Zoom in" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -40654,7 +40654,7 @@
       }
     },
     "Zoom out" : {
-      "comment" : "Name of a macOS keyboard shortcut, in the list of the Shortcuts window. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
+      "comment" : "Name of a macOS keyboard shortcut, in the list of the section Keyboard Shortcuts. Use exactly macOS's own name (System Settings → Keyboard → Keyboard Shortcuts).",
       "localizations" : {
         "de" : {
           "stringUnit" : {

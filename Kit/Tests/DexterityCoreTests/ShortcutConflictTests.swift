@@ -1,7 +1,7 @@
 import XCTest
 @testable import DexterityCore
 
-/// The marks of the Shortcuts window (#113): the grouped comparison against a plain all-pairs one, its limits, and the
+/// The marks of the section Keyboard Shortcuts (#113): the grouped comparison against a plain all-pairs one, its limits, and the
 /// clashes the rule editor knows.
 final class ShortcutConflictTests: XCTestCase {
     private func rows(_ rules: [Rule], _ system: [SystemShortcut] = [], _ snippets: [Snippet] = []) -> [ShortcutRow] {

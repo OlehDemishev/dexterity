@@ -3447,7 +3447,7 @@
       }
     },
     "All" : {
-      "comment" : "Filter of the Shortcuts window: every shortcut.",
+      "comment" : "Filter of the section Keyboard Shortcuts: every shortcut.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8344,6 +8344,47 @@
         }
       }
     },
+    "No Conflicts" : {
+      "comment" : "Section Keyboard Shortcuts, filter Conflicts only: nothing uses the same keys.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Konflikte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun conflit"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає конфліктів"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak konfliktów"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay conflictos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет конфликтов"
+          }
+        }
+      }
+    },
     "No key is changed yet. In the Keyboard section you click a key and choose what it does." : {
       "comment" : "Overview, Keyboard tile: when no key is set up.",
       "localizations" : {
@@ -8422,6 +8463,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Правила не найдены"
+          }
+        }
+      }
+    },
+    "No shortcut uses the same keys as another." : {
+      "comment" : "Section Keyboard Shortcuts, under “No Conflicts”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Kurzbefehl verwendet dieselben Tasten wie ein anderer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun raccourci n’utilise les mêmes touches qu’un autre."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жодне скорочення не використовує ті самі клавіші, що й інше."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Żaden skrót nie używa tych samych klawiszy co inny."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún atajo usa las mismas teclas que otro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет сочетаний клавиш с одинаковыми клавишами."
           }
         }
       }
@@ -8873,6 +8955,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Положите палец на самый край трекпада и проведите вверх или вниз. Включить края и выбрать, что они меняют, можно в разделе «Правила»."
+          }
+        }
+      }
+    },
+    "Show All Shortcuts" : {
+      "comment" : "Button under “No Shortcuts”: empties the search field and chooses the filter All.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Kurzbefehle anzeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher tous les raccourcis"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати всі скорочення"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż wszystkie skróty"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar todos los atajos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать все сочетания клавиш"
           }
         }
       }
@@ -11338,7 +11461,7 @@
       }
     },
     "Conflicts only" : {
-      "comment" : "Filter of the Shortcuts window: only the shortcuts that use the same keys as another.",
+      "comment" : "Filter of the section Keyboard Shortcuts: only the shortcuts that use the same keys as another.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12117,7 +12240,7 @@
       }
     },
     "Dexterity’s" : {
-      "comment" : "Filter of the Shortcuts window: only the user's rules in Dexterity.",
+      "comment" : "Filter of the section Keyboard Shortcuts: only the user's rules in Dexterity.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14290,7 +14413,7 @@
       }
     },
     "macOS’s" : {
-      "comment" : "Filter of the Shortcuts window: only the shortcuts of macOS.",
+      "comment" : "Filter of the section Keyboard Shortcuts: only the shortcuts of macOS.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14331,7 +14454,7 @@
       }
     },
     "macOS’s shortcuts are read from its settings. Dexterity never changes them." : {
-      "comment" : "Under the list of the Shortcuts window.",
+      "comment" : "Under the list of the section Keyboard Shortcuts.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15110,7 +15233,7 @@
       }
     },
     "No Shortcuts" : {
-      "comment" : "Shown in the Shortcuts window when the search and filter leave nothing.",
+      "comment" : "Shown in the section Keyboard Shortcuts when the search and filter leave nothing.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15192,7 +15315,7 @@
       }
     },
     "Not in %@" : {
-      "comment" : "In a row of the Shortcuts window: the rule does not work in these apps. The value is a list of app names.",
+      "comment" : "In a row of the section Keyboard Shortcuts: the rule does not work in these apps. The value is a list of app names.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15549,13 +15672,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выкл."
+            "value" : "Выключено"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вимк."
+            "value" : "Вимкнено"
           }
         }
       }
@@ -15643,7 +15766,7 @@
       }
     },
     "Only in %@" : {
-      "comment" : "In a row of the Shortcuts window: the rule works only in these apps. The value is a list of app names.",
+      "comment" : "In a row of the section Keyboard Shortcuts: the rule works only in these apps. The value is a list of app names.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18200,7 +18323,7 @@
       }
     },
     "Search by name, key or app" : {
-      "comment" : "Placeholder of the search field of the Shortcuts window.",
+      "comment" : "Placeholder of the search field of the section Keyboard Shortcuts.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18569,7 +18692,7 @@
       }
     },
     "Keyboard Shortcuts…" : {
-      "comment" : "Opens the Shortcuts window: every keyboard shortcut of Dexterity and macOS in one list.",
+      "comment" : "Opens the section Keyboard Shortcuts: every keyboard shortcut of Dexterity and macOS in one list.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18610,7 +18733,7 @@
       }
     },
     "Show" : {
-      "comment" : "Accessibility label of the filter of the Shortcuts window.",
+      "comment" : "Accessibility label of the filter of the section Keyboard Shortcuts.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18646,47 +18769,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показать"
-          }
-        }
-      }
-    },
-    "Show in the Rules window" : {
-      "comment" : "Button on one of the user's rules in the Shortcuts window.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Im Fenster „Regeln“ anzeigen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher dans la fenêtre Règles"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Показати у вікні «Правила»"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokaż w oknie Reguły"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar en la ventana Reglas"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Показать в окне «Правила»"
           }
         }
       }
@@ -37406,7 +37488,7 @@
       }
     },
     "Every shortcut of Dexterity and macOS in one list" : {
-      "comment" : "Menu, Keyboard section: what the Keyboard Shortcuts window is for.",
+      "comment" : "Menu, Keyboard section: what the Keyboard section Keyboard Shortcuts is for.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

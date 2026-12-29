@@ -12,7 +12,7 @@ import Foundation
 
 // A list of lists, not a chain of +: CI's older compiler gives up on a long one.
 let allChecks: [Check] = ([
-    recordingChecks, complexRulesChecks, snippetChecks, shortcutChecks, layoutChecks, keyboardChecks,
+    recordingChecks, complexRulesChecks, snippetChecks, shortcutChecks, shortcutSectionChecks, layoutChecks, keyboardChecks,
     keyboardReviewChecks, keyboardSectionChecks, accessChecks, cleaningChecks, mouseLayerChecks, macroChecks, keepAwakeChecks, macLoadChecks,
     quickActionsChecks, menuChecks, mainWindowChecks, overviewChecks, trackpadSectionChecks, snippetSectionChecks
 ] as [[Check]]).flatMap { $0 }
@@ -37,6 +37,11 @@ func runAll() -> Int32 {
             for dark in [false, true] { _ = renderSnippetWindows(into: arguments[1], dark: dark) }
             return 0
         }
+        // `--render DIR shortcuts` draws the section Keyboard Shortcuts alone.
+        if arguments.dropFirst(2).first == "shortcuts" {
+            for dark in [false, true] { _ = renderShortcutsSection(into: arguments[1], dark: dark) }
+            return 0
+        }
         // `--render DIR keyboard` draws the section Keyboard alone.
         if arguments.dropFirst(2).first == "keyboard" {
             for dark in [false, true] { _ = renderKeyboardViews(into: arguments[1], dark: dark) }
@@ -54,12 +59,13 @@ func runAll() -> Int32 {
                 _ = renderOverview(into: arguments[1], dark: dark)
                 _ = renderKeyboardViews(into: arguments[1], dark: dark)
                 _ = renderTrackpadViews(into: arguments[1], dark: dark)
+                _ = renderShortcutsSection(into: arguments[1], dark: dark)
             }
             return 0
         }
         for dark in [false, true] {
             _ = renderSnippetWindows(into: arguments[1], dark: dark)
-            _ = renderShortcutsWindow(into: arguments[1], dark: dark)
+            _ = renderShortcutsSection(into: arguments[1], dark: dark)
             _ = renderWarnings(into: arguments[1], dark: dark)
             _ = renderLayoutViews(into: arguments[1], dark: dark)
             _ = renderKeyboardViews(into: arguments[1], dark: dark)
