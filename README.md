@@ -437,7 +437,7 @@ paused, during Secure Input or while a Dexterity window is in front.
 ## A keyboard layout per app, and a label
 
 **Keyboard layouts** is a module of its own, off until you switch it on (its tile in the Overview, or Keyboard → Layouts). First turn
-off macOS's own “Automatically switch to a document’s input source” (System the Keyboard section → Text Input → Edit).
+off macOS's own “Automatically switch to a document’s input source” (System Settings → Keyboard → Text Input → Edit).
 
 - Give apps a layout in a list, choose one for all other apps (or leave the layout as it is), and, if you like, have Dexterity
   remember the last layout of each app. An app in the list always gets its own layout. It is set when the app comes to the front; a
@@ -611,7 +611,7 @@ Dexterity's, macOS's or conflicts only. A shortcut is marked when macOS or anoth
 apply, also when a sequence, a double press or an abbreviation gets in the way of another, when a double press or keys pressed
 together hold back the key of a one-key shortcut, or an abbreviation clashes with one
 of your snippets (snippets themselves are not listed). A row shows five reasons at most and says how many more there are. A click on a rule opens it in the Rules window. macOS's settings are only read; its shortcuts are changed in System
-the Keyboard section. A macOS shortcut Dexterity does not know is listed as "Another macOS shortcut".
+Settings → Keyboard. A macOS shortcut Dexterity does not know is listed as "Another macOS shortcut".
 
 ## Snippets
 
