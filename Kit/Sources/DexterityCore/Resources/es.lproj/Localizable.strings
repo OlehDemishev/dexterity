@@ -516,8 +516,8 @@
 	<string>Invertir colores</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>El gesto fue en una dirección que no usa ninguna regla.</string>
-	<key>Keep Awake is off. Switch it on in Settings → System.</key>
-	<string>«No entrar en reposo» está desactivado. Actívalo en Ajustes → Sistema.</string>
+	<key>Keep Awake is off. Switch it on in Dexterity’s window, under System.</key>
+	<string>«No entrar en reposo» está desactivado. Actívalo en la ventana de Dexterity, en Sistema.</string>
 	<key>Keep awake</key>
 	<string>No entrar en reposo</string>
 	<key>Keep awake for 1 hour</key>

@@ -50,10 +50,10 @@ public enum LevelUnavailable: String, Codable, Hashable, Sendable {
     /// One short sentence for the indicator and Settings.
     public var message: String {
         switch self {
-        case .noAdjustableDisplay: return Loc.string("This Mac has no display whose brightness macOS can change.", comment: "Shown by the edge slider and in Settings when brightness cannot be changed, e.g. a Mac mini with an external display.")
-        case .noOutput: return Loc.string("There is no sound output.", comment: "Shown by the edge slider and in Settings when there is no sound output device at all.")
-        case .noVolumeControl: return Loc.string("macOS cannot change the volume of this sound output.", comment: "Shown by the edge slider and in Settings when the current sound output has no volume control, e.g. a display's speakers over DisplayPort.")
-        case .needsAccessibilityForKeys: return Loc.format("Dexterity needs the “%@” permission to press the brightness keys.", AccessibilityPane.current.name, comment: "Shown by the edge slider and in Settings when another app (such as BetterDisplay) changes the display's brightness through the brightness keys, and Dexterity may not press keys yet. %@ is the name of the pane in System Settings → Privacy & Security.")
+        case .noAdjustableDisplay: return Loc.string("This Mac has no display whose brightness macOS can change.", comment: "Shown by the edge slider and in the section Trackpad when brightness cannot be changed, e.g. a Mac mini with an external display.")
+        case .noOutput: return Loc.string("There is no sound output.", comment: "Shown by the edge slider and in the section Trackpad when there is no sound output device at all.")
+        case .noVolumeControl: return Loc.string("macOS cannot change the volume of this sound output.", comment: "Shown by the edge slider and in the section Trackpad when the current sound output has no volume control, e.g. a display's speakers over DisplayPort.")
+        case .needsAccessibilityForKeys: return Loc.format("Dexterity needs the “%@” permission to press the brightness keys.", AccessibilityPane.current.name, comment: "Shown by the edge slider and in the section Trackpad when another app (such as BetterDisplay) changes the display's brightness through the brightness keys, and Dexterity may not press keys yet. %@ is the name of the pane in System Settings → Privacy & Security.")
         }
     }
 }

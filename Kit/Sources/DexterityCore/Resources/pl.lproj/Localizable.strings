@@ -516,8 +516,8 @@
 	<string>Odwróć kolory</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Gest poszedł w kierunku, którego nie używa żadna reguła.</string>
-	<key>Keep Awake is off. Switch it on in Settings → System.</key>
-	<string>Funkcja „Nie usypiaj” jest wyłączona. Włącz ją w Ustawienia → System.</string>
+	<key>Keep Awake is off. Switch it on in Dexterity’s window, under System.</key>
+	<string>Funkcja „Nie usypiaj” jest wyłączona. Włącz ją w oknie Dexterity, w sekcji „System”.</string>
 	<key>Keep awake</key>
 	<string>Nie usypiaj</string>
 	<key>Keep awake for 1 hour</key>
