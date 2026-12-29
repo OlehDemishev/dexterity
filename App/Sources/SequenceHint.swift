@@ -67,7 +67,12 @@ enum SequenceHintPanel {
     /// Puts the measured view into the panel (`PanelSizing.apply`) without showing it: also what the check tool runs.
     static func arrange(_ fitted: PanelSizing.Fit<SequenceHintView>, on panel: NSPanel, area: CGRect) {
         PanelSizing.apply(host: fitted.host, size: fitted.size, to: panel, wrap: { makeBackground(around: $0, size: fitted.size) },
-                          origin: { NSPoint(x: area.midX - $0.width / 2, y: area.minY + area.height * 0.22) })
+                          origin: { origin(for: $0, area: area) })
+    }
+
+    /// A little above the bottom of the screen, lower if a tall hint would reach past the top.
+    static func origin(for size: NSSize, area: CGRect) -> NSPoint {
+        NSPoint(x: area.midX - size.width / 2, y: max(area.minY, min(area.minY + area.height * 0.22, area.maxY - size.height)))
     }
 
     /// Hides the panel and lets go of everything it showed.
@@ -79,7 +84,7 @@ enum SequenceHintPanel {
     }
 
     /// The screen of the window the person is working in: the front app's top window; else the screen of the pointer.
-    private static func activeScreen() -> NSScreen? {
+    static func activeScreen() -> NSScreen? {
         if let bounds = frontWindowBounds() {
             // Window bounds are in the display coordinates of Quartz (origin top left of the main display).
             let primaryHeight = NSScreen.screens.first?.frame.height ?? 0
@@ -113,7 +118,7 @@ enum SequenceHintPanel {
     }
 
     /// A translucent rounded rectangle: Liquid Glass on macOS 26 and later, a blur of what is behind before. Light and dark follow the system.
-    private static func makeBackground(around content: NSView, size: NSSize) -> NSView {
+    static func makeBackground(around content: NSView, size: NSSize) -> NSView {
         let frame = NSRect(origin: .zero, size: size)
         let radius: CGFloat = 16
         #if compiler(>=6.2)
@@ -139,7 +144,7 @@ enum SequenceHintPanel {
 }
 
 /// Never key, never main, never activates Dexterity, ignores the mouse: the app in front stays in front and keeps every click.
-private final class HintPanel: NSPanel {
+final class HintPanel: NSPanel {
     init() {
         super.init(contentRect: .zero, styleMask: [.nonactivatingPanel, .borderless], backing: .buffered, defer: true)
         level = .statusBar

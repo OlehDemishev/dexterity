@@ -32,6 +32,22 @@ enum KeyboardLayout {
     }
 }
 
+extension KeyboardLayout {
+    /// What a key types with ⌘ held, as a shortcut is read ("Dvorak - QWERTY ⌘" moves its keys then).
+    static func commandCharacter(layout data: Data, code: UInt16, keyboardType: UInt32 = UInt32(LMGetKbdType())) -> String {
+        data.withUnsafeBytes { raw -> String in
+            guard let layout = raw.bindMemory(to: UCKeyboardLayout.self).baseAddress else { return "" }
+            var dead: UInt32 = 0
+            var length = 0
+            var units = [UniChar](repeating: 0, count: 4)
+            let status = UCKeyTranslate(layout, code, UInt16(kUCKeyActionDown), UInt32(cmdKey >> 8) & 0xFF, keyboardType,
+                                        OptionBits(kUCKeyTranslateNoDeadKeysMask), &dead, units.count, &length, &units)
+            guard status == noErr else { return "" }
+            return String(decoding: units.prefix(length), as: UTF16.self)
+        }
+    }
+}
+
 /// Watches the selected input source. Main thread. The default watches nothing.
 protocol InputMethodWatching: AnyObject {
     /// Reports now and after every change of the input source.

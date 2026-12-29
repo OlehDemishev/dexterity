@@ -3,7 +3,7 @@ import SwiftUI
 import DexterityCore
 import DexterityEngine
 
-/// The Snippets window's models (#109) on the real AppModel: the draft against a file that changes under it, approving exactly what
+/// The models of the section Snippets (#109) on the real AppModel: the draft against a file that changes under it, approving exactly what
 /// was shown, and an import that saves nothing before it is confirmed. Temp folders only; no panel is shown, no key is posted.
 extension Harness {
     var snippetsModel: SnippetsModel { app.snippets }
@@ -82,30 +82,6 @@ extension Harness {
         window.close()
     }
 
-    /// The list of the window, in a window that is see-through and far off screen.
-    func drawSidebar(_ check: (NSTableView) -> Void) {
-        let window = NSWindow(contentRect: NSRect(x: -9000, y: -9000, width: 320, height: 600), styleMask: [.titled], backing: .buffered, defer: false)
-        window.alphaValue = 0
-        window.ignoresMouseEvents = true
-        window.isReleasedWhenClosed = false
-        window.contentView = NSHostingView(rootView: SnippetSidebar().environmentObject(snippetsModel).environmentObject(app.snippetImport).environmentObject(app))
-        window.orderBack(nil)
-        pump(0.6)
-        if let table = Self.table(in: window.contentView) {
-            check(table)
-        } else {
-            expect(false, "the list is not there, so nothing was checked")
-        }
-        window.contentView = nil
-        window.close()
-    }
-
-    private static func table(in view: NSView?) -> NSTableView? {
-        guard let view else { return nil }
-        if let table = view as? NSTableView { return table }
-        return view.subviews.lazy.compactMap { table(in: $0) }.first
-    }
-
     func menuModel(_ texts: [String], chosen: @escaping (String, TimeInterval) -> Void, dismissed: @escaping () -> Void = {}) -> SnippetMenuModel {
         let model = SnippetMenuModel(session: 1, entries: texts.map { SnippetMenuEntry(Snippet(name: $0, text: $0)) },
                                      choose: { _, id, stays in chosen(id, stays) }, dismiss: { _ in dismissed() })
@@ -116,22 +92,23 @@ extension Harness {
 
 let snippetChecks: [Check] = [
     Check(name: "snippets list: Cancel on the unsaved question puts the highlight back") { h in
+        let (first, second) = h.openSnippets()
         let model = h.snippetsModel
-        model.open()
-        let first = h.makeSnippet("A", ";aa", "one")
-        let second = h.makeSnippet("B", ";bb", "two")
         model.request(.snippet(first.id))
-        h.drawSidebar { table in
-            let row = table.selectedRow
-            model.draft?.text = "dirty"
-            h.pump(0.2)
-            table.selectRowIndexes(IndexSet(integer: row + 1), byExtendingSelection: false)
-            h.pump(0.3)
-            h.expect(model.pendingSelection == .snippet(second.id), "no question")
-            model.pendingSelection = nil
-            h.pump(0.5)
-            h.expect(table.selectedRow == row, "the list shows row \(table.selectedRow), the editor shows row \(row)")
+        let window = h.mainWindowHosted()
+        defer { h.drop(window) }
+        @MainActor func highlighted() -> [String] {
+            ["A", "B"].filter { h.element($0, in: window)?.isAccessibilitySelected?() == true }
         }
+        h.expect(highlighted() == ["A"], "the list does not show the editor's snippet: \(highlighted())")
+        model.draft?.text = "dirty"
+        h.pump(0.2)
+        h.push("B", in: window)
+        h.expect(model.pendingSelection == .snippet(second.id), "no question")
+        model.pendingSelection = nil
+        h.pump(0.5)
+        h.expect(highlighted() == ["A"], "the list shows \(highlighted()), the editor shows A")
+        h.app.mainWindow.windowClosed()
     },
     Check(name: "snippets import: Cancel on the drawn sheet") { h in
         h.endTheDrawnSheet { $0.cancel() }
@@ -433,6 +410,103 @@ let snippetChecks: [Check] = [
         importer.load(url)
         h.wait { !importer.isWorking }
         h.expect(importer.preview?.plan.duplicates.count == 1 && importer.preview?.plan.new.isEmpty == true, "not the same: \(importer.failure ?? "")")
+    },
+    Check(name: "snippets: a save that cleans what was typed is no change from outside") { h in
+        let model = h.snippetsModel
+        model.open()
+        h.makeSnippet("A", ";aa", "one")
+        model.draft?.name = "  B  "
+        h.expect(model.save(), "did not save")
+        h.expect(model.conflict == nil, "said to be changed outside: \(String(describing: model.conflict))")
+    },
+    Check(name: "snippets: an untouched new draft is thrown away without a question") { h in
+        let model = h.snippetsModel
+        model.open()
+        let saved = h.makeSnippet("A", ";aa", "one")
+        model.newSnippet()
+        h.expect(!model.isDirty, "a new draft nobody touched counts as changed")
+        model.request(.snippet(saved.id))
+        h.expect(model.pendingSelection == nil && model.draft?.id == saved.id, "asked about an empty draft")
+    },
+    Check(name: "snippets: New while a new draft has changes asks") { h in
+        let model = h.snippetsModel
+        model.open()
+        model.newSnippet()
+        model.draft?.text = "typed"
+        model.newSnippet()
+        h.expect(model.pendingSelection != nil, "New did nothing")
+        model.leave(saving: false)
+        h.expect(model.draft?.text == "" && model.selection == .draft, "no fresh draft after discarding")
+    },
+    Check(name: "snippets panel: Control-M does not arm Return") { h in
+        var chosen = 0
+        let model = h.menuModel(["one"], chosen: { _, _ in chosen += 1 })
+        model.currentKeyCode = { 46 }
+        h.expect(model.command(#selector(NSResponder.insertNewline(_:))), "not taken")
+        // Return that only ended an input method's composition comes up.
+        model.returnReleased()
+        h.expect(chosen == 0, "a snippet was chosen")
+        model.currentKeyCode = { 36 }
+        _ = model.command(#selector(NSResponder.insertNewline(_:)))
+        model.returnReleased()
+        h.expect(chosen == 1, "Return no longer chooses")
+    },
+    Check(name: "snippets panel: Tab does not leave the search field") { h in
+        let model = h.menuModel(["one"], chosen: { _, _ in })
+        h.expect(model.command(#selector(NSResponder.insertTab(_:))) && model.command(#selector(NSResponder.insertBacktab(_:))), "Tab moves the keyboard away")
+    },
+    Check(name: "snippets panel: what is typed in the search field is left as typed") { h in
+        let editor = NSTextView()
+        editor.isAutomaticQuoteSubstitutionEnabled = true
+        editor.isAutomaticDashSubstitutionEnabled = true
+        editor.isGrammarCheckingEnabled = true
+        SnippetSearchField.plain(editor)
+        h.expect(!editor.isAutomaticQuoteSubstitutionEnabled && !editor.isAutomaticDashSubstitutionEnabled && !editor.isGrammarCheckingEnabled, "quotes, dashes or grammar")
+    },
+    Check(name: "snippets: undo does not cross to another snippet with the same text") { h in
+        let insertion = TextInsertion()
+        func editor(_ owner: String, _ text: String) -> PlainTextEditor {
+            PlainTextEditor(text: .constant(text), insertion: insertion, label: "Text", owner: owner)
+        }
+        let window = NSWindow(contentRect: NSRect(x: -9000, y: -9000, width: 300, height: 200), styleMask: [.titled], backing: .buffered, defer: false)
+        window.alphaValue = 0
+        window.isReleasedWhenClosed = false
+        let host = NSHostingView(rootView: editor("a", "one"))
+        window.contentView = host
+        h.pump(0.3)
+        func find(_ view: NSView) -> NSTextView? { view as? NSTextView ?? view.subviews.lazy.compactMap(find).first }
+        guard let view = find(host) else { return h.expect(false, "no text view") }
+        view.insertText("!", replacementRange: NSRange(location: 3, length: 0))
+        h.expect(view.undoManager?.canUndo == true, "nothing to undo, so nothing is checked")
+        host.rootView = editor("b", "one!")
+        h.pump(0.3)
+        h.expect(view.undoManager?.canUndo == false, "the other snippet can undo this one's edit")
+        window.contentView = nil
+        window.close()
+    },
+    Check(name: "snippets import: the choice for duplicates is read when the import runs") { h in
+        h.snippetsModel.open()
+        h.makeSnippet("Address", ";addr", "mine")
+        let importer = h.app.snippetImport
+        importer.load(h.temporaryFile("in.csv", "N,;addr,theirs\nM,;new,hello\n"))
+        h.wait { !importer.isWorking }
+        importer.duplicates = .replace
+        importer.commit()
+        importer.duplicates = .skip
+        h.wait { !importer.isPresented }
+        h.expect(Set(h.savedSnippets().map(\.text)) == ["mine", "hello"], "the old choice was used: \(h.savedSnippets().map(\.text))")
+    },
+    Check(name: "snippets import: a change made while it starts stops it") { h in
+        h.snippetsModel.open()
+        let importer = h.app.snippetImport
+        importer.load(h.temporaryFile("in.csv", "N,;addr,theirs\n"))
+        h.wait { !importer.isWorking }
+        importer.duplicates = .replace
+        importer.commit()
+        h.writeOutside([Snippet(name: "Address", abbreviation: ";addr", text: "mine")])
+        h.pump(0.3)
+        h.expect(h.savedSnippets().map(\.text) == ["mine"], "replaced something the preview did not show: \(h.savedSnippets().map(\.text))")
+        h.expect(importer.failure != nil, "nothing is said")
     },
     Check(name: "snippets: closing the window drops the texts, a changed draft stays") { h in
         h.snippetsModel.open()

@@ -182,6 +182,8 @@ final class FakeKeyboardModule: FakeModule, KeyTapModule {
 /// The Accessibility permission as the fake engine sees it.
 final class FakePermissions {
     var trusted: Bool
+    /// Allowed for single apps only (#156).
+    var someApps = false
     private(set) var requests = 0
 
     init(trusted: Bool) { self.trusted = trusted }
@@ -277,8 +279,31 @@ final class EngineHarness {
         /// The clipboard a snippet is pasted through (#109): never this Mac's.
         clipboard: ClipboardAccess = NoClipboard(),
         inputMethods: InputMethodWatching = NoInputMethods(),
+        /// What a layout's keys type with ⌘ (ADR-0060): made up, never this Mac's layout.
+        commandCharacter: @escaping (Data, UInt16) -> String = { _, _ in "" },
         /// Secure Input (#109): never asked of this Mac.
-        secureInput: @escaping () -> Bool = { false }
+        secureInput: @escaping () -> Bool = { false },
+        /// The cleaning lock's tap for the trackpad and mouse (#112): never a real one.
+        cleaningPointer: CleaningPointerTapping = NoCleaningPointerTap(),
+        cleaningWatchInterval: TimeInterval = CleaningLockController.defaultWatchInterval,
+        /// The keyboard layouts (#110): never this Mac's.
+        keyboardLayouts: KeyboardLayoutSwitching = NoKeyboardLayouts(),
+        /// The module "Keyboard layouts" (ADR-0055), with a fake caret reader.
+        layoutsModule: DexterityModule? = nil,
+        /// What a macro posts and reads (#114): never this Mac.
+        macroSystem: MacroSystem = NoMacroSystem(),
+        macroTiming: MacroRunner.Timing = MacroRunner.Timing(),
+        /// The module "Keep Awake" (ADR-0062), with a fake system: never a real power assertion.
+        keepAwakeModule: DexterityModule? = nil,
+        /// The module "Mac load" (#172), with a fake system: never a reading of this Mac.
+        macLoadModule: DexterityModule? = nil,
+        /// The module "Quick actions" (#172).
+        quickActionsModule: DexterityModule? = nil,
+        /// What the quick actions do to the Mac (#172): never a real script or eject.
+        quickActions: QuickActionSystem = NoQuickActionSystem(),
+        /// The listen-only tap of a macro recording (#114): never a real one.
+        macroPointer: MacroPointerTapping = NoMacroPointerTap(),
+        recordingWatchInterval: TimeInterval = 0.005
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -286,15 +311,19 @@ final class EngineHarness {
         permissions = FakePermissions(trusted: accessibilityTrusted)
         let keyboardModule = keyboardModule ?? keyboard
         let modules: [DexterityModule] = withTouchModule ? [touchModule ?? trackpad, keyboardModule, windows] : [keyboardModule, windows]
+        // One type for all, or CI's older compiler gives up on the expression.
+        let optional: [DexterityModule?] = [layoutsModule, keepAwakeModule, macLoadModule, quickActionsModule]
+        let allModules: [DexterityModule] = modules + optional.compactMap { $0 }
         let handler = self.handler
         let permissions = self.permissions
         let systemPreferences = self.systemPreferences
         engine = Engine(store: store, dependencies: EngineDependencies(
-            makeModules: { modules },
+            makeModules: { allModules },
             // The real HUD handler only calls back into the engine; everything else is recorded.
             makeActionHandlers: { showHUD in [HUDActionHandler(show: showHUD), handler] },
             isAccessibilityTrusted: { permissions.trusted },
             requestAccessibility: { permissions.request() },
+            accessibilityAccess: { permissions.trusted ? .all : permissions.someApps ? .someApps : .none },
             loginItem: loginItem,
             triggerRecordingTimeout: triggerRecordingTimeout,
             systemPreferences: systemPreferences,
@@ -303,6 +332,10 @@ final class EngineHarness {
             bootSession: bootSession,
             ruleApprovals: ruleApprovals,
             levels: levels,
+            macroPointer: macroPointer,
+            recordingWatchInterval: recordingWatchInterval,
+            cleaningPointer: cleaningPointer,
+            cleaningWatchInterval: cleaningWatchInterval,
             pointer: pointer,
             windows: windowList,
             switcherKeys: switcherKeys,
@@ -310,9 +343,14 @@ final class EngineHarness {
             monotonicNow: monotonicNow ?? { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 },
             haptics: haptics,
             keySender: keySender,
+            macroSystem: macroSystem,
+            macroTiming: macroTiming,
             clipboard: clipboard,
             inputMethods: inputMethods,
+            commandCharacter: commandCharacter,
             secureInputIsOn: secureInput,
+            keyboardLayouts: keyboardLayouts,
+            quickActions: quickActions,
             snippetMenuDelay: 0.02,
             followsFrontApp: false
         ), autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)
@@ -321,5 +359,22 @@ final class EngineHarness {
     func tearDown() {
         engine.stop()
         try? FileManager.default.removeItem(at: root)
+    }
+}
+
+extension EngineHarness {
+    /// Waits until the actions queue and what it put on main are done, however slow the machine is: an action may wait for
+    /// main, so main is run meanwhile. After it, nothing that was queued is still to come.
+    func drainActions(file: StaticString = #filePath, line: UInt = #line) {
+        let limit = Date().addingTimeInterval(10)
+        // Each round also takes what the one before it queued (a layout switch is confirmed one main turn later).
+        for _ in 0..<5 {
+            let actions = Atomic(false), main = Atomic(false)
+            engine.afterQueuedActions { actions.set(true) }
+            while !actions.value, Date() < limit { RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.001)) }
+            DispatchQueue.main.async { main.set(true) }
+            while !main.value, Date() < limit { RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.001)) }
+            guard actions.value && main.value else { return XCTFail("the actions queue did not finish", file: file, line: line) }
+        }
     }
 }

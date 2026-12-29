@@ -20,14 +20,23 @@ final class ActionExecutor {
     var keySender: KeySending = NoKeySending()
     /// True once no more keys of a sequence may be posted: Pause, sleep, the keyboard module stopping, Quit. Set once.
     var shouldStopKeys: () -> Bool = { false }
+    /// Hands "Play macro" to its player (#114) with the rest of the rule's actions, which run after it got to its end and are
+    /// dropped if it did not. Set once. Without one the macro and the rest are dropped.
+    var playMacro: (Macro, _ rest: [Action], MacroTicket) -> Void = { _, _, _ in }
 
     func setHandlers(_ newHandlers: [ActionHandler]) {
         queue.async { self.handlers = newHandlers }
     }
 
-    func run(_ actions: [Action]) {
+    /// Runs `body` after every action queued so far (tests wait with it instead of a pause).
+    func afterQueuedActions(_ body: @escaping () -> Void) {
+        queue.async(execute: body)
+    }
+
+    /// `ticket`: what was so when the actions were decided, for a macro among them; without one it does not play.
+    func run(_ actions: [Action], ticket: MacroTicket? = nil) {
         queue.async {
-            for action in actions {
+            for (index, action) in actions.enumerated() {
                 if case .delay(let seconds) = action {
                     Thread.sleep(forTimeInterval: max(0, min(seconds, 30)))
                     continue
@@ -36,6 +45,11 @@ final class ActionExecutor {
                 if action.isContinuous { continue }
                 // A variable changed where the rule was decided (ADR-0053 point 3); it is never run from this queue.
                 if action.changesVariable { continue }
+                if case .playMacro(let macro) = action {
+                    // Its own queue plays it: a long macro never holds back another rule's actions.
+                    if let ticket { self.playMacro(macro, Array(actions[(index + 1)...]), ticket) }
+                    return
+                }
                 if case .pressKeys(let combos) = action {
                     // A sequence that was cut short (Pause, sleep, Quit, a key that cannot be posted) ends the rest of this rule's actions
                     // too: what comes after the keys was meant to follow all of them.
@@ -156,7 +170,25 @@ final class SystemActionHandler: ActionHandler {
         case .sleepDisplay:
             // The system tool itself, not through a login shell: the user's shell profile and PATH play no part.
             Shell.runTool("/usr/bin/pmset", arguments: ["displaysleepnow"])
+        case .toggleDarkMode, .ejectDisks, .emptyTrash:
+            // The engine's own handler (`QuickActionHandler`), which comes first.
+            break
         }
+    }
+}
+
+/// Dark Mode, ejecting and the Trash (#172): the engine's, which asks before it empties.
+final class QuickActionHandler: ActionHandler {
+    private let performCommand: (SystemCommand) -> Void
+
+    init(perform: @escaping (SystemCommand) -> Void) {
+        performCommand = perform
+    }
+
+    func handles(_ action: Action) -> Bool { action.isQuickAction }
+
+    func perform(_ action: Action) {
+        if case .system(let command) = action { performCommand(command) }
     }
 }
 
@@ -191,6 +223,49 @@ final class SnippetMenuActionHandler: ActionHandler {
     func handles(_ action: Action) -> Bool { action == .showSnippets }
 
     func perform(_ action: Action) { show() }
+}
+
+/// "Lock for cleaning" (#112): the engine's, since it shows windows and ends what is under way.
+final class CleaningActionHandler: ActionHandler {
+    private let start: () -> Void
+
+    init(start: @escaping () -> Void) {
+        self.start = start
+    }
+
+    func handles(_ action: Action) -> Bool { action == .lockForCleaning }
+
+    func perform(_ action: Action) { start() }
+}
+
+/// "Switch keyboard layout" (#110): the engine's, since it needs to know whether it may (ADR-0055 point 7).
+final class LayoutActionHandler: ActionHandler {
+    private let perform: (KeyboardLayoutTarget) -> Void
+
+    init(perform: @escaping (KeyboardLayoutTarget) -> Void) {
+        self.perform = perform
+    }
+
+    func handles(_ action: Action) -> Bool { action.isLayoutSwitch }
+
+    func perform(_ action: Action) {
+        if case .switchLayout(let target) = action { perform(target) }
+    }
+}
+
+/// The action "Keep awake" (#172): the engine performs it, on main.
+final class KeepAwakeActionHandler: ActionHandler {
+    private let performRequest: (KeepAwakeRequest) -> Void
+
+    init(perform: @escaping (KeepAwakeRequest) -> Void) {
+        performRequest = perform
+    }
+
+    func handles(_ action: Action) -> Bool { action.kind == .keepAwake }
+
+    func perform(_ action: Action) {
+        if case .keepAwake(let request) = action { performRequest(request) }
+    }
 }
 
 // MARK: - Helpers
@@ -275,19 +350,25 @@ enum KeySender {
     /// could not be made.
     @discardableResult
     static func press(keyCode code: UInt16, flags: CGEventFlags = []) -> Bool {
+        guard let events = events(keyCode: code, flags: flags) else { return false }
+        events.forEach { $0.post(tap: .cghidEventTap) }
+        return true
+    }
+
+    /// The down and the up of one key, made and marked, not posted. nil if either could not be made.
+    static func events(keyCode code: UInt16, flags: CGEventFlags) -> [CGEvent]? {
         let source = CGEventSource(stateID: .hidSystemState)
         // Both first, then post: a key that went down must come up.
         let events = [true, false].compactMap {
             CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: $0)
         }
-        guard events.count == 2 else { return false }
+        guard events.count == 2 else { return nil }
         let flags = flags.union(ownFlags(of: code))
         for event in events {
             event.flags = flags
             event.setIntegerValueField(.eventSourceUserData, value: syntheticEventMarker)
-            event.post(tap: .cghidEventTap)
         }
-        return true
+        return events
     }
 }
 

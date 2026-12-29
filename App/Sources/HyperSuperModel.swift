@@ -2,7 +2,7 @@ import SwiftUI
 import Combine
 import DexterityCore
 
-/// The state of Settings → Keyboard → Hyper and Super (#105). It only sends commands (ADR-0003): `getHyperSuper` reads what the
+/// The state of Keyboard section → Hyper and Super (#105). It only sends commands (ADR-0003): `getHyperSuper` reads what the
 /// engine has and what is wrong with it, `saveHyperSuper` writes and applies it (the keyboard module starts again).
 final class HyperSuperModel: ObservableObject {
     @Published private(set) var settings = HyperSuperSettings()

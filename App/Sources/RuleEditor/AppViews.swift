@@ -10,34 +10,42 @@ struct AppScopeEditor: View {
     @State private var showPicker = false
 
     var body: some View {
-        Picker("Works in", selection: $draft.scope) {
-            ForEach(AppScopeMode.allCases, id: \.self) { mode in
-                Text(mode.title).tag(mode)
+        ChipsLayout(spacing: 8) {
+            Picker("Works in", selection: $draft.scope) {
+                ForEach(AppScopeMode.allCases, id: \.self) { mode in
+                    Text(mode.title).tag(mode)
+                }
             }
-        }
+            .labelsHidden()
+            .fixedSize()
+            .frame(minHeight: 28)
 
-        if draft.scope != .anyApp {
-            ForEach(draft.apps, id: \.self) { bundleID in
-                HStack {
-                    AppLabel(bundleID: bundleID)
-                    Spacer()
-                    Button {
-                        draft.removeApp(bundleID)
-                    } label: {
-                        Label("Remove \(apps.catalog.displayName(for: bundleID))", systemImage: "minus.circle")
-                            .labelStyle(.iconOnly)
+            if draft.scope != .anyApp {
+                ForEach(draft.apps, id: \.self) { bundleID in
+                    HStack(spacing: 6) {
+                        AppLabel(bundleID: bundleID)
+                        Button {
+                            draft.removeApp(bundleID)
+                        } label: {
+                            Label("Remove \(apps.catalog.displayName(for: bundleID))", systemImage: "xmark")
+                                .labelStyle(.iconOnly)
+                        }
+                        .buttonStyle(.borderless)
+                        .help("Remove")
                     }
-                    .buttonStyle(.borderless)
-                    .help("Remove")
+                    .padding(.horizontal, 10)
+                    .frame(minHeight: 28)
+                    .lookCard(fill: Look.field, line: Look.strongLine, radius: 7)
                 }
+                Button("Add App…") { showPicker = true }
+                    .buttonStyle(LookButtonStyle())
+                    .popover(isPresented: $showPicker, arrowEdge: .bottom) {
+                        AppPicker(excluding: Set(draft.apps)) { bundleID in
+                            draft.addApp(bundleID)
+                            showPicker = false
+                        }
+                    }
             }
-            Button("Add App…") { showPicker = true }
-                .popover(isPresented: $showPicker, arrowEdge: .bottom) {
-                    AppPicker(excluding: Set(draft.apps)) { bundleID in
-                        draft.addApp(bundleID)
-                        showPicker = false
-                    }
-                }
         }
     }
 }

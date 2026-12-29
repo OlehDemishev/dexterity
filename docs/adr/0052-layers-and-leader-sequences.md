@@ -33,7 +33,7 @@ row is the F-keys), and leader sequences (a leader, then letters, runs a rule; a
    never silently) a layer key that is a modifier or Fn, that one of the user's key remaps changes, that Hyper, Super or a tap-hold
    key uses, or that another layer already uses; and a remap whose key is any of those or is unknown. A double press or chord rule
    on a key that a held layer maps does not run while the layer is held (the layer wins).
-6. **Caps Lock** is F18 through the same hidutil entry as Hyper (ADR-0050 point 2), cleared with the others on every way off.
+6. **Caps Lock** is F19 through the same hidutil entry as Hyper (ADR-0050 point 2), cleared with the others on every way off.
 7. **Privacy (ADR-0015)**: no logging in these files; a test scans them. Fixtures and model tests are hand-written and random.
 
 ## Decision, part 2: leader sequences (implemented)

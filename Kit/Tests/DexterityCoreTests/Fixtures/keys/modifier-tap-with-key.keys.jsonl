@@ -1,0 +1,9 @@
+{"recognizers":[],"modifierTaps":["right_command","left_command"]}
+{"t":1.00,"e":"modifier","k":54,"on":true,"expect":"pass"}
+{"t":1.05,"e":"down","k":8,"expect":"pass"}
+{"t":1.10,"e":"up","k":8,"expect":"pass"}
+{"t":1.15,"e":"modifier","k":54,"on":false,"expect":"pass"}
+{"t":2.00,"e":"down","k":8,"expect":"pass"}
+{"t":2.05,"e":"modifier","k":54,"on":true,"expect":"pass"}
+{"t":2.08,"e":"up","k":8,"expect":"pass"}
+{"t":2.10,"e":"modifier","k":54,"on":false,"expect":"pass"}

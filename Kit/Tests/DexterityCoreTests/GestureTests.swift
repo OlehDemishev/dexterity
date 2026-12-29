@@ -296,6 +296,19 @@ final class RuleIndexTests: XCTestCase {
 }
 
 final class CommandPolicyTests: XCTestCase {
+    /// Recording writes down what the user types (#114): the app's windows only, never with a confirmation either.
+    func testOnlyTheAppMayRecordAMacro() {
+        let commands: [Command] = [.startMacroRecording(origin: .window, room: 200), .stopMacroRecording(number: 1),
+                                   .cancelMacroRecording(number: 1), .getMacroRecording]
+        for command in commands {
+            XCTAssertTrue(command.isUIOnly, command.summary)
+            XCTAssertEqual(Transport.ui.decision(for: command), .allow, command.summary)
+            for transport: Transport in [.cli, .url, .http, .mcp] {
+                XCTAssertEqual(transport.decision(for: command), .deny, "\(transport) \(command.summary)")
+            }
+        }
+    }
+
     func testTransportCeilings() {
         let shell = Command.runActions(actions: [.runShell(command: "echo hi")])
         let modify = Command.setPaused(paused: true)
@@ -318,6 +331,18 @@ final class CommandPolicyTests: XCTestCase {
         XCTAssertEqual(Transport.ui.decision(for: .listShortcuts), .allow)
         for transport in [Transport.cli, .url, .http, .mcp] {
             XCTAssertEqual(transport.decision(for: .listShortcuts), .deny)
+        }
+    }
+
+    /// #112: what ⌘Q and ⌘W need is changed in the app's windows only.
+    func testOnlyTheAppChangesTheQuitAndCloseProtection() {
+        XCTAssertEqual(Command.getQuitProtection.risk, .read)
+        XCTAssertEqual(Command.saveQuitProtection(settings: QuitProtectionSettings()).risk, .modify)
+        for command in [Command.getQuitProtection, .saveQuitProtection(settings: QuitProtectionSettings())] {
+            XCTAssertEqual(Transport.ui.decision(for: command), .allow)
+            for transport in [Transport.cli, .url, .http, .mcp] {
+                XCTAssertEqual(transport.decision(for: command), .deny, "\(transport)")
+            }
         }
     }
 

@@ -143,9 +143,12 @@ extension SequenceHintContent {
     public static func make(step: SequenceStep, name: (Trigger) -> String?) -> SequenceHintContent {
         func shown(_ code: UInt16) -> String { KeyCodes.displayName(for: KeyCodes.name(for: code)) }
         let leader = step.leader.modifiers.symbols + shown(step.leader.code)
-        let rows = step.options.sorted { shown($0.code) < shown($1.code) }.map { option -> Row in
-            Row(key: shown(option.code), name: option.trigger.flatMap(name), count: option.below)
+        // A key whose rule would not run any more, with nothing below it, has no row.
+        let rows = step.options.sorted { shown($0.code) < shown($1.code) }.compactMap { option -> Row? in
+            let ruleName = option.trigger.flatMap(name)
+            return ruleName == nil && option.below == 0 ? nil : Row(key: shown(option.code), name: ruleName, count: option.below)
         }
+        if rows.isEmpty { return .closed }
         return .open(leader: leader, typed: step.typed.map(shown), rows: Array(rows.prefix(SequenceLimits.hintRows)),
                      more: max(0, rows.count - SequenceLimits.hintRows))
     }
@@ -245,7 +248,7 @@ extension Trigger {
     }
 
     public static func sequenceKeyChoices(including current: String) -> [String] {
-        sequenceKeyChoices.contains(current) || Self.isSequenceKey(current) == nil ? sequenceKeyChoices : sequenceKeyChoices + [current]
+        sequenceKeyChoices.contains(current) || current.isEmpty ? sequenceKeyChoices : sequenceKeyChoices + [current]
     }
 
     /// The same sequence with another leader key, modifiers, or one key changed, added or taken away (the editor's pickers). Other
@@ -313,7 +316,7 @@ public enum SequenceUnusable: Hashable, Sendable {
     case otherKeys
 }
 
-/// A leader sequence that cannot start, said in Settings → Keyboard (#107): its leader, with no modifier, is a key that Hyper, Super,
+/// A leader sequence that cannot start, said in Keyboard section (#107): its leader, with no modifier, is a key that Hyper, Super,
 /// a tap-hold key or a layer already uses. The key as the file has it (a `KeyCodes` name), never typed text.
 public struct SequenceProblem: Hashable, Codable, Sendable {
     public var ruleName: String
@@ -325,7 +328,7 @@ public struct SequenceProblem: Hashable, Codable, Sendable {
     }
 
     public var message: String {
-        Loc.format("The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.", ruleName, KeyCodes.displayName(for: key), comment: "Settings → Keyboard → Leader sequences: shown when a rule's leader (a key with no modifier) is a key that Hyper, Super, a tap-hold key or a layer already uses. %1$@ is the name of the rule, %2$@ the key (F13, a letter). Use the quotation marks of your language.")
+        Loc.format("The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.", ruleName, KeyCodes.displayName(for: key), comment: "Keyboard section → Leader sequences: shown when a rule's leader (a key with no modifier) is a key that Hyper, Super, a tap-hold key or a layer already uses. %1$@ is the name of the rule, %2$@ the key (F13, a letter). Use the quotation marks of your language.")
     }
 }
 

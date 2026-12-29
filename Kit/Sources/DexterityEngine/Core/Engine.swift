@@ -28,6 +28,22 @@ public final class Engine {
         set { sequenceHintFeed.onHint = newValue }
     }
     private let sequenceHintFeed = SequenceHintFeed()
+    /// The sign of a layer switched on by a tap (#114), newest only, on main.
+    public var onLayerSign: ((LayerSignState) -> Void)? {
+        get { layerSignFeed.onSign }
+        set { layerSignFeed.onSign = newValue }
+    }
+    private let layerSignFeed = LayerSignFeed()
+    /// What the hint of the protection from ⌘Q and ⌘W says (ADR-0060), newest only, on main.
+    public var onQuitHint: ((QuitHintState) -> Void)? {
+        get { quitHintFeed.onHint }
+        set { quitHintFeed.onHint = newValue }
+    }
+    private let quitHintFeed = QuitHintFeed()
+    /// The keys that type q and w with ⌘ in the layout in use. Written on main, read by the input thread.
+    private let protectedKeys = Atomic(ProtectedKeys.ansi)
+    /// What `watchInputMethods` was last asked for on account of typing.
+    private var typingNeedsInputSource = false
     /// A trigger recording ended: exactly once per accepted `startTriggerRecording`. Main thread.
     /// A recorded key combo is a key press (ADR-0015): it goes only here, never to status or logs.
     public var onTriggerRecordingFinished: ((TriggerRecordingOutcome) -> Void)?
@@ -40,9 +56,31 @@ public final class Engine {
     /// put in a status (ADR-0015).
     public var onShapeRecording: ((ShapeRecordingEvent) -> Void)?
 
+    /// The sign of a macro being recorded (#114, ADR-0061 part 2): show it on every screen, or close it. Main thread.
+    /// Return where it is shown, or nil if it cannot be: a recording starts only after that, and without a handler it never
+    /// does.
+    public var onMacroSign: ((MacroSignState) -> MacroSignShown?)?
+    /// What a recording of a macro made: once for every accepted `startMacroRecording` that was not cancelled, discarded
+    /// or ended by Quit. Main thread. It holds what the user typed: it goes only here, never to a status or a log (ADR-0015).
+    public var onMacroRecording: ((MacroRecordingFinished) -> Void)?
+
     /// The "Show snippets" panel (ADR-0054 point 9): open with the snippets it may insert, or closed. Main thread. The
     /// texts go to the app's own panel only. Without a handler the panel never opens.
     public var onSnippetMenu: ((SnippetMenuState) -> Void)?
+
+    /// The label with the layout's short name (ADR-0055 point 6): show it, or take it away. Main thread. Only for the app's own
+    /// panel; never stored or logged.
+    public var onLayoutLabel: ((LayoutLabelState) -> Void)?
+
+    /// The windows of the cleaning lock (#112, ADR-0060): show them, or close them. Main thread. Return whether they are
+    /// shown: the lock takes hold only after that, and without a handler it never starts.
+    public var onCleaningScreen: ((CleaningScreenState) -> Bool)?
+
+    /// The question before the Trash is emptied (#172): show it (again: bring it to the front) or close it. Main thread.
+    /// Return whether it is shown: without a handler nothing happens. Only `confirmEmptyTrash` with its number empties.
+    public var onTrashQuestion: ((TrashQuestionState) -> Bool)?
+    /// What a quick action that a rule asked for has to say (#172). Main thread. It may name disks: on screen only.
+    public var onQuickNotice: ((QuickNotice) -> Void)?
 
     public private(set) var status = EngineStatus()
     public private(set) var settings = AppSettings()
@@ -80,6 +118,9 @@ public final class Engine {
     private var preparations = 0
     private let inputMethods: InputMethodWatching
     private var watchesInputMethods = false
+    /// The action "Switch keyboard layout" (#110, ADR-0055), and the layout selected before the present one while a rule needs it.
+    /// Main thread.
+    let layoutSwitcher: LayoutSwitcher
     /// An input method is selected (nothing typed is matched), and how often the input source changed.
     private let inputSource = Atomic(InputSource(composes: false, layout: nil))
     private let inputSourceChanges = Counter()
@@ -120,6 +161,20 @@ public final class Engine {
     /// The user's own Pause (the menu, `setPaused`): what the status shows. Main thread.
     private var userPaused = false
     private let triggerRecording = TriggerRecordingSlot()
+    /// Records macros (#114, ADR-0061). Internal for tests.
+    private(set) lazy var macroRecording: MacroRecordingController = makeMacroRecording()
+    /// Its listen-only tap for clicks. Input thread.
+    private let macroPointer: MacroPointerTapping
+    /// The recording that tap was made for, so that a late end of an older one leaves it alone. Input thread.
+    private var macroPointerNumber = 0
+    /// The recording that ended and is about to be handed over. Main thread. A cancel, a new start and Quit clear it.
+    private var macroToDeliver: Int?
+    /// The recording that holds rules back, from its start until main has tidied it up. Main thread.
+    private var recordingMacroNumber: Int?
+    /// The same for any thread: no rule runs while a macro is recorded.
+    private let recordingMacro = Atomic(false)
+    /// Plays macros (#114, ADR-0061): the only owner that posts their keys and clicks. Internal for tests.
+    private(set) lazy var macros: MacroRunner = makeMacroRunner()
     /// Follows continuous gestures and holds the pointer meanwhile (ADR-0036). Internal for tests.
     let slider: Slider
     /// The Command key of the app switcher (#90). Only the slider presses it; the engine starts and settles it.
@@ -149,6 +204,13 @@ public final class Engine {
     /// A step of the check holds every rule back. Never the user's Pause: ending the check puts back exactly
     /// what the user has chosen, whatever he chose meanwhile.
     private var gestureCheckHoldsRules = false
+    /// The cleaning lock (#112, ADR-0060): no rule runs while it does, whether or not the mouse is locked. Never the user's
+    /// Pause. Main thread.
+    private var cleaningHoldsRules = false
+    /// The lock itself. Any thread.
+    let cleaning: CleaningLockController
+    /// Its tap for the trackpad and mouse. Input thread.
+    private let cleaningPointer: CleaningPointerTapping
     /// What the visualizer's check arms on top of the rules for the step.
     private var gestureCheckArm: Set<Trigger> = []
     /// The run whose folder the touch recording under way is saved in, if any.
@@ -181,6 +243,26 @@ public final class Engine {
     private let modules: [DexterityModule]
     private var trackpad: TouchSourceModule? { modules.lazy.compactMap { $0 as? TouchSourceModule }.first }
     private var keyboard: KeyTapModule? { modules.lazy.compactMap { $0 as? KeyTapModule }.first }
+    private var layoutsModule: LayoutsModule? { modules.lazy.compactMap { $0 as? LayoutsModule }.first }
+    private var keepAwakeModule: KeepAwakeModule? { modules.lazy.compactMap { $0 as? KeepAwakeModule }.first }
+    /// Counts up whenever anything of "Keep Awake" changes (#172). Main thread.
+    private var keepAwakeRevision = 0
+    private var macLoadModule: MacLoadModule? { modules.lazy.compactMap { $0 as? MacLoadModule }.first }
+    /// Counts up whenever the settings of "Mac load" change (#172). Never a reading. Main thread.
+    private var macLoadRevision = 0
+    private var quickActionsModule: QuickActionsModule? { modules.lazy.compactMap { $0 as? QuickActionsModule }.first }
+    /// Counts up whenever anything of "Quick actions" changes (#172). Main thread.
+    private var quickActionsRevision = 0
+    private let quickActions: QuickActionsRunner
+    /// The menu's section "Mac" is on screen. Main thread.
+    private var macSectionOnScreen = false
+    /// A reading of "Mac load" (#172), newest only, and a notification it asks for. Main thread. Only while the module runs.
+    public var onMacLoad: ((MacLoadState) -> Void)?
+    public var onMacAlert: ((MacAlert) -> Void)?
+    /// Whether the module is switched on: the user's choice, else the module's own default.
+    private func isEnabled(_ module: DexterityModule) -> Bool { moduleSettings[module.id]?.enabled ?? module.enabledByDefault }
+    /// Modules switched off whose choice could not be saved: off until the app quits, also after a reload.
+    private var offForSession: Set<String> = []
     private var moduleSettings: [String: ModuleSettings] = [:]
 
     private let loginItem: LoginItemControlling
@@ -222,11 +304,20 @@ public final class Engine {
         self.approvalWriter = ApprovalWriter(store: dependencies.ruleApprovals)
         self.clipboard = SnippetClipboard(dependencies.clipboard)
         self.inputMethods = dependencies.inputMethods
+        self.layoutSwitcher = LayoutSwitcher(dependencies.keyboardLayouts)
         let appKeys = AppSwitcherKeys(
             backend: dependencies.switcherKeys, markerURL: store.appSwitcherMarkerURL,
             isAccessibilityTrusted: dependencies.isAccessibilityTrusted, timing: dependencies.sliderTiming,
             now: dependencies.monotonicNow)
         self.appKeys = appKeys
+        self.cleaning = CleaningLockController(environment: CleaningLockController.Environment(
+            now: dependencies.monotonicNow, secureInputIsOn: dependencies.secureInputIsOn,
+            isAccessibilityTrusted: dependencies.isAccessibilityTrusted, watchInterval: dependencies.cleaningWatchInterval))
+        self.cleaningPointer = dependencies.cleaningPointer
+        self.macroPointer = dependencies.macroPointer
+        self.quickActions = QuickActionsRunner(
+            system: dependencies.quickActions,
+            protected: [Bundle.main.bundleURL, store.root].map { $0.resolvingSymlinksInPath().path })
         // The key tap is what ends a switch of apps when the user types: no tap, no switch. Read on the input thread,
         // where the tap is started and stopped.
         let tapModules = modules.compactMap { $0 as? KeyTapModule }
@@ -243,7 +334,16 @@ public final class Engine {
         slider.onIndicator = { [weak self] indicator in self?.onLevelIndicator?(indicator) }
         slider.onWindowSwitch = { [weak self] state in self?.onWindowSwitch?(state) }
         slider.onStep = { [weak self] in self?.playStepHaptic() }
+        // Keys are free the moment the lock ends; main only tidies up after it, when it gets to it.
+        cleaning.onEnded = { [weak self] _ in DispatchQueue.main.async { self?.finishCleaning() } }
         touchFeed.onUpdate = { [weak self] update in self?.deliverTouchUpdate(update) }
+        // Made now, on main: the input thread uses it later.
+        _ = macroRecording
+        macros.onStopped = { [weak self] reason in DispatchQueue.main.async { self?.macroStopped(reason) } }
+        executor.playMacro = { [weak self] macro, rest, ticket in
+            // Not waited for: what stops a macro meanwhile is in the ticket.
+            DispatchQueue.main.async { self?.startMacro(macro, rest: rest, ticket: ticket) }
+        }
         executor.keySender = dependencies.keySender
         let stopFlags = (paused: paused, asleep: asleep, tapStopping: keyTapStopping, quitting: quitting)
         executor.shouldStopKeys = { stopFlags.paused.value || stopFlags.asleep.value || stopFlags.tapStopping.value || stopFlags.quitting.value }
@@ -268,10 +368,15 @@ public final class Engine {
         let ownUI = self.ownUI
         dependencies.ownUI.start { ownUI.set($0) }
         // Trackpad settings change in System Settings: read them again when it stops being in front (#56).
+        quickActions.changed = { [weak self] in self?.quickActionsDidChange() }
+        quickActions.announce = { [weak self] notice in self?.onQuickNotice?(notice) }
+        quickActions.question = { [weak self] state in self?.onTrashQuestion?(state) ?? false }
         frontApp.onChange = { [weak self] old, new in
             guard new != old else { return }
             // The panel inserts into the app it was opened over: another app ends it (ADR-0054 point 9).
             self?.closeSnippetMenu()
+            self?.layoutsModule?.appCameToFront(new)
+            self?.keyboard?.frontAppChanged()
             guard old == Self.systemSettingsBundleID else { return }
             self?.refreshStatus()
         }
@@ -297,19 +402,25 @@ public final class Engine {
         // A slide never outlives the screen or the session: sleep, display sleep, a switch to another user.
         // The touch visualizer stops reading too, until that same condition ends (#54).
         let center = NSWorkspace.shared.notificationCenter
-        let conditions: [(start: Notification.Name, end: Notification.Name, set: (Engine, Bool) -> Void)] = [
-            (NSWorkspace.willSleepNotification, NSWorkspace.didWakeNotification, { $0.systemAsleep = $1 }),
-            (NSWorkspace.screensDidSleepNotification, NSWorkspace.screensDidWakeNotification, { $0.screensAsleep = $1 }),
+        let conditions: [(start: Notification.Name, end: Notification.Name, lockEnd: CleaningEnd, set: (Engine, Bool) -> Void)] = [
+            (NSWorkspace.willSleepNotification, NSWorkspace.didWakeNotification, .sleep, { $0.systemAsleep = $1 }),
+            (NSWorkspace.screensDidSleepNotification, NSWorkspace.screensDidWakeNotification, .screensSleep,
+             { $0.screensAsleep = $1 }),
             (NSWorkspace.sessionDidResignActiveNotification, NSWorkspace.sessionDidBecomeActiveNotification,
-             { $0.sessionInactive = $1 })
+             .sessionInactive, { $0.sessionInactive = $1 })
         ]
         for condition in conditions {
             sleepObservers.append(center.addObserver(forName: condition.start, object: nil, queue: .main) { [weak self] _ in
                 guard let self else { return }
+                self.endMacroRecording(.asleep)
+                self.macros.stop(.asleep)
+                self.endCleaning(condition.lockEnd)
                 self.slider.endAll()
+                self.quickActions.closeQuestion()
                 // A drawing being recorded is not carried over a sleep (ADR-0046).
                 self.endShapeRecording()
                 condition.set(self, true)
+                self.macLoadModule?.setAsleep(self.macAsleep)
                 // A tap waiting for a second one never fires after sleep (#55). The flag first: from now on no
                 // tap begins to wait, and the drop, queued after it, takes the one that may just have begun.
                 self.asleep.set(true)
@@ -317,11 +428,13 @@ public final class Engine {
                 self.trackpad?.dropWaitingTaps()
                 // Keys held back or held down by the key engine do not outlive sleep either (ADR-0048).
                 self.keyboard?.endKeys()
+                self.layoutsModule?.hold()
                 self.updateTouchVisualizer()
             })
             sleepObservers.append(center.addObserver(forName: condition.end, object: nil, queue: .main) { [weak self] _ in
                 guard let self else { return }
                 condition.set(self, false)
+                self.macLoadModule?.setAsleep(self.macAsleep)
                 self.asleep.set(self.systemAsleep || self.screensAsleep || self.sessionInactive)
                 self.updateTouchVisualizer()
             })
@@ -338,6 +451,12 @@ public final class Engine {
     public func stop() {
         // No sequence of keys posts another key from here on.
         quitting.set(true)
+        // Nor does a macro. Nothing waits for its pauses.
+        macros.close()
+        endMacroRecording(.quit)
+        macroToDeliver = nil
+        endCleaning(.quit)
+        quickActions.close()
         closeSnippetMenu()
         // End a recording in progress. One the input thread has just finished is still waiting in
         // the slot and is reported below with its own outcome.
@@ -349,6 +468,7 @@ public final class Engine {
         // The Command key of the app switcher is let go before Quit goes on (#90), for half a second at most.
         slider.waitForKeys()
         touchVisualizerWanted = false
+        macSectionOnScreen = false
         updateTouchVisualizer()
         // The gesture check ends with the window (#79): nothing is held back or armed after Quit.
         endGestureCheck()
@@ -363,6 +483,7 @@ public final class Engine {
         let unwritten = approvalWriter.finish(within: Self.approvalQuitLimit, revocations: Self.revocationQuitLimit)
         if unwritten > 0 { dexLog("Dexterity: \(unwritten) approval changes were not written before Quit") }
         watchInputMethods(false)
+        layoutSwitcher.watch(false)
         // A click tap kept for a swallowed press's up goes now: the input thread is about to end (#56).
         trackpad?.releaseMouseTap()
         dependencies.ownUI.stop()
@@ -398,7 +519,28 @@ public final class Engine {
             break
         }
 
+        // A save ends a recording of a macro, whatever it saves (ADR-0061): when in doubt, it ends.
+        if recordingMacroNumber != nil, Self.isSave(command) {
+            if case .setModuleEnabled(let id, false) = command, id == keyboard?.id { endMacroRecording(.keyboardStopped) }
+            endMacroRecording(.changed)
+        }
+
         switch command {
+        case .startMacroRecording(let origin, let room):
+            return startMacroRecording(origin: origin, room: room)
+
+        case .stopMacroRecording(let number):
+            if number == recordingMacroNumber { endMacroRecording(.stopped) }
+            return .ok
+
+        case .cancelMacroRecording(let number):
+            if number == recordingMacroNumber { endMacroRecording(.dismissed) } else { macroRecording.forget(number) }
+            if number == macroToDeliver { macroToDeliver = nil }
+            return .ok
+
+        case .getMacroRecording:
+            return .macroRecording(macroRecording.progress())
+
         case .getStatus:
             // Launch at login can change in System Settings at any time: read it fresh.
             // A read: update the fields, but do not publish (observers may ask for the status).
@@ -453,15 +595,14 @@ public final class Engine {
             return .problemReport(
                 ProblemReport.make(
                     system: systemInfo,
-                    modules: modules.filter { moduleSettings[$0.id]?.enabled ?? true }.map(\.id),
+                    modules: modules.filter(isEnabled).map(\.id),
                     crashLog: pendingCrash
                 ),
                 latestTouchRecording: store.latestRecording()?.lastPathComponent
             )
 
         case .markCrashReportShown(let crashDate):
-            markCrashReportShown(crashDate)
-            return .ok
+            return markCrashReportShown(crashDate) ? .ok : .failed(message: Self.settingsNotSavedMessage)
 
         case .listUnreadableRules:
             return .unreadableRules(ruleFile.unreadableRules)
@@ -489,9 +630,85 @@ public final class Engine {
             // Read now: the output or the displays may have changed. Nothing is written.
             return .systemLevels(SystemLevel.allCases.map { SystemLevelInfo(level: $0, reading: dependencies.levels.read($0)) })
 
+        case .getFunctionKeys:
+            let key = "com.apple.keyboard.fnState"
+            let value = dependencies.systemPreferences.values(domain: SystemGestureMap.globalDomain, keys: [key])?[key]
+            // Absent is macOS's default: the keys do what is printed on them.
+            return .functionKeys(standard: value == .number(1))
+
+        case .requestAccessibility:
+            dependencies.requestAccessibility()
+            // Watched again also after it was taken back while Dexterity runs.
+            if !dependencies.isAccessibilityTrusted() { pollPermissions() }
+            refreshStatus()
+            return .ok
+
+        case .getKeepAwake:
+            return .keepAwake(keepAwakeState())
+
+        case .saveKeepAwake(let settings):
+            return saveKeepAwake(settings)
+
+        case .holdAwake(let duration):
+            return changeHold { $0.holdAwake(duration) }
+
+        case .releaseAwake:
+            return changeHold { $0.releaseHold() }
+
+        case .getMacLoad:
+            return .macLoad(macLoadState())
+
+        case .saveMacLoad(let settings):
+            return saveMacLoad(settings)
+
+        case .setMacSectionOnScreen(let active):
+            macSectionOnScreen = active
+            macLoadModule?.setOnScreen(active)
+            return .ok
+
+        case .getQuickActions:
+            return .quickActions(quickActionsState())
+
+        case .saveQuickActions(let settings):
+            return saveQuickActions(settings)
+
+        case .performQuickAction(let action):
+            performQuickAction(action)
+            return .ok
+
+        case .dismissQuickNotice:
+            quickActions.dismissMessage()
+            return .ok
+
+        case .confirmEmptyTrash(let question):
+            guard quickActions.confirm(question) else {
+                return .failed(message: Loc.string("The question about the Trash is no longer open, so nothing was emptied.", comment: "Error when the button that empties the Trash was pressed after the question had been closed. Use macOS's name for the Trash."))
+            }
+            return .ok
+
+        case .cancelEmptyTrash(let question):
+            quickActions.cancel(question)
+            return .ok
+
+        case .listKeyboardLayouts:
+            return .keyboardLayouts(layoutSwitcher.layouts())
+
+        case .getLayoutSettings:
+            return .layoutSettings(layoutState())
+
+        case .saveLayoutSettings(let settings):
+            return saveLayoutSettings(settings)
+
         case .runRule(let name):
-            guard let rule = ruleFile.rules.first(where: { $0.name == name }) else {
+            if recordingMacro.value { return .failed(message: Self.recordingMessage) }
+            // Outside the app a switched-off rule does not hide a switched-on one of the same name.
+            let named = ruleFile.rules.filter { $0.name == name }
+            guard let rule = (transport == .ui ? nil : named.first(where: \.enabled)) ?? named.first else {
                 return .failed(message: "No rule named “\(name)”")
+            }
+            // Off means off outside the app (ADR-0056).
+            guard transport == .ui || rule.enabled else {
+                return .denied(reason: Loc.format("Rule “%@” is switched off.", name, comment: "Error when a rule that is switched off was asked to run by name from outside the app (a link, a script, the command line, an AI agent). %@ is the rule's name."))
             }
             guard !rule.trigger.isContinuous else {
                 return .failed(message: Loc.format("Rule “%@” follows a finger on the trackpad and cannot be run by name.", name, comment: "Error when a rule with an edge slide was asked to run by name (a link, a script). %@ is the rule's name."))
@@ -504,10 +721,11 @@ public final class Engine {
                     ? "Rule “\(name)” is not allowed to run from links"
                     : "\(transport.rawValue) may not run rule “\(name)”: it runs code")
             }
-            // Permission first; then, while paused or asleep, a rule that would only press keys or change variables does nothing and
-            // does not say ok.
+            // Permission first; then, while paused or asleep, a rule that would press keys, change variables or only switch the
+            // layout does nothing and does not say ok.
             if gate.value.allows(rule, fingerprint: rule.fingerprint), paused.value || asleep.value,
-               rule.actions.contains(where: \.isKeySequence) || rule.actions.allSatisfy(\.changesVariable) {
+               rule.actions.contains(where: { $0.isKeySequence || $0.changesVariable || $0.isQuickAction })
+                || !rule.actions.isEmpty && rule.actions.allSatisfy(\.isLayoutSwitch) {
                 return .failed(message: Self.pausedMessage)
             }
             guard runIfApproved(rule, fingerprint: rule.fingerprint) else {
@@ -516,10 +734,15 @@ public final class Engine {
             return .ok
 
         case .runActions(let actions):
-            guard actions.allSatisfy(\.canBeStored) else {
-                return .failed(message: Loc.string("A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.", comment: "Error when a rule or a list of actions comes from a script or the command line with a variable name or value that is empty or too long, or with the action Press several keys holding no keys or more than 32."))
+            if recordingMacro.value { return .failed(message: Self.recordingMessage) }
+            // A macro plays only as a saved rule that was approved: the one door is `runIfApproved` (ADR-0061).
+            guard !actions.contains(where: \.isMacro) else {
+                return .failed(message: Loc.string("A macro plays only from a saved rule.", comment: "Error when a script or the command line asks to play a macro that is not part of a saved rule."))
             }
-            if paused.value || asleep.value, actions.contains(where: { $0.isKeySequence || $0.changesVariable }) {
+            guard actions.allSatisfy(\.canBeStored) else {
+                return .failed(message: Self.cannotBeStoredMessage(actions))
+            }
+            if paused.value || asleep.value, actions.contains(where: { $0.isKeySequence || $0.changesVariable || $0.isLayoutSwitch || $0.isQuickAction }) {
                 return .failed(message: Self.pausedMessage)
             }
             runActions(actions)
@@ -567,24 +790,37 @@ public final class Engine {
             }
             var settings = moduleSettings[moduleID] ?? ModuleSettings()
             settings.enabled = enabled
+            let saved = store.save(settings, id: moduleID)
+            // Switching off is obeyed even so, for this session: the user wants the module to stop. Switching on is not.
+            guard saved || !enabled else {
+                return .failed(message: Loc.string("Could not save the module's settings, so nothing was changed.", comment: "Error when switching a module on or off and its settings file cannot be written."))
+            }
+            if saved { offForSession.remove(moduleID) } else { offForSession.insert(moduleID) }
             moduleSettings[moduleID] = settings
-            store.save(settings, id: moduleID)
             if enabled && !module.isRunning {
                 startModule(module)
                 module.rulesDidChange(index.value, settings: self.settings)
             } else if !enabled && module.isRunning {
                 stopModule(module)
             }
+            forgetHoldIfSwitchedOff()
             updateTouchVisualizer()
             cancelTriggerRecordingIfNothingListens()
             endShapeRecordingIfNothingListens()
             updateActionHandlers()
+            updateInputWatch()
+            updateLayoutWatch()
             refreshStatus()
+            guard saved else {
+                return .failed(message: Loc.string("The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.", comment: "Error when a module is switched off and its settings file cannot be written."))
+            }
             return .ok
 
         case .updateGestureSettings(let gestures):
-            settings.gestures = gestures
-            store.save(settings)
+            var changed = settings
+            changed.gestures = gestures
+            guard store.save(changed) else { return .failed(message: Self.settingsNotSavedMessage) }
+            settings = changed
             rebuildIndex()
             return .ok
 
@@ -592,6 +828,10 @@ public final class Engine {
             // Resuming when nothing is paused changes nothing (no clear of the variables, no new flags).
             if !value, !userPaused { return .ok }
             userPaused = value
+            if value { endMacroRecording(.paused) }
+            if value { macros.stop(.paused) }
+            if value { endCleaning(.pause) }
+            if value { layoutsModule?.hold() }
             // Pause ends a recording of a shape (ADR-0046).
             if value { endShapeRecording() }
             // The user's Pause, and only it (ADR-0053 point 8), turns every variable off, going in and coming out. Going in: the flag
@@ -611,6 +851,7 @@ public final class Engine {
             guard let trackpad else { return .failed(message: "No touch module") }
             // A run's folder has a name `GestureCheckRunName` makes, or there is none (#79).
             if let checkRun, !GestureCheckRunName.isValid(checkRun) { return .failed(message: "Not a gesture check run") }
+            endMacroRecording(.otherRecording)
             touchRecordingRun = checkRun
             trackpad.startRecording(label: label)
             status.recordingTouches = true
@@ -683,6 +924,26 @@ public final class Engine {
         case .saveKeyPresses(let settings):
             return saveKeyPresses(settings)
 
+        case .getQuitProtection:
+            return .quitProtection(quitProtectionState())
+
+        case .saveQuitProtection(let settings):
+            return saveQuitProtection(settings)
+
+        case .getCleaningLock:
+            // The window asks while it is up, so this is also its clock.
+            return .cleaningLock(cleaningState())
+
+        case .saveCleaningLock(let settings):
+            return saveCleaningLock(settings)
+
+        case .startCleaningLock:
+            return startCleaningLock()
+
+        case .endCleaningLock:
+            endCleaning(.button)
+            return .ok
+
         case .getLayers:
             return .layers(layerState())
 
@@ -733,6 +994,11 @@ public final class Engine {
         }
     }
 
+    /// Said when config.json could not be written: the old settings stay.
+    static var settingsNotSavedMessage: String {
+        Loc.string("Could not save the settings, so nothing was changed.", comment: "Error when a general setting is changed and config.json cannot be written.")
+    }
+
     /// Said when keys or variables were asked for while Dexterity is paused or the Mac sleeps: nothing was done.
     static var pausedMessage: String {
         Loc.string("Dexterity is paused or the Mac is asleep, so nothing was done.", comment: "Error when keys were to be pressed or variables changed (by a rule run by name, a link or a script) while Pause is on or the Mac sleeps: nothing was pressed or changed.")
@@ -745,8 +1011,10 @@ public final class Engine {
     /// waiting for a second one is dropped (#55), as Pause always did. The flag first: from then on no tap begins
     /// to wait, and the drop, queued after it, takes the one that may just have begun.
     private func applyPause(paused pausing: Bool) {
-        paused.set(userPaused || gestureCheckHoldsRules || recordingShape)
+        paused.set(userPaused || gestureCheckHoldsRules || recordingShape || cleaningHoldsRules || recordingMacroNumber != nil)
         if pausing {
+            quickActions.closeQuestion()
+            macros.stop(.paused)
             closeSnippetMenu()
             slider.endAll()
             trackpad?.dropWaitingTaps()
@@ -762,6 +1030,7 @@ public final class Engine {
             gestureCheckArm = arm
             trackpad?.setCheckTriggers(arm)
         }
+        if holdRules || !arm.isEmpty { endMacroRecording(.gestureCheck) }
         guard holdRules != gestureCheckHoldsRules else { return }
         let pausing = holdRules && !userPaused
         gestureCheckHoldsRules = holdRules
@@ -774,6 +1043,348 @@ public final class Engine {
         setGestureCheck(arm: [], holdRules: false)
     }
 
+    // MARK: - The cleaning lock (#112, ADR-0060)
+
+    private func cleaningSettings() -> CleaningLockSettings {
+        CleaningLockSettings(settings: moduleSettings[Self.keyboardModuleID] ?? ModuleSettings())
+    }
+
+    private func cleaningState() -> CleaningLockState {
+        CleaningLockState(settings: cleaningSettings(),
+                          moduleRunning: modules.first { $0.id == Self.keyboardModuleID }?.isRunning ?? false,
+                          running: cleaning.progress())
+    }
+
+    /// Writes the option. It is read at each start of a lock, so nothing is restarted; a lock under way with other settings ends.
+    private func saveCleaningLock(_ asked: CleaningLockSettings) -> CommandResult {
+        let requested = asked.normalized
+        let id = Self.keyboardModuleID
+        let url = store.modulesDirectory.appendingPathComponent("\(id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return .failed(message: Loc.string("The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.", comment: "Error when saving key remaps."))
+        }
+        var settings = moduleSettings[id] ?? ModuleSettings()
+        let changed = cleaningSettings() != requested
+        requested.write(into: &settings)
+        guard CleaningLockSettings(settings: settings) == requested, store.save(settings, id: id) else {
+            return .failed(message: Loc.string("Could not save the cleaning lock settings.", comment: "Error when saving the settings of the lock for cleaning the keyboard."))
+        }
+        moduleSettings[id] = settings
+        if changed { endCleaning(.settingsChanged) }
+        keyRemapsRevision += 1
+        refreshStatus()
+        return .ok
+    }
+
+    /// The order matters: every refusal first, then the windows, then everything under way ends, and only then does the lock take
+    /// hold. Main thread.
+    private func startCleaningLock() -> CommandResult {
+        if cleaning.isLocked { return .ok }
+        // One that just ended and was not tidied up yet.
+        finishCleaning()
+        guard started, !quitting.value else { return .failed(message: Self.pausedMessage) }
+        if userPaused || asleep.value { return refuseCleaning(Self.pausedMessage) }
+        if dependencies.secureInputIsOn() {
+            return refuseCleaning(Loc.string("A password field has the keyboard, so nothing was locked.", comment: "Error when the lock for cleaning the keyboard cannot start because a password field (Secure Input) is active."))
+        }
+        guard let keyboard, keyboard.isRunning, keyboard.tapActive, dependencies.isAccessibilityTrusted() else {
+            return refuseCleaning(Loc.string("The keyboard module is not running, so nothing was locked.", comment: "Error when the lock for cleaning the keyboard cannot start because the keyboard module is off or lacks a permission."))
+        }
+        let settings = cleaningSettings()
+        endMacroRecording(.cleaning)
+        finishTriggerRecording(.cancelled)
+        endShapeRecording()
+        // Input thread. The pointer's tap may fail before the lock takes hold, when there is nothing to end yet.
+        let pointerFailed = Atomic(false)
+        if settings.locksPointer {
+            let tap = cleaningPointer, lock = cleaning
+            let made = inputThread.performSync { () -> Bool in
+                tap.onEvent = { [weak lock] event in lock?.swallows(event) ?? false }
+                tap.onDisabled = { [weak lock] in
+                    pointerFailed.set(true)
+                    lock?.tapFailed()
+                }
+                return tap.start(on: CFRunLoopGetCurrent())
+            }
+            guard made else {
+                return refuseCleaning(Loc.string("The trackpad and mouse could not be locked, so nothing was locked.", comment: "Error when the lock for cleaning cannot start because the trackpad and mouse cannot be locked."))
+            }
+        }
+        // The windows first, so nobody is locked out before seeing why.
+        guard onCleaningScreen?(.open(CleaningScreenInfo(screen: settings.screen, locksPointer: settings.locksPointer,
+                                                            duration: settings.duration))) == true else {
+            removeCleaningTaps()
+            _ = onCleaningScreen?(.closed)
+            return refuseCleaning(Loc.string("The cleaning window could not be shown, so nothing was locked.", comment: "Error when the lock for cleaning the keyboard cannot start because its window cannot be shown."))
+        }
+        cleaningHoldsRules = true
+        macros.stop(.cleaning)
+        // Ends the snippets panel, slides and the app switcher, waiting taps and drawings, the keys the engine holds, sequences,
+        // the protection and a snippet insertion.
+        applyPause(paused: true)
+        let lock = cleaning
+        guard keyboard.beginCleaning(lock, begin: {
+            lock.begin(duration: settings.duration, locksPointer: settings.locksPointer)
+            if pointerFailed.value { lock.tapFailed() }
+        }) else {
+            finishCleaning()
+            return refuseCleaning(Loc.string("The keyboard module is not running, so nothing was locked.", comment: "Error when the lock for cleaning the keyboard cannot start because the keyboard module is off or lacks a permission."))
+        }
+        return .ok
+    }
+
+    private func refuseCleaning(_ message: String) -> CommandResult {
+        onShowHUD?(message)
+        return .failed(message: message)
+    }
+
+    /// Every end from main comes here. Safe to call at any time.
+    private func endCleaning(_ reason: CleaningEnd) {
+        cleaning.end(reason)
+        finishCleaning()
+    }
+
+    /// The lock is over: the rules run again (unless the user paused), its tap and windows go. Once per lock.
+    private func finishCleaning() {
+        guard cleaningHoldsRules, !cleaning.isLocked else { return }
+        cleaningHoldsRules = false
+        removeCleaningTaps()
+        applyPause(paused: false)
+        // Fingers that rest on the trackpad from wiping it must not become a gesture now.
+        trackpad?.dropWaitingTaps()
+        _ = onCleaningScreen?(.closed)
+    }
+
+    private func removeCleaningTaps() {
+        let tap = cleaningPointer
+        inputThread.perform { tap.stop() }
+        keyboard?.retireCleaning()
+    }
+
+    // MARK: - Recording a macro (#114, ADR-0061 part 2, points 1 to 3)
+
+    private static var recordingMessage: String {
+        Loc.string("A macro is being recorded, so nothing was run.", comment: "Error when a script, a link or the app asks to run a rule while Dexterity is recording a macro.")
+    }
+
+    /// The commands that write a file or change what runs.
+    private static func isSave(_ command: Command) -> Bool {
+        switch command {
+        case .upsertRule, .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings, .reloadConfig,
+             .deleteUnreadableRule, .approveRules, .saveShape, .deleteShape, .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses,
+             .saveLayers, .saveQuitProtection, .saveLayoutSettings, .saveCleaningLock, .saveKeepAwake, .saveMacLoad, .saveQuickActions, .saveSnippet, .deleteSnippet,
+             .setSnippetEnabled, .approveSnippets, .importSnippets:
+            return true
+        default:
+            return false
+        }
+    }
+
+    private func makeMacroRecording() -> MacroRecordingController {
+        let frontApp = self.frontApp, excluded = excludedApps, ownUI = self.ownUI
+        let dependencies = self.dependencies
+        let recording = MacroRecordingController(environment: MacroRecordingController.Environment(
+            now: dependencies.monotonicNow, secureInputIsOn: dependencies.secureInputIsOn,
+            isAccessibilityTrusted: dependencies.isAccessibilityTrusted, frontApp: { frontApp.bundleID.value },
+            ownBundleID: ownBundleID, excludedApps: { excluded.value }, ownUI: { ownUI.value },
+            windowOrigin: { dependencies.macroSystem.windowOrigin(bundleID: $0) },
+            watchInterval: dependencies.recordingWatchInterval))
+        recording.onEnded = { [weak self] number, reason in self?.macroRecordingEnded(number, reason) }
+        return recording
+    }
+
+    /// Every refusal first, then the tap for clicks, then the sign, and only then is anything taken down. Main thread.
+    private func startMacroRecording(origin: MacroOrigin, room: Int) -> CommandResult {
+        // Starting again restarts cleanly: the one before is forgotten.
+        endMacroRecording(.dismissed)
+        macroToDeliver = nil
+        func refuse(_ message: String) -> CommandResult { .failed(message: message) }
+        guard started, !quitting.value, !userPaused, !asleep.value, !gestureCheckHoldsRules, !cleaning.isLocked else {
+            return refuse(Self.pausedMessage)
+        }
+        if dependencies.secureInputIsOn() {
+            return refuse(Loc.string("A password field has the keyboard, so nothing was recorded.", comment: "Error when recording a macro cannot start because a password field (Secure Input) is active."))
+        }
+        let notRunning = Loc.string("The keyboard module is not running, so nothing was recorded.", comment: "Error when recording a macro cannot start because the keyboard module is off or lacks a permission.")
+        guard let keyboard, keyboard.isRunning, keyboard.tapActive, dependencies.isAccessibilityTrusted() else {
+            return refuse(notRunning)
+        }
+        guard room >= 1 else {
+            return refuse(Loc.string("The macro is full, so nothing was recorded.", comment: "Error when recording a macro cannot start because the macro already has 200 steps."))
+        }
+        guard !slider.isBusy else {
+            return refuse(Loc.string("Another gesture is under way, so nothing was recorded.", comment: "Error when recording a macro cannot start because a slide is still changing a level or switching windows."))
+        }
+        finishTriggerRecording(.cancelled)
+        endShapeRecording()
+        closeSnippetMenu()
+        macros.stop(.recording)
+        let deaf = Loc.string("Clicks could not be listened to, so nothing was recorded.", comment: "Error when recording a macro cannot start because Dexterity cannot hear the mouse clicks.")
+        let tap = macroPointer, recorder = macroRecording
+        let number = recorder.nextNumber
+        // macOS disabled the tap before the recording began: it would be deaf to clicks.
+        let lost = Atomic(false)
+        let made = inputThread.performSync { () -> Bool in
+            self.macroPointerNumber = number
+            tap.onEvent = { [weak recorder] type, event in recorder?.pointer(type, event) }
+            tap.onMediaKey = { [weak recorder] isRepeat in recorder?.mediaKey(isRepeat: isRepeat) }
+            tap.onDisabled = { [weak recorder] in
+                lost.set(true)
+                recorder?.end(.tapFailed)
+            }
+            return tap.start(on: CFRunLoopGetCurrent())
+        }
+        guard made else {
+            removeMacroPointer()
+            return refuse(deaf)
+        }
+        // No sign, no recording.
+        guard let sign = onMacroSign?(.open(number: number)) else {
+            removeMacroPointer()
+            _ = onMacroSign?(.closed)
+            return refuse(Loc.string("The recording sign could not be shown, so nothing was recorded.", comment: "Error when recording a macro cannot start because the small window that says it records cannot be shown."))
+        }
+        recordingMacroNumber = number
+        recordingMacro.set(true)
+        // Ends the snippets panel, slides and the app switcher, waiting taps and drawings, the keys the engine holds,
+        // sequences, the protection and a snippet insertion.
+        applyPause(paused: true)
+        recorder.begin(origin: origin, room: room, sign: sign)
+        guard keyboard.beginRecording(recorder) else {
+            endMacroRecording(.dismissed)
+            return refuse(notRunning)
+        }
+        guard !lost.value else {
+            endMacroRecording(.dismissed)
+            return refuse(deaf)
+        }
+        return .macroRecordingStarted(number: number)
+    }
+
+    /// Every end from main comes here. Safe to call at any time, also when none is under way.
+    private func endMacroRecording(_ reason: MacroRecordingEnd) {
+        guard let number = recordingMacroNumber else { return }
+        macroRecording.end(reason)
+        finishMacroRecording(number, reason)
+    }
+
+    /// From any thread, once for each recording, whoever ended it. The tap for clicks goes at once, from the input thread:
+    /// not even a main thread that hangs keeps it (the key tap asks the recording itself, which says no from now on).
+    private func macroRecordingEnded(_ number: Int, _ reason: MacroRecordingEnd) {
+        inputThread.perform { [weak self] in
+            // Another recording may have begun before this ran: its tap is not this one's to take.
+            guard let self, self.macroPointerNumber == number else { return }
+            self.macroPointer.stop()
+        }
+        DispatchQueue.main.async { [weak self] in self?.finishMacroRecording(number, reason) }
+    }
+
+    /// Main thread, once per recording: the rules run again (unless the user paused), the taps and the sign go, and what
+    /// was recorded is handed over, or forgotten.
+    private func finishMacroRecording(_ number: Int, _ reason: MacroRecordingEnd) {
+        guard recordingMacroNumber == number else { return }
+        recordingMacroNumber = nil
+        recordingMacro.set(false)
+        removeMacroPointer()
+        keyboard?.endRecording()
+        _ = onMacroSign?(.closed)
+        applyPause(paused: false)
+        // Fingers that rest on the trackpad must not become a gesture now.
+        trackpad?.dropWaitingTaps()
+        guard reason != .dismissed, reason != .quit else { return macroRecording.forget(number) }
+        macroToDeliver = number
+        macroRecording.take(number) { [weak self] recording in
+            guard let self, self.macroToDeliver == number else { return }
+            self.macroToDeliver = nil
+            self.onMacroRecording?(MacroRecordingFinished(number: number, recording: recording))
+        }
+    }
+
+    private func removeMacroPointer() {
+        let tap = macroPointer
+        inputThread.performSync {
+            tap.stop()
+            tap.onEvent = nil
+            tap.onMediaKey = nil
+            tap.onDisabled = nil
+        }
+    }
+
+    // MARK: - Macros (#114, ADR-0061 part 2)
+
+    private func makeMacroRunner() -> MacroRunner {
+        var environment = MacroRunner.Environment(now: dependencies.monotonicNow, frontApp: { nil }, blocked: { .quit })
+        environment.frontApp = { [weak self] in self?.frontApp.bundleID.value }
+        environment.blocked = { [weak self] in
+            guard let self else { return .quit }
+            return self.macroBlocker()
+        }
+        return MacroRunner(system: dependencies.macroSystem, environment: environment, timing: dependencies.macroTiming)
+    }
+
+    /// Why nothing of a macro may be posted now. Any thread: snapshots only. When in doubt, a reason.
+    private func macroBlocker() -> MacroStop? {
+        if quitting.value { return .quit }
+        if cleaning.isLocked { return .cleaning }
+        if asleep.value { return .asleep }
+        if triggerRecording.state != .idle || recordingMacro.value { return .recording }
+        if paused.value { return .paused }
+        if keyTapStopping.value { return .keyboardStopped }
+        if dependencies.secureInputIsOn() { return .secureInput }
+        if !dependencies.isAccessibilityTrusted() { return .noPermission }
+        if snippetMenuOpen.value || ownUI.value.menusOpen > 0 { return .ownWindow }
+        if let front = frontApp.bundleID.value {
+            if front == ownBundleID { return .ownWindow }
+            if excludedApps.value.contains(front) { return .otherApp }
+        }
+        return nil
+    }
+
+    /// Main thread, from the actions queue that waits.
+    private func startMacro(_ macro: Macro, rest: [Action], ticket: MacroTicket) {
+        guard started, !quitting.value else { return }
+        if let reason = macroBlocker() { return macroStopped(reason) }
+        guard let keyboard, keyboard.isRunning, keyboard.tapActive else { return macroStopped(.keyboardStopped) }
+        guard !slider.isBusy else { return macroStopped(.slide) }
+        switch macros.begin(macro, ticket: ticket) {
+        case .busy:
+            status.lastEvent = Loc.string("A macro is already playing, so nothing was started.", comment: "Menu status line: a rule wanted to play a macro while another one was still playing.")
+            publish()
+        case .refused(let reason):
+            macroStopped(reason)
+        case .run(let run):
+            guard keyboard.beginMacro() else { return macros.stop(.snippet) }
+            let began = macros.ticket()
+            macros.play(run) { [weak self] in
+                DispatchQueue.main.async { self?.macroFinished(rest: rest, began: began) }
+            }
+        }
+    }
+
+    /// Main thread. It got to its end: the rest of the rule's actions run.
+    private func macroFinished(rest: [Action], began: MacroTicket) {
+        endMacroWatch()
+        guard started, !quitting.value, !rest.isEmpty else { return }
+        // Something that would have stopped it came right after its last step: the rest is dropped too.
+        if let reason = macroBlocker() { return macroStopped(reason) }
+        let now = macros.ticket()
+        guard now.stops == began.stops, now.presses == began.presses else { return }
+        executor.run(rest, ticket: now)
+    }
+
+    /// Main thread. Why, never what was typed or where.
+    private func macroStopped(_ reason: MacroStop) {
+        endMacroWatch()
+        if let message = reason.message { onShowHUD?(message) }
+    }
+
+    private func endMacroWatch() {
+        // What was typed before the macro counts no more: it moved the cursor or changed the text.
+        ruleRuns.increment()
+        if !macros.isPlaying { keyboard?.endMacro() }
+    }
+
     // MARK: - Crash reports (#10, ADR-0015)
 
     /// Looks for a crash log of an earlier run that was not offered yet. On the first launch with this
@@ -782,8 +1393,9 @@ public final class Engine {
     private func startCrashReportScan() {
         guard let source = dependencies.crashLogs else { return }
         guard let shownUntil = settings.crashReportsShownUntil else {
-            settings.crashReportsShownUntil = Timestamp(dependencies.now())
-            store.save(settings)
+            var changed = settings
+            changed.crashReportsShownUntil = Timestamp(dependencies.now())
+            if store.save(changed) { settings = changed }
             return
         }
         // The private words are read on the scan's queue, not at launch on main.
@@ -801,19 +1413,24 @@ public final class Engine {
     }
 
     /// Shown once, whether sent or not: the mark moves to the crash's date and never back.
-    private func markCrashReportShown(_ requested: Date) {
+    /// False if the mark could not be saved: it is then as it was, and the reminder is hidden for this run only.
+    private func markCrashReportShown(_ requested: Date) -> Bool {
+        var saved = true
         // A date in the future would hide every crash until then.
         let date = min(requested, dependencies.now())
         let current = settings.crashReportsShownUntil?.date ?? .distantPast
         if date > current {
-            settings.crashReportsShownUntil = Timestamp(date)
-            store.save(settings)
+            var changed = settings
+            changed.crashReportsShownUntil = Timestamp(date)
+            saved = store.save(changed)
+            if saved { settings = changed }
         }
         if let crash = pendingCrash, crash.crash.date <= max(date, current) {
             pendingCrash = nil
             status.crashReportPending = false
             publish()
         }
+        return saved
     }
 
     // MARK: - Trigger recording (#5)
@@ -834,17 +1451,22 @@ public final class Engine {
         // Starting again restarts cleanly: the old recording is reported first, as cancelled, or with
         // its own outcome if the input thread already finished it and the report is still queued.
         // Done before the module check, so a failed start still ends the old recording.
+        endMacroRecording(.otherRecording)
+        macros.stop(.recording)
         finishTriggerRecording(.cancelled)
         endShapeRecording()
         closeSnippetMenu()
+        if cleaning.isLocked { return .failed(message: Self.pausedMessage) }
         // The report's callback may itself have started a recording. That one stands: beginning
         // another here would drop it without a report.
         if case .recording = triggerRecording.state { return .ok }
         guard trackpad?.isRunning == true || keyboard?.isRunning == true else {
-            return .failed(message: Loc.string("Neither the trackpad nor the keyboard module is running", comment: "Error when recording a trigger: both modules that can record are off or lack permissions. See Settings → Modules."))
+            return .failed(message: Loc.string("Neither the trackpad nor the keyboard module is running", comment: "Error when recording a trigger: both modules that can record are off or lack permissions. See the tiles of the Overview."))
         }
         let id = triggerRecording.begin()
         trackpad?.setTriggerRecording(true)
+        keyboard?.endProtection()
+        keyboard?.endMouseKeys()
         status.recordingTrigger = true
         publish()
         DispatchQueue.main.asyncAfter(deadline: .now() + dependencies.triggerRecordingTimeout) { [weak self] in
@@ -981,11 +1603,28 @@ public final class Engine {
         playRuleHaptic(for: trigger)
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
-            self.status.lastEvent = "\(trigger.title) → \(rule.name)"
+            self.status.lastEvent = Self.eventText(trigger, rule)
             self.publish()
             if self.settings.showHUD { self.onRuleFired?(rule) }
         }
         return Fired(accepted: true, outcome: .ran(rule: rule.name))
+    }
+
+    /// Why actions that came from outside cannot be saved or run (`Action.canBeStored`).
+    private static func cannotBeStoredMessage(_ actions: [Action]) -> String {
+        if actions.contains(where: { $0.isLayoutSwitch && !$0.canBeStored }) {
+            return Loc.string("A keyboard layout's identifier must have 1 to 255 characters. Nothing was saved or run.", comment: "Error when a rule or a list of actions comes from a script or the command line with a Switch keyboard layout action whose layout (input source) identifier is empty or too long.")
+        }
+        if actions.contains(where: { $0.isMacro && !$0.canBeStored }) {
+            return Loc.string("A macro needs 1 to 200 steps, pauses of at most 30 seconds, and at most 10 minutes of pauses in all. Nothing was saved or run.", comment: "Error when a rule comes from a script or the command line with a macro that is out of its limits.")
+        }
+        return Loc.string("A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.", comment: "Error when a rule or a list of actions comes from a script or the command line with a variable name or value that is empty or too long, or with the action Press several keys holding no keys or more than 32.")
+    }
+
+    /// What the menu says happened. A rule that switches layouts is not named: which layouts are used is never in the status
+    /// (ADR-0055 point 9), and a rule's name may well be a layout's.
+    private static func eventText(_ trigger: Trigger, _ rule: Rule) -> String {
+        rule.actions.contains(where: \.isLayoutSwitch) ? trigger.title : "\(trigger.title) → \(rule.name)"
     }
 
     /// The user's choice of haptic feedback, as the input thread reads it (ADR-0047). Set on every rebuild of the index.
@@ -1033,7 +1672,7 @@ public final class Engine {
         playRuleHaptic(for: trigger)
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
-            self.status.lastEvent = "\(trigger.title) → \(rule.name)"
+            self.status.lastEvent = Self.eventText(trigger, rule)
             self.publish()
         }
         var switchesWindows = false
@@ -1050,6 +1689,16 @@ public final class Engine {
         let front = frontApp.bundleID.value
         if front == nil || front == ownBundleID { return false }
         return !appKeys.isHolding
+    }
+
+    /// Called by the protection from ⌘Q and ⌘W on the input thread (ADR-0060): the app in front, or nil where nothing may be
+    /// kept back: unknown, Dexterity (its own windows), an excluded app, paused, asleep, recording a trigger, the snippets panel,
+    /// the key tap stopping, the app switcher holding Command. Snapshots only.
+    private func protectedApp() -> String? {
+        if paused.value || asleep.value || keyTapStopping.value || quitting.value || snippetMenuOpen.value { return nil }
+        if triggerRecording.state != .idle || appKeys.isHolding { return nil }
+        guard let front = frontApp.bundleID.value, front != ownBundleID, !excludedApps.value.contains(front) else { return nil }
+        return front
     }
 
     /// Called by the key engine on the input thread once for each event or timer tick (#106, ADR-0051): one snapshot of pause,
@@ -1078,7 +1727,7 @@ public final class Engine {
                     guard let self else { return }
                     // Nothing about typing reaches the status (ADR-0054): not even that an abbreviation was typed.
                     if trigger.typedParts == nil {
-                        self.status.lastEvent = "\(trigger.title) → \(rule.name)"
+                        self.status.lastEvent = Self.eventText(trigger, rule)
                         self.publish()
                     }
                     if self.settings.showHUD { self.onRuleFired?(rule) }
@@ -1143,12 +1792,15 @@ public final class Engine {
             // The click goes on; the rule fires at the up through `fire`, which checks everything again.
             return ClickDecision(plan: .passAndFireAtUp, outcome: .unexplained)
         }
+        // A click kept back never gets into macOS's count of clicks, which a macro that plays watches (ADR-0061). Before the
+        // rule runs: the rule's own macro is measured from after this click.
+        macros.userPressed()
         guard runIfApproved(rule, fingerprint: fingerprint) else {
             return ClickDecision(plan: .pass, outcome: .waitsForApproval(rule: rule.name))
         }
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
-            self.status.lastEvent = "\(trigger.title) → \(rule.name)"
+            self.status.lastEvent = Self.eventText(trigger, rule)
             self.publish()
             if self.settings.showHUD { self.onRuleFired?(rule) }
         }
@@ -1192,9 +1844,12 @@ public final class Engine {
         // Starting again restarts cleanly.
         endShapeRecording()
         finishTriggerRecording(.cancelled)
+        if cleaning.isLocked { return .failed(message: Self.pausedMessage) }
         guard let trackpad, trackpad.isRunning else {
-            return .failed(message: Loc.string("The trackpad module is not running", comment: "Error when recording a drawing for a new shape: the module that reads the trackpad is off or lacks a permission. See Settings → Modules."))
+            return .failed(message: Loc.string("The trackpad module is not running", comment: "Error when recording a drawing for a new shape: the module that reads the trackpad is off or lacks a permission. See the tiles of the Overview."))
         }
+        endMacroRecording(.otherRecording)
+        macros.stop(.recording)
         recordingShape = true
         recordingNumber += 1
         trackpad.setShapeRecording(recordingNumber)
@@ -1427,6 +2082,7 @@ public final class Engine {
         let prints = Dictionary(listed.map { ($0.id, snippetPrints.of($0)) }, uniquingKeysWith: { first, _ in first })
         snippetMenu = (snippetSessions, front, prints)
         snippetMenuOpen.set(true)
+        macros.stop(.ownWindow)
         // What was typed before the panel counts no more.
         ruleRuns.increment()
         // What Hyper, a tap-hold key or a layer holds down is let go now, not at the next key: the panel takes the keyboard
@@ -1557,14 +2213,14 @@ public final class Engine {
         }
         environment.session = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
         let clipboard = self.clipboard, input = inputThread
-        environment.prepare = { [weak self] snippet, done in
+        environment.prepare = { [weak self] snippet, wanted, done in
             DispatchQueue.main.async {
                 self?.preparations += 1
                 let number = self?.preparations
                 // The end of the paste before came first on this queue, so the wait is known here.
                 DispatchQueue.main.asyncAfter(deadline: .now() + clipboard.waitBeforePut) {
                     // Two waits can end in either order: an insertion given up meanwhile must not take the clipboard.
-                    let plan = self?.preparations == number ? self?.prepare(snippet) : nil
+                    let plan = self?.preparations == number && wanted.value ? self?.prepare(snippet) : nil
                     input.perform { done(plan) }
                 }
             }
@@ -1596,7 +2252,101 @@ public final class Engine {
         return SnippetPlan(how: .paste(keyCode: clipboard.pasteKeyCode(), token: token), cursorMoves: rendered.cursorMoves)
     }
 
-    /// Main thread. The input source is watched only while something typed is matched.
+    // MARK: - Keyboard layouts (#110, ADR-0055)
+
+    /// "Previous" needs the changes of the input source: watched only while a rule that is on asks for it and the module of its
+    /// trigger runs. Main thread.
+    private func updateLayoutWatch() {
+        let needed = index.value.rules.contains { rule in
+            rule.enabled && rule.isWellFormed && rule.actions.contains(.switchLayout(target: .previous))
+                && modules.contains { $0.id == rule.trigger.sourceModuleID && $0.isRunning }
+        }
+        layoutSwitcher.watch(needed)
+    }
+
+    /// What the module "Keyboard layouts" may use. Main thread.
+    private func layoutsHost() -> LayoutsHost {
+        var host = LayoutsHost()
+        host.layouts = { [weak self] in self?.layoutSwitcher.layouts() ?? [] }
+        host.current = { [weak self] in self?.layoutSwitcher.currentID() }
+        host.select = { [weak self] id in self?.layoutSwitcher.perform(.chosen(id: id)) { _ in } }
+        host.follow = { [weak self] changed in self?.layoutSwitcher.follow(changed) }
+        host.frontApp = { [weak self] in self?.frontApp.bundleID.value }
+        host.maySwitch = { [weak self] app in
+            guard let self, !self.quitting.value, !self.paused.value, !self.asleep.value, app != self.ownBundleID,
+                  !self.excludedApps.value.contains(app) else { return false }
+            return !self.dependencies.secureInputIsOn()
+        }
+        host.mayShowLabel = { [weak self] in
+            guard let self, !self.quitting.value, !self.paused.value, !self.asleep.value else { return false }
+            return !self.excludedApps.value.contains(self.frontApp.bundleID.value ?? "")
+        }
+        host.mayAskCaret = { [weak self] in
+            guard let self, self.dependencies.isAccessibilityTrusted(), !self.dependencies.secureInputIsOn(),
+                  self.snippetMenu == nil else { return false }
+            let front = self.frontApp.bundleID.value
+            return front == nil || front != self.ownBundleID
+        }
+        host.label = { [weak self] state in self?.onLayoutLabel?(state) }
+        return host
+    }
+
+    private func layoutState() -> LayoutSettingsState {
+        let module = moduleSettings[LayoutsModule.moduleID]
+        let settings = LayoutModuleSettings(settings: module ?? ModuleSettings())
+        let layouts = layoutSwitcher.layouts()
+        return LayoutSettingsState(settings: settings, problems: settings.problems(available: Set(layouts.map(\.id))),
+                                   layouts: layouts, enabled: layoutsModule.map(isEnabled) ?? false)
+    }
+
+    /// Writes the settings into the module's own file. A running module takes them as they are: what it remembers stays.
+    private func saveLayoutSettings(_ asked: LayoutModuleSettings) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the keyboard layout settings.", comment: "Error when saving the settings of keyboard layouts per app."))
+        guard let module = layoutsModule else {
+            return .failed(message: Loc.format("No module “%@”", LayoutsModule.moduleID, comment: "Error: there is no module with this id. %@ is an id such as “trackpad”."))
+        }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return .failed(message: Loc.string("The keyboard layout settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.", comment: "Error when saving the settings of keyboard layouts per app."))
+        }
+        // Saving never switches the module on.
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        asked.write(into: &settings)
+        guard LayoutModuleSettings(settings: settings) == asked, store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        module.update(settings)
+        return .ok
+    }
+
+    /// The action "Switch keyboard layout". Fail open (ADR-0055 point 7): nothing is switched while Dexterity is paused or the
+    /// Mac sleeps, while Secure Input is on (the user is told), or while one of Dexterity's own windows is in front. Main thread.
+    private func switchLayout(_ target: KeyboardLayoutTarget) {
+        guard !quitting.value, !paused.value, !asleep.value else { return }
+        if let front = frontApp.bundleID.value, front == ownBundleID { return }
+        guard !dependencies.secureInputIsOn() else {
+            onShowHUD?(Loc.string("The keyboard layout is not switched while macOS protects the keyboard (Secure Input).", comment: "Short on-screen notice: a rule wanted to switch the keyboard layout (input source), but macOS has Secure Input on, for example in a password field. Secure Input is the macOS term."))
+            return
+        }
+        layoutSwitcher.perform(target) { [weak self] problem in self?.onShowHUD?(problem.message) }
+    }
+
+    /// Main thread. The input source is watched only while abbreviations are armed, or the protection needs to know which keys type q and w.
+    private func updateInputWatch() {
+        let protects = QuitProtectionSettings(settings: moduleSettings[Self.keyboardModuleID] ?? ModuleSettings()).isOn
+            && modules.contains { $0.id == Self.keyboardModuleID && $0.isRunning }
+        watchInputMethods(typingNeedsInputSource || protects)
+        updateProtectedKeys()
+    }
+
+    private func updateProtectedKeys() {
+        guard let layout = inputSource.value.layout else {
+            protectedKeys.set(.ansi)
+            return
+        }
+        protectedKeys.set(ProtectedKeys { [dependencies] in dependencies.commandCharacter(layout, $0) })
+    }
+
     private func watchInputMethods(_ wanted: Bool) {
         guard wanted != watchesInputMethods else { return }
         watchesInputMethods = wanted
@@ -1604,6 +2354,7 @@ public final class Engine {
             inputMethods.start { [weak self] source in
                 guard let self else { return }
                 self.inputSource.set(source)
+                self.updateProtectedKeys()
                 self.inputSourceChanges.increment()
             }
         } else {
@@ -1651,8 +2402,12 @@ public final class Engine {
         guard list == KeyRemapList(settings: settings) else {
             return .failed(message: Loc.string("Could not save the key remaps.", comment: "Error when saving key remaps."))
         }
+        guard store.save(settings, id: module.id) else {
+            return .failed(message: Loc.string("Could not save the key remaps.", comment: "Error when saving key remaps."))
+        }
         moduleSettings[module.id] = settings
-        store.save(settings, id: module.id)
+        // What the file says now is what was chosen, also a module switched off for this session only.
+        offForSession.remove(module.id)
         keyRemapsRevision += 1
         // The module reads its settings at start: stopping it clears the old remaps, starting it applies the new ones.
         if module.isRunning {
@@ -1691,8 +2446,12 @@ public final class Engine {
         guard HyperSuperSettings(settings: settings) == requested else {
             return .failed(message: Loc.string("Could not save the Hyper and Super settings.", comment: "Error when saving the Hyper and Super key settings."))
         }
+        guard store.save(settings, id: module.id) else {
+            return .failed(message: Loc.string("Could not save the Hyper and Super settings.", comment: "Error when saving the Hyper and Super key settings."))
+        }
         moduleSettings[module.id] = settings
-        store.save(settings, id: module.id)
+        // What the file says now is what was chosen, also a module switched off for this session only.
+        offForSession.remove(module.id)
         keyRemapsRevision += 1
         if module.isRunning {
             stopModule(module)
@@ -1754,8 +2513,12 @@ public final class Engine {
         guard KeyPressSettings(settings: settings) == requested else {
             return .failed(message: Loc.string("Could not save the tap-hold key settings.", comment: "Error when saving the tap-hold key settings."))
         }
+        guard store.save(settings, id: module.id) else {
+            return .failed(message: Loc.string("Could not save the tap-hold key settings.", comment: "Error when saving the tap-hold key settings."))
+        }
         moduleSettings[module.id] = settings
-        store.save(settings, id: module.id)
+        // What the file says now is what was chosen, also a module switched off for this session only.
+        offForSession.remove(module.id)
         keyRemapsRevision += 1
         if module.isRunning {
             stopModule(module)
@@ -1764,6 +2527,202 @@ public final class Engine {
             updateActionHandlers()
         }
         refreshStatus()
+        return .ok
+    }
+
+    // MARK: - Protection from ⌘Q and ⌘W (#112, ADR-0060)
+
+    private func quitProtectionState() -> QuitProtectionState {
+        let settings = QuitProtectionSettings(settings: moduleSettings[Self.keyboardModuleID] ?? ModuleSettings())
+        return QuitProtectionState(settings: settings, problems: settings.problems,
+                                   moduleRunning: modules.first { $0.id == Self.keyboardModuleID }?.isRunning ?? false)
+    }
+
+    /// Writes the option and applies it by starting the module again, which forgets whatever the protection waited for.
+    private func saveQuitProtection(_ asked: QuitProtectionSettings) -> CommandResult {
+        let requested = asked.normalized
+        guard let module = modules.first(where: { $0.id == Self.keyboardModuleID }) else {
+            return .failed(message: Loc.format("No module “%@”", Self.keyboardModuleID, comment: "Error: there is no module with this id. %@ is an id such as “trackpad”."))
+        }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return .failed(message: Loc.string("The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.", comment: "Error when saving key remaps."))
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings()
+        requested.write(into: &settings)
+        guard QuitProtectionSettings(settings: settings) == requested, store.save(settings, id: module.id) else {
+            return .failed(message: Loc.string("Could not save the quit and close protection settings.", comment: "Error when saving the protection from ⌘Q and ⌘W."))
+        }
+        moduleSettings[module.id] = settings
+        offForSession.remove(module.id)
+        keyRemapsRevision += 1
+        if module.isRunning {
+            stopModule(module)
+            startModule(module)
+            module.rulesDidChange(index.value, settings: self.settings)
+            updateActionHandlers()
+        }
+        updateInputWatch()
+        refreshStatus()
+        return .ok
+    }
+
+    // MARK: - Keep awake (#172, ADR-0062)
+
+    private func keepAwakeState() -> KeepAwakeState {
+        guard let module = keepAwakeModule else { return KeepAwakeState() }
+        if module.isRunning { return module.state }
+        return KeepAwakeState(enabled: isEnabled(module),
+                              settings: KeepAwakeSettings(settings: moduleSettings[module.id] ?? ModuleSettings()),
+                              hasBattery: module.hasBattery)
+    }
+
+    private static var keepAwakeOffMessage: String {
+        Loc.string("Keep Awake is off. Switch it on in Dexterity’s window, under System.", comment: "Short on-screen notice and error: a rule or a command asked to keep the Mac awake while the feature is switched off. “Keep Awake” is the feature's name, “System” is a section of Dexterity's own window.")
+    }
+
+    private static var keepAwakeRefusedMessage: String {
+        Loc.string("macOS refused to keep the Mac awake.", comment: "Error and short on-screen notice: macOS did not accept the request that stops the Mac from going to sleep.")
+    }
+
+    /// A hold by hand set or ended. Dexterity's Pause does not matter (ADR-0062 point 4).
+    private func changeHold(_ change: (KeepAwakeModule) -> Void) -> CommandResult {
+        guard let module = keepAwakeModule, module.isRunning else { return .failed(message: Self.keepAwakeOffMessage) }
+        change(module)
+        refreshStatus()
+        return module.holdIsRefused ? .failed(message: Self.keepAwakeRefusedMessage) : .ok
+    }
+
+    /// The action "Keep awake". Main thread.
+    private func performKeepAwake(_ request: KeepAwakeRequest) {
+        guard !quitting.value else { return }
+        if case .failed(let message) = changeHold({ $0.perform(request) }) { onShowHUD?(message) }
+    }
+
+    /// A module that is switched off keeps no hold for later: switching it on again must not surprise with a Mac that stays awake.
+    private func forgetHoldIfSwitchedOff() {
+        guard let module = keepAwakeModule, !isEnabled(module) else { return }
+        KeepAwakeHoldStore(url: store.keepAwakeHoldURL).save(nil)
+    }
+
+    /// Writes the settings into the module's own file. A running module takes them without letting go of what still holds.
+    private func saveKeepAwake(_ asked: KeepAwakeSettings) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the Keep Awake settings.", comment: "Error when saving the settings of the feature Keep Awake."))
+        guard let module = keepAwakeModule else {
+            return .failed(message: Loc.format("No module “%@”", KeepAwakeModule.moduleID, comment: "Error: there is no module with this id. %@ is an id such as “trackpad”."))
+        }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return .failed(message: Loc.string("The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.", comment: "Error when saving the settings of the feature Keep Awake."))
+        }
+        // Saving never switches the module on.
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        asked.write(into: &settings)
+        guard KeepAwakeSettings(settings: settings) == asked, store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        module.update(settings)
+        keepAwakeRevision += 1
+        refreshStatus()
+        return .ok
+    }
+
+    // MARK: - Mac load (#172, ADR-0062)
+
+    /// Nobody sees a reading: asleep, or another user's session is on the screen.
+    private var macAsleep: Bool { systemAsleep || screensAsleep || sessionInactive }
+
+    private func macLoadState() -> MacLoadState {
+        guard let module = macLoadModule else { return MacLoadState() }
+        if module.isRunning {
+            return MacLoadState(enabled: true, settings: module.settings, snapshot: module.latest.snapshot,
+                                processes: module.latest.processes)
+        }
+        return MacLoadState(enabled: isEnabled(module),
+                            settings: MacLoadSettings(settings: moduleSettings[module.id] ?? ModuleSettings()))
+    }
+
+    private func macLoadHost() -> MacLoadHost {
+        MacLoadHost(onScreen: macSectionOnScreen, asleep: macAsleep, readings: { [weak self] in
+            guard let self else { return }
+            self.onMacLoad?(self.macLoadState())
+        }, alert: { [weak self] alert in
+            self?.onMacAlert?(alert)
+        })
+    }
+
+    /// Writes the settings into the module's own file. Saving never switches the module on.
+    private func saveMacLoad(_ asked: MacLoadSettings) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the Mac load settings.", comment: "Error when saving the settings of the feature that shows how busy the Mac is."))
+        guard let module = macLoadModule else {
+            return .failed(message: Loc.format("No module “%@”", MacLoadModule.moduleID, comment: "Error: there is no module with this id. %@ is an id such as “trackpad”."))
+        }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return .failed(message: Loc.string("The Mac load settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.", comment: "Error when saving the settings of the feature that shows how busy the Mac is."))
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        asked.write(into: &settings)
+        guard MacLoadSettings(settings: settings) == asked, store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        module.update(settings)
+        macLoadRevision += 1
+        refreshStatus()
+        return .ok
+    }
+
+    // MARK: - Quick actions (#172, ADR-0062)
+
+    private func quickActionsState() -> QuickActionsState {
+        guard let module = quickActionsModule else { return QuickActionsState() }
+        return QuickActionsState(enabled: isEnabled(module),
+                                 settings: QuickActionsSettings(settings: moduleSettings[module.id] ?? ModuleSettings()),
+                                 running: quickActions.running, notice: quickActions.message)
+    }
+
+    private func quickActionsDidChange() {
+        quickActionsRevision += 1
+        refreshStatus()
+    }
+
+    /// A button of the menu: the user's own click, so it works while paused.
+    private func performQuickAction(_ action: QuickAction) {
+        guard !quitting.value else { return }
+        switch action {
+        // Nobody sees a question that opens as the Mac goes to sleep, and it would still be open after it.
+        case .emptyTrash where asleep.value: return
+        // What rules run already (ADR-0062 point 6), by the same handler.
+        case .lockScreen, .displayOff: executor.run([.system(command: action.command)])
+        case .darkMode, .ejectDisks, .emptyTrash: quickActions.perform(action, fromRule: false)
+        }
+    }
+
+    /// An action of a rule. Main thread. It may have waited behind other actions: nothing happens once Dexterity is paused or
+    /// the Mac sleeps.
+    private func performQuickRule(_ command: SystemCommand) {
+        guard !quitting.value, !paused.value, !asleep.value, !recordingMacro.value,
+              let action = QuickAction.allCases.first(where: { $0.command == command }) else { return }
+        quickActions.perform(action, fromRule: true)
+    }
+
+    /// Writes the settings into the module's own file. Saving never switches the module on.
+    private func saveQuickActions(_ asked: QuickActionsSettings) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the quick actions settings.", comment: "Error when saving the settings of the feature Quick actions."))
+        guard let module = quickActionsModule else {
+            return .failed(message: Loc.format("No module “%@”", QuickActionsModule.moduleID, comment: "Error: there is no module with this id. %@ is an id such as “trackpad”."))
+        }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return .failed(message: Loc.string("The quick actions settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.", comment: "Error when saving the settings of the feature Quick actions."))
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        asked.write(into: &settings)
+        guard QuickActionsSettings(settings: settings) == asked, store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        quickActionsDidChange()
         return .ok
     }
 
@@ -1800,8 +2759,12 @@ public final class Engine {
         guard LayerSettings(settings: settings) == requested else {
             return .failed(message: Loc.string("Could not save the layer settings.", comment: "Error when saving the layers."))
         }
+        guard store.save(settings, id: module.id) else {
+            return .failed(message: Loc.string("Could not save the layer settings.", comment: "Error when saving the layers."))
+        }
         moduleSettings[module.id] = settings
-        store.save(settings, id: module.id)
+        // What the file says now is what was chosen, also a module switched off for this session only.
+        offForSession.remove(module.id)
         keyRemapsRevision += 1
         if module.isRunning {
             stopModule(module)
@@ -1906,28 +2869,41 @@ public final class Engine {
         snippetFile = store.loadSnippets()
         if snippetFile != snippetsBefore { snippetsRevision += 1 }
         snippetPrints.keep(only: snippetFile.snippets)
-        let remapsBefore = keyRemapList()
+        let settingsBefore = moduleSettings
         for module in modules {
-            moduleSettings[module.id] = store.loadModuleSettings(id: module.id)
+            moduleSettings[module.id] = store.loadModuleSettings(id: module.id, enabledByDefault: module.enabledByDefault)
+            if offForSession.contains(module.id) { moduleSettings[module.id]?.enabled = false }
         }
-        // The keyboard module's file edited outside: the Rules window lists the remaps again.
-        if keyRemapList() != remapsBefore { keyRemapsRevision += 1 }
+        // A module's file edited outside: the Rules window and Settings read the remaps and the keyboard settings again.
+        if moduleSettings != settingsBefore { keyRemapsRevision += 1 }
+        // Also while the module is off: Settings shows them then too.
+        if moduleSettings[KeepAwakeModule.moduleID] != settingsBefore[KeepAwakeModule.moduleID] { keepAwakeRevision += 1 }
+        if moduleSettings[MacLoadModule.moduleID] != settingsBefore[MacLoadModule.moduleID] { macLoadRevision += 1 }
+        if moduleSettings[QuickActionsModule.moduleID] != settingsBefore[QuickActionsModule.moduleID] { quickActionsRevision += 1 }
         status.configError = store.errors.isEmpty ? nil : store.errors.joined(separator: "\n")
+        forgetHoldIfSwitchedOff()
         unreadableRulesChanged(saved: false)
         loadApprovals()
     }
 
     private func reload() {
+        endMacroRecording(.changed)
+        let cleaningBefore = cleaningSettings()
         loadConfiguration()
+        if cleaningSettings() != cleaningBefore { endCleaning(.settingsChanged) }
         // Start or stop modules whose enabled flag changed in the files.
         for module in modules {
-            let enabled = moduleSettings[module.id]?.enabled ?? true
+            let enabled = isEnabled(module)
             if enabled && !module.isRunning { startModule(module) }
             if !enabled && module.isRunning {
                 stopModule(module)
             }
         }
         rebuildIndex()
+        // A running module reads its settings again.
+        layoutsModule?.update(moduleSettings[LayoutsModule.moduleID] ?? ModuleSettings(enabled: false))
+        keepAwakeModule?.update(moduleSettings[KeepAwakeModule.moduleID] ?? ModuleSettings(enabled: false))
+        macLoadModule?.update(moduleSettings[MacLoadModule.moduleID] ?? ModuleSettings(enabled: false))
         updateTouchVisualizer()
         cancelTriggerRecordingIfNothingListens()
         endShapeRecordingIfNothingListens()
@@ -1989,6 +2965,9 @@ public final class Engine {
     }
 
     private func rebuildIndex() {
+        // Rules changed or were reloaded: a macro under way may be gone or different.
+        endMacroRecording(.changed)
+        macros.stop(.rulesChanged)
         hapticMode.set(settings.gestures.haptics)
         // Rules or snippets changed or were reloaded: the panel would list what may be gone.
         closeSnippetMenu()
@@ -2011,7 +2990,9 @@ public final class Engine {
             }
         }
         status.waitingSnippets = waiting
-        watchInputMethods(!snippets.isEmpty || newIndex.activeTriggers.contains { $0.typedParts != nil })
+        typingNeedsInputSource = !snippets.isEmpty || newIndex.activeTriggers.contains { $0.typedParts != nil }
+        updateInputWatch()
+        updateLayoutWatch()
         // A variable no rule mentions any more is forgotten; one a rule still mentions keeps its value (ADR-0053 point 8). Every rule
         // of the file counts, also one that is off or waits: it may be switched on again.
         if variables.keep(only: VariableNames.mentioned(in: ruleFile.rules)) { variablesDidChange() }
@@ -2028,6 +3009,8 @@ public final class Engine {
     /// A continuous rule (ADR-0036) starts following the slide on `slideOn` (a device, or nil for frames
     /// without one) instead of the action queue; without a slide (`slideOn` .none) it does nothing.
     private func runIfApproved(_ rule: Rule, fingerprint: RuleFingerprint?, slideOn: Int?? = .none, gate snapshot: ApprovalGate? = nil) -> Bool {
+        // No rule runs while a macro is recorded (ADR-0061), also one a command or a timer asks for.
+        guard !recordingMacro.value else { return false }
         guard (snapshot ?? gate.value).allows(rule, fingerprint: fingerprint) else { return false }
         ruleRuns.increment()
         if rule.trigger.isContinuous {
@@ -2041,6 +3024,8 @@ public final class Engine {
                 case .apps: target = .apps(pick: pick, axis: rule.trigger.followAxis)
                 }
             }
+            // The finger takes over: a slide may hold the pointer a macro would click with.
+            macros.stop(.userInput)
             return slider.begin(target: target, device: device, holdsPointer: rule.trigger.holdsPointer, isPaused: { self.paused.value })
         }
         // A variable changes here, on the thread that decided the rule, before its other actions are queued: the next key already
@@ -2049,16 +3034,23 @@ public final class Engine {
         return true
     }
 
+    /// Runs `body` on the actions queue once everything queued so far is done. For tests.
+    func afterQueuedActions(_ body: @escaping () -> Void) {
+        executor.afterQueuedActions(body)
+    }
+
     /// Changes the variables the actions name, then queues the others. Any thread.
-    private func runActions(_ actions: [Action]) {
+    func runActions(_ actions: [Action]) {
         ruleRuns.increment()
+        // What a macro among them is measured against: taken now, at the decision.
+        let ticket = actions.contains(where: \.isMacro) ? macros.ticket() : nil
         guard actions.contains(where: \.changesVariable) else {
-            executor.run(actions)
+            executor.run(actions, ticket: ticket)
             return
         }
-        if variables.apply(actions, while: { !paused.value }) { variablesDidChange() }
+        if variables.apply(actions, while: { !paused.value && !asleep.value }) { variablesDidChange() }
         let rest = actions.filter { !$0.changesVariable }
-        if !rest.isEmpty { executor.run(rest) }
+        if !rest.isEmpty { executor.run(rest, ticket: ticket) }
     }
 
     /// A variable changed value: the menu learns the count (never the names). Posted to main, never waited for.
@@ -2207,7 +3199,7 @@ public final class Engine {
     /// withdrawn unless another rule still has it.
     private func upsertRule(_ rule: Rule, basedOn: String?, from transport: Transport) -> CommandResult {
         guard rule.canBeStored else {
-            return .failed(message: Loc.string("A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.", comment: "Error when a rule or a list of actions comes from a script or the command line with a variable name or value that is empty or too long, or with the action Press several keys holding no keys or more than 32."))
+            return .failed(message: Self.cannotBeStoredMessage(rule.actions))
         }
         let before = ruleFile.rules
         let old = before.first { $0.id == rule.id }
@@ -2334,13 +3326,14 @@ public final class Engine {
         }
         if storedApprovals.isReadable { storedApprovals = .loaded(set) }
         queueApprovals(queued, approve: false)
+        if sessionApprovals.isEmpty { approvalWriteProblem = nil }
         updateGate()
     }
 
     // MARK: - Modules
 
     private func startEnabledModules() {
-        for module in modules where (moduleSettings[module.id]?.enabled ?? true) {
+        for module in modules where isEnabled(module) {
             startModule(module)
         }
     }
@@ -2381,10 +3374,26 @@ public final class Engine {
                 DispatchQueue.main.async { self?.refreshStatus() }
             }
         )
+        context.userPressedKey = { [weak self] in self?.macros.userPressed() }
+        context.keyTapFailed = { [weak self] in
+            self?.macros.stop(.keyboardStopped)
+            self?.macroRecording.end(.tapFailed)
+        }
         context.swallowsTypedKey = { [weak self] in self?.slider.swallowTypedKey() ?? false }
         context.keysMayWait = { [weak self] in self?.keysMayWait() ?? false }
         context.sequenceHint = { [weak self] content in self?.sequenceHintFeed.post(content) }
+        context.pointerIsHeld = { [weak self] in self?.slider.isHoldingPointer ?? false }
+        context.layerSign = { [weak self] key in self?.layerSignFeed.post(key) }
+        context.protectedApp = { [weak self] in self?.protectedApp() }
+        context.protectedKeys = { [weak self] in self?.protectedKeys.value ?? .ansi }
+        context.quitHint = { [weak self] hint in self?.quitHintFeed.post(hint) }
         context.frontBundleID = { [weak self] in self?.frontApp.bundleID.value }
+        context.layouts = layoutsHost()
+        context.keepAwake = KeepAwakeHost(holdURL: store.keepAwakeHoldURL, changed: { [weak self] in
+            self?.keepAwakeRevision += 1
+            self?.refreshStatus()
+        })
+        context.macLoad = macLoadHost()
         context.typingEnvironment = { [weak self] in self?.typingEnvironment() ?? TypingEnvironment() }
         context.touchRules = { [weak self] in self?.touchRules() }
         context.keyTriggerSession = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
@@ -2400,6 +3409,9 @@ public final class Engine {
     /// slide ends, then the Command key is waited for (bounded), then the tap stops. Main thread; waits for no lock.
     private func stopModule(_ module: DexterityModule) {
         if module is KeyTapModule {
+            endMacroRecording(.keyboardStopped)
+            macros.stop(.keyboardStopped)
+            endCleaning(.stopped)
             closeSnippetMenu()
             keyTapStopping.set(true)
             slider.endAll()
@@ -2416,6 +3428,23 @@ public final class Engine {
         var handlers: [ActionHandler] = [SnippetMenuActionHandler { [weak self] in
             DispatchQueue.main.async { self?.showSnippetMenu() }
         }]
+        handlers.append(CleaningActionHandler { [weak self] in
+            // Waited for, so the actions that follow in the same rule come after the lock has begun.
+            onMain { _ = self?.startCleaningLock() }
+        })
+        handlers.append(KeepAwakeActionHandler { [weak self] request in
+            // Waited for, so the actions that follow in the same rule come after it.
+            onMain { self?.performKeepAwake(request) }
+        })
+        handlers.append(LayoutActionHandler { [weak self] target in
+            // Waited for, so the actions that follow in the same rule see the new layout.
+            onMain { self?.switchLayout(target) }
+        })
+        // Before the built-in system commands: these three are done here.
+        handlers.append(QuickActionHandler { [weak self] command in
+            // Waited for, so the actions that follow in the same rule come after it has begun.
+            onMain { self?.performQuickRule(command) }
+        })
         handlers += dependencies.makeActionHandlers { [weak self] text in self?.onShowHUD?(text) }
         for module in modules where module.isRunning {
             handlers += module.actionHandlers
@@ -2427,7 +3456,7 @@ public final class Engine {
         ModuleInfo(
             id: module.id,
             title: module.title,
-            enabled: moduleSettings[module.id]?.enabled ?? true,
+            enabled: isEnabled(module),
             running: module.isRunning,
             missingPermissions: module.missingPermissions.map(\.rawValue)
         )
@@ -2442,10 +3471,14 @@ public final class Engine {
                 timer.invalidate()
                 return
             }
-            guard self.dependencies.isAccessibilityTrusted() else { return }
+            guard self.dependencies.isAccessibilityTrusted() else {
+                // Allowed for single apps meanwhile (#156): the app says which step is missing.
+                if self.dependencies.readAccessibility() != self.status.accessibility { self.refreshStatus() }
+                return
+            }
             timer.invalidate()
             // Start the modules that were waiting for Accessibility.
-            for module in self.modules where !module.isRunning && (self.moduleSettings[module.id]?.enabled ?? true) {
+            for module in self.modules where !module.isRunning && self.isEnabled(module) {
                 self.startModule(module)
             }
             self.rebuildIndex()
@@ -2496,8 +3529,9 @@ public final class Engine {
 
     private func markLaunchAtLoginDefaultApplied() {
         guard !settings.launchAtLoginDefaultApplied else { return }
-        settings.launchAtLoginDefaultApplied = true
-        store.save(settings)
+        var changed = settings
+        changed.launchAtLoginDefaultApplied = true
+        if store.save(changed) { settings = changed }
     }
 
     /// Why the key remaps are not all on (#67), as the menu says it. Main thread.
@@ -2534,7 +3568,13 @@ public final class Engine {
         status.keyRemapsRevision = keyRemapsRevision
         status.variablesOn = variables.snapshot().active.count
         status.snippetsRevision = snippetsRevision
-        status.accessibilityGranted = dependencies.isAccessibilityTrusted()
+        status.keepAwake = keepAwakeModule.flatMap { $0.isRunning ? $0.status : nil }
+        status.keepAwakeRevision = keepAwakeRevision
+        status.macLoadRevision = macLoadRevision
+        status.quickActionsRevision = quickActionsRevision
+        let access = dependencies.readAccessibility()
+        status.accessibility = access
+        status.accessibilityGranted = access == .all
         status.trackpadDevices = trackpad?.deviceCount ?? 0
         // Trackpad settings, read on main, here only (start, reload, every refresh), never per event.
         let preferences = dependencies.systemPreferences.trackpadPreferences()

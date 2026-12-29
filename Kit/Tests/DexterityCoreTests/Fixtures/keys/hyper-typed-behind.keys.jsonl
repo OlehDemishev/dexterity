@@ -1,7 +1,7 @@
 {"recognizers":["hyper"]}
 {"t":0.9,"e":"down","k":5,"expect":"pass"}
-{"t":1.0,"e":"down","k":79,"expect":"swallow"}
+{"t":1.0,"e":"down","k":80,"expect":"swallow"}
 {"t":1.02,"e":"up","k":5,"expect":"swallow"}
 {"t":1.04,"e":"down","k":4,"expect":"passAfter 5u 59d 58d 56d 55d","flags":"ctrl opt shift cmd"}
 {"t":1.1,"e":"up","k":4,"expect":"passAfter","flags":"ctrl opt shift cmd"}
-{"t":1.2,"e":"up","k":79,"expect":"replace 55u 56u 58u 59u"}
+{"t":1.2,"e":"up","k":80,"expect":"replace 55u 56u 58u 59u"}

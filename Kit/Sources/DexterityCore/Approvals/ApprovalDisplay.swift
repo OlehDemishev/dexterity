@@ -5,12 +5,16 @@ import Foundation
 public enum ApprovalDisplay {
     public enum Kind: String, Hashable, Sendable {
         case shell, appleScript, link, keys
+        /// The steps of a macro (#114): every one, with its app, place and pause.
+        case macro
         /// The rule's conditions (#108, ADR-0053): a variable is, or is not, a value. The names and values come from a file.
         case conditions
         /// A variable that the rule sets or switches (#108, ADR-0053).
         case variable
         /// The abbreviation a rule's trigger is typed as (ADR-0054), and when it counts.
         case abbreviation, typingOptions
+        /// The keyboard layout a rule switches to (#110): it needs no approval, but the waiting rule does it too.
+        case layout
     }
 
     /// One action as the window shows it.
@@ -91,6 +95,8 @@ public enum ApprovalDisplay {
                     return "\(index + 1). " + combo.title + "   (" + names.joined(separator: " + ") + ")"
                 }
                 return item(.keys, lines.joined(separator: "\n"))
+            case .playMacro(let macro):
+                return macroItem(macro)
             case .setVariable(let name, let value):
                 let n = Self.oneLine(name), v = Self.oneLine(value)
                 return Item(kind: .variable, text: Action.setVariable(name: n.text, value: v.text).title, lines: 1,
@@ -102,13 +108,58 @@ public enum ApprovalDisplay {
                             characters: name.unicodeScalars.count, hasHiddenCharacters: n.markedHidden,
                             mixesAlphabets: VariableRules.mixesAlphabets(name))
             case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-                 .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows, .showSnippets:
+                 .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows, .showSnippets,
+                 .keepAwake:
                 return nil
-            case .middleClick:
+            case .switchLayout(let target):
+                // The identifier as it stands in the file, in one line; next and previous as the editor says them.
+                guard case .chosen(let id) = target else { return item(.layout, action.title) }
+                let shown = Self.oneLine(id)
+                return Item(kind: .layout, text: shown.text, lines: 1, characters: id.unicodeScalars.count,
+                            hasHiddenCharacters: shown.markedHidden)
+            case .middleClick, .lockForCleaning:
                 // No text to show: the rule sentence above names it (#56).
                 return nil
             }
         }
+    }
+
+    /// Every step of a macro on a line of its own, numbered. Each text from the file (a key's name, an app) is made visible
+    /// on its own, in quotation marks that nothing inside it can close (`oneLine`), so no step can pass for another or hide
+    /// one.
+    private static func macroItem(_ macro: Macro) -> Item {
+        var hidden = false
+        func safe(_ text: String) -> String {
+            let visible = oneLine(text)
+            hidden = hidden || visible.markedHidden
+            return visible.text
+        }
+        func app(_ app: String?) -> String {
+            guard let app else {
+                return Loc.string("any app", comment: "Rule sentence, the apps part after “in”: the rule works in every app. Must fit the grammar of “in %2$@” in the rule sentence.")
+            }
+            return "“" + safe(app) + "”"
+        }
+        var lines = [Loc.format("Clicks are placed from: %@", macro.origin.title, comment: "Shown for approval of a macro, before its steps. %@ is a choice such as “Front window’s top left corner”.")]
+        for (index, step) in macro.steps.enumerated() {
+            let line: String
+            switch step {
+            case .key(let combo, let target):
+                // The symbols only for a key Dexterity knows; the names always, so “⌘Q” cannot pass for another key.
+                let modifiers = combo.modifiers.sorted().map(\.rawValue)
+                let symbols = KeyCodes.code(for: combo.key) != nil ? combo.title + "   " : ""
+                let names = "(" + (modifiers + ["“" + safe(combo.key) + "”"]).joined(separator: " + ") + ")"
+                line = Loc.format("Press %1$@ in %2$@", symbols + names, app(target), comment: "Shown for approval, a step of a macro: press keys. %1$@ is the key combination, %2$@ the app (its identifier) or “any app”.")
+            case .click(let click):
+                line = Loc.format("%1$@ %2$lld× at %3$@, %4$@ in %5$@", click.button.macroTitle, click.count, Loc.number(click.x), Loc.number(click.y), app(click.app), comment: "Shown for approval, a step of a macro: a mouse click. %1$@ is “Left click”, “Right click” or “Middle click”, %2$lld how many times, %3$@ and %4$@ the place (points to the right and down), %5$@ the app (its identifier) or “any app”.")
+            case .pause(let seconds):
+                line = Loc.format("Wait %@ s", Loc.number(seconds), comment: "Action title: wait this many seconds, e.g. “Wait 0.5 s”. %@ is a number; “s” is the abbreviation for seconds.")
+            }
+            lines.append("\(index + 1). " + line)
+        }
+        let text = lines.joined(separator: "\n")
+        return Item(kind: .macro, text: text, lines: lines.count, characters: text.unicodeScalars.count,
+                    hasHiddenCharacters: hidden)
     }
 
     /// A name or value of a variable made safe to put between quotation marks in one line: `VisibleText`, then no line break (the

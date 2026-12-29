@@ -289,6 +289,8 @@ public final class TouchDiagnostics {
             }
         }
         for event in ruled.processEvents(frame, shouldBegin: { _ in true }) where session.dead == nil {
+            // A tap that waited belongs to the touch before, not to this one.
+            if case .resolved = event { continue }
             guard let trigger = event.firedTrigger, let outcome = session.rules?.whyNot(trigger) else { continue }
             session.dead = (trigger, outcome)
         }

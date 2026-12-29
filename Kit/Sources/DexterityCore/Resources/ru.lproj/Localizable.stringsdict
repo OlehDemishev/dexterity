@@ -2,6 +2,106 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%lld clicks of other mouse buttons</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld нажатия других кнопок мыши</string>
+			<key>many</key>
+			<string>%lld нажатий других кнопок мыши</string>
+			<key>one</key>
+			<string>%lld нажатие другой кнопки мыши</string>
+			<key>other</key>
+			<string>%lld нажатия другой кнопки мыши</string>
+		</dict>
+	</dict>
+	<key>%lld clicks with no window to count the place from</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld нажатия мышью без окна, от которого считать место</string>
+			<key>many</key>
+			<string>%lld нажатий мышью без окна, от которого считать место</string>
+			<key>one</key>
+			<string>%lld нажатие мышью без окна, от которого считать место</string>
+			<key>other</key>
+			<string>%lld нажатия мышью без окна, от которого считать место</string>
+		</dict>
+	</dict>
+	<key>%lld clicks with ⌘, ⌥, ⌃ or ⇧ held</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld нажатия мышью с нажатой ⌘, ⌥, ⌃ или ⇧</string>
+			<key>many</key>
+			<string>%lld нажатий мышью с нажатой ⌘, ⌥, ⌃ или ⇧</string>
+			<key>one</key>
+			<string>%lld нажатие мышью с нажатой ⌘, ⌥, ⌃ или ⇧</string>
+			<key>other</key>
+			<string>%lld нажатия мышью с нажатой ⌘, ⌥, ⌃ или ⇧</string>
+		</dict>
+	</dict>
+	<key>%lld disks ejected.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Извлечено %lld диска.</string>
+			<key>many</key>
+			<string>Извлечено %lld дисков.</string>
+			<key>one</key>
+			<string>Извлечён %lld диск.</string>
+			<key>other</key>
+			<string>Извлечено %lld диска.</string>
+		</dict>
+	</dict>
+	<key>%lld drags or held buttons</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld перетаскивания или удержания кнопки</string>
+			<key>many</key>
+			<string>%lld перетаскиваний или удержаний кнопки</string>
+			<key>one</key>
+			<string>%lld перетаскивание или удержание кнопки</string>
+			<key>other</key>
+			<string>%lld перетаскивания или удержания кнопки</string>
+		</dict>
+	</dict>
 	<key>%lld fingers touched: more than this gesture uses.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -22,6 +122,66 @@
 			<string>Коснулись %lld пальца: больше, чем нужно для этого жеста.</string>
 		</dict>
 	</dict>
+	<key>%lld keys or clicks in apps where Dexterity is off</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld клавиши или нажатия мышью в приложениях, где Dexterity выключен</string>
+			<key>many</key>
+			<string>%lld клавиш или нажатий мышью в приложениях, где Dexterity выключен</string>
+			<key>one</key>
+			<string>%lld клавиша или нажатие мышью в приложении, где Dexterity выключен</string>
+			<key>other</key>
+			<string>%lld клавиши или нажатия мышью в приложениях, где Dexterity выключен</string>
+		</dict>
+	</dict>
+	<key>%lld media or Fn keys</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld мультимедийные клавиши или с Fn</string>
+			<key>many</key>
+			<string>%lld мультимедийных клавиш или с Fn</string>
+			<key>one</key>
+			<string>%lld мультимедийная клавиша или с Fn</string>
+			<key>other</key>
+			<string>%lld мультимедийной клавиши или с Fn</string>
+		</dict>
+	</dict>
+	<key>%lld repeats of a held key</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld повтора удерживаемой клавиши</string>
+			<key>many</key>
+			<string>%lld повторов удерживаемой клавиши</string>
+			<key>one</key>
+			<string>%lld повтор удерживаемой клавиши</string>
+			<key>other</key>
+			<string>%lld повтора удерживаемой клавиши</string>
+		</dict>
+	</dict>
 	<key>%lld rules changed after they were shown and still wait. Look at them again.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -33,13 +193,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>few</key>
-			<string>%lld правила изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их еще раз.</string>
+			<string>%lld правила изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их ещё раз.</string>
 			<key>many</key>
-			<string>%lld правил изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их еще раз.</string>
+			<string>%lld правил изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их ещё раз.</string>
 			<key>one</key>
-			<string>%lld правило изменилось после просмотра и по-прежнему ожидает одобрения. Проверьте его еще раз.</string>
+			<string>%lld правило изменилось после просмотра и по-прежнему ожидает одобрения. Проверьте его ещё раз.</string>
 			<key>other</key>
-			<string>%lld правила изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их еще раз.</string>
+			<string>%lld правила изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их ещё раз.</string>
 		</dict>
 	</dict>
 	<key>%lld snippets changed after they were shown and still wait. Look at them again.</key>
@@ -53,13 +213,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>few</key>
-			<string>%lld фрагмента изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их еще раз.</string>
+			<string>%lld фрагмента изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их ещё раз.</string>
 			<key>many</key>
-			<string>%lld фрагментов изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их еще раз.</string>
+			<string>%lld фрагментов изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их ещё раз.</string>
 			<key>one</key>
-			<string>%lld фрагмент изменился после просмотра и по-прежнему ожидает одобрения. Проверьте его еще раз.</string>
+			<string>%lld фрагмент изменился после просмотра и по-прежнему ожидает одобрения. Проверьте его ещё раз.</string>
 			<key>other</key>
-			<string>%lld фрагмента изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их еще раз.</string>
+			<string>%lld фрагмента изменились после просмотра и по-прежнему ожидают одобрения. Проверьте их ещё раз.</string>
 		</dict>
 	</dict>
 	<key>%lld-finger Force Click</key>
@@ -1773,13 +1933,13 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lld</string>
 			<key>few</key>
-			<string>За %lld секунды ничего не записано. Попробуйте еще раз.</string>
+			<string>За %lld секунды ничего не записано. Попробуйте ещё раз.</string>
 			<key>many</key>
-			<string>За %lld секунд ничего не записано. Попробуйте еще раз.</string>
+			<string>За %lld секунд ничего не записано. Попробуйте ещё раз.</string>
 			<key>one</key>
-			<string>За %lld секунду ничего не записано. Попробуйте еще раз.</string>
+			<string>За %lld секунду ничего не записано. Попробуйте ещё раз.</string>
 			<key>other</key>
-			<string>За %lld секунды ничего не записано. Попробуйте еще раз.</string>
+			<string>За %lld секунды ничего не записано. Попробуйте ещё раз.</string>
 		</dict>
 	</dict>
 	<key>Only %lld fingers touched: fewer than this gesture uses.</key>
@@ -1800,6 +1960,26 @@
 			<string>Коснулся только %lld палец: меньше, чем нужно для этого жеста.</string>
 			<key>other</key>
 			<string>Коснулись только %lld пальца: меньше, чем нужно для этого жеста.</string>
+		</dict>
+	</dict>
+	<key>Play a macro of %lld steps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Воспроизвести макрос из %lld шагов</string>
+			<key>many</key>
+			<string>Воспроизвести макрос из %lld шагов</string>
+			<key>one</key>
+			<string>Воспроизвести макрос из %lld шага</string>
+			<key>other</key>
+			<string>Воспроизвести макрос из %lld шага</string>
 		</dict>
 	</dict>
 	<key>Put your hand down to rest as when reading, with %lld fingers touching, for a few seconds, then lift it.</key>
@@ -1900,6 +2080,26 @@
 			<string>Касание началось с %lld пальца; скольжение вдоль края начинается одним пальцем.</string>
 			<key>other</key>
 			<string>Касание началось с %lld пальца; скольжение вдоль края начинается одним пальцем.</string>
+		</dict>
+	</dict>
+	<key>Use at most %lld steps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Не больше %lld шагов</string>
+			<key>many</key>
+			<string>Не больше %lld шагов</string>
+			<key>one</key>
+			<string>Не больше %lld шага</string>
+			<key>other</key>
+			<string>Не больше %lld шага</string>
 		</dict>
 	</dict>
 	<key>and %lld more</key>

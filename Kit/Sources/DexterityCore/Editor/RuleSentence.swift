@@ -10,7 +10,8 @@ public struct RuleSentence: Hashable, Sendable {
     /// The conditions of the rule (“navigation” is “on”), or nil for a rule without (#108, ADR-0053).
     public var conditions: String?
 
-    public init(_ draft: RuleDraft, shapes: ShapeLibrary = .readyMade, appName: (String) -> String = { $0 }) {
+    public init(_ draft: RuleDraft, shapes: ShapeLibrary = .readyMade, layouts: [KeyboardLayoutInfo] = [],
+                appName: (String) -> String = { $0 }) {
         let missing = Loc.string("…", comment: "Stands for a part of the rule sentence that is not chosen yet (no trigger, no app, no action).")
         if let title = draft.trigger?.title(shapes: shapes) {
             // A click rule that keeps back the normal click says so where the trigger is named (#56).
@@ -34,6 +35,10 @@ public struct RuleSentence: Hashable, Sendable {
         let titles = draft.actions.map { item -> String in
             if case .openApp(let bundleID) = item.action, !bundleID.isEmpty {
                 return Loc.format("Open %@", appName(bundleID), comment: "Action title: open an app or a link. %@ is an app name, a bundle ID or a link.")
+            }
+            // A layout's name only where it is read off the Mac for the screen; titles never hold it (ADR-0055 point 9).
+            if case .switchLayout(.chosen(let id)) = item.action, let name = layouts.first(where: { $0.id == id })?.name {
+                return Loc.format("Switch to “%@”", name, comment: "Rule sentence, an action part: select this keyboard layout (input source). %@ is the name macOS shows for it, e.g. “U.S.”. Use the quotation marks of your language.")
             }
             return item.action.title
         }

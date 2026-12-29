@@ -1,9 +1,9 @@
 import Foundation
 import DexterityCore
 
-/// The state of the Snippets window (#109, ADR-0054): the list, the one draft being edited, and what happens when
+/// The state of the section Snippets (#109, ADR-0054): the list, the one draft being edited, and what happens when
 /// snippets.json changes under it. Everything goes through commands (ADR-0003). Lives as long as the app, so a draft
-/// survives closing the window. Nothing of it is stored, logged or restored by the system.
+/// survives leaving the section and closing the window. Nothing of it is stored, logged or restored by the system.
 final class SnippetsModel: ObservableObject {
     /// What the right side shows.
     enum Selection: Hashable {
@@ -48,7 +48,7 @@ final class SnippetsModel: ObservableObject {
     private var search: SnippetMenu.Search?
     private var clashOthers: [SnippetAbbreviationClash.Other]?
     /// The snippets' clashes of the draft as it was last asked about: a key in the text changes none of them.
-    private var clashesSeen: (id: String, abbreviation: String, exactCase: Bool, found: [(clash: SnippetAbbreviationClash, isRule: Bool)])?
+    private var clashesSeen: (id: String, abbreviation: String, exactCase: Bool, wordStart: Bool, found: [(clash: SnippetAbbreviationClash, isRule: Bool)])?
     private var titles: [String: Snippet] = [:]
     private var listNumber = 0
 
@@ -56,14 +56,14 @@ final class SnippetsModel: ObservableObject {
         self.app = app
     }
 
-    // MARK: - Window
+    // MARK: - The section
 
     func open() {
         isOpen = true
         refresh()
     }
 
-    /// The texts are dropped with the window; a draft with changes stays.
+    /// The texts are dropped as the section goes; a draft with changes stays.
     func close() {
         isOpen = false
         if !isDirty { discard() }
@@ -152,7 +152,8 @@ final class SnippetsModel: ObservableObject {
 
     var isDirty: Bool {
         guard let draft else { return false }
-        guard let original else { return true }
+        // A new one nobody has touched is nothing to lose.
+        guard let original else { return draft != Snippet(id: draft.id, text: "") }
         return draft != original
     }
 
@@ -177,7 +178,8 @@ final class SnippetsModel: ObservableObject {
 
     /// Asked for by a click in the list: a draft with changes is not thrown away without a word.
     func request(_ target: Selection?) {
-        guard target != selection else { return }
+        // "New" over a new draft with changes is a fresh one, asked about like any other leave.
+        guard target != selection || (target == .draft && isDirty) else { return }
         if isDirty {
             pendingSelection = target ?? .draft
         } else {
@@ -257,6 +259,8 @@ final class SnippetsModel: ObservableObject {
         guard conflict == nil, let snippet = cleaned, snippet.problem == nil else { return false }
         let basedOn = original?.fingerprint.value
         guard run(.saveSnippet(snippet: snippet, basedOn: basedOn)) else { return false }
+        // The list was followed while the draft was still as typed: what differs is the cleaning, not a change from outside.
+        conflict = nil
         draft = snippet
         original = list.snippets.first { $0.id == snippet.id } ?? snippet
         draft = original
@@ -308,26 +312,26 @@ final class SnippetsModel: ObservableObject {
         guard let draft, draft.enabled else { return [] }
         let rules = app.rules.compactMap { rule -> SnippetAbbreviationClash.Other? in
             guard rule.enabled, let typed = rule.trigger.typedParts else { return nil }
-            return .init(name: rule.name, abbreviation: typed.text, exactCase: typed.exactCase, isRule: true)
+            return .init(name: rule.name, abbreviation: typed.text, exactCase: typed.exactCase, isRule: true, wordStart: typed.wordStart)
         }
-        let typed = SnippetAbbreviationClash.find(draft.abbreviation, exactCase: draft.exactCase, others: rules)
+        let typed = SnippetAbbreviationClash.find(draft.abbreviation, exactCase: draft.exactCase, wordStart: draft.wordStart, others: rules)
         return snippetClashes(of: draft) + typed.map { found in (found.clash.renamed { SnippetMenu.preview($0) }, true) }
     }
 
     private func snippetClashes(of draft: Snippet) -> [(clash: SnippetAbbreviationClash, isRule: Bool)] {
-        if let seen = clashesSeen, seen.id == draft.id, seen.exactCase == draft.exactCase,
+        if let seen = clashesSeen, seen.id == draft.id, seen.exactCase == draft.exactCase, seen.wordStart == draft.wordStart,
            seen.abbreviation.utf8.elementsEqual(draft.abbreviation.utf8) {
             return seen.found
         }
         // By id first: a snippet's title is worked out only if it clashes.
         let others = clashOthers ?? list.snippets.filter { $0.enabled && !$0.abbreviation.isEmpty }.map {
-            SnippetAbbreviationClash.Other(name: $0.id, abbreviation: $0.abbreviation, exactCase: $0.exactCase)
+            SnippetAbbreviationClash.Other(name: $0.id, abbreviation: $0.abbreviation, exactCase: $0.exactCase, wordStart: $0.wordStart)
         }
         clashOthers = others
-        let found = SnippetAbbreviationClash.find(draft.abbreviation, exactCase: draft.exactCase,
+        let found = SnippetAbbreviationClash.find(draft.abbreviation, exactCase: draft.exactCase, wordStart: draft.wordStart,
                                                   others: others.filter { $0.name != draft.id })
             .map { found in (clash: found.clash.renamed { titles[$0].map(Self.title) ?? "" }, isRule: false) }
-        clashesSeen = (draft.id, draft.abbreviation, draft.exactCase, found)
+        clashesSeen = (draft.id, draft.abbreviation, draft.exactCase, draft.wordStart, found)
         return found
     }
 

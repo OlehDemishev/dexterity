@@ -74,6 +74,26 @@ final class SnippetWindowTests: XCTestCase {
         XCTAssertNotEqual(rule[0].clash.message(isRule: true), rule[0].clash.message(isRule: false))
     }
 
+    /// #129: the warnings say what the matcher does.
+    func testClashesFollowTheMatcher() {
+        func kinds(_ mine: String, _ theirs: String, exact: Bool = false, theirExact: Bool = false, word: Bool = true, theirWord: Bool = true) -> [SnippetAbbreviationClash] {
+            SnippetAbbreviationClash.find(mine, exactCase: exact, wordStart: word,
+                                          others: [.init(name: "o", abbreviation: theirs, exactCase: theirExact, wordStart: theirWord)]).map(\.clash)
+        }
+        XCTAssertEqual(kinds("em", ";email"), [.partOf("o")], "it fires inside, after the semicolon")
+        XCTAssertEqual(kinds(";email", "em"), [.contains("o")])
+        XCTAssertEqual(kinds("ma", ";email"), [], "inside a word, where a word-start abbreviation does not fire")
+        XCTAssertEqual(kinds("ma", ";email", word: false), [.partOf("o")])
+        XCTAssertEqual(kinds(";A", ";ab", exact: true), [], "the longer one is typed in small letters")
+        XCTAssertEqual(kinds(";ab", ";A", theirExact: true), [])
+        XCTAssertEqual(kinds(";A", ";Ab", exact: true, theirExact: true), [.startOf("o")])
+        XCTAssertEqual(kinds(";1", ";12", exact: true), [.startOf("o")], "no capitals to differ in")
+        XCTAssertEqual(kinds("ab", "abc", theirWord: false), [], "the longer one still fires inside a word")
+        XCTAssertEqual(kinds("ab", "abc", word: false), [.startOf("o")])
+        let rule = SnippetAbbreviationClash.find("dr", exactCase: false, others: [.init(name: "r", abbreviation: ";addr", isRule: true)])
+        XCTAssertNotEqual(rule.first?.clash.message(isRule: true), rule.first?.clash.message(isRule: false), "a rule runs, it inserts nothing")
+    }
+
     // MARK: - Import
 
     private func file(_ bytes: Int) throws -> URL {

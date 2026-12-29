@@ -14,15 +14,27 @@ extension Action {
         case .pressKeys:
             // Several key presses in one go: as much as "Send shortcut", and more (ADR-0053).
             return true
+        case .playMacro:
+            // Types and clicks (ADR-0061): the same as pressing keys, and more.
+            return true
+        case .lockForCleaning:
+            // It takes the keyboard away (ADR-0060): a rules file from elsewhere must not do that by itself.
+            return true
         case .middleClick:
             // It clicks in whatever app is in front; a middle click pastes the selection in some terminals,
             // where a line with a return runs a command (#56, ADR-0040). Like pressing keys.
             return true
         case .openURL:
             return executesCode
+        case .system(let command):
+            // Emptying the Trash cannot be undone (ADR-0062 point 6): a rules file from elsewhere must not ask for it by itself.
+            return command == .emptyTrash
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-             .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows,
-             .setVariable, .toggleVariable, .showSnippets:
+             .openApp, .snapWindow, .showHUD, .delay, .adjustLevel, .switchWindows,
+             .setVariable, .toggleVariable, .showSnippets, .switchLayout, .keepAwake:
+            // Keep awake runs no code, presses no key and takes no input away (ADR-0034's criterion): it only stops the Mac
+            // from going to sleep by itself, as long as Dexterity runs, with a mark in the menu bar and a switch in the menu.
+            // Switching to another layout that is already on runs no code and presses no key (ADR-0055 point 4).
             // The panel of snippets inserts nothing by itself: the user picks on screen, and only an approved snippet goes in
             // (ADR-0054 point 9), so it asks no more than "Switch windows" does.
             // A variable changes what other rules do, but it runs no code and presses no key (ADR-0053 point 2).
@@ -235,6 +247,8 @@ private struct CanonicalWriter {
                 number(keys.count); for key in keys { atom(key) }
             default: break
             }
+        case .modifierTap(let key):
+            atom("modifierTap"); atom(key.rawValue)
         case .typedText:
             // The canonical spelling: composed characters, and the options as they act.
             guard let typed = trigger.typedParts else { return }
@@ -268,10 +282,31 @@ private struct CanonicalWriter {
         case .adjustLevel(let level): atom("adjustLevel"); atom(level.rawValue)
         case .middleClick: atom("middleClick")
         case .showSnippets: atom("showSnippets")
+        case .lockForCleaning: atom("lockForCleaning")
+        case .keepAwake(let request): atom("keepAwake"); atom(request.rawValue)
+        case .switchLayout(let target):
+            atom("switchLayout")
+            switch target {
+            case .chosen(let id): atom("id"); atom(id)
+            case .next: atom("next")
+            case .previous: atom("previous")
+            }
         case .switchWindows(let style, let pick): atom("switchWindows"); atom(style.rawValue); atom(pick.rawValue)
         case .pressKeys(let combos):
             atom("pressKeys"); number(combos.count)
             for combo in combos { self.combo(combo) }
+        case .playMacro(let macro):
+            atom("playMacro"); atom(macro.origin.rawValue); number(macro.steps.count)
+            for step in macro.steps {
+                switch step {
+                case .key(let combo, let app): atom("key"); self.combo(combo); atom(app ?? "")
+                case .click(let click):
+                    // + 0: a place of -0 is the same place as 0.
+                    atom("click"); atom(click.button.macroName); number(click.x + 0); number(click.y + 0); number(click.count)
+                    atom(click.app ?? "")
+                case .pause(let seconds): atom("pause"); number(seconds + 0)
+                }
+            }
         case .setVariable(let name, let value): atom("setVariable"); atom(VariableRules.canonical(name)); atom(VariableRules.canonical(value))
         case .toggleVariable(let name): atom("toggleVariable"); atom(VariableRules.canonical(name))
         }

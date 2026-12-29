@@ -10,12 +10,11 @@ struct WaitingListRow: View {
     let count: Int
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: "hand.raised.fill")
-                .foregroundStyle(.orange)
-                .accessibilityHidden(true)
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            WarningSign(symbol: "hand.raised.fill", tint: Look.warningText)
             Text("\(count) rules wait for your approval", comment: "Row at the top of the rule list. Plural.")
-                .font(.headline)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Look.warningText)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 4)
@@ -24,10 +23,12 @@ struct WaitingListRow: View {
 
 /// The mark on a waiting rule in the list.
 struct WaitingBadge: View {
+    var onSelection = false
+
     var body: some View {
         Image(systemName: "hand.raised.fill")
-            .font(.caption)
-            .foregroundStyle(.orange)
+            .font(.system(size: 11))
+            .foregroundStyle(onSelection ? Look.selectionText : Look.warningText)
             .accessibilityLabel(Text("Waits for your approval"))
             .help(Text("Waits for your approval. It does not run until then."))
     }
@@ -53,7 +54,9 @@ struct ApprovalStoreBanner: View {
             Spacer()
         }
         .padding(10)
-        .background(.yellow.opacity(0.12))
+        .lookWarningBox()
+        .padding(.horizontal, 14)
+        .padding(.top, 10)
     }
 }
 
@@ -82,9 +85,9 @@ struct WaitingRulesDetail: View {
                                 WaitingRuleCard(waiting: waiting, canApprove: true) { confirmDelete = waiting.rule.id }
                             }
                         }
-                        .padding(16)
+                        .padding(EdgeInsets(top: 18, leading: 22, bottom: 16, trailing: 22))
                     }
-                    Divider()
+                    Rectangle().fill(Look.line).frame(height: 1)
                     HStack {
                         Spacer()
                         Button {
@@ -92,10 +95,11 @@ struct WaitingRulesDetail: View {
                         } label: {
                             Text("Approve All (\(shown.count))", comment: "Button under the list of waiting rules. The value is how many.")
                         }
+                        .buttonStyle(LookButtonStyle(kind: .prominent))
                         .help(Text("Approve every rule in this list, as shown"))
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 12)
                 }
             }
         }
@@ -118,10 +122,8 @@ struct WaitingRulesDetail: View {
 
     private var explanation: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "hand.raised.fill")
+            WarningSign(symbol: "hand.raised.fill")
                 .font(.title2)
-                .foregroundStyle(.orange)
-                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text("These rules wait for your approval")
                     .font(.headline)
@@ -163,16 +165,17 @@ struct WaitingRuleCard: View {
             HStack {
                 Spacer()
                 Button("Delete…", role: .destructive, action: delete)
+                    .buttonStyle(LookButtonStyle())
                     .help(Text("Remove this rule from the rules file"))
                 if canApprove {
                     Button("Approve") { editor.approve([waiting]) }
+                        .buttonStyle(LookButtonStyle())
                         .help(Text("Let this rule run as shown"))
                 }
             }
         }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 8).fill(.background.secondary))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
+        .padding(14)
+        .lookCard()
     }
 }
 
@@ -209,22 +212,21 @@ private struct ApprovalItemView: View {
                 .accessibilityLabel(Text(kind))
             // Not yet measured counts as more: the line never claims that everything is in view.
             if (needed ?? .infinity) > Self.maxHeight + 1 {
-                Label("There is more below. Scroll in the box to read all of it.", systemImage: "arrow.down.to.line")
+                WarningLabel(symbol: "arrow.down.to.line") { Text("There is more below. Scroll in the box to read all of it.") }
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if item.mixesAlphabets {
-                Label(item.kind == .abbreviation ? ApprovalDisplay.abbreviationMixesAlphabetsNote : ApprovalDisplay.mixesAlphabetsNote,
-                      systemImage: "textformat.abc")
+                WarningLabel(item.kind == .abbreviation ? ApprovalDisplay.abbreviationMixesAlphabetsNote : ApprovalDisplay.mixesAlphabetsNote,
+                             symbol: "textformat.abc")
                     .font(.caption)
-                    .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if item.hasHiddenCharacters {
-                Label("It contains invisible characters, stacked marks, right-to-left text, or long runs of spaces, tabs or empty lines. They are shown as ⟨…⟩.", systemImage: "eye.trianglebadge.exclamationmark")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
+                WarningLabel(symbol: "eye.trianglebadge.exclamationmark") {
+                    Text("It contains invisible characters, stacked marks, right-to-left text, or long runs of spaces, tabs or empty lines. They are shown as ⟨…⟩.")
+                }
+                .font(.caption)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -236,9 +238,11 @@ private struct ApprovalItemView: View {
         case .appleScript: return "AppleScript"  // A name, the same in every language.
         case .link: return String(localized: "Opens", comment: "Kind of action shown for approval: a file or a link that is not a web page.")
         case .keys: return String(localized: "Presses keys", comment: "Kind of action shown for approval.")
+        case .macro: return String(localized: "Plays a macro", comment: "Kind of action shown for approval: a list of keys, clicks and pauses.")
         case .conditions: return String(localized: "Only while", comment: "Kind of item shown for approval: the conditions of the rule (a variable is, or is not, a value); the rule runs only while all of them hold.")
         case .abbreviation: return String(localized: "Typing this abbreviation", comment: "Kind of item shown for approval: the abbreviation that runs the rule when it is typed.")
         case .typingOptions: return String(localized: "When it counts", comment: "Kind of item shown for approval: under which conditions the typed abbreviation runs the rule.")
+        case .layout: return String(localized: "Keyboard layout", comment: "Label of the picker of the action Switch keyboard layout, and the kind of item shown for approval for that action. Use the macOS term.")
         case .variable: return String(localized: "Changes a variable", comment: "Kind of action shown for approval: it sets or switches a variable (a named switch that other rules test).")
         }
     }
@@ -257,22 +261,22 @@ struct WaitingRuleDetail: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
-                    Image(systemName: "hand.raised.fill")
-                        .foregroundStyle(.orange)
-                        .accessibilityHidden(true)
+                    WarningSign(symbol: "hand.raised.fill")
                     Text("This rule waits for your approval and does not run until then. It was added or changed outside Dexterity.")
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     Button("Review…") { editor.selectWaitingList() }
+                        .buttonStyle(LookButtonStyle())
                 }
                 Toggle("Enabled", isOn: Binding(
                     get: { waiting.rule.enabled },
                     set: { editor.setEnabled(id, $0) }
                 ))
                 .toggleStyle(.switch)
+                .tint(Look.accentFill)
                 WaitingRuleCard(waiting: waiting, canApprove: false) { confirmDelete = id }
             }
-            .padding(16)
+            .padding(EdgeInsets(top: 18, leading: 22, bottom: 16, trailing: 22))
         }
         .frame(minWidth: 360)
         .navigationTitle(Text(verbatim: VisibleText.make(editor.displayName(id)).text))

@@ -7,6 +7,7 @@ struct RuleDetailView: View {
     @EnvironmentObject var editor: RuleEditorModel
     let ruleID: UUID
 
+    @EnvironmentObject var model: AppModel
     @State private var showJSON = false
     @State private var confirmDelete: UUID?
 
@@ -15,62 +16,102 @@ struct RuleDetailView: View {
         let draft = binding.wrappedValue
         let state = editor.state(ruleID)
 
-        VStack(spacing: 0) {
-            Form {
-                OutsideChangeBanner(ruleID: ruleID, state: state)
-
-                Section {
-                    TextField("Name", text: binding.name, prompt: Text(editor.displayName(ruleID)))
-                    Toggle("Enabled", isOn: binding.enabled)
+        GeometryReader { geometry in
+            // Narrow: a card's heading stands above its content, and the drawing under the trigger.
+            let narrow = geometry.size.width < 600
+            VStack(spacing: 0) {
+                header(binding)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        OutsideChangeBanner(ruleID: ruleID, state: state)
+                        cards(binding, narrow: narrow)
+                        DraftMessages(problems: draft.problems, warnings: editor.warnings(ruleID))
+                    }
+                    .padding(EdgeInsets(top: 2, leading: 22, bottom: 14, trailing: 22))
                 }
-
-                Section("When") {
-                    // Through `setTrigger`: an edge chosen for a rule without actions gets its level (#65).
-                    TriggerField(ruleID: ruleID, trigger: Binding(
-                        get: { binding.wrappedValue.trigger },
-                        set: { binding.wrappedValue.setTrigger($0) }
-                    ), suppressClick: binding.suppressClick)
-                }
-
-                Section("In") {
-                    AppScopeEditor(ruleID: ruleID, draft: binding)
-                }
-
-                Section("While") {
-                    ConditionListEditor(ruleID: ruleID, draft: binding)
-                }
-
-                Section("Do") {
-                    ActionListEditor(ruleID: ruleID, draft: binding)
-                }
-
-                DraftMessages(problems: draft.problems, warnings: editor.warnings(ruleID))
+                Rectangle().fill(Look.line).frame(height: 1)
+                bottomBar(draft: draft, state: state)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 12)
             }
-            .formStyle(.grouped)
-
-            Divider()
-            bottomBar(draft: draft, state: state)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
         }
+        .background(Look.page)
         .navigationTitle(editor.displayName(ruleID))
-        .navigationSubtitle(editor.sentence(draft).text)
         .sheet(isPresented: $showJSON) {
             RuleJSONView(draft: draft, saved: editor.session.savedRule(ruleID), state: state)
         }
         .confirmDeleteRule(id: $confirmDelete)
     }
 
-    /// One row when it fits; in longer languages and a narrow window, two rows, never cut off (#41).
+    /// The name, large, and the rule's switch.
+    private func header(_ binding: Binding<RuleDraft>) -> some View {
+        HStack(spacing: 14) {
+            TextField("Name", text: binding.name, prompt: Text(editor.displayName(ruleID)))
+                .textFieldStyle(.plain)
+                .labelsHidden()
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(Look.text)
+                .accessibilityLabel(Text("Name"))
+            Text("Enabled")
+                .font(.system(size: 13))
+                .foregroundStyle(Look.quiet)
+                .lineLimit(1)
+                .fixedSize()
+                .accessibilityHidden(true)
+            Toggle("Enabled", isOn: binding.enabled)
+                .labelsHidden()
+                .toggleStyle(LookSwitchStyle())
+        }
+        .padding(EdgeInsets(top: 18, leading: 22, bottom: 14, trailing: 22))
+        .background(WindowDragArea())
+    }
+
+    @ViewBuilder private func cards(_ binding: Binding<RuleDraft>, narrow: Bool) -> some View {
+        EditorCard(title: Text("When"), narrow: narrow) {
+            when(binding, narrow: narrow)
+        }
+        EditorCard(title: Text("In"), narrow: narrow) {
+            AppScopeEditor(ruleID: ruleID, draft: binding)
+        }
+        EditorCard(title: Text("While"), narrow: narrow) {
+            ConditionListEditor(ruleID: ruleID, draft: binding)
+        }
+        EditorCard(title: Text("Do"), narrow: narrow) {
+            ActionListEditor(ruleID: ruleID, draft: binding)
+        }
+    }
+
+    @ViewBuilder private func when(_ binding: Binding<RuleDraft>, narrow: Bool) -> some View {
+        // Through `setTrigger`: an edge chosen for a rule without actions gets its level (#65).
+        let field = TriggerField(ruleID: ruleID, trigger: Binding(
+            get: { binding.wrappedValue.trigger },
+            set: { binding.wrappedValue.setTrigger($0) }
+        ), suppressClick: binding.suppressClick)
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+        let surface = TouchSurface(device: nil, settings: model.gestures)
+        let picture = binding.wrappedValue.trigger.flatMap { TriggerPicture.of($0, surface: surface, shapes: editor.shapes) }
+        // One view tree for both widths, so the trigger's popover and fields stay as the window is resized.
+        let layout = narrow ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 18))
+        layout {
+            field
+            if let picture {
+                TrackpadPictureView(picture: picture, surface: surface)
+            }
+        }
+    }
+
+    /// Delete, Duplicate and the rest at the left, Revert and Save at the right: always in sight. One row when it fits; in
+    /// longer languages and a narrow window, two, never cut off (#41).
     private func bottomBar(draft: RuleDraft, state: RuleEditorSession.DraftState) -> some View {
         ViewThatFits(in: .horizontal) {
-            HStack {
-                ruleButtons
-                Spacer()
+            HStack(spacing: 0) {
+                HStack(spacing: 8) { ruleButtons }
+                Spacer(minLength: 6)
                 saveButtons(draft: draft, state: state)
             }
-            VStack(alignment: .trailing) {
-                HStack {
+            VStack(alignment: .trailing, spacing: 8) {
+                HStack(spacing: 8) {
                     ruleButtons
                     Spacer()
                 }
@@ -80,17 +121,42 @@ struct RuleDetailView: View {
     }
 
     @ViewBuilder private var ruleButtons: some View {
-        Button("Show JSON") { showJSON = true }
-        Button("Duplicate") { editor.duplicate(ruleID) }
         Button("Delete…", role: .destructive) { confirmDelete = ruleID }
+            .buttonStyle(LookButtonStyle())
+        Button("Duplicate") { editor.duplicate(ruleID) }
+            .buttonStyle(LookButtonStyle())
+        Menu {
+            Button("Show JSON") { showJSON = true }
+        } label: {
+            Image(systemName: "ellipsis")
+        }
+        .menuStyle(.button)
+        .buttonStyle(LookButtonStyle(square: true))
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .accessibilityLabel(Text("More Actions", comment: "Read by VoiceOver for the menu with the rarer things to do with a rule, such as Show JSON."))
+        .help("Show JSON")
     }
 
     @ViewBuilder private func saveButtons(draft: RuleDraft, state: RuleEditorSession.DraftState) -> some View {
-        HStack {
+        HStack(spacing: 8) {
+            if state.hasUnsavedChanges {
+                HStack(spacing: 6) {
+                    Circle().fill(Look.dot).frame(width: 7, height: 7).accessibilityHidden(true)
+                    Text("Unsaved changes")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Look.quiet)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                .padding(.trailing, 4)
+            }
             if state == .new {
                 Button("Discard") { editor.discardChanges(ruleID) }
+                    .buttonStyle(LookButtonStyle())
             } else {
                 Button("Revert") { editor.discardChanges(ruleID) }
+                    .buttonStyle(LookButtonStyle())
                     .disabled(!state.hasUnsavedChanges)
                     .help("Go back to the saved rule")
             }
@@ -101,10 +167,36 @@ struct RuleDetailView: View {
                 DispatchQueue.main.async { editor.save(ruleID) }
             }
                 .keyboardShortcut("s", modifiers: .command)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(LookButtonStyle(kind: .prominent))
                 .disabled(!draft.canSave || !state.hasUnsavedChanges)
                 .help(draft.canSave ? Text("Save this rule") : Text("Fix the problems listed above to save"))
         }
+    }
+}
+
+/// One part of a rule, or of a snippet: its name in the accent, then what it holds.
+struct EditorCard<Content: View>: View {
+    let title: Text
+    let narrow: Bool
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        let layout = narrow ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
+        layout {
+            title
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Look.accentText)
+                .frame(width: narrow ? nil : 76, alignment: .leading)
+                .frame(minHeight: narrow ? 0 : 28)
+                .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 10) { content }
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .lookCard()
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -128,16 +220,18 @@ private struct OutsideChangeBanner: View {
     }
 
     private func banner(_ text: LocalizedStringKey, button: LocalizedStringKey) -> some View {
-        Section {
-            HStack(alignment: .firstTextBaseline) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.yellow)
-                    .accessibilityHidden(true)
-                Text(text)
-                Spacer()
-                Button(button) { editor.discardChanges(ruleID) }
-            }
+        HStack(alignment: .firstTextBaseline) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(Look.warningText)
+                .accessibilityHidden(true)
+            Text(text)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer()
+            Button(button) { editor.discardChanges(ruleID) }
+                .buttonStyle(LookButtonStyle())
         }
+        .padding(10)
+        .lookWarningBox()
     }
 }
 
@@ -149,7 +243,7 @@ private struct DraftMessages: View {
 
     var body: some View {
         if !problems.isEmpty || !warnings.isEmpty {
-            Section {
+            VStack(alignment: .leading, spacing: 8) {
                 ForEach(problems, id: \.self) { problem in
                     Label {
                         Text(problem.message)
@@ -160,21 +254,23 @@ private struct DraftMessages: View {
                 }
                 ForEach(warnings, id: \.self) { warning in
                     HStack(alignment: .firstTextBaseline) {
-                        Label {
+                        WarningLabel {
                             Text(warning.message)
-                        } icon: {
-                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                         }
                         .accessibilityLabel("Warning: \(warning.message)")
                         if let pane = warning.settingsPane {
                             Spacer()
                             Button(pane.buttonTitle) { editor.openSystemSettings(pane) }
+                                .buttonStyle(LookButtonStyle())
                                 .fixedSize()
                                 .help(pane.help)
                         }
                     }
                 }
             }
+            .font(.system(size: 13))
+            .foregroundStyle(Look.text)
+            .padding(.horizontal, 4)
         }
     }
 }

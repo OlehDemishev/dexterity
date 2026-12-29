@@ -62,6 +62,17 @@ final class SnippetRestoreTests: XCTestCase {
         XCTAssertEqual(t.clipboard.restores, 0)
     }
 
+    /// #129: the insertion is over before the main thread prepares the paste: the clipboard is not taken at all.
+    func testAPasteForAnInsertionThatIsOverNeverTakesTheClipboard() {
+        for stops in [false, true] {
+            t.save(lines)
+            t.keys(" ;sig")
+            if stops { t.h.engine.stop() } else { watchdog() }
+            t.pump(0.3)
+            XCTAssertEqual(t.clipboard.puts, [], stops ? "Quit" : "given up")
+        }
+    }
+
     func testAnOlderPasteNeverPutsTheOldClipboardUnderANewerOne() {
         t.save(lines)
         t.keys(";sig")
@@ -76,13 +87,36 @@ final class SnippetRestoreTests: XCTestCase {
         assertRestored()
     }
 
+    /// Given up before the main thread prepared it: the clipboard is not taken (#129).
     func testAPlanThatComesLateEndsItsOwnPaste() {
         t.save(lines)
         t.keys(";sig")
         watchdog()
         t.pump(0.05)
-        XCTAssertEqual(t.clipboard.puts.count, 1)
-        assertRestored()
+        XCTAssertEqual(t.clipboard.puts, [])
+        XCTAssertEqual(t.clipboard.items, mine)
+        XCTAssertEqual(t.clipboard.restores, 0)
+    }
+
+    /// The plan was already on its way when the insertion was given up: it still ends its own paste.
+    func testAPlanOnItsWayWhenTheInsertionIsGivenUpEndsItsPaste() {
+        var environment = TypingEnvironment()
+        environment.mayMatch = { true }
+        environment.frontApp = { "app" }
+        var arrive: ((SnippetPlan?) -> Void)?
+        var ended: [Int] = []
+        var wanted: Atomic<Bool>?
+        environment.prepare = { _, flag, done in wanted = flag; arrive = done }
+        environment.pasteEnded = { token, posted in if !posted { ended.append(token) } }
+        let controller = TypingController(system: FakeTypingSystem(), environment: environment)
+        controller.configure([.snippet(lines)])
+        for character in ";sig" {
+            _ = controller.goingOn(TypingKeys.event(TypingKeys.code(for: character), down: true, characters: String(character)))
+        }
+        controller.watchdogFired()
+        XCTAssertEqual(wanted?.value, false)
+        arrive?(SnippetPlan(how: .paste(keyCode: 9, token: 7), cursorMoves: 0))
+        XCTAssertEqual(ended, [7])
     }
 
     func testAnAbortAfterThePlanRestores() {
@@ -112,8 +146,8 @@ final class SnippetRestoreTests: XCTestCase {
         t.keys(";sig")
         t.execute(.setModuleEnabled(moduleID: "keyboard", enabled: false))
         t.pump(0.05)
-        XCTAssertEqual(t.clipboard.puts.count, 1)
-        assertRestored()
+        XCTAssertEqual(t.clipboard.puts, [], "nobody is left to paste it (#129)")
+        XCTAssertEqual(t.clipboard.items, mine)
     }
 
     func testTheClipboardVariableReadsTheUsersTextWhileOursIsStillThere() {
@@ -364,7 +398,7 @@ final class TypingWakeTests: XCTestCase {
         environment.frontApp = { "app" }
         environment.session = { KeyEngine.KeyTriggerSession(canFire: { _ in world.canFire }, fire: { _ in world.fired += 1 }) }
         environment.pasteStands = { _ in world.stands }
-        environment.prepare = { _, done in done(SnippetPlan(how: .paste(keyCode: 9, token: 1), cursorMoves: 0)) }
+        environment.prepare = { _, _, done in done(SnippetPlan(how: .paste(keyCode: 9, token: 1), cursorMoves: 0)) }
         let system = FakeTypingSystem()
         let controller = TypingController(system: system, environment: environment)
         controller.configure([target])

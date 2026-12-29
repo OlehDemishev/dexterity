@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%1$@ %2$lld× at %3$@, %4$@ in %5$@</key>
+	<string>%1$@ %2$lld× в точке %3$@, %4$@ в %5$@</string>
 	<key>%1$@ (%2$lld connected)</key>
 	<string>%1$@ (подключено: %2$lld)</string>
 	<key>%1$@ (U+%2$@) is not allowed here. Use only letters, digits, single spaces, apostrophes inside a word, and - _ . : / +</key>
@@ -18,12 +20,16 @@
 	<string>%1$@, %2$@</string>
 	<key>%1$@, then %2$@</key>
 	<string>%1$@, затем %2$@</string>
+	<key>%1$@, unreadable: %2$@. The defaults are used instead. A copy of the file is in backups/%3$@.</key>
+	<string>%1$@, не удалось прочитать: %2$@. Вместо этого используются настройки по умолчанию. Копия файла сохранена в backups/%3$@.</string>
+	<key>%1$@, unreadable: %2$@. The defaults are used instead. The file could not be copied to backups/, so it is not saved over.</key>
+	<string>%1$@, не удалось прочитать: %2$@. Вместо этого используются настройки по умолчанию. Скопировать файл в backups/ не удалось, поэтому он не перезаписывается.</string>
 	<key>%1$@: %2$@</key>
 	<string>%1$@: %2$@</string>
 	<key>%1$@: %2$@. It could not be moved to backups/, so it was left as it is and is not saved over.</key>
 	<string>%1$@: %2$@. Не удалось переместить файл в backups/, поэтому он оставлен как есть и не будет перезаписан.</string>
 	<key>%1$@: %2$@. Moved to backups/%3$@.</key>
-	<string>%1$@: %2$@. Файл перемещен в backups/%3$@.</string>
+	<string>%1$@: %2$@. Файл перемещён в backups/%3$@.</string>
 	<key>%1$@: %2$lld %% of the full range so far.</key>
 	<string>%1$@: пока %2$lld %% полного диапазона.</string>
 	<key>%1$@: cancelled (a finger landed or the gesture was stopped), no window was switched to, at %2$lld %% of the full range.</key>
@@ -43,7 +49,7 @@
 	<key>%1$@: recognized, but the rule “%2$@” is off.</key>
 	<string>%1$@: распознано, но правило «%2$@» выключено.</string>
 	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
-	<string>%1$@: распознано, но правило «%2$@» ожидает Вашего одобрения в окне «Правила».</string>
+	<string>%1$@: распознано, но правило «%2$@» ожидает вашего одобрения в окне «Правила».</string>
 	<key>%1$@: recognized, but this time the rule “%2$@” did not run. Try once more.</key>
 	<string>%1$@: распознано, но в этот раз правило «%2$@» не сработало. Попробуйте ещё раз.</string>
 	<key>%1$@: the rule “%2$@” ran instead of the normal click.</key>
@@ -98,12 +104,44 @@
 	<string>Жест, который следует за пальцами, требует ровно одного действия: «Изменить уровень» или «Переключить окно».</string>
 	<key>A key cannot become itself.</key>
 	<string>Клавиша не может стать самой собой.</string>
+	<key>A keyboard layout's identifier must have 1 to 255 characters. Nothing was saved or run.</key>
+	<string>Идентификатор раскладки клавиатуры должен содержать от 1 до 255 символов. Ничего не сохранено и не выполнено.</string>
+	<key>A layer uses this key.</key>
+	<string>Эту клавишу использует слой.</string>
+	<key>A line of the list in the settings file has no app or no layout and is not used.</key>
+	<string>В одной строке списка в файле настроек нет приложения или раскладки, и она не используется.</string>
+	<key>A macro is already playing, so nothing was started.</key>
+	<string>Макрос уже воспроизводится, поэтому ничего не запущено.</string>
+	<key>A macro is being recorded, so nothing was run.</key>
+	<string>Записывается макрос, поэтому ничего не выполнено.</string>
+	<key>A macro needs 1 to 200 steps, pauses of at most 30 seconds, and at most 10 minutes of pauses in all. Nothing was saved or run.</key>
+	<string>Макрос содержит от 1 до 200 шагов, паузы не длиннее 30 секунд и не больше 10 минут пауз всего. Ничего не сохранено и не запущено.</string>
+	<key>A macro plays only from a saved rule.</key>
+	<string>Макрос воспроизводится только из сохранённого правила.</string>
+	<key>A modifier key pressed alone</key>
+	<string>Клавиша-модификатор, нажатая отдельно</string>
+	<key>A password field has the keyboard, so nothing was locked.</key>
+	<string>Клавиатуру занимает поле пароля, поэтому ничего не заблокировано.</string>
+	<key>A password field has the keyboard, so nothing was recorded.</key>
+	<string>Клавиатуру получило поле пароля, поэтому ничего не записано.</string>
+	<key>A pause is at most %1$lld seconds, all pauses together at most %2$lld minutes, and a click’s place at most %3$lld points away</key>
+	<string>Пауза — не больше %1$lld секунд, все паузы вместе — не больше %2$lld минут, а место нажатия — не дальше %3$lld пунктов</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Неподвижный палец поднялся раньше, чем касавшийся.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
 	<string>Неподвижный палец сдвинулся больше чем на %.1f мм; такие пальцы должны оставаться на месте.</string>
 	<key>A resting finger moved more than %@ of the trackpad; resting fingers must stay still.</key>
 	<string>Неподвижный палец сдвинулся больше чем на %@ трекпада; такие пальцы должны оставаться на месте.</string>
+	<key>A rule for a double press, keys together or a key sequence uses this key.</key>
+	<string>Эту клавишу использует правило двойного нажатия, одновременных клавиш или последовательности клавиш.</string>
+	<key>A rule for this key cannot be read by this version of Dexterity.</key>
+	<string>Эта версия Dexterity не может прочитать правило для этой клавиши.</string>
+	<key>A rule for this key is switched off.</key>
+	<string>Правило для этой клавиши выключено.</string>
+	<key>A rule for this key waits for your approval.</key>
+	<string>Правило для этой клавиши ждёт вашего одобрения.</string>
+	<key>A rule for this key works only in some apps or modes.</key>
+	<string>Правило для этой клавиши действует только в некоторых приложениях или режимах.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Коснулся второй палец, поэтому это не было скольжением вдоль края.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
@@ -118,14 +156,18 @@
 	<string>Текст фрагмента — не более %lld символов.</string>
 	<key>A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.</key>
 	<string>Имя и значение переменной должны содержать от 1 до 40 символов, а «Нажать несколько клавиш» — от 1 до 32 клавиш. Ничего не сохранено и не выполнено.</string>
+	<key>Accessibility</key>
+	<string>Универсальный доступ</string>
 	<key>Accessibility Settings…</key>
 	<string>Настройки Универсального доступа…</string>
 	<key>Action %1$lld: %2$@.</key>
 	<string>Действие %1$lld: %2$@.</string>
 	<key>Add a rule for a 3-finger hold. Rest three fingers on the trackpad; while they rest, turn Pause on with the mouse, then off again, then lift the fingers. Is it true that nothing ran, neither during the pause nor at the lift?</key>
-	<string>Добавьте правило для удержания 3 пальцами. Положите три пальца на трекпад; пока они лежат, мышью включите «Паузу», затем выключите, а потом поднимите пальцы. Верно ли, что ничего не сработало ни во время паузы, ни когда Вы подняли пальцы?</string>
+	<string>Добавьте правило для удержания 3 пальцами. Положите три пальца на трекпад; пока они лежат, мышью включите «Паузу», затем выключите, а потом поднимите пальцы. Верно ли, что ничего не сработало ни во время паузы, ни когда вы подняли пальцы?</string>
 	<key>Add at least one action.</key>
 	<string>Добавьте хотя бы одно действие.</string>
+	<key>Add at least one step</key>
+	<string>Добавьте хотя бы один шаг</string>
 	<key>Adjust brightness</key>
 	<string>Изменить яркость</string>
 	<key>Adjust level</key>
@@ -136,6 +178,8 @@
 	<string>Изменить громкость</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Изменить громкость кручением 3 пальцами</string>
+	<key>Allow System &amp; App Protection Override</key>
+	<string>Разрешить обход защиты системы и приложений</string>
 	<key>Also inside a word.</key>
 	<string>Также внутри слова.</string>
 	<key>An abbreviation has %1$lld to %2$lld characters.</key>
@@ -146,8 +190,12 @@
 	<string>В сокращении нет пробелов.</string>
 	<key>Another app already remaps these keys, so Dexterity left them alone: %@</key>
 	<string>Другое приложение уже переназначает эти клавиши, поэтому Dexterity их не трогал: %@</string>
+	<key>Another entry in Key Remaps is wrong: %@</key>
+	<string>Другая запись в переназначении клавиш неверна: %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
 	<string>Коснулся ещё один палец, пока рисовалась фигура, поэтому рисование отменено.</string>
+	<key>Another gesture is under way, so nothing was recorded.</key>
+	<string>Выполняется другой жест, поэтому ничего не записано.</string>
 	<key>Another macOS shortcut</key>
 	<string>Другое сочетание клавиш macOS</string>
 	<key>Another remap already changes this key on the same keyboard.</key>
@@ -210,6 +258,10 @@
 	<string>Caps Lock становится Control</string>
 	<key>Caps Lock becomes Escape</key>
 	<string>Caps Lock становится Escape</string>
+	<key>Caps Lock needs the F19 key for this, and something else already uses F19.</key>
+	<string>Для этого Caps Lock нужна клавиша F19, а она уже занята.</string>
+	<key>Caps Lock uses this key.</key>
+	<string>Эту клавишу использует Caps Lock.</string>
 	<key>Caret</key>
 	<string>Угол вверх (^)</string>
 	<key>Center</key>
@@ -222,6 +274,12 @@
 	<string>Изменить способ перемещения фокуса клавишей Tab</string>
 	<key>Check mark</key>
 	<string>Галочка</string>
+	<key>Choose Apps</key>
+	<string>Выбор приложений</string>
+	<key>Choose App…</key>
+	<string>Выбрать приложение…</string>
+	<key>Choose a keyboard layout</key>
+	<string>Выберите раскладку клавиатуры</string>
 	<key>Choose an app to open</key>
 	<string>Выберите приложение, которое нужно открыть</string>
 	<key>Choose at least one app, or choose Any app.</key>
@@ -236,6 +294,10 @@
 	<string>Нажатие</string>
 	<key>Clicks</key>
 	<string>Нажатия</string>
+	<key>Clicks are placed from: %@</key>
+	<string>Нажатия отсчитываются от: %@</string>
+	<key>Clicks could not be listened to, so nothing was recorded.</key>
+	<string>Не удалось отслеживать нажатия мышью, поэтому ничего не записано.</string>
 	<key>Close window</key>
 	<string>Закрыть окно</string>
 	<key>Command</key>
@@ -260,10 +322,24 @@
 	<string>Не удалось сохранить %1$@: %2$@</string>
 	<key>Could not save the Hyper and Super settings.</key>
 	<string>Не удалось сохранить настройки Hyper и Super.</string>
+	<key>Could not save the Keep Awake settings.</key>
+	<string>Не удалось сохранить настройки «Не спать».</string>
+	<key>Could not save the Mac load settings.</key>
+	<string>Не удалось сохранить настройки загрузки Mac.</string>
+	<key>Could not save the cleaning lock settings.</key>
+	<string>Не удалось сохранить настройки блокировки для чистки.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Не удалось сохранить переназначения клавиш.</string>
+	<key>Could not save the keyboard layout settings.</key>
+	<string>Не удалось сохранить настройки раскладок клавиатуры.</string>
 	<key>Could not save the layer settings.</key>
 	<string>Не удалось сохранить настройки слоёв.</string>
+	<key>Could not save the module's settings, so nothing was changed.</key>
+	<string>Не удалось сохранить настройки модуля, поэтому ничего не изменено.</string>
+	<key>Could not save the quick actions settings.</key>
+	<string>Не удалось сохранить настройки быстрых действий.</string>
+	<key>Could not save the quit and close protection settings.</key>
+	<string>Не удалось сохранить настройки защиты от случайного завершения и закрытия.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Не удалось сохранить файл правил, поэтому ничего не удалено.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -272,6 +348,8 @@
 	<string>Не удалось сохранить файл правил, поэтому правило не сохранено.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Не удалось сохранить правила: недопустимое имя профиля.</string>
+	<key>Could not save the settings, so nothing was changed.</key>
+	<string>Не удалось сохранить настройки, поэтому ничего не изменено.</string>
 	<key>Could not save the shapes file, so nothing was deleted.</key>
 	<string>Не удалось сохранить файл фигур, поэтому ничего не удалено.</string>
 	<key>Could not save the shapes file, so the shape was not saved.</key>
@@ -280,12 +358,18 @@
 	<string>Не удалось сохранить файл фрагментов, поэтому ничего не изменено. Файл вмещает не более 10 МБ.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Не удалось сохранить настройки клавиш с нажатием и удержанием.</string>
+	<key>Dark Mode could not be switched.</key>
+	<string>Не удалось переключить тёмный режим.</string>
 	<key>Decrease contrast</key>
 	<string>Уменьшить контрастность</string>
 	<key>Decrease display brightness</key>
 	<string>Уменьшить яркость экрана</string>
+	<key>Delete</key>
+	<string>Delete</string>
 	<key>Deleted shape</key>
 	<string>Удалённая фигура</string>
+	<key>Device Control and Data Access</key>
+	<string>Управление устройством и доступ к данным</string>
 	<key>Dexterity cannot make sure the Command key is let go again, so it does not switch apps.</key>
 	<string>Dexterity не может гарантировать, что клавиша Command будет отпущена, поэтому приложения не переключаются.</string>
 	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
@@ -294,12 +378,12 @@
 	<string>Dexterity приостановлен или Mac спит, поэтому ничего не сделано.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity на паузе: касания показываются и распознаются, но ни одно правило не срабатывает.</string>
-	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
-	<string>Dexterity нужно разрешение «Универсальный доступ», чтобы нажимать клавиши яркости.</string>
-	<key>Dexterity needs the Accessibility permission to switch apps.</key>
-	<string>Dexterity нужно разрешение «Универсальный доступ», чтобы переключать приложения.</string>
-	<key>Dexterity needs the Accessibility permission to switch windows.</key>
-	<string>Dexterity нужно разрешение «Универсальный доступ», чтобы переключать окна.</string>
+	<key>Dexterity needs the “%@” permission to press the brightness keys.</key>
+	<string>Dexterity нужно разрешение «%@», чтобы нажимать клавиши яркости.</string>
+	<key>Dexterity needs the “%@” permission to switch apps.</key>
+	<string>Dexterity нужно разрешение «%@», чтобы переключать приложения.</string>
+	<key>Dexterity needs the “%@” permission to switch windows.</key>
+	<string>Dexterity нужно разрешение «%@», чтобы переключать окна.</string>
 	<key>Dexterity uses at most %lld remaps.</key>
 	<string>Dexterity использует не более %lld переназначений.</string>
 	<key>Dexterity uses at most %lld shapes of your own. Delete one first.</key>
@@ -322,6 +406,8 @@
 	<string>Двойное нажатие клавиши Option</string>
 	<key>Double press of the Shift key</key>
 	<string>Двойное нажатие клавиши Shift</string>
+	<key>Down Arrow</key>
+	<string>Стрелка вниз</string>
 	<key>Drawing: %1$@ (%2$@ held)</key>
 	<string>Рисование: %1$@ (удерживая %2$@)</string>
 	<key>Drawing: %@</key>
@@ -340,6 +426,12 @@
 	<string>Каждая из этих клавиш задерживается ради другой, поэтому сочетание «%@» не срабатывает там, где действуют оба правила.</string>
 	<key>Edge slide</key>
 	<string>Скольжение вдоль края</string>
+	<key>Eject disks</key>
+	<string>Извлечь диски</string>
+	<key>Empty Trash</key>
+	<string>Очистить Корзину</string>
+	<key>End</key>
+	<string>End</string>
 	<key>Enter a link to open</key>
 	<string>Введите ссылку, которую нужно открыть</string>
 	<key>Enter a name of 1 to %lld characters for the variable</key>
@@ -352,6 +444,8 @@
 	<string>Введите AppleScript</string>
 	<key>Enter the text to show</key>
 	<string>Введите текст, который нужно показать</string>
+	<key>Escape</key>
+	<string>Escape</string>
 	<key>Escape cannot be a key of a sequence: it leaves the sequence. Choose another key.</key>
 	<string>Escape не может быть клавишей последовательности: он выходит из последовательности. Выберите другую клавишу.</string>
 	<key>Escape on its own cannot be the leader: Escape leaves a sequence. Choose another key, or add a modifier.</key>
@@ -360,10 +454,24 @@
 	<string>Все клавиатуры</string>
 	<key>Fill</key>
 	<string>Заполнить</string>
+	<key>Finder did not answer in time. The Trash may still be emptying.</key>
+	<string>Finder не ответил вовремя. Корзина, возможно, ещё очищается.</string>
+	<key>Fn (Globe)</key>
+	<string>Fn (глобус)</string>
+	<key>For 1 hour</key>
+	<string>На 1 час</string>
+	<key>For 15 minutes</key>
+	<string>На 15 минут</string>
+	<key>For 2 hours</key>
+	<string>На 2 часа</string>
 	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
 	<string>«Сильное нажатие и тактильная отдача» выключено в настройках трекпада, поэтому правило не может сработать.</string>
 	<key>Force quit app</key>
 	<string>Завершить приложение принудительно</string>
+	<key>Forward Delete</key>
+	<string>Удаление вперёд</string>
+	<key>Front window’s top left corner</key>
+	<string>Левый верхний угол переднего окна</string>
 	<key>Full Screen Tile Left</key>
 	<string>Плитка на весь экран слева</string>
 	<key>Full Screen Tile Right</key>
@@ -376,10 +484,16 @@
 	<string>Скрыть или показать фразы</string>
 	<key>Hold</key>
 	<string>Удержание</string>
+	<key>Hold %@ to close</key>
+	<string>Удерживайте %@, чтобы закрыть</string>
+	<key>Hold %@ to quit</key>
+	<string>Удерживайте %@, чтобы завершить</string>
 	<key>Holds and taps beside resting fingers</key>
 	<string>Удержания и касания рядом с неподвижными пальцами</string>
 	<key>Holds with your rules</key>
-	<string>Удержания с Вашими правилами</string>
+	<string>Удержания с вашими правилами</string>
+	<key>Home</key>
+	<string>Home</string>
 	<key>Hyper is off: one of your key remaps already changes its key.</key>
 	<string>Hyper выключена: одно из ваших переназначений клавиш уже меняет её клавишу.</string>
 	<key>In the Rules window, add the ready-made rule “%@” and switch it on. Click a link in your browser with three fingers: does it open in a new tab, while ordinary clicks stay as they were?</key>
@@ -388,6 +502,8 @@
 	<string>В слое на «%1$@» переназначение «%2$@» выключено: Dexterity не знает одной из его клавиш.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: Hyper, Super, a tap-hold key or a layer already uses this key.</key>
 	<string>В слое на «%1$@» переназначение «%2$@» выключено: Hyper, Super, клавиша с нажатием и удержанием или слой уже используют эту клавишу.</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: a mouse action takes no modifier keys.</key>
+	<string>В слое на «%1$@» переназначение «%2$@» выключено: действие мыши не принимает клавиши-модификаторы.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: another remap is already for this key.</key>
 	<string>В слое на «%1$@» переназначение «%2$@» выключено: другое переназначение уже задано для этой клавиши.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: one of your key remaps already changes this key.</key>
@@ -400,6 +516,18 @@
 	<string>Инвертировать цвета</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Жест пошёл в направлении, которое не использует ни одно правило.</string>
+	<key>Keep Awake is off. Switch it on in Dexterity’s window, under System.</key>
+	<string>«Не спать» выключено. Включите в окне Dexterity, в разделе «Система».</string>
+	<key>Keep awake</key>
+	<string>Не спать</string>
+	<key>Keep awake for 1 hour</key>
+	<string>Не спать 1 час</string>
+	<key>Keep awake for 15 minutes</key>
+	<string>Не спать 15 минут</string>
+	<key>Keep awake for 2 hours</key>
+	<string>Не спать 2 часа</string>
+	<key>Keep awake until switched off</key>
+	<string>Не спать до выключения</string>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then tap as you tap anything.</key>
 	<string>Держите указатель над рисунком трекпада в этом окне и касайтесь, как обычно.</string>
 	<key>Key %lld</key>
@@ -420,16 +548,48 @@
 	<string>Клавиатура %@</string>
 	<key>Keyboard Settings…</key>
 	<string>Настройки клавиатуры…</string>
+	<key>Keyboard layouts</key>
+	<string>Раскладки клавиатуры</string>
+	<key>Keypad %@</key>
+	<string>Цифровой блок %@</string>
+	<key>Keypad Clear</key>
+	<string>Clear (цифровой блок)</string>
+	<key>Keypad Enter</key>
+	<string>Enter (цифровой блок)</string>
 	<key>Keys pressed together</key>
 	<string>Клавиши, нажатые вместе</string>
 	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
 	<string>Поставьте все пальцы одновременно, держите их неподвижно около секунды, затем поднимите.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
 	<string>Поставьте оба пальца прямо у этого края, затем проведите внутрь трекпада.</string>
+	<key>Layer on %@ is on</key>
+	<string>Слой на %@ включён</string>
 	<key>Leader sequence %1$@. %2$@%3$@</key>
 	<string>Последовательность с лидером %1$@. %2$@%3$@</string>
 	<key>Left %@</key>
 	<string>Левый %@</string>
+	<key>Left Arrow</key>
+	<string>Стрелка влево</string>
+	<key>Left Click</key>
+	<string>Нажатие левой кнопкой</string>
+	<key>Left Command</key>
+	<string>Левый Command</string>
+	<key>Left Command pressed alone</key>
+	<string>Левый Command, нажатый отдельно</string>
+	<key>Left Control</key>
+	<string>Левый Control</string>
+	<key>Left Control pressed alone</key>
+	<string>Левый Control, нажатый отдельно</string>
+	<key>Left Option</key>
+	<string>Левый Option</string>
+	<key>Left Option pressed alone</key>
+	<string>Левый Option, нажатый отдельно</string>
+	<key>Left Shift</key>
+	<string>Левый Shift</string>
+	<key>Left Shift pressed alone</key>
+	<string>Левый Shift, нажатый отдельно</string>
+	<key>Left click</key>
+	<string>Нажатие левой кнопкой</string>
 	<key>Left half</key>
 	<string>Левая половина</string>
 	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
@@ -440,10 +600,14 @@
 	<string>Буква S</string>
 	<key>Lifting the fingers picks the window</key>
 	<string>Поднятие пальцев выбирает окно</string>
+	<key>Lock for cleaning</key>
+	<string>Заблокировать для чистки</string>
 	<key>Lock screen</key>
 	<string>Заблокировать экран</string>
 	<key>Look up</key>
 	<string>Поиск и детекторы данных</string>
+	<key>Mac load</key>
+	<string>Загрузка Mac</string>
 	<key>Magic Mouse</key>
 	<string>Magic Mouse</string>
 	<key>Magic Trackpad</key>
@@ -456,6 +620,8 @@
 	<string>Развернуть</string>
 	<key>Maximize window</key>
 	<string>Развернуть окно</string>
+	<key>Middle Click</key>
+	<string>Нажатие средней кнопкой</string>
 	<key>Middle click</key>
 	<string>Нажатие средней кнопкой</string>
 	<key>Middle click with a 3-finger click</key>
@@ -474,6 +640,22 @@
 	<string>Режимы</string>
 	<key>Mouse</key>
 	<string>Мышь</string>
+	<key>Mouse on I J K L</key>
+	<string>Мышь на I J K L</string>
+	<key>Mouse on the Arrow Keys</key>
+	<string>Мышь на клавишах со стрелками</string>
+	<key>Mouse on the Number Pad</key>
+	<string>Мышь на цифровой панели</string>
+	<key>Move Pointer Down</key>
+	<string>Переместить указатель вниз</string>
+	<key>Move Pointer Left</key>
+	<string>Переместить указатель влево</string>
+	<key>Move Pointer Right</key>
+	<string>Переместить указатель вправо</string>
+	<key>Move Pointer Up</key>
+	<string>Переместить указатель вверх</string>
+	<key>Move Slower</key>
+	<string>Перемещать медленнее</string>
 	<key>Move focus to active or next window</key>
 	<string>Переместить фокус на активное или следующее окно</string>
 	<key>Move focus to next window</key>
@@ -524,8 +706,12 @@
 	<string>Не подключены ни трекпад, ни Magic Mouse.</string>
 	<key>No windows to switch to</key>
 	<string>Нет окон для переключения</string>
+	<key>Not ejected, may still be in use: %@</key>
+	<string>Не удалось извлечь: %@. Возможно, с этим ещё работает какое-то приложение.</string>
 	<key>Not shown: %lld.</key>
 	<string>Не показано: %lld.</string>
+	<key>Nothing is protected: “only the listed apps” is chosen and the list is empty.</key>
+	<string>Ничего не защищено: выбрано «Только эти приложения», а список пуст.</string>
 	<key>Nothing recognized: the finger did not make a tap.</key>
 	<string>Ничего не распознано: палец не выполнил касание.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
@@ -562,6 +748,12 @@
 	<string>Необязательно: добавьте правило для сильного нажатия 1 пальцем и сильно нажмите одним пальцем. Правило срабатывает? Затем удалите правило.</string>
 	<key>Other</key>
 	<string>Другое</string>
+	<key>Override System Protections</key>
+	<string>Обойти защиту системы</string>
+	<key>Page Down</key>
+	<string>Page Down</string>
+	<key>Page Up</key>
+	<string>Page Up</string>
 	<key>Pause or resume speech</key>
 	<string>Приостановить или возобновить проговаривание</string>
 	<key>Pause or resume transcription</key>
@@ -570,10 +762,22 @@
 	<string>Сведение и разведение</string>
 	<key>Pinch carelessly, letting the fingers turn a little as they go.</key>
 	<string>Сводите или разводите пальцы небрежно, позволяя им немного поворачиваться.</string>
+	<key>Play macro</key>
+	<string>Воспроизвести макрос</string>
+	<key>Pointer’s place at the start</key>
+	<string>Место указателя в начале</string>
+	<key>Press %1$@ in %2$@</key>
+	<string>Нажать %1$@ в %2$@</string>
 	<key>Press %@</key>
 	<string>Нажать %@</string>
+	<key>Press %@ again to close</key>
+	<string>Нажмите %@ ещё раз, чтобы закрыть</string>
+	<key>Press %@ again to quit</key>
+	<string>Нажмите %@ ещё раз, чтобы завершить</string>
 	<key>Press %@ in turn</key>
 	<string>Нажать %@ по очереди</string>
+	<key>Press %@ or Escape to switch it off</key>
+	<string>Чтобы выключить, нажмите %@ или Escape</string>
 	<key>Press at most %lld keys</key>
 	<string>Нажимайте не более %lld клавиш</string>
 	<key>Press keys</key>
@@ -584,8 +788,12 @@
 	<string>Нажатый первым, лидер запускает эту последовательность вместо одновременного нажатия «%@».</string>
 	<key>Quick Note</key>
 	<string>Короткая заметка</string>
+	<key>Quick actions</key>
+	<string>Быстрые действия</string>
 	<key>Quit app</key>
 	<string>Завершить приложение</string>
+	<key>Recently Requested</key>
+	<string>Недавно запрошено</string>
 	<key>Record every key to press</key>
 	<string>Запишите каждую клавишу, которую нужно нажать</string>
 	<key>Record the keys to press</key>
@@ -608,10 +816,34 @@
 	<string>Положите ладонь и пальцы на трекпад на несколько секунд, затем поднимите их.</string>
 	<key>Resting on a window picks it</key>
 	<string>Короткая остановка на окне выбирает его</string>
+	<key>Return</key>
+	<string>Return</string>
 	<key>Return to Previous Size</key>
 	<string>Вернуть к предыдущему размеру</string>
 	<key>Right %@</key>
 	<string>Правый %@</string>
+	<key>Right Arrow</key>
+	<string>Стрелка вправо</string>
+	<key>Right Click</key>
+	<string>Нажатие правой кнопкой</string>
+	<key>Right Command</key>
+	<string>Правый Command</string>
+	<key>Right Command pressed alone</key>
+	<string>Правый Command, нажатый отдельно</string>
+	<key>Right Control</key>
+	<string>Правый Control</string>
+	<key>Right Control pressed alone</key>
+	<string>Правый Control, нажатый отдельно</string>
+	<key>Right Option</key>
+	<string>Правый Option</string>
+	<key>Right Option pressed alone</key>
+	<string>Правый Option, нажатый отдельно</string>
+	<key>Right Shift</key>
+	<string>Правый Shift</string>
+	<key>Right Shift pressed alone</key>
+	<string>Правый Shift, нажатый отдельно</string>
+	<key>Right click</key>
+	<string>Нажатие правой кнопкой</string>
 	<key>Right half</key>
 	<string>Правая половина</string>
 	<key>Rotate</key>
@@ -624,8 +856,10 @@
 	<string>Правило %lld</string>
 	<key>Rule “%@” follows a finger on the trackpad and cannot be run by name.</key>
 	<string>Правило «%@» следует за пальцем на трекпаде, его нельзя запустить по имени.</string>
+	<key>Rule “%@” is switched off.</key>
+	<string>Правило «%@» выключено.</string>
 	<key>Rule “%@” waits for your approval in the Rules window.</key>
-	<string>Правило «%@» ожидает Вашего одобрения в окне «Правила».</string>
+	<string>Правило «%@» ожидает вашего одобрения в окне «Правила».</string>
 	<key>Run AppleScript</key>
 	<string>Выполнить AppleScript</string>
 	<key>Run shell command</key>
@@ -638,8 +872,18 @@
 	<string>Сохранить изображение панели Touch Bar как файл</string>
 	<key>Screenshot and recording options</key>
 	<string>Настройки снимка и записи экрана</string>
+	<key>Screen’s top left corner</key>
+	<string>Левый верхний угол экрана</string>
 	<key>Scripts</key>
 	<string>Скрипты</string>
+	<key>Scroll Down</key>
+	<string>Прокрутить вниз</string>
+	<key>Scroll Left</key>
+	<string>Прокрутить влево</string>
+	<key>Scroll Right</key>
+	<string>Прокрутить вправо</string>
+	<key>Scroll Up</key>
+	<string>Прокрутить вверх</string>
 	<key>Scroll with two fingers along an arc, the wrist resting, up and down and sideways.</key>
 	<string>Прокручивайте двумя пальцами по дуге, положив запястье, вверх-вниз и вбок.</string>
 	<key>Scroll with two fingers as when reading, slowly, starting near an edge of the trackpad.</key>
@@ -660,6 +904,8 @@
 	<string>Установить переменную</string>
 	<key>Set “%1$@” to “%2$@”</key>
 	<string>Установить «%1$@» в «%2$@»</string>
+	<key>Several rules use this key.</key>
+	<string>Эту клавишу используют несколько правил.</string>
 	<key>Shapes</key>
 	<string>Фигуры</string>
 	<key>Shift</key>
@@ -730,12 +976,30 @@
 	<string>Проведите к этому углу трекпада.</string>
 	<key>Swipes</key>
 	<string>Смахивания</string>
+	<key>Switch Dark Mode on or off</key>
+	<string>Включить или выключить тёмный режим</string>
+	<key>Switch Keep Awake off</key>
+	<string>Выключить «Не спать»</string>
+	<key>Switch Keep Awake on or off</key>
+	<string>Включить или выключить «Не спать»</string>
 	<key>Switch apps</key>
 	<string>Переключить приложение</string>
 	<key>Switch between transcribing computer audio and microphone</key>
 	<string>Переключение между распознаванием аудио с компьютера и микрофона</string>
+	<key>Switch keyboard layout</key>
+	<string>Сменить раскладку клавиатуры</string>
+	<key>Switch off</key>
+	<string>Выключить</string>
+	<key>Switch on or off</key>
+	<string>Включить или выключить</string>
 	<key>Switch to Desktop %lld</key>
 	<string>Перейти на Рабочий стол %lld</string>
+	<key>Switch to the next keyboard layout</key>
+	<string>Переключить на следующую раскладку клавиатуры</string>
+	<key>Switch to the previous keyboard layout</key>
+	<string>Вернуться к предыдущей раскладке клавиатуры</string>
+	<key>Switch to “%@”</key>
+	<string>Переключить на «%@»</string>
 	<key>Switch variable on or off</key>
 	<string>Включить или выключить переменную</string>
 	<key>Switch windows</key>
@@ -752,8 +1016,12 @@
 	<string>Для переключения приложений должен быть включён модуль «Клавиатура».</string>
 	<key>System</key>
 	<string>Система</string>
+	<key>System &amp; App Protection Override</key>
+	<string>Обход защиты системы и приложений</string>
 	<key>System command</key>
 	<string>Системная команда</string>
+	<key>Tab</key>
+	<string>Tab</string>
 	<key>Tap</key>
 	<string>Касание</string>
 	<key>Tap to click</key>
@@ -772,22 +1040,36 @@
 	<string>Нажатие/удержание для «%@» выключено: одно из ваших переназначений клавиш уже меняет эту клавишу.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Касания одним и двумя пальцами</string>
+	<key>That keyboard layout is not switched on in System Settings.</key>
+	<string>Эта раскладка клавиатуры не включена в Системных настройках.</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
-	<string>Этого правила больше нет в файле правил в том виде, в котором оно показано, поэтому ничего не удалено. Проверьте список и попробуйте еще раз.</string>
+	<string>Этого правила больше нет в файле правил в том виде, в котором оно показано, поэтому ничего не удалено. Проверьте список и попробуйте ещё раз.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
 	<string>Это был жест. Запишите сочетание клавиш, которое нужно нажать.</string>
+	<key>The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Файл настроек «Не спать» изменился на диске, поэтому ничего не сохранено. Настройки теперь показывают файл как есть. Проверьте его и попробуйте ещё раз.</string>
+	<key>The Mac load settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Файл настроек загрузки Mac изменился на диске, поэтому ничего не сохранено. Теперь настройки показывают файл таким, какой он есть. Проверьте его и повторите попытку.</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
 	<string>Модуль «Трекпад и Magic Mouse» не работает, поэтому касания не считываются.</string>
-	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
-	<string>Модуль «Трекпад и Magic Mouse» выключен, поэтому касания не считываются. Включите его в «Настройки → Модули».</string>
+	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Dexterity’s Overview.</key>
+	<string>Модуль «Трекпад и Magic Mouse» выключен, поэтому касания не считываются. Включите его в «Обзоре» Dexterity.</string>
+	<key>The Trash could not be emptied.</key>
+	<string>Не удалось очистить Корзину.</string>
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
 	<string>Сокращение должно содержать от %1$lld до %2$lld символов без пробелов или быть пустым.</string>
 	<key>The abbreviation of the snippet “%@” is the start of this one and fires first.</key>
 	<string>Сокращение фрагмента «%@» — начало этого и сработает первым.</string>
+	<key>The abbreviation of “%@” is part of this one and fires first.</key>
+	<string>Сокращение «%@» — часть этого и сработает первым.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>Сокращение «%@» — начало этого и сработает первым.</string>
+	<key>The app “%@” is in the list more than once.</key>
+	<string>Приложение «%@» есть в списке более одного раза.</string>
 	<key>The built-in keyboard</key>
 	<string>Встроенная клавиатура</string>
+	<key>The cleaning window could not be shown, so nothing was locked.</key>
+	<string>Не удалось показать окно чистки, поэтому ничего не заблокировано.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
 	<string>Касание было больше пальца, как от ладони, поэтому это не удержание.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
@@ -880,12 +1162,24 @@
 	<string>Пальцы повернулись на %1$.0f°; для поворота нужно %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Пальцы были слишком близко, чтобы измерить расстояние между ними, поэтому это не было разведением.</string>
+	<key>The keyboard layout did not change.</key>
+	<string>Раскладка клавиатуры не изменилась.</string>
+	<key>The keyboard layout is not switched while macOS protects the keyboard (Secure Input).</key>
+	<string>Раскладка клавиатуры не переключается, пока macOS защищает клавиатуру (защищённый ввод).</string>
+	<key>The keyboard layout settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Файл настроек раскладок изменился на диске, поэтому ничего не сохранено. Настройки теперь показывают файл как есть. Проверьте его и повторите попытку.</string>
+	<key>The keyboard module is not running, so nothing was locked.</key>
+	<string>Модуль клавиатуры не работает, поэтому ничего не заблокировано.</string>
+	<key>The keyboard module is not running, so nothing was recorded.</key>
+	<string>Модуль клавиатуры не работает, поэтому ничего не записано.</string>
 	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Файл настроек клавиатуры изменился на диске, поэтому ничего не сохранено. Теперь список показывает файл как есть. Проверьте его и попробуйте ещё раз.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
 	<string>Клавиши %@ не были зажаты, поэтому палец только двигал указатель.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Последний палец коснулся более чем через %.2f с после первого. При касании все пальцы касаются и отрываются за это время.</string>
+	<key>The layer is off</key>
+	<string>Слой выключен</string>
 	<key>The layer on “%@” is off: Dexterity does not know this key.</key>
 	<string>Слой на «%@» выключен: Dexterity не знает этой клавиши.</string>
 	<key>The layer on “%@” is off: Hyper or Super uses this key.</key>
@@ -900,16 +1194,88 @@
 	<string>Слой на «%@» выключен: это клавиша-модификатор.</string>
 	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
 	<string>Слой на «%@» выключен: одно из ваших переназначений клавиш уже меняет эту клавишу.</string>
+	<key>The layout chosen for all other apps is not switched on in System Settings, so nothing is switched for them.</key>
+	<string>Раскладка, выбранная для всех остальных приложений, не включена в «Системных настройках», поэтому для них ничего не переключается.</string>
+	<key>The layout chosen for “%@” is not switched on in System Settings, so nothing is switched for it.</key>
+	<string>Раскладка, выбранная для «%@», не включена в «Системных настройках», поэтому для него ничего не переключается.</string>
 	<key>The leader is taken first, so the double press of “%@” never runs where this sequence works.</key>
 	<string>Лидер обрабатывается первым, поэтому двойное нажатие «%@» никогда не сработает там, где действует эта последовательность.</string>
 	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
 	<string>Лидер правила «%1$@» никогда не запускается: его клавиша %2$@ уже является клавишей Hyper, Super, клавишей с нажатием и удержанием или слоя.</string>
 	<key>The list of keys changed while recording. Record the key again.</key>
 	<string>Список клавиш изменился во время записи. Запишите клавишу ещё раз.</string>
+	<key>The list of steps changed while recording. Record the key again.</key>
+	<string>Список шагов изменился во время записи. Запишите клавишу ещё раз.</string>
+	<key>The macro did not start: a snippet is being inserted.</key>
+	<string>Макрос не запущен: вставляется фрагмент.</string>
+	<key>The macro did not start: another gesture is under way.</key>
+	<string>Макрос не запущен: выполняется другой жест.</string>
+	<key>The macro is full, so nothing was recorded.</key>
+	<string>Макрос заполнен, поэтому ничего не записано.</string>
+	<key>The macro stopped: Dexterity lost the permission to control the Mac.</key>
+	<string>Макрос остановлен: у Dexterity больше нет разрешения управлять Mac.</string>
+	<key>The macro stopped: Dexterity was paused.</key>
+	<string>Макрос остановлен: Dexterity приостановлен.</string>
+	<key>The macro stopped: a Dexterity window or menu is in front.</key>
+	<string>Макрос остановлен: впереди окно или меню Dexterity.</string>
+	<key>The macro stopped: a click’s place is on no screen.</key>
+	<string>Макрос остановлен: место нажатия не попадает ни на один экран.</string>
+	<key>The macro stopped: a key or a click could not be sent.</key>
+	<string>Макрос остановлен: не удалось отправить клавишу или нажатие.</string>
+	<key>The macro stopped: a password field or Secure Input is active.</key>
+	<string>Макрос остановлен: активно поле пароля или безопасный ввод.</string>
+	<key>The macro stopped: a recording started.</key>
+	<string>Макрос остановлен: началась запись.</string>
+	<key>The macro stopped: another app is in front.</key>
+	<string>Макрос остановлен: впереди другое приложение.</string>
+	<key>The macro stopped: the Mac or its screen went to sleep.</key>
+	<string>Макрос остановлен: Mac или его экран перешёл в режим сна.</string>
+	<key>The macro stopped: the Mac was locked for cleaning.</key>
+	<string>Макрос остановлен: Mac заблокирован для чистки.</string>
+	<key>The macro stopped: the keyboard module is not running.</key>
+	<string>Макрос остановлен: модуль клавиатуры не работает.</string>
+	<key>The macro stopped: the rules or settings changed.</key>
+	<string>Макрос остановлен: изменились правила или настройки.</string>
+	<key>The macro stopped: there is no window to place a click in.</key>
+	<string>Макрос остановлен: нет окна, в котором можно нажать.</string>
+	<key>The macro stopped: you pressed a key or clicked.</key>
+	<string>Макрос остановлен: вы нажали клавишу или кнопку мыши.</string>
+	<key>The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.</key>
+	<string>Модуль сейчас выключен, но выбор не удалось сохранить: после перезапуска Dexterity он снова будет включён.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>Ближайший палец коснулся в %1$.0f мм от края, который использует правило; смахивание от края начинается не дальше %2$.0f мм от него.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Остальные пальцы лежали %1$.2f с, когда коснулся этот; сначала нужно %2$.2f с покоя.</string>
+	<key>The question about the Trash is no longer open, so nothing was emptied.</key>
+	<string>Вопрос о Корзине уже закрыт, поэтому ничего не очищено.</string>
+	<key>The quick actions settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Файл настроек быстрых действий изменился на диске, поэтому ничего не сохранено. Теперь настройки показывают файл как он есть. Проверьте его и попробуйте ещё раз.</string>
+	<key>The recording ended after 60 seconds.</key>
+	<string>Запись закончилась через 60 секунд.</string>
+	<key>The recording ended because Dexterity lost the permission to control the Mac.</key>
+	<string>Запись закончилась, потому что у Dexterity больше нет разрешения управлять Mac.</string>
+	<key>The recording ended because Dexterity was paused.</key>
+	<string>Запись закончилась, потому что Dexterity приостановлен.</string>
+	<key>The recording ended because another recording started.</key>
+	<string>Запись закончилась, потому что началась другая запись.</string>
+	<key>The recording ended because macOS stopped sending keys and clicks to Dexterity.</key>
+	<string>Запись закончилась, потому что macOS перестала передавать Dexterity клавиши и нажатия мышью.</string>
+	<key>The recording ended because rules or settings changed.</key>
+	<string>Запись закончилась, потому что изменились правила или настройки.</string>
+	<key>The recording ended because the Mac or its screen went to sleep.</key>
+	<string>Запись закончилась, потому что Mac или его экран перешёл в режим сна.</string>
+	<key>The recording ended because the Mac was locked for cleaning.</key>
+	<string>Запись закончилась, потому что Mac заблокирован для чистки.</string>
+	<key>The recording ended because the gesture check started.</key>
+	<string>Запись закончилась, потому что началась проверка жестов.</string>
+	<key>The recording ended because the keyboard module stopped.</key>
+	<string>Запись закончилась, потому что модуль клавиатуры остановился.</string>
+	<key>The recording ended because the macro is full.</key>
+	<string>Запись закончилась, потому что макрос заполнен.</string>
+	<key>The recording ended when a password field got the keyboard. Nothing typed there was recorded.</key>
+	<string>Запись закончилась, когда клавиатуру получило поле пароля. Набранное в нём не записано.</string>
+	<key>The recording sign could not be shown, so nothing was recorded.</key>
+	<string>Не удалось показать табличку записи, поэтому ничего не записано.</string>
 	<key>The rule “%@” also runs while fn is held.</key>
 	<string>Правило «%@» срабатывает и при удерживаемой клавише fn.</string>
 	<key>The rule “%@” has the same abbreviation, and the rule wins.</key>
@@ -918,12 +1284,16 @@
 	<string>У правила «%@» то же сокращение.</string>
 	<key>The rule “%@” has the same abbreviation. The snippet runs when the capitals match.</key>
 	<string>У правила «%@» такое же сокращение. Если регистр букв совпадает, срабатывает фрагмент.</string>
+	<key>The rule “%@” is a double press of the same key. Both run: this one right after the first press, that one after the second.</key>
+	<string>Правило «%@» — это двойное нажатие той же клавиши. Выполняются оба: это сразу после первого нажатия, то — после второго.</string>
 	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
 	<string>Правило «%@» — это эта клавиша-лидер вместе с другой клавишей. Нажатый первым, лидер начинает эту последовательность, поэтому то правило срабатывает, только если первой нажата другая его клавиша.</string>
+	<key>The rule “%@” runs when this key is pressed alone. Both run: that one right after the first press, this one after the second.</key>
+	<string>Правило «%@» выполняется, когда эта клавиша нажата отдельно. Выполняются оба: то сразу после первого нажатия, это — после второго.</string>
 	<key>The rule “%@” uses the same keys.</key>
 	<string>Правило «%@» использует те же клавиши.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
-	<string>Файл правил изменился на диске, поэтому ничего не удалено. Теперь список показывает файл таким, какой он есть. Проверьте его и попробуйте еще раз.</string>
+	<string>Файл правил изменился на диске, поэтому ничего не удалено. Теперь список показывает файл таким, какой он есть. Проверьте его и попробуйте ещё раз.</string>
 	<key>The sequence rule “%@” begins with the same keys. Where both work, this shortcut runs and that sequence never starts.</key>
 	<string>Правило-последовательность «%@» начинается с тех же клавиш. Там, где действуют оба, срабатывает это сочетание, а та последовательность никогда не начинается.</string>
 	<key>The sequence rule “%@” has one of these two keys as its leader. Pressed first, that key starts the sequence, so press the other one first.</key>
@@ -962,6 +1332,8 @@
 	<string>Касавшийся палец сдвинулся больше чем на %.1f мм — слишком далеко для касания.</string>
 	<key>The tapping finger moved more than %@ of the trackpad, too far for a tap.</key>
 	<string>Касавшийся палец сдвинулся больше чем на %@ трекпада — слишком далеко для касания.</string>
+	<key>The trackpad and mouse could not be locked, so nothing was locked.</key>
+	<string>Не удалось заблокировать трекпад и мышь, поэтому ничего не заблокировано.</string>
 	<key>The trackpad module is not running</key>
 	<string>Модуль трекпада не работает</string>
 	<key>The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.</key>
@@ -976,6 +1348,10 @@
 	<string>Трекпад был нажат, поэтому это не смахивание от края.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
 	<string>Трекпад был нажат, поэтому это не касание.</string>
+	<key>There are no disks to eject.</key>
+	<string>Нет дисков, которые можно извлечь.</string>
+	<key>There is no previous keyboard layout yet.</key>
+	<string>Предыдущей раскладки клавиатуры пока нет.</string>
 	<key>There is no shape “%@”, so this rule never runs.</key>
 	<string>Фигуры «%@» не существует, поэтому это правило никогда не выполняется.</string>
 	<key>There is no sound output.</key>
@@ -992,6 +1368,8 @@
 	<string>Это сокращение заканчивается сокращением «%@»: при наборе этого запустится только это правило.</string>
 	<key>This abbreviation ends with the one of the snippet “%@”: typing this one runs this rule, not the snippet.</key>
 	<string>Это сокращение заканчивается сокращением фрагмента «%@»: при наборе этого запустится это правило, а не фрагмент.</string>
+	<key>This abbreviation is part of the abbreviation of “%@”, which can then never be typed to the end.</key>
+	<string>Это сокращение — часть сокращения «%@», поэтому то никогда не удастся набрать целиком.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
 	<string>Это сокращение — конец сокращения «%@»: при наборе того вставится то, а не это.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule.</key>
@@ -1004,24 +1382,38 @@
 	<string>Это сокращение — начало сокращения фрагмента «%@», которое тогда не набрать до конца.</string>
 	<key>This abbreviation mixes letters of different alphabets.</key>
 	<string>В этом сокращении смешаны буквы разных алфавитов.</string>
+	<key>This key cannot do that.</key>
+	<string>Эта клавиша так не может.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>У этой клавиши нет ⌘, ⌃ или ⌥: пока выполняются условия этого правила, вы не сможете печатать её там, где правило работает.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
-	<string>У этой клавиши нет ⌘, ⌃ или ⌥: там, где действует правило, ее нельзя будет ввести.</string>
+	<string>У этой клавиши нет ⌘, ⌃ или ⌥: там, где действует правило, её нельзя будет ввести.</string>
+	<key>This key is changed for one keyboard only.</key>
+	<string>Эта клавиша изменена только для одной клавиатуры.</string>
+	<key>This key is changed in more than one way.</key>
+	<string>Эта клавиша изменена сразу несколькими способами.</string>
 	<key>This key is held for the double press of “%@”, so this shortcut does not run where that rule works.</key>
 	<string>Эта клавиша задерживается для двойного нажатия «%@», поэтому это сочетание не срабатывает там, где действует то правило.</string>
 	<key>This key is held for the keys pressed together of “%@”, so this shortcut does not run where that rule works.</key>
 	<string>Эта клавиша задерживается для одновременного нажатия «%@», поэтому это сочетание не срабатывает там, где действует то правило.</string>
+	<key>This key is set up to work differently when it is held.</key>
+	<string>Эта клавиша настроена иначе работать при удержании.</string>
+	<key>This key is the Hyper or Super key.</key>
+	<string>Эта клавиша — Hyper или Super.</string>
 	<key>This key is the leader of “%@”, so this double press never runs where that sequence works.</key>
 	<string>Эта клавиша — лидер «%@», поэтому это двойное нажатие никогда не сработает там, где действует та последовательность.</string>
+	<key>This key was set up elsewhere in the meantime, so nothing was changed.</key>
+	<string>Тем временем эту клавишу настроили в другом месте, поэтому ничего не изменено.</string>
+	<key>This key works as another key and also has a rule.</key>
+	<string>Эта клавиша работает как другая и при этом имеет правило.</string>
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
-	<string>Эта клавиша-лидер нужна для набора текста: там, где действует правило, ее нельзя будет ввести. Используйте функциональную клавишу, например F13, или клавишу с ⌘ или ⌃.</string>
+	<string>Эта клавиша-лидер нужна для набора текста: там, где действует правило, её нельзя будет ввести. Используйте функциональную клавишу, например F13, или клавишу с ⌘ или ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
 	<string>Эта клавиша-лидер уже является клавишей Hyper, Super, клавишей с нажатием и удержанием или слоя, поэтому правило никогда не запустится. Выберите другую клавишу или добавьте модификатор.</string>
 	<key>This name mixes letters of different alphabets.</key>
 	<string>Это имя смешивает буквы разных алфавитов.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
-	<string>Это правило выполняет код с Вашими правами. Используйте только код, которому доверяете.</string>
+	<string>Это правило выполняет код с вашими правами. Используйте только код, которому доверяете.</string>
 	<key>This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.</key>
 	<string>Это правило срабатывает каждый раз, когда столько пальцев касаются вместе и лежат неподвижно %.1f с, даже если вы просто положили руку на трекпад.</string>
 	<key>This sequence has no key after the leader, so it never runs. Add a key.</key>
@@ -1036,6 +1428,8 @@
 	<string>Это касание не сообщает, прижимались ли пальцы и был ли нажат трекпад, поэтому оно не может быть касанием рядом с неподвижными пальцами.</string>
 	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers.</key>
 	<string>По этому касанию не видно, прижимались ли пальцы и было ли нажатие трекпада, поэтому оно не может быть касанием одним или двумя пальцами.</string>
+	<key>This would switch off Hyper, a tap-hold key or a layer, so nothing was changed.</key>
+	<string>Это выключило бы Hyper, клавишу с удержанием или слой, поэтому ничего не изменено.</string>
 	<key>Three-finger drag</key>
 	<string>Перетягивание тремя пальцами</string>
 	<key>Tile Bottom Half</key>
@@ -1126,14 +1520,18 @@
 	<string>Ввод «%@»</string>
 	<key>USB keyboard %@</key>
 	<string>USB-клавиатура %@</string>
+	<key>Until switched off</key>
+	<string>До выключения</string>
 	<key>Untitled</key>
 	<string>Без названия</string>
+	<key>Up Arrow</key>
+	<string>Стрелка вверх</string>
 	<key>Updates are not set up in this build yet.</key>
-	<string>В этой сборке обновления еще не настроены.</string>
+	<string>В этой сборке обновления ещё не настроены.</string>
 	<key>Updates are off in development builds.</key>
 	<string>В сборках для разработки обновления выключены.</string>
 	<key>Updates are off: the update address is not secure.</key>
-	<string>Обновления выключены: адрес обновлений не защищен.</string>
+	<string>Обновления выключены: адрес обновлений не защищён.</string>
 	<key>Updates could not start: %@</key>
 	<string>Не удалось запустить обновления: %@</string>
 	<key>Use trackpad for dragging</key>
@@ -1204,6 +1602,8 @@
 	<string>Когда впереди другое приложение, нажмите тремя пальцами на значок Dexterity в строке меню, затем тремя пальцами в окне «Правила». Оба реагируют как на обычное нажатие?</string>
 	<key>With that rule on, press the trackpad down with three fingers and keep it pressed. With the mouse, choose Pause in Dexterity's menu, then let go. Does every button still work afterwards? Turn Pause off again.</key>
 	<string>При включённом правиле нажмите на трекпад тремя пальцами и держите. Мышью выберите «Пауза» в меню Dexterity, затем отпустите. Все кнопки после этого работают? Снова выключите «Паузу».</string>
+	<key>You stopped the recording.</key>
+	<string>Вы остановили запись.</string>
 	<key>Zigzag</key>
 	<string>Зигзаг</string>
 	<key>Zoom</key>
@@ -1219,7 +1619,9 @@
 	<key>any app except %@</key>
 	<string>любом приложении, кроме %@</string>
 	<key>apps like Safari go back or forward a page</key>
-	<string>приложения вроде Safari перейдут на страницу назад или вперед</string>
+	<string>приложения вроде Safari перейдут на страницу назад или вперёд</string>
+	<key>awake sleep caffeine insomnia display battery</key>
+	<string>сон спать кофеин бессонница дисплей батарея</string>
 	<key>bottom edge</key>
 	<string>нижний край</string>
 	<key>bottom left corner</key>
@@ -1232,6 +1634,8 @@
 	<string>правая нижняя четверть</string>
 	<key>brightness volume sound display slider edge</key>
 	<string>яркость громкость звук дисплей ползунок край</string>
+	<key>clean wipe lock keyboard trackpad screen</key>
+	<string>чистить протереть заблокировать клавиатура трекпад экран</string>
 	<key>click</key>
 	<string>нажатие клик</string>
 	<key>close exit front</key>
@@ -1266,6 +1670,8 @@
 	<string>клавиша двойное дважды нажатие модификатор Команда Command Shift Option Control</string>
 	<key>key shortcut combo</key>
 	<string>клавиша сочетание комбинация</string>
+	<key>keyboard layout input source language change</key>
+	<string>раскладка клавиатуры источник ввода язык сменить</string>
 	<key>keys sequence macro type several in order</key>
 	<string>клавиши последовательность макрос ввести несколько порядок</string>
 	<key>keys together chord same time simultaneous</key>
@@ -1288,10 +1694,18 @@
 	<string>macOS не может менять громкость этого устройства вывода звука.</string>
 	<key>macOS clicks where the pointer is</key>
 	<string>macOS выполнит нажатие там, где находится указатель</string>
+	<key>macOS did not answer in time, so Dark Mode may not have changed.</key>
+	<string>macOS не ответила вовремя, поэтому тёмный режим мог не переключиться.</string>
+	<key>macOS does not let Dexterity control Finder. Allow it in System Settings → Privacy &amp; Security → Automation.</key>
+	<string>macOS не разрешает Dexterity управлять Finder. Разрешите это в приложении «Системные настройки» → «Конфиденциальность и безопасность» → «Автоматизация».</string>
+	<key>macOS does not let Dexterity control System Events. Allow it in System Settings → Privacy &amp; Security → Automation.</key>
+	<string>macOS не разрешает Dexterity управлять System Events. Разрешите это в приложении «Системные настройки» → «Конфиденциальность и безопасность» → «Автоматизация».</string>
 	<key>macOS looks up the word under the pointer</key>
 	<string>macOS покажет значение слова под указателем</string>
 	<key>macOS moves to the next desktop or full-screen app</key>
 	<string>macOS перейдет к следующему рабочему столу или полноэкранному приложению</string>
+	<key>macOS refused to keep the Mac awake.</key>
+	<string>macOS отказала в запросе не давать Mac засыпать.</string>
 	<key>macOS right-clicks</key>
 	<string>macOS выполнит вспомогательное нажатие</string>
 	<key>macOS uses the same keys: %@.</key>
@@ -1300,12 +1714,16 @@
 	<string>macOS использует эти клавиши вместе с fn: %@.</string>
 	<key>macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.</key>
 	<string>Этот жест уже использует macOS: «%1$@». Произойдет и то, и другое: %2$@, и сработает это правило.</string>
+	<key>macro record replay automate steps clicks</key>
+	<string>макрос записать повторить автоматизировать шаги нажатия</string>
 	<key>missing</key>
 	<string>отсутствует</string>
 	<key>missing value</key>
 	<string>нет значения</string>
-	<key>mission control lock sleep display</key>
-	<string>mission control заблокировать сон экран дисплей</string>
+	<key>mission control lock sleep display dark mode appearance eject disk trash empty</key>
+	<string>mission control блокировка сон экран дисплей тёмный режим тема оформление извлечь диск корзина очистить</string>
+	<key>modifier alone single tap left right command option control shift</key>
+	<string>модификатор отдельно одно нажатие левый правый command option control shift</string>
 	<key>mouse button wheel third tab</key>
 	<string>мышь кнопка колесо третья вкладка</string>
 	<key>press button force middle</key>
@@ -1361,7 +1779,7 @@
 	<key>unknown or invalid value</key>
 	<string>неизвестное или неверное значение</string>
 	<key>unreadable</key>
-	<string>не удается прочитать</string>
+	<string>не удаётся прочитать</string>
 	<key>up</key>
 	<string>вверх</string>
 	<key>upper part</key>
@@ -1388,6 +1806,8 @@
 	<string>«%1$@» похоже на «%2$@», которую использует другое правило, но это две разные переменные. Проверьте буквы.</string>
 	<key>“%@” has the same trigger in the same apps. Only one of them will run.</key>
 	<string>У правила «%@» тот же триггер в тех же приложениях. Сработает только одно из этих правил.</string>
+	<key>“%@” is in the list twice. Only the first line is used.</key>
+	<string>«%@» есть в списке дважды. Используется только первая строка.</string>
 	<key>“%@” is not a full link, such as https://example.com</key>
 	<string>«%@» — не полная ссылка вида https://example.com</string>
 	<key>…</key>

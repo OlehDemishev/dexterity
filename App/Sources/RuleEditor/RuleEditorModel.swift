@@ -8,11 +8,16 @@ import DexterityCore
 final class RuleEditorModel: ObservableObject {
     @Published private(set) var session: RuleEditorSession {
         // Any change of a draft, also one that came from outside: a recording of a key in a list that is not the list now ends.
-        didSet { endStaleRecording() }
+        didSet {
+            endStaleRecording()
+            endStaleMacroRecording()
+        }
     }
     /// The selected rule. Selecting one clears the other selections: one thing is selected at a time.
     @Published var selection: UUID? {
         didSet {
+            // Another rule chosen, or none: a recording of a macro and its review end (ADR-0061).
+            if selection != oldValue { endMacroRecording(unlessFor: selection) }
             if selection != nil {
                 unreadableSelection = nil
                 if waitingListSelected { waitingListSelected = false }
@@ -47,11 +52,23 @@ final class RuleEditorModel: ObservableObject {
     @Published private(set) var recordingStarted = Date()
     /// The last recording's notice (cancelled, timed out, wrong kind), shown next to what it was for.
     @Published private(set) var notice: (target: RuleEditorSession.RecordingTarget, message: String)?
+    /// "Pauses" of a macro, by action: what was chosen and what the steps were before (MacroEditing). Published: a choice that
+    /// changes no step still shows in the picker.
+    @Published var macroPauseBases: [UUID: MacroPauseBase] = [:]
+    /// The macro being recorded for this editor, and what was recorded and waits for the user (MacroRecordingModel).
+    @Published var macroRecording: MacroRecordingTarget?
+    @Published var macroReview: MacroReview?
+    /// Counts every discard, so that a start still on its way is dropped with it.
+    var macroDiscards = 0
+    /// Why a recording did not start, beside its button.
+    @Published var macroRecordingRefusal: (actionID: UUID, message: String)?
     /// A command that failed (save, delete, switch, duplicate), shown at the top of the Rules window.
     @Published var failure: String?
     /// The macOS trackpad gestures that are on (#7). Read when the Rules window opens or becomes active,
     /// because that is when the user may come back from Trackpad settings. Never polled.
     @Published private(set) var systemGestures: [SystemGestureUse] = []
+    /// The keyboard layouts switched on (#110), for the action's picker and the rule sentence. Read with the system gestures.
+    @Published private(set) var layouts: [KeyboardLayoutInfo] = []
     /// The Rules window is in front and the app is active. See `windowActivityChanged`.
     private var windowActive = true
 
@@ -61,15 +78,18 @@ final class RuleEditorModel: ObservableObject {
     /// The JSON shown for each unreadable rule, built once per list.
     private var jsonCache: [UnreadableRuleID: UnreadableRuleDisplay.JSONText] = [:]
 
-    private unowned let app: AppModel
+    unowned let app: AppModel
+    /// The section of the main window this editor's views are in. Only the one of Rules makes shapes.
+    private let home: MainSection
     private var cancellables: Set<AnyCancellable> = []
     /// Set only while this model's own cancel is being sent: the recording it ends and whether nobody is to be told. The engine
     /// reports a cancel (or the outcome it was holding) synchronously, inside the command; that report belongs to this target.
     /// `discarding`: whatever the engine was holding is not put anywhere.
     private var cancelling: (target: RuleEditorSession.RecordingTarget, silently: Bool, discarding: Bool)?
 
-    init(app: AppModel) {
+    init(app: AppModel, home: MainSection = .rules) {
         self.app = app
+        self.home = home
         session = RuleEditorSession(rules: app.rules)
         app.$rules
             .sink { [weak self] rules in
@@ -88,12 +108,12 @@ final class RuleEditorModel: ObservableObject {
         app.$waitingRules
             .sink { [weak self] rules in self?.waitingRules = rules }
             .store(in: &cancellables)
-        app.onTriggerRecordingFinished = { [weak self] outcome in
-            self?.recordingFinished(outcome)
-        }
         // The shapes in the pickers follow the known shapes (a save, a delete, an edit of the file outside).
         app.$shapes
-            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .sink { [weak self] _ in
+                self?.searchTexts = [:]
+                self?.objectWillChange.send()
+            }
             .store(in: &cancellables)
         // The counts of shapes that cannot be read and of those not used follow the file too.
         app.$shapesUnreadable
@@ -105,11 +125,55 @@ final class RuleEditorModel: ObservableObject {
         windowTracker.onOpen = { [weak self] in self?.windowOpened() }
         // The editor no longer needs the recording: stop it so the trackpad and keys work as usual.
         // Drafts stay: they live as long as the app.
-        windowTracker.onClose = { [weak self] in
-            self?.cancelRecording(silently: true)
-            // A drawing recorded for a new shape ends with the window too (ADR-0046); nothing if none is.
-            self?.app.run(.cancelShapeRecording)
+        windowTracker.onClose = { [weak self] in self?.endRecordings() }
+        apps.objectWillChange
+            .sink { [weak self] in self?.searchTexts = [:] }
+            .store(in: &cancellables)
+    }
+
+    /// Every recording only the Rules screen may run: trigger, macro, shape. The window closing and leaving the section end them
+    /// (ADR-0064 point 6).
+    func endRecordings() {
+        cancelRecording(silently: true)
+        discardMacroRecording()
+        // A drawing recorded for a new shape ends too (ADR-0046); nothing if none is.
+        if home == .rules { app.run(.cancelShapeRecording) }
+    }
+
+    // MARK: - The list (#180)
+
+    /// What the search field of the list holds, and the chip that is chosen.
+    @Published var search = ""
+    @Published var filter = RuleFilter.all
+    /// What is searched for each rule, built once per draft: typing makes no new copies.
+    private var searchTexts: [UUID: (draft: RuleDraft, isNew: Bool, parts: [String])] = [:]
+
+    /// The rows the search and the chip leave. The waiting list and unreadable rules are never filtered.
+    func visibleRows(_ rows: [RuleEditorSession.Row]) -> [RuleEditorSession.Row] {
+        let words = RuleSearch.words(search)
+        guard filter != .all || !words.isEmpty else { return rows }
+        // Rules that are gone are not kept here.
+        if searchTexts.count > rows.count {
+            let present = Set(rows.map(\.id))
+            searchTexts = searchTexts.filter { present.contains($0.key) }
         }
+        return rows.filter { row in
+            filter.shows(row.draft.trigger) && (words.isEmpty || RuleSearch.matches(words, in: searchParts(row)))
+        }
+    }
+
+    private func searchParts(_ row: RuleEditorSession.Row) -> [String] {
+        let isNew = row.state == .new
+        if let cached = searchTexts[row.id], cached.isNew == isNew, cached.draft == row.draft { return cached.parts }
+        let parts = [row.draft.displayName(isNew: isNew), sentence(row.draft).text]
+        searchTexts[row.id] = (row.draft, isNew, parts)
+        return parts
+    }
+
+    /// Shows every rule again. A rule just made must be seen.
+    func clearFilter() {
+        if !search.isEmpty { search = "" }
+        if filter != .all { filter = .all }
     }
 
     // MARK: - Own shapes (ADR-0046)
@@ -143,12 +207,36 @@ final class RuleEditorModel: ObservableObject {
         windowTracker.attach(window)
     }
 
-    /// Every time the window opens, however it was opened.
+    /// The window this editor is shown in.
+    var window: NSWindow? { windowTracker.window }
+
+    /// This editor's views are on screen, or about to be: the two editors share one window.
+    private var isOnScreen: Bool {
+        guard app.mainWindow.section == home else { return false }
+        return home != .keyboard || app.keyboardSection.page == .keys
+    }
+
+    /// Its section, or page, came on screen while the window was open.
+    func screenShown() {
+        if windowTracker.isOpen { windowOpened() }
+    }
+
+    /// Every time the window opens, however it was opened, with this editor's views on screen.
     private func windowOpened() {
+        guard isOnScreen else { return }
         // Apps installed meanwhile show up.
         apps.scan(extraBundleIDs: AppCatalog.bundleIDs(in: session.rules))
         // Trackpad settings may have changed since the window was last open (#7).
         refreshSystemGestures()
+        refreshLayouts()
+    }
+
+    /// Reads the switched-on layouts again through the engine (`listKeyboardLayouts`): the user may have added one.
+    func refreshLayouts() {
+        if case .keyboardLayouts(let list) = app.engine.execute(.listKeyboardLayouts, from: .ui), list != layouts {
+            layouts = list
+            searchTexts = [:]
+        }
     }
 
     // MARK: - Rules that could not be read (#26)
@@ -282,13 +370,19 @@ final class RuleEditorModel: ObservableObject {
 
     func sentence(_ draft: RuleDraft) -> RuleSentence {
         let catalog = apps.catalog
-        return RuleSentence(draft, shapes: app.shapes) { catalog.displayName(for: $0) }
+        return RuleSentence(draft, shapes: app.shapes, layouts: layouts) { catalog.displayName(for: $0) }
     }
 
     // MARK: - Commands
 
     func newRule() {
+        clearFilter()
         selection = session.newDraft()
+    }
+
+    /// A draft that is not selected anywhere (the Keyboard section's action of a key).
+    func newDraft(_ draft: RuleDraft) -> UUID {
+        session.newDraft(draft)
     }
 
     /// Dexterity's ready-made rules that are not in the rules file (#56, ADR-0040): the middle click rules for
@@ -302,6 +396,7 @@ final class RuleEditorModel: ObservableObject {
     /// Saved from the Rules window, so it is the user's own and needs no approval (ADR-0034).
     func addReadyMade(_ rule: Rule) {
         if report(app.run(.upsertRule(rule: rule, basedOn: nil)), doing: .save) {
+            clearFilter()
             selection = rule.id
         }
     }
@@ -319,23 +414,31 @@ final class RuleEditorModel: ObservableObject {
         // On failure nothing was saved: the draft keeps its changes. `basedOn` lets the engine approve only
         // what was made from a rule allowed to run that is still in the file.
         let basedOn = session.madeFrom(id)?.fingerprint.value
-        report(app.run(.upsertRule(rule: rule, basedOn: basedOn)), doing: .save)
+        let actions = actionIDs(of: id)
+        if report(app.run(.upsertRule(rule: rule, basedOn: basedOn)), doing: .save) { forgetMacroPauses(of: actions) }
     }
+
+    private func actionIDs(of rule: UUID) -> [UUID] { session.draft(for: rule)?.actions.map(\.id) ?? [] }
 
     func discardChanges(_ id: UUID) {
         if recording?.ruleID == id { cancelRecording(silently: true) }
         let wasNew = session.savedRule(id) == nil
+        forgetMacroPauses(of: actionIDs(of: id))
         session.discardChanges(id)
         if wasNew && selection == id { selection = nil }
     }
 
     func delete(_ id: UUID) {
         if recording?.ruleID == id { cancelRecording(silently: true) }
-        let rows = session.rows.map(\.id)
+        // The next selection comes from what the list shows, if this rule is in it.
+        let all = session.rows
+        let shown = visibleRows(all)
+        let rows = (shown.contains { $0.id == id } ? shown : all).map(\.id)
         if session.savedRule(id) != nil {
             // A failed delete keeps the rule and its unsaved edits.
             guard report(app.run(.deleteRule(id: id)), doing: .deleteRule) else { return }
         }
+        forgetMacroPauses(of: actionIDs(of: id))
         session.discardChanges(id)
         if selection == id, let index = rows.firstIndex(of: id) {
             let remaining = rows.filter { $0 != id }
@@ -350,9 +453,11 @@ final class RuleEditorModel: ObservableObject {
         let source = session.madeFrom(id)
         if let rule = copy.rule {
             if report(app.run(.upsertRule(rule: rule, basedOn: source?.fingerprint.value)), doing: .duplicate) {
+                clearFilter()
                 selection = copy.id
             }
         } else {
+            clearFilter()
             selection = session.newDraft(copy, madeFrom: source)
         }
     }
@@ -411,6 +516,12 @@ final class RuleEditorModel: ObservableObject {
     func startRecording(_ target: RuleEditorSession.RecordingTarget) {
         // Finish an earlier recording first, so its outcome is never applied to the new target.
         cancelRecording(silently: true)
+        // One recording at a time: another window's ends first, and the outcome comes here.
+        if let other = app.recorder, other !== self { other.cancelRecording(silently: true) }
+        app.recorder = self
+        app.onTriggerRecordingFinished = { [weak self] outcome in
+            self?.recordingFinished(outcome)
+        }
         notice = nil
         recording = target
         recordingStarted = Date()
@@ -440,7 +551,10 @@ final class RuleEditorModel: ObservableObject {
     func windowActivityChanged(active: Bool) {
         windowActive = active
         // Back from Trackpad settings, perhaps: read the gestures again.
-        if active { refreshSystemGestures() }
+        if active, isOnScreen {
+            refreshSystemGestures()
+            refreshLayouts()
+        }
         guard !active, recording != nil else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard let self, !self.windowActive, self.recording != nil else { return }
@@ -463,7 +577,15 @@ final class RuleEditorModel: ObservableObject {
         // Entering again is safe: `cancelRecording` clears `recording` before its command goes out, and the command's refresh of the
         // rules (which sets `session`) finds nothing recording (#134).
         guard let target = recording, target.isStale(in: session.draft(for: target.ruleID)) else { return }
-        end(target, saying: .keysChanged)
+        // The action or the rule is gone: there is no place for a notice, and one put back later must not show it.
+        guard session.draft(for: target.ruleID)?.actions.contains(where: { $0.id == target.actionID }) == true else {
+            return cancelRecording(silently: true, discarding: true)
+        }
+        if case .macroKey = target {
+            end(target, saying: .stepsChanged)
+        } else {
+            end(target, saying: .keysChanged)
+        }
     }
 
     private func actions(of ruleID: UUID) -> [Action]? {
@@ -481,6 +603,8 @@ final class RuleEditorModel: ObservableObject {
         }
         if case .keyInSequence = target {
             end(target, saying: .keysChanged)
+        } else if case .macroKey = target {
+            end(target, saying: .stepsChanged)
         } else {
             end(target, saying: .cancelled)
         }

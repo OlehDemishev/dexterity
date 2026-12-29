@@ -3,7 +3,7 @@ import Foundation
 /// A plain sentence the touch visualizer shows above the surface when it cannot show touches, or shows them
 /// with a caveat (#54).
 public enum TouchVisualizerNotice: Hashable, Sendable {
-    /// The trackpad module is off in Settings → Modules.
+    /// The trackpad module is off in a tile of the Overview.
     case moduleOff
     /// The module is on but not running.
     case moduleNotRunning
@@ -33,7 +33,7 @@ public enum TouchVisualizerNotice: Hashable, Sendable {
     public var message: String {
         switch self {
         case .moduleOff:
-            return Loc.string("The Trackpad & Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.", comment: "Touch Visualizer: the trackpad module is switched off. Use the module's name and the Settings tab as translated.")
+            return Loc.string("The Trackpad & Magic Mouse module is off, so no touches are read. Turn it on in Dexterity’s Overview.", comment: "Touch Visualizer: the trackpad module is switched off. Use the module's name and the word for Overview as translated in the app.")
         case .moduleNotRunning:
             return Loc.string("The Trackpad & Magic Mouse module is not running, so no touches are read.", comment: "Touch Visualizer: the trackpad module is on but did not start.")
         case .noDevice:

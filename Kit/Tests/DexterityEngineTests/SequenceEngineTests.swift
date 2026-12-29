@@ -32,10 +32,10 @@ final class SequenceEngineTests: XCTestCase {
         super.tearDown()
     }
 
-    private func start(watchInterval: TimeInterval = 0.02) {
+    private func start(watchInterval: TimeInterval = 0.02, clock: @escaping () -> TimeInterval = KeyTest.now) {
         let secure = self.secure
         module = KeyboardModule(tap: tap, permissionsGranted: { true }, keyPosting: poster,
-                                secureInputIsOn: { secure.value }, now: KeyTest.now, watchInterval: watchInterval,
+                                secureInputIsOn: { secure.value }, now: clock, watchInterval: watchInterval,
                                 modifierFlags: { [keyboard = tap.keyboard] in keyboard.flags })
         poster.keyboard = tap.keyboard
         h = EngineHarness(keyboardModule: module)
@@ -427,6 +427,19 @@ final class SequenceEngineTests: XCTestCase {
         settle("closed") { hints.last == .closed }
         XCTAssertEqual(tap.deliver(.down(l, at: now(), isRepeat: true)), .swallow, "L is still held: it does not start typing")
         XCTAssertEqual(tap.deliver(.up(l, at: now())), .pass)
+    }
+
+    /// #129: the guard is for a key still held over a restart at once, not for one of a module switched off long ago.
+    func testAGuardFromLongAgoDoesNotSwallowAKeyHeldWhenTheModuleStartsAgain() {
+        let time = Atomic<TimeInterval>(1000)
+        start(clock: { time.value })
+        addRule(["l"])
+        XCTAssertEqual(tap.deliver(.down(f13, at: time.value)), .swallow)
+        XCTAssertEqual(h.engine.execute(.setModuleEnabled(moduleID: "keyboard", enabled: false), from: .ui), .ok)
+        time.set(1060)
+        XCTAssertEqual(h.engine.execute(.setModuleEnabled(moduleID: "keyboard", enabled: true), from: .ui), .ok)
+        h.engine.frontApp.bundleID.set(front)
+        XCTAssertEqual(tap.deliver(.down(f13, at: time.value, isRepeat: true)), .pass)
     }
 
     func testEndingTwiceIsHarmless() {

@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%1$@ %2$lld× at %3$@, %4$@ in %5$@</key>
+	<string>%1$@ %2$lld× w punkcie %3$@, %4$@ w %5$@</string>
 	<key>%1$@ (%2$lld connected)</key>
 	<string>%1$@ (podłączono: %2$lld)</string>
 	<key>%1$@ (U+%2$@) is not allowed here. Use only letters, digits, single spaces, apostrophes inside a word, and - _ . : / +</key>
@@ -18,6 +20,10 @@
 	<string>%1$@, %2$@</string>
 	<key>%1$@, then %2$@</key>
 	<string>%1$@, potem %2$@</string>
+	<key>%1$@, unreadable: %2$@. The defaults are used instead. A copy of the file is in backups/%3$@.</key>
+	<string>%1$@, nie można odczytać: %2$@. Zamiast tego używane są ustawienia domyślne. Kopia pliku jest w backups/%3$@.</string>
+	<key>%1$@, unreadable: %2$@. The defaults are used instead. The file could not be copied to backups/, so it is not saved over.</key>
+	<string>%1$@, nie można odczytać: %2$@. Zamiast tego używane są ustawienia domyślne. Nie udało się skopiować pliku do backups/, więc nie jest on nadpisywany.</string>
 	<key>%1$@: %2$@</key>
 	<string>%1$@: %2$@</string>
 	<key>%1$@: %2$@. It could not be moved to backups/, so it was left as it is and is not saved over.</key>
@@ -98,12 +104,44 @@
 	<string>Gest podążający za palcami wymaga dokładnie jednej akcji: „Zmień poziom” lub „Przełącz okno”.</string>
 	<key>A key cannot become itself.</key>
 	<string>Klawisz nie może zmienić się w siebie samego.</string>
+	<key>A keyboard layout's identifier must have 1 to 255 characters. Nothing was saved or run.</key>
+	<string>Identyfikator układu klawiatury musi mieć od 1 do 255 znaków. Nic nie zostało zachowane ani uruchomione.</string>
+	<key>A layer uses this key.</key>
+	<string>Tego klawisza używa warstwa.</string>
+	<key>A line of the list in the settings file has no app or no layout and is not used.</key>
+	<string>Jeden wiersz listy w pliku ustawień nie ma aplikacji lub układu i nie jest używany.</string>
+	<key>A macro is already playing, so nothing was started.</key>
+	<string>Makro już się odtwarza, więc niczego nie uruchomiono.</string>
+	<key>A macro is being recorded, so nothing was run.</key>
+	<string>Trwa nagrywanie makra, więc niczego nie uruchomiono.</string>
+	<key>A macro needs 1 to 200 steps, pauses of at most 30 seconds, and at most 10 minutes of pauses in all. Nothing was saved or run.</key>
+	<string>Makro wymaga od 1 do 200 kroków, pauz najwyżej 30-sekundowych i najwyżej 10 minut pauz łącznie. Niczego nie zapisano ani nie uruchomiono.</string>
+	<key>A macro plays only from a saved rule.</key>
+	<string>Makro odtwarza się tylko z zapisanej reguły.</string>
+	<key>A modifier key pressed alone</key>
+	<string>Klawisz modyfikujący naciśnięty osobno</string>
+	<key>A password field has the keyboard, so nothing was locked.</key>
+	<string>Klawiaturę zajmuje pole hasła, więc niczego nie zablokowano.</string>
+	<key>A password field has the keyboard, so nothing was recorded.</key>
+	<string>Klawiaturę ma pole hasła, więc niczego nie nagrano.</string>
+	<key>A pause is at most %1$lld seconds, all pauses together at most %2$lld minutes, and a click’s place at most %3$lld points away</key>
+	<string>Pauza trwa najwyżej %1$lld sekund, wszystkie pauzy razem najwyżej %2$lld minut, a miejsce kliknięcia jest oddalone najwyżej o %3$lld punktów</string>
 	<key>A resting finger lifted before the tapping finger did.</key>
 	<string>Nieruchomy palec uniósł się przed palcem, który stukał.</string>
 	<key>A resting finger moved more than %.1f mm; resting fingers must stay still.</key>
 	<string>Nieruchomy palec przesunął się o więcej niż %.1f mm; spoczywające palce nie mogą się ruszać.</string>
 	<key>A resting finger moved more than %@ of the trackpad; resting fingers must stay still.</key>
 	<string>Nieruchomy palec przesunął się o więcej niż %@ gładzika; spoczywające palce nie mogą się ruszać.</string>
+	<key>A rule for a double press, keys together or a key sequence uses this key.</key>
+	<string>Tego klawisza używa reguła podwójnego naciśnięcia, klawiszy naraz lub sekwencji klawiszy.</string>
+	<key>A rule for this key cannot be read by this version of Dexterity.</key>
+	<string>Ta wersja Dexterity nie potrafi odczytać reguły dla tego klawisza.</string>
+	<key>A rule for this key is switched off.</key>
+	<string>Reguła dla tego klawisza jest wyłączona.</string>
+	<key>A rule for this key waits for your approval.</key>
+	<string>Reguła dla tego klawisza czeka na Twoje zatwierdzenie.</string>
+	<key>A rule for this key works only in some apps or modes.</key>
+	<string>Reguła dla tego klawisza działa tylko w niektórych aplikacjach lub trybach.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Dotknął drugi palec, więc nie było to przesunięcie wzdłuż krawędzi.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
@@ -118,6 +156,8 @@
 	<string>Tekst fragmentu ma najwyżej %lld znaków.</string>
 	<key>A variable's name or value must have 1 to 40 characters, and Press several keys 1 to 32 keys. Nothing was saved or run.</key>
 	<string>Nazwa i wartość zmiennej muszą mieć od 1 do 40 znaków, a „Naciśnij kilka klawiszy” od 1 do 32 klawiszy. Nic nie zapisano ani nie wykonano.</string>
+	<key>Accessibility</key>
+	<string>Dostępność</string>
 	<key>Accessibility Settings…</key>
 	<string>Ustawienia dostępności…</string>
 	<key>Action %1$lld: %2$@.</key>
@@ -126,6 +166,8 @@
 	<string>Dodaj regułę dla przytrzymania 3 palcami. Połóż trzy palce na gładziku; gdy leżą, włącz myszą wstrzymanie, potem je wyłącz, a następnie unieś palce. Czy to prawda, że nic się nie uruchomiło, ani w trakcie wstrzymania, ani po uniesieniu palców?</string>
 	<key>Add at least one action.</key>
 	<string>Dodaj co najmniej jedną czynność.</string>
+	<key>Add at least one step</key>
+	<string>Dodaj co najmniej jeden krok</string>
 	<key>Adjust brightness</key>
 	<string>Zmień jasność</string>
 	<key>Adjust level</key>
@@ -136,6 +178,8 @@
 	<string>Zmień głośność</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Zmień głośność kręceniem 3 palcami</string>
+	<key>Allow System &amp; App Protection Override</key>
+	<string>Pozwól na obchodzenie ochrony systemowej i aplikacji</string>
 	<key>Also inside a word.</key>
 	<string>Także wewnątrz słowa.</string>
 	<key>An abbreviation has %1$lld to %2$lld characters.</key>
@@ -146,8 +190,12 @@
 	<string>Skrót nie zawiera spacji.</string>
 	<key>Another app already remaps these keys, so Dexterity left them alone: %@</key>
 	<string>Inna aplikacja już zmienia przypisanie tych klawiszy, więc Dexterity ich nie ruszył: %@</string>
+	<key>Another entry in Key Remaps is wrong: %@</key>
+	<string>Inny wpis w przypisaniach klawiszy jest błędny: %@</string>
 	<key>Another finger touched while the shape was being drawn, so the drawing was cancelled.</key>
 	<string>Dotknął się kolejny palec podczas rysowania kształtu, więc rysowanie zostało anulowane.</string>
+	<key>Another gesture is under way, so nothing was recorded.</key>
+	<string>Trwa inny gest, więc niczego nie nagrano.</string>
 	<key>Another macOS shortcut</key>
 	<string>Inny skrót macOS</string>
 	<key>Another remap already changes this key on the same keyboard.</key>
@@ -210,6 +258,10 @@
 	<string>Caps Lock staje się klawiszem Control</string>
 	<key>Caps Lock becomes Escape</key>
 	<string>Caps Lock staje się klawiszem Escape</string>
+	<key>Caps Lock needs the F19 key for this, and something else already uses F19.</key>
+	<string>Do tego Caps Lock potrzebuje klawisza F19, a F19 jest już zajęty.</string>
+	<key>Caps Lock uses this key.</key>
+	<string>Tego klawisza używa Caps Lock.</string>
 	<key>Caret</key>
 	<string>Daszek (^)</string>
 	<key>Center</key>
@@ -222,6 +274,12 @@
 	<string>Przełącz tryb działania klawisza Tab</string>
 	<key>Check mark</key>
 	<string>Ptaszek</string>
+	<key>Choose Apps</key>
+	<string>Wybierz aplikacje</string>
+	<key>Choose App…</key>
+	<string>Wybierz aplikację…</string>
+	<key>Choose a keyboard layout</key>
+	<string>Wybierz układ klawiatury</string>
 	<key>Choose an app to open</key>
 	<string>Wybierz aplikację do otwarcia</string>
 	<key>Choose at least one app, or choose Any app.</key>
@@ -236,6 +294,10 @@
 	<string>Kliknięcie</string>
 	<key>Clicks</key>
 	<string>Kliknięcia</string>
+	<key>Clicks are placed from: %@</key>
+	<string>Miejsca kliknięć liczone od: %@</string>
+	<key>Clicks could not be listened to, so nothing was recorded.</key>
+	<string>Nie udało się śledzić kliknięć, więc niczego nie nagrano.</string>
 	<key>Close window</key>
 	<string>Zamknij okno</string>
 	<key>Command</key>
@@ -260,10 +322,24 @@
 	<string>Nie udało się zachować %1$@: %2$@</string>
 	<key>Could not save the Hyper and Super settings.</key>
 	<string>Nie udało się zapisać ustawień Hyper i Super.</string>
+	<key>Could not save the Keep Awake settings.</key>
+	<string>Nie udało się zapisać ustawień „Nie usypiaj”.</string>
+	<key>Could not save the Mac load settings.</key>
+	<string>Nie udało się zachować ustawień obciążenia Maca.</string>
+	<key>Could not save the cleaning lock settings.</key>
+	<string>Nie udało się zachować ustawień blokady na czas czyszczenia.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Nie udało się zapisać przypisań klawiszy.</string>
+	<key>Could not save the keyboard layout settings.</key>
+	<string>Nie udało się zapisać ustawień układów klawiatury.</string>
 	<key>Could not save the layer settings.</key>
 	<string>Nie udało się zapisać ustawień warstw.</string>
+	<key>Could not save the module's settings, so nothing was changed.</key>
+	<string>Nie udało się zachować ustawień modułu, więc nic nie zmieniono.</string>
+	<key>Could not save the quick actions settings.</key>
+	<string>Nie udało się zachować ustawień szybkich czynności.</string>
+	<key>Could not save the quit and close protection settings.</key>
+	<string>Nie udało się zachować ustawień ochrony przed zakończeniem i zamknięciem.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Nie udało się zachować pliku reguł, więc nic nie usunięto.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
@@ -272,6 +348,8 @@
 	<string>Nie udało się zachować pliku reguł, więc reguła nie została zachowana.</string>
 	<key>Could not save the rules: the profile name is not valid.</key>
 	<string>Nie udało się zachować reguł: nazwa profilu jest nieprawidłowa.</string>
+	<key>Could not save the settings, so nothing was changed.</key>
+	<string>Nie udało się zachować ustawień, więc nic nie zmieniono.</string>
 	<key>Could not save the shapes file, so nothing was deleted.</key>
 	<string>Nie udało się zachować pliku kształtów, więc nic nie usunięto.</string>
 	<key>Could not save the shapes file, so the shape was not saved.</key>
@@ -280,12 +358,18 @@
 	<string>Nie udało się zapisać pliku fragmentów, więc nic nie zmieniono. Plik mieści najwyżej 10 MB.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Nie udało się zapisać ustawień klawiszy stuknięcia i przytrzymania.</string>
+	<key>Dark Mode could not be switched.</key>
+	<string>Nie udało się przełączyć trybu ciemnego.</string>
 	<key>Decrease contrast</key>
 	<string>Zmniejsz kontrast</string>
 	<key>Decrease display brightness</key>
 	<string>Zmniejsz jasność ekranu</string>
+	<key>Delete</key>
+	<string>Delete</string>
 	<key>Deleted shape</key>
 	<string>Usunięty kształt</string>
+	<key>Device Control and Data Access</key>
+	<string>Sterowanie urządzeniami i dostęp do danych</string>
 	<key>Dexterity cannot make sure the Command key is let go again, so it does not switch apps.</key>
 	<string>Dexterity nie może zapewnić, że klawisz Command zostanie puszczony, więc nie przełącza aplikacji.</string>
 	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
@@ -294,12 +378,12 @@
 	<string>Dexterity jest wstrzymany lub Mac śpi, więc nic nie zrobiono.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
 	<string>Dexterity jest wstrzymany: dotknięcia są pokazywane i rozpoznawane, ale żadna reguła nie działa.</string>
-	<key>Dexterity needs the Accessibility permission to press the brightness keys.</key>
-	<string>Dexterity potrzebuje uprawnienia Dostępność, aby naciskać klawisze jasności.</string>
-	<key>Dexterity needs the Accessibility permission to switch apps.</key>
-	<string>Dexterity potrzebuje uprawnienia Dostępność, aby przełączać aplikacje.</string>
-	<key>Dexterity needs the Accessibility permission to switch windows.</key>
-	<string>Dexterity potrzebuje uprawnienia Dostępność, aby przełączać okna.</string>
+	<key>Dexterity needs the “%@” permission to press the brightness keys.</key>
+	<string>Dexterity potrzebuje uprawnienia „%@”, aby naciskać klawisze jasności.</string>
+	<key>Dexterity needs the “%@” permission to switch apps.</key>
+	<string>Dexterity potrzebuje uprawnienia „%@”, aby przełączać aplikacje.</string>
+	<key>Dexterity needs the “%@” permission to switch windows.</key>
+	<string>Dexterity potrzebuje uprawnienia „%@”, aby przełączać okna.</string>
 	<key>Dexterity uses at most %lld remaps.</key>
 	<string>Dexterity używa najwyżej %lld przypisań.</string>
 	<key>Dexterity uses at most %lld shapes of your own. Delete one first.</key>
@@ -322,6 +406,8 @@
 	<string>Podwójne naciśnięcie klawisza Option</string>
 	<key>Double press of the Shift key</key>
 	<string>Podwójne naciśnięcie klawisza Shift</string>
+	<key>Down Arrow</key>
+	<string>Strzałka w dół</string>
 	<key>Drawing: %1$@ (%2$@ held)</key>
 	<string>Rysowanie: %1$@ (przytrzymując %2$@)</string>
 	<key>Drawing: %@</key>
@@ -340,6 +426,12 @@
 	<string>Każdy z tych klawiszy jest wstrzymywany dla drugiego, więc skrót „%@” nie działa tam, gdzie działają obie reguły.</string>
 	<key>Edge slide</key>
 	<string>Przesunięcie wzdłuż krawędzi</string>
+	<key>Eject disks</key>
+	<string>Wysuń dyski</string>
+	<key>Empty Trash</key>
+	<string>Opróżnij Kosz</string>
+	<key>End</key>
+	<string>End</string>
 	<key>Enter a link to open</key>
 	<string>Wpisz łącze do otwarcia</string>
 	<key>Enter a name of 1 to %lld characters for the variable</key>
@@ -352,6 +444,8 @@
 	<string>Wpisz AppleScript</string>
 	<key>Enter the text to show</key>
 	<string>Wpisz tekst do pokazania</string>
+	<key>Escape</key>
+	<string>Escape</string>
 	<key>Escape cannot be a key of a sequence: it leaves the sequence. Choose another key.</key>
 	<string>Escape nie może być klawiszem sekwencji: kończy on sekwencję. Wybierz inny klawisz.</string>
 	<key>Escape on its own cannot be the leader: Escape leaves a sequence. Choose another key, or add a modifier.</key>
@@ -360,10 +454,24 @@
 	<string>Każda klawiatura</string>
 	<key>Fill</key>
 	<string>Wypełnij</string>
+	<key>Finder did not answer in time. The Trash may still be emptying.</key>
+	<string>Finder nie odpowiedział na czas. Kosz może być nadal opróżniany.</string>
+	<key>Fn (Globe)</key>
+	<string>Fn (globus)</string>
+	<key>For 1 hour</key>
+	<string>Przez 1 godzinę</string>
+	<key>For 15 minutes</key>
+	<string>Przez 15 minut</string>
+	<key>For 2 hours</key>
+	<string>Przez 2 godziny</string>
 	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
 	<string>„Mocne kliknięcie i reakcja haptyczna” jest wyłączone w ustawieniach gładzika, więc ta reguła nie może zadziałać.</string>
 	<key>Force quit app</key>
 	<string>Wymuś zakończenie aplikacji</string>
+	<key>Forward Delete</key>
+	<string>Usuwanie w przód</string>
+	<key>Front window’s top left corner</key>
+	<string>Lewy górny róg okna na wierzchu</string>
 	<key>Full Screen Tile Left</key>
 	<string>Zadokuj po lewej na pełnym ekranie</string>
 	<key>Full Screen Tile Right</key>
@@ -376,10 +484,16 @@
 	<string>Ukryj lub pokaż frazy</string>
 	<key>Hold</key>
 	<string>Przytrzymanie</string>
+	<key>Hold %@ to close</key>
+	<string>Przytrzymaj %@, aby zamknąć</string>
+	<key>Hold %@ to quit</key>
+	<string>Przytrzymaj %@, aby zakończyć</string>
 	<key>Holds and taps beside resting fingers</key>
 	<string>Przytrzymania i stuknięcia obok nieruchomych palców</string>
 	<key>Holds with your rules</key>
 	<string>Przytrzymania z Twoimi regułami</string>
+	<key>Home</key>
+	<string>Home</string>
 	<key>Hyper is off: one of your key remaps already changes its key.</key>
 	<string>Hyper jest wyłączony: jedno z twoich przypisań klawiszy już zmienia jego klawisz.</string>
 	<key>In the Rules window, add the ready-made rule “%@” and switch it on. Click a link in your browser with three fingers: does it open in a new tab, while ordinary clicks stay as they were?</key>
@@ -388,6 +502,8 @@
 	<string>W warstwie na „%1$@” przypisanie dla „%2$@” jest wyłączone: Dexterity nie zna jednego z jego klawiszy.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: Hyper, Super, a tap-hold key or a layer already uses this key.</key>
 	<string>W warstwie na „%1$@” przypisanie dla „%2$@” jest wyłączone: Hyper, Super, klawisz stuknięcia i przytrzymania lub warstwa już używa tego klawisza.</string>
+	<key>In the layer on “%1$@”, the remap of “%2$@” is off: a mouse action takes no modifier keys.</key>
+	<string>W warstwie na „%1$@” przypisanie dla „%2$@” jest wyłączone: działanie myszy nie przyjmuje klawiszy modyfikujących.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: another remap is already for this key.</key>
 	<string>W warstwie na „%1$@” przypisanie dla „%2$@” jest wyłączone: inne przypisanie dotyczy już tego klawisza.</string>
 	<key>In the layer on “%1$@”, the remap of “%2$@” is off: one of your key remaps already changes this key.</key>
@@ -400,6 +516,18 @@
 	<string>Odwróć kolory</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Gest poszedł w kierunku, którego nie używa żadna reguła.</string>
+	<key>Keep Awake is off. Switch it on in Dexterity’s window, under System.</key>
+	<string>Funkcja „Nie usypiaj” jest wyłączona. Włącz ją w oknie Dexterity, w sekcji „System”.</string>
+	<key>Keep awake</key>
+	<string>Nie usypiaj</string>
+	<key>Keep awake for 1 hour</key>
+	<string>Nie usypiaj przez 1 godzinę</string>
+	<key>Keep awake for 15 minutes</key>
+	<string>Nie usypiaj przez 15 minut</string>
+	<key>Keep awake for 2 hours</key>
+	<string>Nie usypiaj przez 2 godziny</string>
+	<key>Keep awake until switched off</key>
+	<string>Nie usypiaj do wyłączenia</string>
 	<key>Keep the pointer over the drawing of the trackpad in this window, then tap as you tap anything.</key>
 	<string>Trzymaj wskaźnik nad rysunkiem gładzika w tym oknie i stukaj tak, jak zawsze.</string>
 	<key>Key %lld</key>
@@ -420,16 +548,48 @@
 	<string>Klawiatura %@</string>
 	<key>Keyboard Settings…</key>
 	<string>Ustawienia klawiatury…</string>
+	<key>Keyboard layouts</key>
+	<string>Układy klawiatury</string>
+	<key>Keypad %@</key>
+	<string>Klawiatura numeryczna %@</string>
+	<key>Keypad Clear</key>
+	<string>Clear (klawiatura numeryczna)</string>
+	<key>Keypad Enter</key>
+	<string>Enter (klawiatura numeryczna)</string>
 	<key>Keys pressed together</key>
 	<string>Klawisze naciśnięte razem</string>
 	<key>Land all fingers together, keep them still for about a second, then lift them.</key>
 	<string>Postaw wszystkie palce jednocześnie, trzymaj je nieruchomo przez około sekundę, a potem unieś.</string>
 	<key>Land both fingers right at that edge, then swipe into the trackpad.</key>
 	<string>Postaw oba palce tuż przy tej krawędzi, a potem przesuń do środka gładzika.</string>
+	<key>Layer on %@ is on</key>
+	<string>Warstwa na %@ jest włączona</string>
 	<key>Leader sequence %1$@. %2$@%3$@</key>
 	<string>Sekwencja leadera %1$@. %2$@%3$@</string>
 	<key>Left %@</key>
 	<string>Lewy %@</string>
+	<key>Left Arrow</key>
+	<string>Strzałka w lewo</string>
+	<key>Left Click</key>
+	<string>Kliknij lewym</string>
+	<key>Left Command</key>
+	<string>Lewy Command</string>
+	<key>Left Command pressed alone</key>
+	<string>Lewy Command naciśnięty osobno</string>
+	<key>Left Control</key>
+	<string>Lewy Control</string>
+	<key>Left Control pressed alone</key>
+	<string>Lewy Control naciśnięty osobno</string>
+	<key>Left Option</key>
+	<string>Lewy Option</string>
+	<key>Left Option pressed alone</key>
+	<string>Lewy Option naciśnięty osobno</string>
+	<key>Left Shift</key>
+	<string>Lewy Shift</string>
+	<key>Left Shift pressed alone</key>
+	<string>Lewy Shift naciśnięty osobno</string>
+	<key>Left click</key>
+	<string>Kliknięcie lewym przyciskiem</string>
 	<key>Left half</key>
 	<string>Lewa połowa</string>
 	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
@@ -440,10 +600,14 @@
 	<string>Litera S</string>
 	<key>Lifting the fingers picks the window</key>
 	<string>Uniesienie palców wybiera okno</string>
+	<key>Lock for cleaning</key>
+	<string>Zablokuj do czyszczenia</string>
 	<key>Lock screen</key>
 	<string>Zablokuj ekran</string>
 	<key>Look up</key>
 	<string>Sprawdzanie</string>
+	<key>Mac load</key>
+	<string>Obciążenie Maca</string>
 	<key>Magic Mouse</key>
 	<string>Magic Mouse</string>
 	<key>Magic Trackpad</key>
@@ -456,6 +620,8 @@
 	<string>Maksymalizuj</string>
 	<key>Maximize window</key>
 	<string>Maksymalizuj okno</string>
+	<key>Middle Click</key>
+	<string>Kliknij środkowym</string>
 	<key>Middle click</key>
 	<string>Kliknięcie środkowym przyciskiem</string>
 	<key>Middle click with a 3-finger click</key>
@@ -474,6 +640,22 @@
 	<string>Tryby</string>
 	<key>Mouse</key>
 	<string>Mysz</string>
+	<key>Mouse on I J K L</key>
+	<string>Mysz na I J K L</string>
+	<key>Mouse on the Arrow Keys</key>
+	<string>Mysz na klawiszach strzałek</string>
+	<key>Mouse on the Number Pad</key>
+	<string>Mysz na klawiaturze numerycznej</string>
+	<key>Move Pointer Down</key>
+	<string>Przenieś wskaźnik w dół</string>
+	<key>Move Pointer Left</key>
+	<string>Przenieś wskaźnik w lewo</string>
+	<key>Move Pointer Right</key>
+	<string>Przenieś wskaźnik w prawo</string>
+	<key>Move Pointer Up</key>
+	<string>Przenieś wskaźnik w górę</string>
+	<key>Move Slower</key>
+	<string>Przesuwaj wolniej</string>
 	<key>Move focus to active or next window</key>
 	<string>Przejdź do aktywnego lub następnego okna</string>
 	<key>Move focus to next window</key>
@@ -524,8 +706,12 @@
 	<string>Nie podłączono gładzika ani Magic Mouse.</string>
 	<key>No windows to switch to</key>
 	<string>Brak okien do przełączenia</string>
+	<key>Not ejected, may still be in use: %@</key>
+	<string>Nie wysunięto, być może nadal w użyciu: %@</string>
 	<key>Not shown: %lld.</key>
 	<string>Nie pokazano: %lld.</string>
+	<key>Nothing is protected: “only the listed apps” is chosen and the list is empty.</key>
+	<string>Nic nie jest chronione: wybrano „Tylko te aplikacje”, a lista jest pusta.</string>
 	<key>Nothing recognized: the finger did not make a tap.</key>
 	<string>Nic nie rozpoznano: palec nie wykonał stuknięcia.</string>
 	<key>Nothing recognized: the finger did not start an edge slide.</key>
@@ -562,6 +748,12 @@
 	<string>Opcjonalnie: dodaj regułę dla mocnego kliknięcia 1 palcem i kliknij mocno jednym palcem. Czy reguła działa? Potem usuń regułę.</string>
 	<key>Other</key>
 	<string>Inne</string>
+	<key>Override System Protections</key>
+	<string>Obejście ochrony systemowej</string>
+	<key>Page Down</key>
+	<string>Page Down</string>
+	<key>Page Up</key>
+	<string>Page Up</string>
 	<key>Pause or resume speech</key>
 	<string>Wstrzymaj lub wznów mowę</string>
 	<key>Pause or resume transcription</key>
@@ -570,10 +762,22 @@
 	<string>Zsunięcie i rozsunięcie</string>
 	<key>Pinch carelessly, letting the fingers turn a little as they go.</key>
 	<string>Szczypaj niedbale, pozwalając palcom trochę się obracać.</string>
+	<key>Play macro</key>
+	<string>Odtwórz makro</string>
+	<key>Pointer’s place at the start</key>
+	<string>Położenie wskaźnika na początku</string>
+	<key>Press %1$@ in %2$@</key>
+	<string>Naciśnij %1$@ w %2$@</string>
 	<key>Press %@</key>
 	<string>Naciśnij %@</string>
+	<key>Press %@ again to close</key>
+	<string>Naciśnij %@ jeszcze raz, aby zamknąć</string>
+	<key>Press %@ again to quit</key>
+	<string>Naciśnij %@ jeszcze raz, aby zakończyć</string>
 	<key>Press %@ in turn</key>
 	<string>Naciśnij kolejno %@</string>
+	<key>Press %@ or Escape to switch it off</key>
+	<string>Naciśnij %@ lub Escape, aby ją wyłączyć</string>
 	<key>Press at most %lld keys</key>
 	<string>Naciśnij co najwyżej %lld klawiszy</string>
 	<key>Press keys</key>
@@ -584,8 +788,12 @@
 	<string>Naciśnięty jako pierwszy, leader uruchamia tę sekwencję zamiast jednoczesnego naciśnięcia „%@”.</string>
 	<key>Quick Note</key>
 	<string>Szybka notatka</string>
+	<key>Quick actions</key>
+	<string>Szybkie czynności</string>
 	<key>Quit app</key>
 	<string>Zakończ aplikację</string>
+	<key>Recently Requested</key>
+	<string>Ostatnie prośby</string>
 	<key>Record every key to press</key>
 	<string>Nagraj każdy klawisz do naciśnięcia</string>
 	<key>Record the keys to press</key>
@@ -608,10 +816,34 @@
 	<string>Połóż dłoń i palce na gładziku na kilka sekund, a potem je unieś.</string>
 	<key>Resting on a window picks it</key>
 	<string>Chwilowe zatrzymanie na oknie wybiera je</string>
+	<key>Return</key>
+	<string>Return</string>
 	<key>Return to Previous Size</key>
 	<string>Powróć do poprzedniej wielkości</string>
 	<key>Right %@</key>
 	<string>Prawy %@</string>
+	<key>Right Arrow</key>
+	<string>Strzałka w prawo</string>
+	<key>Right Click</key>
+	<string>Kliknij prawym</string>
+	<key>Right Command</key>
+	<string>Prawy Command</string>
+	<key>Right Command pressed alone</key>
+	<string>Prawy Command naciśnięty osobno</string>
+	<key>Right Control</key>
+	<string>Prawy Control</string>
+	<key>Right Control pressed alone</key>
+	<string>Prawy Control naciśnięty osobno</string>
+	<key>Right Option</key>
+	<string>Prawy Option</string>
+	<key>Right Option pressed alone</key>
+	<string>Prawy Option naciśnięty osobno</string>
+	<key>Right Shift</key>
+	<string>Prawy Shift</string>
+	<key>Right Shift pressed alone</key>
+	<string>Prawy Shift naciśnięty osobno</string>
+	<key>Right click</key>
+	<string>Kliknięcie prawym przyciskiem</string>
 	<key>Right half</key>
 	<string>Prawa połowa</string>
 	<key>Rotate</key>
@@ -624,6 +856,8 @@
 	<string>Reguła %lld</string>
 	<key>Rule “%@” follows a finger on the trackpad and cannot be run by name.</key>
 	<string>Reguła „%@” podąża za palcem na gładziku i nie można jej uruchomić po nazwie.</string>
+	<key>Rule “%@” is switched off.</key>
+	<string>Reguła „%@” jest wyłączona.</string>
 	<key>Rule “%@” waits for your approval in the Rules window.</key>
 	<string>Reguła „%@” czeka na zatwierdzenie w oknie Reguły.</string>
 	<key>Run AppleScript</key>
@@ -638,8 +872,18 @@
 	<string>Zachowaj obraz paska Touch Bar w pliku</string>
 	<key>Screenshot and recording options</key>
 	<string>Opcje zrzutów ekranu i nagrań</string>
+	<key>Screen’s top left corner</key>
+	<string>Lewy górny róg ekranu</string>
 	<key>Scripts</key>
 	<string>Skrypty</string>
+	<key>Scroll Down</key>
+	<string>Przewiń w dół</string>
+	<key>Scroll Left</key>
+	<string>Przewiń w lewo</string>
+	<key>Scroll Right</key>
+	<string>Przewiń w prawo</string>
+	<key>Scroll Up</key>
+	<string>Przewiń w górę</string>
 	<key>Scroll with two fingers along an arc, the wrist resting, up and down and sideways.</key>
 	<string>Przewijaj dwoma palcami po łuku, z opartym nadgarstkiem, w górę, w dół i na boki.</string>
 	<key>Scroll with two fingers as when reading, slowly, starting near an edge of the trackpad.</key>
@@ -660,6 +904,8 @@
 	<string>Ustaw zmienną</string>
 	<key>Set “%1$@” to “%2$@”</key>
 	<string>Ustaw „%1$@” na „%2$@”</string>
+	<key>Several rules use this key.</key>
+	<string>Tego klawisza używa kilka reguł.</string>
 	<key>Shapes</key>
 	<string>Kształty</string>
 	<key>Shift</key>
@@ -730,12 +976,30 @@
 	<string>Przesuń w stronę tego rogu gładzika.</string>
 	<key>Swipes</key>
 	<string>Przesunięcia</string>
+	<key>Switch Dark Mode on or off</key>
+	<string>Włącz lub wyłącz tryb ciemny</string>
+	<key>Switch Keep Awake off</key>
+	<string>Wyłącz „Nie usypiaj”</string>
+	<key>Switch Keep Awake on or off</key>
+	<string>Włącz lub wyłącz „Nie usypiaj”</string>
 	<key>Switch apps</key>
 	<string>Przełącz aplikację</string>
 	<key>Switch between transcribing computer audio and microphone</key>
 	<string>Przełącz między transkrybowaniem dźwięku z komputera a mikrofonu</string>
+	<key>Switch keyboard layout</key>
+	<string>Zmień układ klawiatury</string>
+	<key>Switch off</key>
+	<string>Wyłącz</string>
+	<key>Switch on or off</key>
+	<string>Włącz lub wyłącz</string>
 	<key>Switch to Desktop %lld</key>
 	<string>Przełącz na Biurko %lld</string>
+	<key>Switch to the next keyboard layout</key>
+	<string>Przełącz na następny układ klawiatury</string>
+	<key>Switch to the previous keyboard layout</key>
+	<string>Przełącz na poprzedni układ klawiatury</string>
+	<key>Switch to “%@”</key>
+	<string>Przełącz na „%@”</string>
 	<key>Switch variable on or off</key>
 	<string>Włącz lub wyłącz zmienną</string>
 	<key>Switch windows</key>
@@ -752,8 +1016,12 @@
 	<string>Przełączanie aplikacji wymaga włączonego modułu Klawiatura.</string>
 	<key>System</key>
 	<string>System</string>
+	<key>System &amp; App Protection Override</key>
+	<string>Obejście ochrony systemowej i aplikacji</string>
 	<key>System command</key>
 	<string>Polecenie systemowe</string>
+	<key>Tab</key>
+	<string>Tab</string>
 	<key>Tap</key>
 	<string>Stuknięcie</string>
 	<key>Tap to click</key>
@@ -772,22 +1040,36 @@
 	<string>Stuknięcie/przytrzymanie dla „%@” jest wyłączone: jedno z Twoich przemapowań klawiszy już zmienia ten klawisz.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Stuknięcia jednym i dwoma palcami</string>
+	<key>That keyboard layout is not switched on in System Settings.</key>
+	<string>Ten układ klawiatury nie jest włączony w Ustawieniach systemowych.</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
 	<string>Tej reguły nie ma już w pliku reguł w pokazanej postaci, więc nic nie usunięto. Sprawdź listę i spróbuj ponownie.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
 	<string>To był gest. Nagraj kombinację klawiszy.</string>
+	<key>The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Plik ustawień „Nie usypiaj” zmienił się na dysku, więc nic nie zapisano. Ustawienia pokazują teraz plik taki, jaki jest. Sprawdź go i spróbuj ponownie.</string>
+	<key>The Mac load settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Plik z ustawieniami obciążenia Maca zmienił się na dysku, więc nic nie zachowano. Ustawienia pokazują teraz plik w obecnym stanie. Sprawdź go i spróbuj ponownie.</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
 	<string>Moduł „Gładzik i Magic Mouse” nie działa, więc dotknięcia nie są odczytywane.</string>
-	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
-	<string>Moduł „Gładzik i Magic Mouse” jest wyłączony, więc dotknięcia nie są odczytywane. Włącz go w Ustawienia → Moduły.</string>
+	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Dexterity’s Overview.</key>
+	<string>Moduł „Gładzik i Magic Mouse” jest wyłączony, więc dotknięcia nie są odczytywane. Włącz go w Przeglądzie Dexterity.</string>
+	<key>The Trash could not be emptied.</key>
+	<string>Nie udało się opróżnić Kosza.</string>
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
 	<string>Skrót musi mieć od %1$lld do %2$lld znaków bez spacji albo być pusty.</string>
 	<key>The abbreviation of the snippet “%@” is the start of this one and fires first.</key>
 	<string>Skrót fragmentu „%@” jest początkiem tego i zadziała pierwszy.</string>
+	<key>The abbreviation of “%@” is part of this one and fires first.</key>
+	<string>Skrót „%@” jest częścią tego i zadziała pierwszy.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>Skrót „%@” jest początkiem tego i zadziała pierwszy.</string>
+	<key>The app “%@” is in the list more than once.</key>
+	<string>Aplikacja „%@” występuje na liście więcej niż raz.</string>
 	<key>The built-in keyboard</key>
 	<string>Wbudowana klawiatura</string>
+	<key>The cleaning window could not be shown, so nothing was locked.</key>
+	<string>Nie udało się wyświetlić okna czyszczenia, więc niczego nie zablokowano.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
 	<string>Dotyk był większy niż palec, jak dłoń, więc to nie było przytrzymanie.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
@@ -880,12 +1162,24 @@
 	<string>Palce obróciły się o %1$.0f°; obracanie wymaga %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Palce były zbyt blisko siebie, by zmierzyć odległość między nimi, więc nie było to rozsuwanie.</string>
+	<key>The keyboard layout did not change.</key>
+	<string>Układ klawiatury się nie zmienił.</string>
+	<key>The keyboard layout is not switched while macOS protects the keyboard (Secure Input).</key>
+	<string>Układ klawiatury nie jest przełączany, gdy macOS chroni klawiaturę (bezpieczne wprowadzanie).</string>
+	<key>The keyboard layout settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Plik ustawień układów klawiatury zmienił się na dysku, więc nic nie zapisano. Ustawienia pokazują teraz plik taki, jaki jest. Sprawdź go i spróbuj ponownie.</string>
+	<key>The keyboard module is not running, so nothing was locked.</key>
+	<string>Moduł klawiatury nie działa, więc niczego nie zablokowano.</string>
+	<key>The keyboard module is not running, so nothing was recorded.</key>
+	<string>Moduł klawiatury nie działa, więc niczego nie nagrano.</string>
 	<key>The keyboard settings file changed on disk, so nothing was saved. The list now shows the file as it is. Check it and try again.</key>
 	<string>Plik ustawień klawiatury zmienił się na dysku, więc nic nie zapisano. Lista pokazuje teraz plik w obecnej postaci. Sprawdź go i spróbuj ponownie.</string>
 	<key>The keys %@ were not held, so the finger was only pointing.</key>
 	<string>Klawisze %@ nie były przytrzymane, więc palec tylko przesuwał wskaźnik.</string>
 	<key>The last finger landed more than %.2f s after the first. All fingers of a tap land and lift within that time.</key>
 	<string>Ostatni palec dotknął ponad %.2f s po pierwszym. Przy stuknięciu wszystkie palce dotykają i odrywają się w tym czasie.</string>
+	<key>The layer is off</key>
+	<string>Warstwa jest wyłączona</string>
 	<key>The layer on “%@” is off: Dexterity does not know this key.</key>
 	<string>Warstwa na „%@” jest wyłączona: Dexterity nie zna tego klawisza.</string>
 	<key>The layer on “%@” is off: Hyper or Super uses this key.</key>
@@ -900,16 +1194,88 @@
 	<string>Warstwa na „%@” jest wyłączona: to klawisz modyfikujący.</string>
 	<key>The layer on “%@” is off: one of your key remaps already changes this key.</key>
 	<string>Warstwa na „%@” jest wyłączona: jedno z twoich przypisań klawiszy już zmienia ten klawisz.</string>
+	<key>The layout chosen for all other apps is not switched on in System Settings, so nothing is switched for them.</key>
+	<string>Układ wybrany dla wszystkich innych aplikacji nie jest włączony w Ustawieniach systemowych, więc nic się dla nich nie przełącza.</string>
+	<key>The layout chosen for “%@” is not switched on in System Settings, so nothing is switched for it.</key>
+	<string>Układ wybrany dla „%@” nie jest włączony w Ustawieniach systemowych, więc nic się dla niej nie przełącza.</string>
 	<key>The leader is taken first, so the double press of “%@” never runs where this sequence works.</key>
 	<string>Leader jest obsługiwany pierwszy, więc podwójne naciśnięcie „%@” nigdy się nie uruchomi tam, gdzie działa ta sekwencja.</string>
 	<key>The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer.</key>
 	<string>Leader reguły „%1$@” nigdy się nie zaczyna: jego klawisz %2$@ jest już klawiszem Hyper, Super, klawiszem stuknięcia i przytrzymania albo warstwy.</string>
 	<key>The list of keys changed while recording. Record the key again.</key>
 	<string>Lista klawiszy zmieniła się podczas nagrywania. Nagraj klawisz jeszcze raz.</string>
+	<key>The list of steps changed while recording. Record the key again.</key>
+	<string>Lista kroków zmieniła się podczas nagrywania. Nagraj klawisz ponownie.</string>
+	<key>The macro did not start: a snippet is being inserted.</key>
+	<string>Makro nie ruszyło: trwa wstawianie fragmentu.</string>
+	<key>The macro did not start: another gesture is under way.</key>
+	<string>Makro nie ruszyło: trwa inny gest.</string>
+	<key>The macro is full, so nothing was recorded.</key>
+	<string>Makro jest pełne, więc niczego nie nagrano.</string>
+	<key>The macro stopped: Dexterity lost the permission to control the Mac.</key>
+	<string>Makro zatrzymane: Dexterity nie ma już uprawnienia do sterowania Makiem.</string>
+	<key>The macro stopped: Dexterity was paused.</key>
+	<string>Makro zatrzymane: Dexterity wstrzymano.</string>
+	<key>The macro stopped: a Dexterity window or menu is in front.</key>
+	<string>Makro zatrzymane: na wierzchu jest okno lub menu Dexterity.</string>
+	<key>The macro stopped: a click’s place is on no screen.</key>
+	<string>Makro zatrzymane: miejsce kliknięcia nie znajduje się na żadnym ekranie.</string>
+	<key>The macro stopped: a key or a click could not be sent.</key>
+	<string>Makro zatrzymane: nie udało się wysłać klawisza lub kliknięcia.</string>
+	<key>The macro stopped: a password field or Secure Input is active.</key>
+	<string>Makro zatrzymane: aktywne jest pole hasła lub bezpieczne wprowadzanie.</string>
+	<key>The macro stopped: a recording started.</key>
+	<string>Makro zatrzymane: rozpoczęto nagrywanie.</string>
+	<key>The macro stopped: another app is in front.</key>
+	<string>Makro zatrzymane: na wierzchu jest inna aplikacja.</string>
+	<key>The macro stopped: the Mac or its screen went to sleep.</key>
+	<string>Makro zatrzymane: Mac lub jego ekran przeszedł w stan uśpienia.</string>
+	<key>The macro stopped: the Mac was locked for cleaning.</key>
+	<string>Makro zatrzymane: Mac zablokowano do czyszczenia.</string>
+	<key>The macro stopped: the keyboard module is not running.</key>
+	<string>Makro zatrzymane: moduł klawiatury nie działa.</string>
+	<key>The macro stopped: the rules or settings changed.</key>
+	<string>Makro zatrzymane: zmieniły się reguły lub ustawienia.</string>
+	<key>The macro stopped: there is no window to place a click in.</key>
+	<string>Makro zatrzymane: brak okna, w którym można kliknąć.</string>
+	<key>The macro stopped: you pressed a key or clicked.</key>
+	<string>Makro zatrzymane: naciśnięto klawisz lub kliknięto.</string>
+	<key>The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.</key>
+	<string>Moduł jest teraz wyłączony, ale nie udało się zachować wyboru: po ponownym uruchomieniu Dexterity będzie znów włączony.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
 	<string>Najbliższy palec dotknął %1$.0f mm od krawędzi używanej przez regułę; przesunięcie od krawędzi zaczyna się najwyżej %2$.0f mm od niej.</string>
 	<key>The other fingers had rested %1$.2f s when this finger landed; a tap beside resting fingers needs %2$.2f s of rest first.</key>
 	<string>Pozostałe palce spoczywały %1$.2f s, gdy ten palec dotknął; najpierw potrzeba %2$.2f s spoczynku.</string>
+	<key>The question about the Trash is no longer open, so nothing was emptied.</key>
+	<string>Pytanie o Kosz nie jest już otwarte, więc niczego nie opróżniono.</string>
+	<key>The quick actions settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Plik ustawień szybkich czynności zmienił się na dysku, więc niczego nie zachowano. Ustawienia pokazują teraz plik takim, jaki jest. Sprawdź go i spróbuj ponownie.</string>
+	<key>The recording ended after 60 seconds.</key>
+	<string>Nagrywanie zakończyło się po 60 sekundach.</string>
+	<key>The recording ended because Dexterity lost the permission to control the Mac.</key>
+	<string>Nagrywanie zakończyło się, bo Dexterity nie ma już uprawnienia do sterowania Makiem.</string>
+	<key>The recording ended because Dexterity was paused.</key>
+	<string>Nagrywanie zakończyło się, bo Dexterity wstrzymano.</string>
+	<key>The recording ended because another recording started.</key>
+	<string>Nagrywanie zakończyło się, bo rozpoczęło się inne nagrywanie.</string>
+	<key>The recording ended because macOS stopped sending keys and clicks to Dexterity.</key>
+	<string>Nagrywanie zakończyło się, bo macOS przestał przekazywać Dexterity klawisze i kliknięcia.</string>
+	<key>The recording ended because rules or settings changed.</key>
+	<string>Nagrywanie zakończyło się, bo zmieniły się reguły lub ustawienia.</string>
+	<key>The recording ended because the Mac or its screen went to sleep.</key>
+	<string>Nagrywanie zakończyło się, bo Mac lub jego ekran przeszedł w stan uśpienia.</string>
+	<key>The recording ended because the Mac was locked for cleaning.</key>
+	<string>Nagrywanie zakończyło się, bo Mac zablokowano do czyszczenia.</string>
+	<key>The recording ended because the gesture check started.</key>
+	<string>Nagrywanie zakończyło się, bo rozpoczęło się sprawdzanie gestów.</string>
+	<key>The recording ended because the keyboard module stopped.</key>
+	<string>Nagrywanie zakończyło się, bo moduł klawiatury się zatrzymał.</string>
+	<key>The recording ended because the macro is full.</key>
+	<string>Nagrywanie zakończyło się, bo makro jest pełne.</string>
+	<key>The recording ended when a password field got the keyboard. Nothing typed there was recorded.</key>
+	<string>Nagrywanie zakończyło się, gdy klawiaturę przejęło pole hasła. Nic, co w nim wpisano, nie zostało nagrane.</string>
+	<key>The recording sign could not be shown, so nothing was recorded.</key>
+	<string>Nie udało się pokazać znaku nagrywania, więc niczego nie nagrano.</string>
 	<key>The rule “%@” also runs while fn is held.</key>
 	<string>Reguła „%@” działa także przy przytrzymanym klawiszu fn.</string>
 	<key>The rule “%@” has the same abbreviation, and the rule wins.</key>
@@ -918,8 +1284,12 @@
 	<string>Reguła „%@” ma ten sam skrót.</string>
 	<key>The rule “%@” has the same abbreviation. The snippet runs when the capitals match.</key>
 	<string>Reguła „%@” ma ten sam skrót. Gdy wielkość liter się zgadza, działa fragment.</string>
+	<key>The rule “%@” is a double press of the same key. Both run: this one right after the first press, that one after the second.</key>
+	<string>Reguła „%@” to podwójne naciśnięcie tego samego klawisza. Uruchomią się obie: ta zaraz po pierwszym naciśnięciu, tamta po drugim.</string>
 	<key>The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.</key>
 	<string>Reguła „%@” to ten klawisz leadera naciśnięty razem z innym klawiszem. Naciśnięty jako pierwszy, leader zaczyna tę sekwencję, więc tamta reguła działa tylko wtedy, gdy najpierw naciśniesz jej drugi klawisz.</string>
+	<key>The rule “%@” runs when this key is pressed alone. Both run: that one right after the first press, this one after the second.</key>
+	<string>Reguła „%@” uruchamia się po naciśnięciu tego klawisza osobno. Uruchomią się obie: tamta zaraz po pierwszym naciśnięciu, ta po drugim.</string>
 	<key>The rule “%@” uses the same keys.</key>
 	<string>Reguła „%@” używa tych samych klawiszy.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
@@ -962,6 +1332,8 @@
 	<string>Stukający palec przesunął się o więcej niż %.1f mm, za daleko na stuknięcie.</string>
 	<key>The tapping finger moved more than %@ of the trackpad, too far for a tap.</key>
 	<string>Stukający palec przesunął się o więcej niż %@ gładzika, za daleko na stuknięcie.</string>
+	<key>The trackpad and mouse could not be locked, so nothing was locked.</key>
+	<string>Nie udało się zablokować gładzika i myszy, więc niczego nie zablokowano.</string>
 	<key>The trackpad module is not running</key>
 	<string>Moduł gładzika nie działa</string>
 	<key>The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.</key>
@@ -976,6 +1348,10 @@
 	<string>Gładzik został kliknięty, więc to nie było przesunięcie od krawędzi.</string>
 	<key>The trackpad was clicked, so it was not a tap.</key>
 	<string>Gładzik został kliknięty, więc to nie było stuknięcie.</string>
+	<key>There are no disks to eject.</key>
+	<string>Nie ma dysków do wysunięcia.</string>
+	<key>There is no previous keyboard layout yet.</key>
+	<string>Nie ma jeszcze poprzedniego układu klawiatury.</string>
 	<key>There is no shape “%@”, so this rule never runs.</key>
 	<string>Nie ma kształtu „%@”, więc ta reguła nigdy się nie uruchamia.</string>
 	<key>There is no sound output.</key>
@@ -992,6 +1368,8 @@
 	<string>Ten skrót kończy się skrótem „%@”: wpisanie tego uruchamia tylko tę regułę.</string>
 	<key>This abbreviation ends with the one of the snippet “%@”: typing this one runs this rule, not the snippet.</key>
 	<string>Ten skrót kończy się skrótem fragmentu „%@”: wpisanie tego uruchamia tę regułę, a nie fragment.</string>
+	<key>This abbreviation is part of the abbreviation of “%@”, which can then never be typed to the end.</key>
+	<string>Ten skrót jest częścią skrótu „%@”, którego nie da się więc wpisać do końca.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one inserts that one, not this.</key>
 	<string>Ten skrót jest końcówką skrótu „%@”: wpisanie tamtego wstawia tamten, nie ten.</string>
 	<key>This abbreviation is the end of the abbreviation of “%@”: typing that one runs only that rule.</key>
@@ -1004,16 +1382,30 @@
 	<string>Ten skrót jest początkiem skrótu fragmentu „%@”, którego nie da się wtedy wpisać do końca.</string>
 	<key>This abbreviation mixes letters of different alphabets.</key>
 	<string>Ten skrót łączy litery różnych alfabetów.</string>
+	<key>This key cannot do that.</key>
+	<string>Ten klawisz tego nie potrafi.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>Ten klawisz nie ma ⌘, ⌃ ani ⌥: dopóki warunki tej reguły są spełnione, nie wpiszesz go tam, gdzie reguła działa.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
 	<string>Ten klawisz nie ma ⌘, ⌃ ani ⌥: tam, gdzie działa reguła, nie będzie można go wpisać.</string>
+	<key>This key is changed for one keyboard only.</key>
+	<string>Ten klawisz zmieniono tylko dla jednej klawiatury.</string>
+	<key>This key is changed in more than one way.</key>
+	<string>Ten klawisz zmieniono na więcej niż jeden sposób.</string>
 	<key>This key is held for the double press of “%@”, so this shortcut does not run where that rule works.</key>
 	<string>Ten klawisz jest wstrzymywany dla podwójnego naciśnięcia „%@”, więc ten skrót nie działa tam, gdzie działa tamta reguła.</string>
 	<key>This key is held for the keys pressed together of “%@”, so this shortcut does not run where that rule works.</key>
 	<string>Ten klawisz jest wstrzymywany dla klawiszy naciskanych razem z „%@”, więc ten skrót nie działa tam, gdzie działa tamta reguła.</string>
+	<key>This key is set up to work differently when it is held.</key>
+	<string>Ten klawisz jest ustawiony tak, by przytrzymany działał inaczej.</string>
+	<key>This key is the Hyper or Super key.</key>
+	<string>Ten klawisz to Hyper lub Super.</string>
 	<key>This key is the leader of “%@”, so this double press never runs where that sequence works.</key>
 	<string>Ten klawisz to leader sekwencji „%@”, więc to podwójne naciśnięcie nigdy się nie uruchomi tam, gdzie działa tamta sekwencja.</string>
+	<key>This key was set up elsewhere in the meantime, so nothing was changed.</key>
+	<string>W międzyczasie ten klawisz ustawiono gdzie indziej, więc nic nie zmieniono.</string>
+	<key>This key works as another key and also has a rule.</key>
+	<string>Ten klawisz działa jak inny, a do tego ma regułę.</string>
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
 	<string>Ten klawisz leadera służy do pisania: tam, gdzie działa reguła, nie będzie można go wpisać. Użyj klawisza funkcyjnego, np. F13, albo klawisza z ⌘ lub ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
@@ -1036,6 +1428,8 @@
 	<string>Ten dotyk nie mówi, czy palce dociskały ani czy gładzik został kliknięty, więc nie może być stuknięciem obok nieruchomych palców.</string>
 	<key>This touch does not say whether the fingers pressed or the trackpad was clicked, so it cannot be a tap with one or two fingers.</key>
 	<string>Ten dotyk nie mówi, czy palce dotknęły gładzika ani czy go kliknięto, więc nie może być stuknięciem jednym lub dwoma palcami.</string>
+	<key>This would switch off Hyper, a tap-hold key or a layer, so nothing was changed.</key>
+	<string>To wyłączyłoby Hyper, klawisz z przytrzymaniem lub warstwę, więc nic nie zmieniono.</string>
 	<key>Three-finger drag</key>
 	<string>Przeciąganie trzema palcami</string>
 	<key>Tile Bottom Half</key>
@@ -1126,8 +1520,12 @@
 	<string>Wpisanie „%@”</string>
 	<key>USB keyboard %@</key>
 	<string>Klawiatura USB %@</string>
+	<key>Until switched off</key>
+	<string>Do wyłączenia</string>
 	<key>Untitled</key>
 	<string>Bez nazwy</string>
+	<key>Up Arrow</key>
+	<string>Strzałka w górę</string>
 	<key>Updates are not set up in this build yet.</key>
 	<string>W tej wersji uaktualnienia nie są jeszcze skonfigurowane.</string>
 	<key>Updates are off in development builds.</key>
@@ -1204,6 +1602,8 @@
 	<string>Gdy na wierzchu jest inna aplikacja, kliknij trzema palcami ikonę Dexterity na pasku menu, a potem trzema palcami w oknie Reguły. Czy oba reagują jak na zwykłe kliknięcie?</string>
 	<key>With that rule on, press the trackpad down with three fingers and keep it pressed. With the mouse, choose Pause in Dexterity's menu, then let go. Does every button still work afterwards? Turn Pause off again.</key>
 	<string>Przy włączonej regule naciśnij gładzik trzema palcami i przytrzymaj. Myszą wybierz Wstrzymaj w menu Dexterity, a potem puść. Czy wszystkie przyciski nadal działają? Wyłącz potem wstrzymanie.</string>
+	<key>You stopped the recording.</key>
+	<string>Zatrzymano nagrywanie.</string>
 	<key>Zigzag</key>
 	<string>Zygzak</string>
 	<key>Zoom</key>
@@ -1220,6 +1620,8 @@
 	<string>dowolnej aplikacji oprócz %@</string>
 	<key>apps like Safari go back or forward a page</key>
 	<string>aplikacje takie jak Safari przejdą o stronę wstecz lub do przodu</string>
+	<key>awake sleep caffeine insomnia display battery</key>
+	<string>sen uśpienie kofeina bezsenność ekran bateria</string>
 	<key>bottom edge</key>
 	<string>dolna krawędź</string>
 	<key>bottom left corner</key>
@@ -1232,6 +1634,8 @@
 	<string>prawa dolna ćwiartka</string>
 	<key>brightness volume sound display slider edge</key>
 	<string>jasność głośność dźwięk wyświetlacz suwak krawędź</string>
+	<key>clean wipe lock keyboard trackpad screen</key>
+	<string>czyścić przetrzeć zablokować klawiatura gładzik ekran</string>
 	<key>click</key>
 	<string>kliknięcie</string>
 	<key>close exit front</key>
@@ -1266,6 +1670,8 @@
 	<string>klawisz podwójne dwa razy naciśnięcie modyfikator Polecenie Shift Option Control</string>
 	<key>key shortcut combo</key>
 	<string>klawisz skrót kombinacja</string>
+	<key>keyboard layout input source language change</key>
+	<string>układ klawiatury źródło wprowadzania język zmiana</string>
 	<key>keys sequence macro type several in order</key>
 	<string>klawisze sekwencja makro wpisz kilka kolejność</string>
 	<key>keys together chord same time simultaneous</key>
@@ -1288,10 +1694,18 @@
 	<string>macOS nie może zmienić głośności tego wyjścia dźwięku.</string>
 	<key>macOS clicks where the pointer is</key>
 	<string>macOS kliknie tam, gdzie jest wskaźnik</string>
+	<key>macOS did not answer in time, so Dark Mode may not have changed.</key>
+	<string>macOS nie odpowiedział na czas, więc tryb ciemny mógł się nie zmienić.</string>
+	<key>macOS does not let Dexterity control Finder. Allow it in System Settings → Privacy &amp; Security → Automation.</key>
+	<string>macOS nie pozwala Dexterity sterować Finderem. Zezwól na to w Ustawieniach systemowych → Prywatność i ochrona → Automatyzacja.</string>
+	<key>macOS does not let Dexterity control System Events. Allow it in System Settings → Privacy &amp; Security → Automation.</key>
+	<string>macOS nie pozwala Dexterity sterować System Events. Zezwól na to w Ustawieniach systemowych → Prywatność i ochrona → Automatyzacja.</string>
 	<key>macOS looks up the word under the pointer</key>
 	<string>macOS sprawdzi słowo pod wskaźnikiem</string>
 	<key>macOS moves to the next desktop or full-screen app</key>
 	<string>macOS przejdzie do następnego biurka lub aplikacji pełnoekranowej</string>
+	<key>macOS refused to keep the Mac awake.</key>
+	<string>macOS odmówił wstrzymania uśpienia Maca.</string>
 	<key>macOS right-clicks</key>
 	<string>macOS wykona kliknięcie prawym przyciskiem</string>
 	<key>macOS uses the same keys: %@.</key>
@@ -1300,12 +1714,16 @@
 	<string>macOS używa tych klawiszy razem z fn: %@.</string>
 	<key>macOS uses this gesture for %1$@. Both will happen: %2$@, and this rule runs.</key>
 	<string>macOS używa tego gestu do funkcji „%1$@”. Stanie się jedno i drugie: %2$@, a ta reguła zadziała.</string>
+	<key>macro record replay automate steps clicks</key>
+	<string>makro nagrać powtórzyć automatyzować kroki kliknięcia</string>
 	<key>missing</key>
 	<string>brak</string>
 	<key>missing value</key>
 	<string>brak wartości</string>
-	<key>mission control lock sleep display</key>
-	<string>mission control zablokuj uśpij ekran monitor</string>
+	<key>mission control lock sleep display dark mode appearance eject disk trash empty</key>
+	<string>mission control zablokuj uśpij ekran tryb ciemny wygląd wysuń dysk kosz opróżnij</string>
+	<key>modifier alone single tap left right command option control shift</key>
+	<string>modyfikator osobno pojedyncze naciśnięcie lewy prawy command option control shift</string>
 	<key>mouse button wheel third tab</key>
 	<string>mysz przycisk kółko trzeci karta</string>
 	<key>press button force middle</key>
@@ -1388,6 +1806,8 @@
 	<string>„%1$@” wygląda jak „%2$@”, której używa inna reguła, ale to dwie różne zmienne. Sprawdź litery.</string>
 	<key>“%@” has the same trigger in the same apps. Only one of them will run.</key>
 	<string>„%@” ma ten sam wyzwalacz w tych samych aplikacjach. Zadziała tylko jedna z reguł.</string>
+	<key>“%@” is in the list twice. Only the first line is used.</key>
+	<string>„%@” jest na liście dwa razy. Używany jest tylko pierwszy wiersz.</string>
 	<key>“%@” is not a full link, such as https://example.com</key>
 	<string>„%@” nie jest pełnym łączem, takim jak https://example.com</string>
 	<key>…</key>

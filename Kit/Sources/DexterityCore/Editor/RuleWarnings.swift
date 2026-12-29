@@ -74,6 +74,11 @@ public enum RuleWarning: Hashable, Sendable {
     /// A plain leader that is also one of the two keys of a chord: pressed first it starts the sequence, so the chord runs only when its
     /// other key comes first. `draftIsTheChord` says which one the draft is; the name is the other rule's.
     case sequenceLeaderIsInChord(ruleID: UUID, ruleName: String, draftIsTheChord: Bool)
+    /// The draft is a modifier pressed alone and another rule is a double press of the same modifier (#110, ADR-0055 point 3):
+    /// both run, this one already at the first press.
+    case tapAlsoDoublePressed(ruleID: UUID, ruleName: String)
+    /// The other way round: the draft is the double press.
+    case doublePressAlsoTapped(ruleID: UUID, ruleName: String)
     /// Why a leader sequence can never run: no keys, more than four, Escape (it leaves the mode), or keys that cannot be used.
     case sequenceUnusable(SequenceUnusable)
     /// Two sequences with the same leader where one is the start of the other, in some of the same apps: the shorter runs at once, so the
@@ -84,6 +89,11 @@ public enum RuleWarning: Hashable, Sendable {
     /// One rule's abbreviation is the start of another's (#109, ADR-0054 point 4): the shorter one fires the moment it is
     /// typed, so the longer never runs where both work. `draftIsTheLonger` says which one the draft is.
     case abbreviationShadowed(ruleID: UUID, ruleName: String, draftIsTheLonger: Bool)
+    /// Another rule has this abbreviation, with other options (exact capitals, start of a word), or one is the end of the other (#144).
+    case abbreviationMeets(ruleID: UUID, ruleName: String, how: AbbreviationMeeting)
+    /// A shortcut on a key that a double press or keys pressed together hold back (#144): typed late, the key is Dexterity's own and
+    /// no shortcut rule sees it (ADR-0048).
+    case keyHeldBack(ruleID: UUID, ruleName: String, how: HeldKeyMeeting)
 
     /// The System Settings pane the editor should offer to open next to this warning.
     public var settingsPane: SystemSettingsPane? {
@@ -152,6 +162,10 @@ public enum RuleWarning: Hashable, Sendable {
             return draftIsTheChord
                 ? Loc.format("The sequence rule “%@” has one of these two keys as its leader. Pressed first, that key starts the sequence, so press the other one first.", name, comment: "Warning in the rule editor for a rule on two keys pressed together. %@ is the name of a leader sequence rule whose plain leader is one of the two keys. Use the quotation marks of your language.")
                 : Loc.format("The rule “%@” is this leader key and another key pressed together. Pressed first, the leader starts this sequence, so that rule only runs when its other key comes first.", name, comment: "Warning in the rule editor for a leader sequence with a plain leader key. %@ is the name of a rule on two keys pressed together, one of them this leader. Use the quotation marks of your language.")
+        case .tapAlsoDoublePressed(_, let name):
+            return Loc.format("The rule “%@” is a double press of the same key. Both run: this one right after the first press, that one after the second.", name, comment: "Warning in the rule editor for a modifier key pressed alone. %@ is the name of a rule that is a double press of the same modifier. Use the quotation marks of your language.")
+        case .doublePressAlsoTapped(_, let name):
+            return Loc.format("The rule “%@” runs when this key is pressed alone. Both run: that one right after the first press, this one after the second.", name, comment: "Warning in the rule editor for a double press of a modifier key. %@ is the name of a rule that runs when that key is pressed once on its own. Use the quotation marks of your language.")
         case .sequenceUnusable(let reason):
             switch reason {
             case .noKeys:
@@ -173,8 +187,22 @@ public enum RuleWarning: Hashable, Sendable {
             return draftIsTheLonger
                 ? Loc.format("Where the rule “%@” works, its shorter abbreviation fires first, so this longer one is never typed to the end there.", name, comment: "Warning in the rule editor for a rule that runs when an abbreviation is typed. %@ is the name of another rule whose abbreviation is the first part of this one. Use the quotation marks of your language.")
                 : Loc.format("Where this rule works, the longer abbreviation of “%@” never fires: this one fires first.", name, comment: "Warning in the rule editor for a rule that runs when an abbreviation is typed. %@ is the name of another rule whose abbreviation begins with this one. Use the quotation marks of your language.")
+        // The sentences the list of the section Keyboard Shortcuts shows for the same clash.
+        case .abbreviationMeets(_, let name, let how):
+            switch how {
+            case .same: return ShortcutConflicts.sentence(.sameAbbreviation, name)
+            case .draftIsTheEnd: return ShortcutConflicts.sentence(.abbreviationEndOf, name)
+            case .otherIsTheEnd: return ShortcutConflicts.sentence(.abbreviationEndsWith, name)
+            }
+        case .keyHeldBack(_, let name, let how):
+            switch how {
+            case .draftWaitsForDouble: return ShortcutConflicts.sentence(.shortcutWaitsForDouble, name)
+            case .draftWaitsForChord: return ShortcutConflicts.sentence(.shortcutWaitsForChord, name)
+            case .doubleHoldsOther: return ShortcutConflicts.sentence(.doubleHoldsShortcut, name)
+            case .chordHoldsOther: return ShortcutConflicts.sentence(.chordHoldsShortcut, name)
+            }
         case .sequenceLeaderIsHolder:
-            return Loc.string("This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.", comment: "Warning in the rule editor for a leader sequence whose first key (with no modifier) is already used by Hyper, Super, a tap-hold key or a layer in Settings → Keyboard.")
+            return Loc.string("This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.", comment: "Warning in the rule editor for a leader sequence whose first key (with no modifier) is already used by Hyper, Super, a tap-hold key or a layer in Keyboard section.")
         case .shapeDoesNotExist(let id) where OwnShape.isID(id):
             return Loc.string("The shape this rule uses was deleted, so the rule never runs. Choose another shape.", comment: "Warning in the rule editor: the rule's drawn shape was one of the user's own, and it has been deleted.")
         case .shapeDoesNotExist(let id):
@@ -183,6 +211,19 @@ public enum RuleWarning: Hashable, Sendable {
             return Loc.format("This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.", seconds, comment: "Warning in the rule editor for a hold rule (fingers that land on the trackpad together and rest still). %.1f is seconds, e.g. 0.6.")
         }
     }
+}
+
+/// How the draft's abbreviation meets another rule's.
+public enum AbbreviationMeeting: Hashable, Sendable {
+    case same
+    /// The draft's is the end of the other: typing the other runs only the other.
+    case draftIsTheEnd
+    case otherIsTheEnd
+}
+
+/// Which of two rules has its shortcut's key held back by the other.
+public enum HeldKeyMeeting: Hashable, Sendable {
+    case draftWaitsForDouble, draftWaitsForChord, doubleHoldsOther, chordHoldsOther
 }
 
 public enum RuleWarnings {
@@ -231,13 +272,22 @@ public enum RuleWarnings {
             let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps, conditions: draft.savedConditions)
             for other in rules where other.id != draft.id && other.enabled && other.isWellFormed && AppScope(rule: other).overlaps(scope) {
                 guard let theirs = other.trigger.typedParts, Abbreviation.isValid(parts.text) else { continue }
-                // Compared without case unless both keep it.
-                let exact = parts.exactCase && theirs.exactCase
-                let mine = exact ? parts.text : parts.text.lowercased(), their = exact ? theirs.text : theirs.text.lowercased()
-                if mine != their, mine.hasPrefix(their) {
+                // As the matcher does it: at the start of the longer one or inside it.
+                if SnippetAbbreviationClash.firesInside(theirs.pattern, parts.pattern) != nil {
                     list.append(.abbreviationShadowed(ruleID: other.id, ruleName: other.name, draftIsTheLonger: true))
-                } else if mine != their, their.hasPrefix(mine) {
+                } else if SnippetAbbreviationClash.firesInside(parts.pattern, theirs.pattern) != nil {
                     list.append(.abbreviationShadowed(ruleID: other.id, ruleName: other.name, draftIsTheLonger: false))
+                } else if let how = abbreviationMeeting(parts.pattern, theirs.pattern), other.trigger.matchKey != draft.trigger?.matchKey {
+                    // The very same trigger is said above.
+                    list.append(.abbreviationMeets(ruleID: other.id, ruleName: other.name, how: how))
+                }
+            }
+        }
+        if let trigger = draft.trigger, draft.enabled, worksSomewhere {
+            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps, conditions: draft.savedConditions)
+            for other in rules where other.id != draft.id && other.enabled && other.isWellFormed && AppScope(rule: other).overlaps(scope) {
+                if let how = heldKey(trigger, other.trigger) {
+                    list.append(.keyHeldBack(ruleID: other.id, ruleName: other.name, how: how))
                 }
             }
         }
@@ -255,6 +305,16 @@ public enum RuleWarnings {
                 case .keyChord(let keys) where leader.modifiers.isEmpty && keys.contains(where: { KeyCodes.code(for: $0) == leader.code }):
                     list.append(.sequenceLeaderIsInChord(ruleID: other.id, ruleName: other.name, draftIsTheChord: true))
                 default: break
+                }
+            }
+        }
+        if let trigger = draft.trigger, draft.enabled, worksSomewhere {
+            let scope = AppScope(only: draft.onlyInApps, except: draft.exceptApps, conditions: draft.savedConditions)
+            for other in rules where other.id != draft.id && other.enabled && other.isWellFormed && AppScope(rule: other).overlaps(scope) {
+                if let key = trigger.modifierTapKey, case .modifier(let modifier)? = other.trigger.doublePressKey, modifier == key.modifier {
+                    list.append(.tapAlsoDoublePressed(ruleID: other.id, ruleName: other.name))
+                } else if case .modifier(let modifier)? = trigger.doublePressKey, let key = other.trigger.modifierTapKey, key.modifier == modifier {
+                    list.append(.doublePressAlsoTapped(ruleID: other.id, ruleName: other.name))
                 }
             }
         }
@@ -299,6 +359,33 @@ public enum RuleWarnings {
         return list
     }
 
+    /// Two abbreviations of which neither fires inside the other: equal, or one the end of the other.
+    private static func abbreviationMeeting(_ mine: AbbreviationPattern, _ theirs: AbbreviationPattern) -> AbbreviationMeeting? {
+        let other = SnippetAbbreviationClash.Other(name: "", abbreviation: theirs.text, exactCase: theirs.exactCase, wordStart: theirs.wordStart)
+        switch SnippetAbbreviationClash.find(mine.text, exactCase: mine.exactCase, wordStart: mine.wordStart, others: [other]).first?.clash {
+        case .same, .sameCapitalsDecide: return .same
+        case .endOf: return .draftIsTheEnd
+        case .endsWith: return .otherIsTheEnd
+        case .startOf, .startsWith, .partOf, .contains, nil: return nil
+        }
+    }
+
+    /// Whether one of the two holds back the key of the other's shortcut, as the list of the section Keyboard Shortcuts has it: a double press
+    /// holds only a key with no modifier, keys pressed together also one with Shift (their recognizers).
+    private static func heldKey(_ mine: Trigger, _ theirs: Trigger) -> HeldKeyMeeting? {
+        func holds(_ holder: Trigger, _ shortcut: Trigger) -> SequenceNeighbour? {
+            guard let keys = ShortcutConflicts.combination(shortcut: shortcut.matchKey) else { return nil }
+            switch holder.canonical {
+            case .keyDoublePress(let key) where keys.modifiers.isEmpty && KeyCodes.code(for: key) == keys.code: return .doublePress
+            case .keyChord(let both) where keys.modifiers.isSubset(of: .shift) && both.contains { KeyCodes.code(for: $0) == keys.code }: return .chord
+            default: return nil
+            }
+        }
+        if let kind = holds(theirs, mine) { return kind == .chord ? .draftWaitsForChord : .draftWaitsForDouble }
+        if let kind = holds(mine, theirs) { return kind == .chord ? .chordHoldsOther : .doubleHoldsOther }
+        return nil
+    }
+
     /// The other enabled rules that meet a leader sequence (#107, ADR-0052): a keyboard shortcut on the leader's own key combination,
     /// and sequences with the same leader where one is the start of the other. Only where their apps overlap `scope`.
     static func sequenceNeighbours(leader: SequenceLeader, keys: [UInt16], scope: AppScope, excluding: UUID?, in rules: [Rule])
@@ -318,7 +405,7 @@ public enum RuleWarnings {
     }
 
     /// The leaders a rule that is no sequence meets (#107): the key combination of a shortcut, the plain key of a double press,
-    /// each plain key of two keys pressed together. The list of the Shortcuts window (#113) asks the same.
+    /// each plain key of two keys pressed together. The list of the section Keyboard Shortcuts (#113) asks the same.
     static func leaderClaims(_ rule: Rule) -> [(leader: SequenceLeader, kind: SequenceNeighbour)] {
         switch rule.trigger.canonical {
         case .keyboardShortcut(let combo):
@@ -571,7 +658,7 @@ public struct AppScope: Hashable, Sendable {
 }
 
 /// How another rule meets a leader sequence (`RuleWarnings.sequenceNeighbours`).
-enum SequenceNeighbour {
+enum SequenceNeighbour: Equatable {
     case shortcut
     case doublePress
     case chord

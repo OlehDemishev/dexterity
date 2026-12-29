@@ -1,7 +1,7 @@
 import XCTest
 @testable import DexterityCore
 
-/// The rows of the Shortcuts window (#113): formatting, conflicts, search and filter.
+/// The rows of the section Keyboard Shortcuts (#113): formatting, conflicts, search and filter.
 final class ShortcutSheetTests: XCTestCase {
     private func rule(_ name: String, _ trigger: Trigger, enabled: Bool = true, only: [String]? = nil, except: [String]? = nil,
                       conditions: [RuleCondition] = []) -> Rule {
@@ -42,6 +42,30 @@ final class ShortcutSheetTests: XCTestCase {
         XCTAssertTrue(row(all, "Waits").isWaiting)
         XCTAssertFalse(row(all, "Combo").isWaiting)
         XCTAssertTrue(all.allSatisfy(\.isDexterity))
+    }
+
+    /// #129: a rule that waits for approval does not run, so it blocks no other.
+    func testAWaitingRuleBlocksNoOtherRow() {
+        let waits = rule("Waits", shortcut("space", [.cmd]))
+        let all = rows([waits, rule("Runs", shortcut("space", [.cmd]))], [spotlight], waiting: [waits.id])
+        XCTAssertFalse(row(all, "Runs").conflicts.contains { $0.contains("Waits") }, "\(row(all, "Runs").conflicts)")
+        XCTAssertFalse(all.filter { !$0.isDexterity }.contains { $0.conflicts.contains { $0.contains("Waits") } })
+    }
+
+    /// #129: a whole key name finds its key even when it begins a modifier's name.
+    func testSearchingCommaFindsTheCommaKey() {
+        Loc.$override.withValue("en") {
+            let all = rows([rule("One", shortcut("comma", [.ctrl])), rule("Two", shortcut("x", [.cmd])), rule("Three", .typed("alt"))])
+            func found(_ query: String) -> [String] { ShortcutSheet.filtered(all, by: .all, query: query, appName: { $0 }).map(\.name) }
+            XCTAssertEqual(found("comma"), ["One", "Two"], "the key, and Command as before")
+            XCTAssertTrue(found("alt").contains("Three"), "an abbreviation that is a modifier's name")
+        }
+    }
+
+    /// #129: a hand-written "keycode:49" never runs, so it is not drawn as ⌘Space.
+    func testADeadKeyCodeSpellingIsNotDrawnAsItsKey() {
+        let all = rows([rule("Dead", shortcut("keycode:49", [.cmd]))])
+        XCTAssertNotEqual(row(all, "Dead").keys, "⌘Space")
     }
 
     func testFormatsKeys() {

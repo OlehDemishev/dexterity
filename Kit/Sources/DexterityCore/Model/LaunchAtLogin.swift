@@ -12,7 +12,7 @@ public enum LaunchAtLoginState: String, Codable, Hashable, Sendable {
     /// The system cannot find the app to register (for example, it runs from an unusual location).
     case unavailable
 
-    /// True when the toggle in Settings should show "on".
+    /// True when the toggle in the section General should show "on".
     public var isOn: Bool {
         self == .enabled || self == .requiresApproval
     }

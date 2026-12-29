@@ -10,15 +10,16 @@ struct Check {
 /// The real `AppModel` and `RuleEditorModel` on an engine of fakes. Every command the app sends is counted.
 @MainActor
 final class Harness {
-    let fake = EngineForChecks()
+    let fake: EngineForChecks
     let app: AppModel
     var editor: RuleEditorModel { app.editor }
     private(set) var commands: [Command] = []
     private var failures: [String] = []
 
-    init() {
+    init(trackpad: Bool = false, notifications: NotificationSending = NoNotifications(), system: AppSystem = AppSystem()) {
+        fake = EngineForChecks(trackpad: trackpad)
         // `onCommand` is set after the model is made, before anything is done.
-        app = AppModel(engine: fake.engine)
+        app = AppModel(engine: fake.engine, notifications: notifications, system: system)
         app.onCommand = { [unowned self] command in commands.append(command) }
     }
 

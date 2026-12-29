@@ -1,6 +1,5 @@
 import AppKit
 import Combine
-import ServiceManagement
 import DexterityCore
 import DexterityEngine
 
@@ -23,6 +22,16 @@ final class AppModel: ObservableObject {
     @Published private(set) var shapesUnused = 0
     private var shapesRevisionSeen: Int?
     @Published var message: String?
+    /// The last message that only says something went well: the menu shows it without a warning sign.
+    @Published private(set) var noticeMessage: String?
+
+    #if DEBUG
+    /// Shows a made-up status and module list, for the pictures of `AppCheck --render` (#146). Never in the shipped app.
+    func showForRender(_ edit: (inout EngineStatus) -> Void, modules: [ModuleInfo]? = nil) {
+        edit(&status)
+        if let modules { self.modules = modules }
+    }
+    #endif
 
     /// Told of every command before it runs (checks only; nothing is set in the app).
     var onCommand: ((Command) -> Void)?
@@ -35,28 +44,99 @@ final class AppModel: ObservableObject {
     /// recording. The outcome may hold a key combo: it goes to the editor's draft only, never to
     /// `message`, logs or status (ADR-0015).
     var onTriggerRecordingFinished: ((TriggerRecordingOutcome) -> Void)?
+    /// The editor that started the last recording (the Rules window's or the Keyboard section's).
+    weak var recorder: RuleEditorModel?
+    /// The editor that started the last recording of a macro: its result goes there, or nowhere.
+    weak var macroRecorder: RuleEditorModel?
+    private var macroSignsMade: MacroSignWindows?
+
+    /// The signs of a macro being recorded. Their clock asks the engine directly, as the cleaning lock's does.
+    @MainActor func macroSigns() -> MacroSignWindows {
+        if let macroSignsMade { return macroSignsMade }
+        let windows = MacroSignWindows(
+            read: { [weak self] in
+                guard case .macroRecording(let progress) = self?.engine.execute(.getMacroRecording, from: .ui) else { return nil }
+                return progress
+            },
+            stop: { [weak self] number in self?.run(.stopMacroRecording(number: number)) })
+        macroSignsMade = windows
+        return windows
+    }
+
+    /// How the Keyboard section is drawn is remembered here; checks give their own.
+    var keyboardPreferences: KeyboardViewPreferences = DefaultsKeyboardPreferences()
 
     /// What the engine saw while a drawing for a new shape is recorded (ADR-0046). Set by the New Shape sheet only. A
     /// drawing goes to the sheet and nowhere else: not to `message`, logs or status (ADR-0015).
     var onShapeRecording: ((ShapeRecordingEvent) -> Void)?
 
+    /// The main window: which section it shows (#180).
+    private(set) lazy var mainWindow = MainWindowModel(app: self)
+    /// Its section Overview: what the tiles show (#180).
+    private(set) lazy var overview = OverviewModel(app: self)
     /// The rule editor's state (#6). Lives as long as the app, so unsaved drafts survive closing the window.
     private(set) lazy var editor = RuleEditorModel(app: self)
     /// The "Report a Problem" window's state (#10).
     private(set) lazy var problemReport = ProblemReportModel(app: self)
-    /// The Snippets window's state, and its import and export (#109).
+    /// The state of the section Snippets, and its import and export (#109).
     private(set) lazy var snippets = SnippetsModel(app: self)
     private(set) lazy var snippetImport = SnippetImportModel(app: self)
-    /// The Shortcuts window's state (#113).
+    /// The section Keyboard Shortcuts's state (#113).
     private(set) lazy var shortcuts = ShortcutsModel(app: self)
     /// The Key Remaps sheet's state (#103).
     private(set) lazy var keyRemaps = KeyRemapModel(app: self)
-    /// Settings → Keyboard: Hyper and Super (#105).
+    /// The page Keys of the section Keyboard (#149).
+    private(set) lazy var keyboard = KeyboardWindowModel(app: self, preferences: keyboardPreferences)
+    /// The section Keyboard of the main window: its page and what is read while it is on screen (#180).
+    private(set) lazy var keyboardSection = KeyboardSectionModel(app: self)
+    private(set) lazy var trackpadSection = TrackpadSectionModel(app: self)
+    /// The sections System, General and Permissions: what is read while each is on screen.
+    private(set) lazy var systemSection = SystemSectionModel(app: self)
+    private(set) lazy var generalSection = GeneralSectionModel(app: self)
+    private(set) lazy var permissionsSection = PermissionsSectionModel(app: self)
+    /// The language choice of the section General.
+    @MainActor private(set) lazy var language = LanguageModel(store: system.language)
+    /// What goes past the engine to the Mac itself; nothing in the checks.
+    let system: AppSystem
+    /// Keyboard section: Hyper and Super (#105).
     private(set) lazy var hyperSuper = HyperSuperModel(app: self)
-    /// Settings → Keyboard: tap-hold keys and the times of double presses and keys together (#106).
+    /// Keyboard section: tap-hold keys and the times of double presses and keys together (#106).
     private(set) lazy var keyPresses = KeyPressModel(app: self)
-    /// Settings → Keyboard: layers (#107).
+    /// Keyboard section: layers (#107).
     private(set) lazy var layers = LayerModel(app: self)
+    /// Keyboard section: protection from ⌘Q and ⌘W (#112).
+    private(set) lazy var quitProtection = QuitProtectionModel(app: self)
+    /// Keyboard section: the lock for cleaning (#112).
+    private(set) lazy var cleaning = CleaningModel(app: self)
+    /// The windows of that lock, made when the first lock starts.
+    private var cleaningWindowsMade: CleaningWindows?
+
+    /// Their clock asks the engine directly: ten times a second is no reason to refresh the lists.
+    @MainActor private func cleaningWindows() -> CleaningWindows {
+        if let cleaningWindowsMade { return cleaningWindowsMade }
+        let windows = CleaningWindows(
+            read: { [weak self] in
+                guard case .cleaningLock(let state) = self?.engine.execute(.getCleaningLock, from: .ui) else { return nil }
+                return state.running
+            },
+            // After the click is over: ending takes the window with the button away.
+            finish: { [weak self] in DispatchQueue.main.async { self?.run(.endCleaningLock, quiet: true) } })
+        cleaningWindowsMade = windows
+        return windows
+    }
+    /// Keyboard section: keyboard layouts per app and the label (#110).
+    private(set) lazy var layoutSettings = LayoutSettingsModel(app: self)
+    /// Keep awake (#172): the menu and the section System.
+    private(set) lazy var keepAwake = KeepAwakeModel(app: self)
+    /// Mac load (#172): the menu, the menu bar and the section System.
+    private(set) lazy var macLoad = MacLoadModel(app: self, notifications: notifications)
+    private let notifications: NotificationSending
+    /// Quick actions (#172): the menu, the section System and the question about the Trash.
+    private(set) lazy var quickActions = QuickActionsModel(app: self)
+    /// The window under the menu bar icon: which section is chosen (#175).
+    private(set) lazy var menu = MenuModel()
+    /// The permission window of macOS 27.3 (#156).
+    private(set) lazy var access = AccessModel(app: self)
     /// The Touch Visualizer window's state (#54).
     private(set) lazy var touchVisualizer = TouchVisualizerModel(app: self)
 
@@ -64,7 +144,7 @@ final class AppModel: ObservableObject {
     private var terminationObserver: NSObjectProtocol?
 
     /// Debug builds (`make run`) never turn launch at login on by themselves: the login item would point
-    /// at a build product. The toggle in Settings still works there.
+    /// at a build product. The toggle in the section General still works there.
     private static var autoEnableLaunchAtLogin: Bool {
         #if DEBUG
         return false
@@ -74,11 +154,26 @@ final class AppModel: ObservableObject {
     }
 
     /// `engine`: the app's own; `Tools/AppCheck` passes one with fakes in a temp folder (#134).
-    init(engine given: Engine? = nil) {
+    init(engine given: Engine? = nil, notifications: NotificationSending = NoNotifications(), system: AppSystem = AppSystem()) {
+        self.notifications = notifications
+        self.system = system
         self.engine = given ?? Engine(autoEnableLaunchAtLogin: AppModel.autoEnableLaunchAtLogin)
         self.engine.onStatusChange = { [weak self] status in
             self?.status = status
             self?.refreshLists()
+        }
+        engine.onMacLoad = { [weak self] state in
+            self?.macLoad.receive(state)
+        }
+        engine.onMacAlert = { [weak self] alert in
+            self?.macLoad.alert(alert)
+        }
+        engine.onTrashQuestion = { [weak self] state in
+            self?.quickActions.question(state) ?? false
+        }
+        // What a quick action of a rule has to say: no card shows it (#172). On screen only, never kept.
+        engine.onQuickNotice = { notice in
+            HUD.showNotice(notice.text)
         }
         engine.onRuleFired = { rule in
             HUD.show(rule.name)
@@ -95,8 +190,30 @@ final class AppModel: ObservableObject {
             MainActor.assumeIsolated { WindowSwitcher.show(state) }
         }
         // The leader hint (#107, ADR-0052): what can follow the leader; rule names only, closed by every end.
+        engine.onLayerSign = { state in
+            MainActor.assumeIsolated { LayerSignPanel.show(state) }
+        }
         engine.onSequenceHint = { state in
             MainActor.assumeIsolated { SequenceHintPanel.show(state) }
+        }
+        // The hint of the protection from ⌘Q and ⌘W (ADR-0060).
+        engine.onQuitHint = { state in
+            MainActor.assumeIsolated { QuitHintPanel.show(generation: state.generation, hint: state.hint) }
+        }
+        // The windows of the cleaning lock (#112): shown before it takes hold, closed with it.
+        // The sign of a macro being recorded, and what was recorded (#114, ADR-0061 part 2).
+        engine.onMacroSign = { [weak self] state in
+            MainActor.assumeIsolated { self?.macroSigns().handle(state) }
+        }
+        engine.onMacroRecording = { [weak self] finished in
+            self?.macroRecorder?.macroRecorded(finished)
+        }
+        engine.onCleaningScreen = { [weak self] state in
+            MainActor.assumeIsolated { self?.cleaningWindows().handle(state) ?? false }
+        }
+        // The label with the layout's short name (#110, ADR-0055): drawn only.
+        engine.onLayoutLabel = { state in
+            MainActor.assumeIsolated { LayoutLabelPanel.show(state) }
         }
         // The "Show snippets" panel (#109): texts go to the panel only, the choice back as a command.
         engine.onSnippetMenu = { [weak self] state in
@@ -156,6 +273,7 @@ final class AppModel: ObservableObject {
             message = text
         case .recordingSaved(let path) where !quiet:
             message = String(localized: "Recording saved: \(path)", comment: "After recording touches. The value is the file's path.")
+            noticeMessage = message
             if revealRecording { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
         default:
             break
@@ -211,7 +329,7 @@ final class AppModel: ObservableObject {
 
     /// Opens System Settings → General → Login Items, where the user approves or removes the item.
     func openLoginItemsSettings() {
-        SMAppService.openSystemSettingsLoginItems()
+        system.openLoginItemsSettings()
     }
 
     func toggleRecording() {

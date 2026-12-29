@@ -86,7 +86,7 @@ everywhere except some apps.
   modifier or Secure Input is on (a small panel says why). A key you type meanwhile cancels the switch and is
   swallowed. If Dexterity is killed by force in the middle of the gesture, Command can stay pressed until you press
   it or start Dexterity again (the next start lets go of it).
-- Fine settings (Settings → Gestures): five steps per kind of gesture (taps, swipes, pinches, rotations, holds, slides that
+- Fine settings (the section **Trackpad** of the main window): five steps per kind of gesture (taps, swipes, pinches, rotations, holds, slides that
   follow your fingers, drawn shapes) from Less to More, with "Normal" as it always was; the longest pause of a double
   tap; palm rejection (off at first): a contact much bigger than a fingertip is left out of gestures, and the Touch
   Visualizer says so; haptic feedback (off at first): the trackpad taps back when a rule ran, and with "Rules and
@@ -102,10 +102,11 @@ keys.
 
 - Apps: quit, force quit (at once, unsaved work is lost) or hide the front app; open an app; open a link.
 - Windows: close (presses ⌘W, so in an app with tabs it closes the tab), minimize, or move the front window to a half, a quarter, the center, or make it fill the screen.
-- Keyboard: press a key combination.
+- Keyboard: press a key combination; switch the keyboard layout (to a chosen one, the next one or the previous one).
 - System: Mission Control, lock screen (presses ⌃⌘Q), sleep display.
 - Scripts: run a shell command (in the background, the next action does not wait for it) or an AppleScript.
 - Mouse: a middle click where the pointer is (opens a link in a new tab, closes a tab).
+- Macros: play up to 200 steps of key presses, clicks and pauses (see [Macros](#macros)).
 - Other: show a short text on screen, wait up to 30 seconds before the next action (other rules wait too).
 
 One rule can run several actions in a row. When a rule runs, its name appears briefly on screen.
@@ -129,7 +130,7 @@ window shortcuts are on; switch the two gestures on in **Rules…** if you want 
 | Middle click with a 3-finger click | 3-finger click, instead of the normal click | Middle click | off |
 
 If your rules were made by an older version, the middle click rules are not in your list: add them with
-**Add Ready-Made Rule** in the Rules window's toolbar. Dexterity never changes your rules file by itself.
+the **Ready-made** menu above the list of rules. Dexterity never changes your rules file by itself.
 
 **Edge sliders.** A slide counts only when it starts on its own: all fingers off the trackpad, then one
 finger lands on the edge and moves along it. A finger that moves to the edge from elsewhere, a tap or a
@@ -140,8 +141,8 @@ On a Mac mini with a monitor over DisplayPort or HDMI, macOS has no brightness f
 BetterDisplay runs, the slide presses the brightness keys for it (16 steps over the slide's full length;
 Dexterity needs Accessibility for that, and BetterDisplay shows the level); otherwise the slider says so
 instead of pretending. Volume works for
-the sound output that macOS can set (not for some HDMI and DisplayPort outputs). **Settings… → Gestures →
-Edge sliders** shows which edge works on your Mac.
+the sound output that macOS can set (not for some HDMI and DisplayPort outputs). **Trackpad → Edges and Check**
+in the main window shows which edge works on your Mac.
 
 **Slides with 3-5 fingers.** The slide begins where a swipe of those fingers would be recognized, then follows
 the fingers' distance along its axis: up or right raises the level, down or left lowers it, and turning back
@@ -152,7 +153,7 @@ went and how it ended. Slides are picked from the list, never recorded with **Re
 without any permission. It is a normal quit, like ⌘Q: most apps ask about unsaved
 changes, some just close. The quit actions never quit Finder or Dexterity itself.
 
-Rules are also plain JSON files (**Settings… → Rules → Open Config Folder**); changes you make there show
+Rules are also plain JSON files (**General → Open Config Folder** in the main window); changes you make there show
 up in the app right away. The rule editor warns you when a rule clashes with another rule, with a macOS
 trackpad gesture, or runs code.
 
@@ -166,15 +167,18 @@ permissions you gave Dexterity, and a file put into the folder works at once, wi
    `v0.1.0-beta.N`. Each build is signed and notarized by Apple.
 2. Unzip it and move **Dexterity** to your **Applications** folder.
 3. Open it. A hand icon appears in the menu bar; there is no Dock icon.
-4. Grant Accessibility when macOS asks (see [Permissions](#permissions)).
+   Its window has a strip of sections on the left: **Now** (pause, anything that needs you, the last thing
+   recognized, Keep Awake, quick actions), **Keyboard**, **Touches** and, if you switch it on, **Mac**, with Settings
+   (the section **General** of the main window, also **⌘,**) at the foot of the strip.
+4. Allow Dexterity to see and press keys (see [Permissions](#permissions)).
 
 Requirements: macOS 14 Sonoma or newer. The app is a universal build for Apple silicon and Intel Macs;
 it is developed and tested on Apple silicon, and Intel has not been tested yet.
 
 ### Updates
 
-Dexterity updates itself with [Sparkle](https://sparkle-project.org). Use **Check for Updates…** in the
-menu, or **Settings… → General → Updates**, where you can also turn automatic checks on or off and pick a
+Dexterity updates itself with [Sparkle](https://sparkle-project.org). Use **More → Check for Updates…** in the
+menu, or **General → Updates** in the main window, where you can also turn automatic checks on or off and pick a
 channel:
 
 - **Stable**: finished releases only.
@@ -189,16 +193,28 @@ is checked before it is unpacked. Dexterity asks on its second launch whether to
 | Permission | Why | Without it |
 | --- | --- | --- |
 | **Accessibility** | To see keyboard shortcuts and trackpad clicks, to press keys and click for you (also to close windows and lock the screen), and to move and minimize windows. | Keyboard shortcuts and click rules do nothing (every click happens as usual); "Press keys", "Middle click", "Close window", "Lock screen" and the window actions do not work. Trackpad gestures and the other actions still work. |
-| **Input Monitoring** | Not used yet. It is listed in Settings because later versions need it for mouse buttons and trackpad clicks. | Nothing changes today. |
-| **Automation** (per app) | Only if one of your rules runs an AppleScript, or a command, that controls another app. macOS asks the first time. | That script fails. |
+| **Input Monitoring** | Not used yet. It is listed in the section **Permissions** of the main window because later versions need it for mouse buttons and trackpad clicks. | Nothing changes today. |
+| **Automation** (per app) | Only if one of your rules runs an AppleScript, or a command, that controls another app, or to switch Dark Mode (System Events) and empty the Trash (Finder). macOS asks the first time. | That script or action fails, and Dexterity says so. |
 
-On first launch Dexterity asks for Accessibility. Turn **Dexterity** on in
-**System Settings → Privacy & Security → Accessibility**; the keyboard starts working within a few seconds,
-no restart needed. The menu shows **Keyboard: active** or **Keyboard: needs Accessibility**, and
+macOS 27 renamed this permission twice. In **System Settings → Privacy & Security** it is called
+**Accessibility** before macOS 27, **Device Control and Data Access** on macOS 27.0–27.2 and
+**System & App Protection Override** on macOS 27.3 and later. (macOS 27.3 also has a pane called
+**Accessibility**; it is for assistive apps only and is not the one Dexterity needs.) Below and elsewhere in this
+document, "Accessibility" means this permission.
+
+On first launch Dexterity asks for it. Before macOS 27.3, turn **Dexterity** on in that list. On macOS 27.3 and
+later Dexterity also opens a window with the steps:
+
+1. In **System & App Protection Override**, click **+** and choose Dexterity (**Choose App…** or **Recently Requested**).
+2. Click **Override System Protections**, not the highlighted **Choose Apps**: access to single apps is not enough.
+3. Confirm each item with **OK**, then click **Allow System & App Protection Override**; enter your password if asked.
+
+If Dexterity is in the list but does not work, select it, click **–** and add it again. The keyboard starts working
+within a few seconds, no restart needed. The menu says **Keyboard: needs Accessibility** when the permission is missing, and
 **Settings… → Permissions** shows the status with buttons that open the right place in System Settings.
 
 To revoke a permission, turn Dexterity off (or remove it with **–**) in the same list in
-**System Settings → Privacy & Security**.
+**System Settings → Privacy & Security** (the macOS 27.3 list has no switches: remove it with **–**).
 
 Trackpad gestures need no permission, except clicks (Accessibility).
 
@@ -210,7 +226,7 @@ never turns it back on.
 
 - **No analytics, no account, no server of our own.** Dexterity does not track how you use it.
 - **Keys.** Dexterity sees every key press to find your shortcuts. A key press that matches no rule is
-  never stored, logged or shown, not even in the menu's "Last gesture" line.
+  never stored, logged or shown, not even in the menu's "Last recognized" card.
 - **What it keeps on your Mac**, in `~/Library/Application Support/Dexterity/`:
   - `config.json` (settings), `modules/` (which features are on), `rules/` (your rules), `shapes.json` (the shapes
     you drew yourself; made only when you save the first one);
@@ -222,7 +238,7 @@ never turns it back on.
 
   The update channel and Sparkle's own settings are in the app's preferences (`app.dexterity`).
 - **What it reads, without changing:** your trackpad and Mission Control settings, to warn about clashing
-  gestures; your keyboard shortcut settings, for the Shortcuts window; and its own crash logs in `~/Library/Logs/DiagnosticReports`, to offer a report after a crash.
+  gestures; your keyboard shortcut settings, for the section Keyboard Shortcuts; and its own crash logs in `~/Library/Logs/DiagnosticReports`, to offer a report after a crash.
 - **What leaves your Mac:**
   - An update check downloads one small file from GitHub Pages
     (`olehdemishev.github.io/dexterity/appcast.xml`). GitHub sees your IP address and the Dexterity
@@ -232,7 +248,7 @@ never turns it back on.
 
 ## Report a problem
 
-Choose **Report a Problem…** in the menu. After a crash Dexterity opens the same window once by itself,
+Choose **More → Report a Problem…** in the menu. After a crash Dexterity opens the same window once by itself,
 and the menu says **Dexterity quit unexpectedly last time. See the report…**.
 
 The window shows the full text of the report before anything happens. It holds only the Dexterity version,
@@ -247,7 +263,7 @@ You can also [open an issue](https://github.com/OlehDemishev/dexterity/issues) d
 
 ### Why didn't my gesture work? The Touch Visualizer
 
-Choose **Touch Visualizer…** in the Dexterity menu (or **Open Touch Visualizer…** in Settings → Gestures).
+Choose **Touch Visualizer…** in the Dexterity menu (or **Open Touch Visualizer…** under Trackpad → Edges and Check in the main window).
 The window draws your trackpad at its real proportions with your fingers on it, the lines of the tap zones
 (upper and lower part, quarters; edges and corners when a rule uses them) and the strips along the edges where an edge slide starts. After each
 touch it says in plain words what Dexterity recognized and what came of it: the rule ran, no rule uses the
@@ -274,16 +290,16 @@ its name and never any key. **Show in Finder** and **Copy Results** at the end h
 If a gesture is not recognized, or fires when it should not, a touch recording shows exactly what the
 trackpad reported.
 
-1. Turn **Pause** on in the Dexterity menu, so the gesture does not run your rules while you record.
-2. Choose **Record touches**. Use a mouse for the menu if you have one; if you click with the trackpad,
+1. Press the pause button in the Dexterity menu (**Now**), so the gesture does not run your rules while you record.
+2. Choose **Record touches** in **Touches**. Use a mouse for the menu if you have one; if you click with the trackpad,
    the clicks on the menu (here and in step 4) are recorded too, which is fine: just say so in the report.
 3. Repeat the gesture several times, the way you normally make it.
 4. Choose **Stop recording**. The file is saved in
    `~/Library/Application Support/Dexterity/recordings/` as `<date and time>.dexterity-touches.jsonl`
    (with the name you gave, if you recorded from the Touch Visualizer).
-5. Choose **Report a Problem…**, turn on **Attach a touch recording**, open the issue and drag the file
+5. Choose **More → Report a Problem…**, turn on **Attach a touch recording**, open the issue and drag the file
    into it (**Show in Finder** helps). If GitHub refuses the file, compress it in Finder and drag the zip.
-   Turn Pause off again.
+   Press **Resume** again.
 
 A recording holds only finger numbers, their positions on the trackpad (0 to 1) and timestamps. It holds
 no keys, no text, no app names and nothing from your screen; open it in any text editor to see.
@@ -299,14 +315,14 @@ no keys, no text, no app names and nothing from your screen; open it in any text
   Apple does not document. A macOS update can break gestures until Dexterity is updated. Keyboard
   shortcuts do not depend on it.
 - **Connecting a Magic Trackpad.** A trackpad or Magic Mouse that connects, sleeps or reconnects while
-  Dexterity runs is picked up within a second or two; the menu's **Multitouch devices** line shows how many
+  Dexterity runs is picked up within a second or two; the menu's **Touches** section shows how many
   are read. Each device has its own touches: two trackpads used at once never mix their fingers.
-- **Gesture tuning.** If taps, swipes or pinches are missed or fire too easily, adjust the thresholds in
-  **Settings… → Gestures**. There is also an **Invert Y axis** switch in case up and down are swapped.
-  The menu's **Last gesture** line shows what Dexterity recognized.
+- **Gesture tuning.** If taps, swipes or pinches are missed or fire too easily, adjust them in the
+  section **Trackpad** of the main window: **Sensitivity** and, under it, **Exact Values**. There is also an **Invert Y axis** switch in case up and down are swapped.
+  The menu's **Last recognized** card shows what Dexterity recognized.
 - **Languages.** Dexterity speaks English, German, French, Ukrainian, Polish, Spanish and Russian,
   following the Mac's language. To use another language for Dexterity only, choose it in
-  **Settings… → General → Language** and click **Restart Dexterity**; your rules and permissions stay as
+  **General → Language** in the main window and click **Restart Dexterity**; your rules and permissions stay as
   they are. It is the same setting as **System Settings → General → Language & Region → Applications**: a
   choice in either place shows in the other. A problem report stays in English (see
   [Report a problem](#report-a-problem)); what you write in it can be in any language.
@@ -318,25 +334,60 @@ no keys, no text, no app names and nothing from your screen; open it in any text
   so, and **Rules…** lists them with the full text of what they would run, with **Approve** and **Delete**.
   Approve only rules you added yourself. Approvals are kept in the keychain of this Mac; if it cannot keep
   them, an approval lasts until Dexterity quits, and the Rules window says so.
-- **Pause and quit.** **Pause** in the menu stops all rules until you turn it off or Dexterity restarts;
-  the icon changes while paused. **Quit** is in the menu too. Single features can be switched off in
-  **Settings… → Modules**.
+- **Pause and quit.** The pause button in the menu stops all rules until you resume or Dexterity restarts;
+  the icon changes while paused. **Quit Dexterity** is under **More** (or ⌘Q while the menu is open). Single features can be switched off in
+  their tiles of the [Overview](#main-window).
 
 ### Uninstall
 
-1. Turn off **Open Dexterity at login** in **Settings… → General**, then choose **Quit** in the menu.
+1. Turn off **Open Dexterity at login** in the section **General** of the main window, then choose **More → Quit Dexterity** in the menu.
 2. Move **Dexterity** from Applications to the Trash.
-3. Remove it from **System Settings → Privacy & Security → Accessibility** (select it, press **–**), and
-   from **Input Monitoring** and **Automation** if it is listed there.
+3. Remove it from the **System Settings → Privacy & Security** list named under [Permissions](#permissions)
+   (select it, press **–**), and from **Input Monitoring** and **Automation** if it is listed there.
 4. Delete your rules and settings: the folder `~/Library/Application Support/Dexterity`, and the
    preferences file `~/Library/Preferences/app.dexterity.plist`. Sparkle may also have left
    `~/Library/Caches/app.dexterity`.
 
 If Dexterity still shows up in **System Settings → General → Login Items**, remove it there.
 
+## Main window
+
+**More → Open Dexterity…** in the menu opens the main window: a sidebar and the **Overview**. The window shows the Overview the
+first time after launch, later the section you left it on. The Overview lists what needs your attention (the same warnings as the
+menu, Pause, an update that waits) and has a tile for every feature: its switch, what it does now, and a title that leads to it
+(Protection from ⌘Q and ⌘W and the lock for cleaning have a tile of their own). The tiles read when the Overview is on screen;
+the Mac's load is read only while you can see it.
+
+**Rules…** opens the same window at its section **Rules**. The list has a search field (⌘F; name, what the rule says, apps)
+and the chips **All**, **Trackpad**, **Keyboard** and **Others**; drag the line beside it to make it wider. The chosen rule is
+shown as **When**, **In**, **While** and **Do**, with a drawn trackpad for a gesture, and a bar with **Save** that is always in
+sight. **⌘,** (or the gear in the menu) opens it at **General**: startup, appearance,
+language, updates and the rules files. **Permissions** shows what macOS allows. **System** has a page each for Keep Awake, Mac load
+and quick actions.
+**General → Appearance** makes Dexterity always light or always dark, or follow macOS (**Auto**).
+
+## Trackpad section
+
+**Trackpad** in the sidebar of the main window (also the Overview's trackpad tile) has three pages. **Edges and Check** draws the
+trackpad's two edges and says what each one changes and whether that works on this Mac, how many multitouch devices are connected
+and what the last gesture was; from there you open the Touch Visualizer, record touches, or go to the trackpad rules
+(**Show Rules**). **Sensitivity** has the steps for each kind of gesture, the double tap pause and the exact values. **Palm and
+Haptics** has palm rejection, haptic feedback and macOS's three-finger drag (shown, never changed).
+
+## Keyboard section
+
+**Keyboard** in the sidebar of the main window (also **Keyboard…** in the menu, and the keyboard tiles of the Overview) holds
+everything about the keyboard on five pages: **Keys**, **Hyper and Super**, **Timing and Layers**, **Layouts** and **Protection**.
+
+**Keys** shows a drawn Mac keyboard. Click a key and choose what it does: **As usual**, **Switches the language** (in turn, as the
+globe key does; a modifier only when pressed on its own, so its shortcuts keep working), **Works as another key**, or **Runs an
+action**. The first three are saved at once, an action with **Save**, all as ordinary rules and key remaps. A key that is already
+set up in a way the drawing cannot show (a rule for some apps only, Hyper, a layer, and so on) says where it is set up. The Fn
+(Globe) key cannot be changed, and F1 to F12 work while Fn is held if macOS uses them for brightness and volume.
+
 ## Key remaps
 
-**Key Remaps…** in the Rules window's toolbar makes one key act as another (Caps Lock becomes Escape), with ready-made
+**One Keyboard Only…** on the page Keys makes one key act as another (Caps Lock becomes Escape), with ready-made
 choices such as swapping Command and Option on a PC keyboard. A remap can be for every keyboard, the built-in one, or one
 external keyboard; the list shows a USB keyboard's own product name ("MX Keys (USB)"), read only to draw the list and never kept,
 logged or saved. Bluetooth and built-in keyboards show their kind and numbers only, because over Bluetooth macOS gives the
@@ -348,7 +399,7 @@ reads, as remaps for every keyboard.
 
 ## Hyper and Super keys
 
-**Settings → Keyboard** has two keys that, held with another key, act as a set of modifiers. **Hyper** acts as ⌃⌥⇧⌘ together:
+**Keyboard → Hyper and Super** has two keys that, held with another key, act as a set of modifiers. **Hyper** acts as ⌃⌥⇧⌘ together:
 use it as the modifier of a shortcut rule (Hyper + W). Its key is Caps Lock by default, which Dexterity changes to a key nothing
 else uses while Hyper is on (the same way as a key remap, so it never replaces a key another app maps, and the change is cleared when
 Hyper is switched off or Dexterity quits). Pressed and let go alone, it gives Escape, nothing, or (for another key) itself. **Super**
@@ -360,7 +411,7 @@ or Super: the setting says so and stays off.
 
 ## Tap-hold, double presses and keys pressed together
 
-**Tap-hold keys** (Settings → Keyboard → Tap-hold keys, "home row mods"): a key types itself when you tap it, and acts as the
+**Tap-hold keys** (Keyboard → Timing and Layers, "home row mods"): a key types itself when you tap it, and acts as the
 modifiers you choose (any of ⌃⌥⇧⌘) when you hold it. By default a held key becomes its modifiers when another key is pressed **and
 let go** while it is held, or when its hold time (0.2 s, one time for all keys or one per key) runs out; letters typed in a quick roll
 stay letters. You can choose to decide as soon as another key is pressed instead (faster, but a fast roll can become a shortcut). Two
@@ -370,13 +421,36 @@ tap-hold keys held together combine. A tap-hold key is typed a moment late (when
 another key runs the rule; a modifier is never held back, so Command still works as Command, and the rule runs on the second let-go. A
 double press of an ordinary key waits for the double-press time (0.3 s) before the single press is typed. **Two keys together** (for
 example J and K) run the rule when both go down within the keys-together time (0.05 s); typed one after the other they stay letters,
-in order. Both times are set in Settings → Keyboard. A key does not wait at all in an app where no rule would run, nor in Dexterity's
+in order. Both times are set in Keyboard → Timing and Layers. A key does not wait at all in an app where no rule would run, nor in Dexterity's
 own windows, while paused or asleep, or while a password field has Secure Input on. The tap-hold settings are saved in the keyboard
 module's settings (option `keyPresses`). A key you have remapped yourself, or that is Hyper or Super, cannot also be a tap-hold key.
 
+## A modifier pressed alone
+
+A rule can start with ⌘, ⌥, ⌃ or ⇧ pressed and let go on its own, the left and the right key told apart: for example Right Command
+switches to one keyboard layout and Left Command to another. The key works as usual, nothing is delayed. It counts when the key comes
+up within 0.3 s (Keyboard → Timing and Layers, 0.15 to 0.6 s) with no other key, modifier, click or scroll in between. A rule with a double
+press of the same modifier runs too: the single one after the first press, the double one after the second.
+
+**Switch keyboard layout** uses only the layouts switched on in System Settings and never adds or removes one. Input methods that
+compose text (Chinese, Japanese, Korean) may finish the switch only after a click in the text. Nothing switches while Dexterity is
+paused, during Secure Input or while a Dexterity window is in front.
+
+## A keyboard layout per app, and a label
+
+**Keyboard layouts** is a module of its own, off until you switch it on (its tile in the Overview, or Keyboard → Layouts). First turn
+off macOS's own “Automatically switch to a document’s input source” (System Settings → Keyboard → Text Input → Edit).
+
+- Give apps a layout in a list, choose one for all other apps (or leave the layout as it is), and, if you like, have Dexterity
+  remember the last layout of each app. An app in the list always gets its own layout. It is set when the app comes to the front; a
+  layout you then choose yourself stays until the app comes to the front again. What is remembered is kept in memory only.
+- After every change a small label shows the layout's short name (“DE”, “UK”): at the text cursor, at the pointer, in the middle of
+  the screen, or not at all, for 0.8 s (0.3 to 3 s). Where the text cursor is not known (macOS has not allowed Dexterity to control the Mac, a password field,
+  some apps), the label is at the text field or at the pointer. Only the cursor's position is asked for, never the text.
+
 ## Layers
 
-**Layers** (Settings → Keyboard → Layers): while a key is held, other keys turn into keys of your choice. For example, hold Caps Lock or
+**Layers** (Keyboard → Timing and Layers): while a key is held, other keys turn into keys of your choice. For example, hold Caps Lock or
 Space and H J K L become the arrow keys, or the number row becomes F1 to F12. Each remap can add modifiers (⇧ for selecting, ⌘…).
 Held, the layer key is on once another key is pressed **and let go** (or after the hold time, 0.2 s, or at once on the next press if
 you choose that); typed in a quick roll, a key like Space stays a letter. Tapped alone, the layer key does what you choose: nothing,
@@ -386,12 +460,115 @@ in Dexterity's own windows, while paused or asleep, or in a password field (Secu
 a tap-hold key cannot also be a layer key or be remapped by a layer: the setting says so and stays off. Saved in the keyboard module's
 settings (option `layers`).
 
+### Mouse keys
+
+A layer's key can also work the mouse: move the pointer, scroll, click with the left, right or middle button, or move slower while
+held. **Add Layer** has ready-made ones on I J K L (U and O click, H and N scroll, F is slower), on the arrow keys and on the number
+pad; afterwards each is an ordinary layer. A short press moves one point; held, the pointer speeds up to the top speed you set.
+A layer can also be **switched on and off by a tap** of its key: a small sign shows that it is on; its key or Escape switches it off,
+and so does a time without any of its keys (30 s, 5 s to 5 min). A button held by a key goes up with the key, with the end of the
+layer, whenever Dexterity lets go of the keyboard (pause, sleep, password fields, the cleaning lock, quit) and after 30 s at the
+latest. Mouse keys, like layers, do nothing while a window of Dexterity is in front.
+
+## Macros
+
+The action **Play macro** presses keys, clicks and pauses, step by step: 1 to 200 steps, a pause of at most 30 s and 10 minutes
+of pauses in all. You write the steps in the Rules window, or record them. A step is a key combination, a click (left, right or
+middle, once to three times, at a place) or a pause, each key and click for any app or for one app that must be in front (the macro
+waits up to 2 s for it). Places are counted from the top left corner of the front window, of the main screen, or from where the
+pointer is when the macro starts. **Pauses** keeps them, leaves them out, or makes them the same everywhere.
+
+**Record Macro** (under the steps) writes down what you do: switch to the app and do it there. While it records, a sign on every screen
+shows the seconds and steps so far and has a **Stop** button, no rule runs, and your keys and clicks reach the app as always. It
+ends by itself after 60 s or 200 steps, at a password field (nothing typed there is recorded; a password typed where macOS does
+not hide it, for example in Terminal, is), on pause, sleep, the cleaning lock, when rules or settings change and when anything
+else is recorded. The click that switches from Dexterity to the app is not a step. Drags, clicks with ⌘, ⌥, ⌃ or ⇧ held, other mouse buttons,
+media and Fn keys and the repeats of a held key are left out, and the list that follows says how many. That list lets you remove
+steps and change the pauses; only **Use These Steps** puts them into the rule, and only **Save** writes them. **Discard**, another
+rule, closing the window or quitting forgets them.
+
+A macro repeats places and does not look at the screen. It stops at any key or click of yours, when another app than the step's is
+in front, on pause, sleep, in password fields, when rules or settings change, while you record a trigger, at the cleaning lock,
+when a Dexterity window is in front and at quit; a small text says why, and the rule's later actions do not run. One macro plays at
+a time. A macro always needs your approval, which shows every step. It is written in the rules file as plain text: put no password
+into it.
+
+## Quit and close protection
+
+**Quit and close protection** (Keyboard → Protection) keeps ⌘Q and ⌘W from quitting an app or closing a window by accident. It is off
+until you switch it on, for each of the two on its own:
+
+- **Hold:** the shortcut must be held for 0.6 s (0.3 to 1.5); it is then sent once. Letting go earlier does nothing.
+- **Press twice:** the second press within 1 s (0.5 to 2) goes to the app.
+
+A small hint says what to do. Choose the apps: all but the listed, or only the listed. ⇧⌘Q, ⌥⌘W and the like are other shortcuts
+and are left alone; the keys are those that type Q and W in your keyboard layout. Your own rule on ⌘Q or ⌘W comes first. Quitting
+from a menu, from a rule or from another program is not held back, and it does not work in password fields, in Dexterity's own
+windows, in apps Dexterity is switched off for, or while paused. Saved in the keyboard module's settings (option `quitProtection`).
+
+## Lock for cleaning
+
+**Lock Keyboard for Cleaning** (the menu bar menu, Keyboard → Protection, or a rule with the action "Lock for cleaning") makes keys
+do nothing, so you can wipe the keyboard. No rule runs meanwhile, from the keyboard, the trackpad or the mouse. In Keyboard →
+Protection you choose how long it lasts (2 minutes; 0.5 to 10), whether clicks and scrolling are blocked too (off), and
+whether every screen turns black or a small sign shows.
+
+It ends by itself after that time, earlier when you hold **both ⌘ keys** for 3 seconds, or with the Finish button (not there while
+the mouse is locked). It also ends on Pause, sleep, the screens sleeping, a user switch, a password field, and when Dexterity quits.
+
+It cannot block the power button, Touch ID, the volume, brightness and media keys, or the trackpad's system gestures, and the
+pointer still moves. It does not start while a password field is active or Dexterity is paused.
+
+## Keep Awake
+
+**Keep Awake** (main window → **System → Keep Awake**) stops the Mac from going to sleep by itself. It is off until you switch it on. The menu then has
+a card with 15 minutes, 1 hour, 2 hours and Always (until you switch it off) and a Turn Off button, and says what holds the Mac awake and how long still; the menu
+bar icon gets a small dot. It can also keep awake by itself: while the Mac is on power (a Mac without a battery always is), while an
+external display is connected, or while apps you choose are running. **Keep the display on too** is a separate choice, on the same page. A rule can do
+it with the action "Keep awake".
+
+A hold you set by hand survives a restart of Dexterity, but not its time. Dexterity's Pause does not end it. Closing the lid still
+puts the Mac to sleep: Dexterity uses only macOS's own request against idle sleep and changes no setting. Quitting Dexterity or
+switching the module off ends it. The logic is adapted from AI Hub Bar.
+
+## Mac load
+
+**Show how busy the Mac is** (**System → Mac load** in the main window) adds a **Mac** section to the menu. It is off until you switch it on, and needs no
+permission. It shows the processor, memory (used and, if raised, its pressure), graphics (if macOS says), the free space on the
+startup disk, network speed, the battery (if there is one) and the five busiest processes. By choice, the processor and memory
+numbers stand beside the menu bar icon, and notifications tell you once when the processor has been over 90 % for 5 minutes,
+memory is critically short, swap has grown past half of the memory (at least 4 GB), disk space is under your limit (10 GB unless
+you change it) or the battery is under 15 %.
+
+It reads macOS's own counters (and `ps` for the processes): every 2 seconds while the menu shows the section, every 30 seconds
+only for numbers in the menu bar or notifications, and otherwise not at all; nothing while the Mac or its display sleeps.
+Network speed counts the real interfaces (Wi-Fi, Ethernet, adapters), not VPN tunnels or bridges, which carry the same bytes
+again. Readings and process names are shown and forgotten: they are never written to a file, a log or a problem report. The
+logic is adapted from AI Hub Bar.
+
+## Quick actions
+
+Five things as buttons in the menu and as actions for any gesture or key: **Dark Mode** on or off, **Lock screen**, **Display
+off**, **Eject disks** and **Empty Trash** (in a rule: System command). **Quick actions in the menu** (**System → Quick actions** in the main window) adds the
+buttons to the menu's Now section; it is off until you switch it on, and you choose which buttons it shows. The actions work in
+rules whether it is on or not. The buttons work also while Dexterity is paused; rules do not.
+
+- **Eject disks** ejects every local disk that is ejectable, removable or external, as Finder does, never by force. It leaves the
+  startup disk, its other volumes, network shares, and the disk that holds Dexterity or its settings. A disk that stays is named
+  on screen; names of disks are never written to a file or a log.
+- **Empty Trash** cannot be undone, so it always asks, also from a rule, and only Dexterity itself can start it: not a link, a
+  script or an agent. A rule with it waits for your approval.
+- **Dark Mode** and **Empty Trash** are done by System Events and Finder: macOS asks for its Automation permission at the first
+  use.
+
+The logic is adapted from AI Hub Bar.
+
 ## Leader sequences
 
 A **leader sequence** (rule trigger "Key sequence") is a leader key followed by one to four more keys, for example Hyper+Space, then L.
 The leader is a key with modifiers (Hyper is ⌃⌥⇧⌘, one button in the editor) or a key that types nothing, such as F13. After it the
 next keys are not typed: a small panel shows what can follow with the name of each rule, and each key must come within 2 s of the
-one before (0.5 to 5 s, Settings → Keyboard → Leader sequences). Escape, a key that is in no sequence, or the time running out
+one before (0.5 to 5 s, Keyboard → Timing and Layers). Escape, a key that is in no sequence, or the time running out
 leaves it and types nothing. The editor warns about a leader you type with, a leader that is also a shortcut, and a sequence that
 hides a longer one. Keys are picked from lists, never recorded.
 
@@ -430,18 +607,21 @@ the start of a word and ignores capital letters. It needs the Keyboard module an
 
 ## All shortcuts
 
-**Keyboard Shortcuts…** (menu, or the Rules window) lists every keyboard shortcut in one place: your rules with a keyboard trigger (also
-switched-off ones and ones that wait for approval) and macOS's own shortcuts. Search by name, key or app, and filter to
+The section **Keyboard Shortcuts** of the main window (**Keyboard Shortcuts…** in the menu, or the sidebar) lists every keyboard
+shortcut in one place: your rules with a keyboard trigger (also switched-off ones and ones that wait for approval) and macOS's own
+shortcuts. Search (⌘F) by name, key or app, and filter to
 Dexterity's, macOS's or conflicts only. A shortcut is marked when macOS or another of your rules uses the same keys where both can
 apply, also when a sequence, a double press or an abbreviation gets in the way of another, when a double press or keys pressed
 together hold back the key of a one-key shortcut, or an abbreviation clashes with one
-of your snippets (snippets themselves are not listed). A row shows five reasons at most and says how many more there are. A click on a rule opens it in the Rules window. macOS's settings are only read; its shortcuts are changed in System
+of your snippets (snippets themselves are not listed). A row shows five reasons at most and says how many more there are. A click on a rule shows it in **Rules**. The arrow keys move through the list and Return does what the
+row's button does. macOS's settings are only read; its shortcuts are changed in System
 Settings → Keyboard. A macOS shortcut Dexterity does not know is listed as "Another macOS shortcut".
 
 ## Snippets
 
-Snippets are saved texts. Make them in **Snippets…** (menu, or the Rules window): a name, the text, an abbreviation if typing it
-should insert the text, in which apps, and how (typed or pasted). `{date}`, `{time}`, `{clipboard}` and `{cursor}` are filled in as the
+Snippets are saved texts. Make them in the section **Snippets** of the main window (**Snippets…** in the menu, or the sidebar): a name,
+the text, an abbreviation if typing it should insert the text, in which apps, and how (typed or pasted). The list at the left has a
+search field (⌘F), **+** (⌘N) and a menu for import and export; the bar with **Save** (⌘S) under the editor is always in sight. `{date}`, `{time}`, `{clipboard}` and `{cursor}` are filled in as the
 text is inserted. The action **Show snippets** (bind it to a gesture or a shortcut) opens a search panel: type, choose with the arrows,
 press Return, and the text goes into the app you were in; Escape or a click elsewhere closes it. CSV and JSON files can be imported
 (with a preview) and the list exported as JSON.
@@ -469,7 +649,7 @@ These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:
 - Window layouts, Alt-Tab, mouse buttons and scrolling.
 - A command line tool, a URL scheme, an MCP server, imports from BetterTouchTool, Karabiner-Elements and
   Rectangle.
-- Utilities such as keep awake, clipboard history and per-app volume.
+- Utilities such as clipboard history and per-app volume.
 - Homebrew install, more languages.
 
 ---
@@ -525,7 +705,7 @@ change to the Kit's catalog and commit both (`./scripts/check.sh` tells you when
   to `CFBundleLocalizations` in `App/Resources/Info.plist` and to the language loops in
   `scripts/check.sh`, its plural categories to `LocalizationTests`, its own name to `AppLanguageTests`, and
   a translation for every key in all three catalogs, then `make strings`. The tests list every key that is
-  missing. The language picker in Settings lists it by itself.
+  missing. The language picker in the section General lists it by itself.
 - **Add a text in code:** in the Kit, `Loc.string("English text", comment: "…")` or `Loc.format` with
   positional placeholders for whole sentences; in the app, SwiftUI's `Text("…")` or
   `String(localized: "…", comment: "…")`. Then add it to the catalog in every language. Text that must not
@@ -536,6 +716,7 @@ change to the Kit's catalog and commit both (`./scripts/check.sh` tells you when
 
 - Ideas and, where noted in file headers, adapted code from [Vorssaint](https://github.com/vorssaint/vorssaint-utils) (GPL-3.0).
 - The MultitouchSupport struct layout comes from the work of the MiddleClick and OpenMultitouchSupport projects.
+- Keep Awake, Mac load and Quick actions are adapted from AI Hub Bar (MIT, Copyright (c) 2026 Oleh Demishev).
 - Updates by [Sparkle](https://github.com/sparkle-project/Sparkle) (MIT); licence notices in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 - Inspired by BetterTouchTool, Karabiner-Elements and Rectangle.
 

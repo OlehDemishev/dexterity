@@ -429,6 +429,21 @@ final class Slider {
         setPanelLocked(.closed)
     }
 
+    /// A slide goes on, a window switch is open or Command is held for the app switcher: a macro does not start then (#114).
+    var isBusy: Bool {
+        if keys.isHolding { return true }
+        lock.lock()
+        defer { lock.unlock() }
+        return session != nil || switching != nil || committing != nil || pendingRaise != nil
+    }
+
+    /// A slide that holds the pointer is under way (#114: the mouse keys leave the pointer to it). Any thread.
+    var isHoldingPointer: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return session?.holdsPointer == true
+    }
+
     // MARK: - Pointer queue
 
     /// The watchdog starts for every slide; the pointer is held only for one that asks (ADR-0044).
@@ -463,7 +478,8 @@ final class Slider {
 
     private func startWatchdog() {
         watchdog?.cancel()
-        let timer = DispatchSource.makeTimerSource(queue: pointerQueue)
+        // Strict: macOS puts off other timers of an app in the background, here by up to 0.1 s.
+        let timer = DispatchSource.makeTimerSource(flags: .strict, queue: pointerQueue)
         timer.schedule(deadline: .now() + timing.watchdogInterval, repeating: timing.watchdogInterval)
         timer.setEventHandler { [weak self] in self?.checkWatchdog() }
         watchdog = timer

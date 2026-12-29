@@ -89,8 +89,25 @@ public struct KeyEvent: Equatable, Sendable {
     public var kind: Kind
     public var isRepeat: Bool
     public var flags: KeyFlags
-    /// Seconds on a monotonic clock.
+    /// Seconds on a monotonic clock: when the event reached the key tap.
     public var time: TimeInterval
+    /// When macOS says it happened, on the same clock (`EventTimestamp`); nil if the event carries no usable time. Only the
+    /// modifier pressed alone reads it: a stalled thread gets events late and squeezed together (#110).
+    public var eventTime: TimeInterval?
+    /// The user's own key going on as typed, though the key engine posts it (it waited, or a tap typed it): what keeps keys
+    /// back from apps (⌘Q, ADR-0060) must see it too. Not part of equality.
+    public var isTyped = false
+
+    public var typed: KeyEvent {
+        var event = self
+        event.isTyped = true
+        return event
+    }
+
+    public static func == (a: KeyEvent, b: KeyEvent) -> Bool {
+        a.code == b.code && a.kind == b.kind && a.isRepeat == b.isRepeat && a.flags == b.flags && a.time == b.time
+            && a.eventTime == b.eventTime
+    }
 
     public init(code: UInt16, kind: Kind, isRepeat: Bool = false, flags: KeyFlags = [], time: TimeInterval) {
         self.code = code
@@ -118,6 +135,21 @@ public struct KeyEvent: Equatable, Sendable {
 
     public static func up(_ code: UInt16, at time: TimeInterval, flags: KeyFlags = []) -> KeyEvent {
         KeyEvent(code: code, kind: .up, flags: flags, time: time)
+    }
+}
+
+/// The time an event carries, on the clock of `KeyEvent.time` (seconds since the boot, sleep not counted). CGEvent documents
+/// nanoseconds; on Apple silicon the number has also been reported in the ticks of the machine's clock, so both are read and the
+/// one that lies in the near past is taken. They are a factor of about 42 apart, so both fit only just after a boot, where the
+/// younger one is right. Neither fits (0 for an event made in code): nil.
+public enum EventTimestamp {
+    /// An event older than this is not believed: no stall of the input thread lasts so long.
+    public static let longestStall: TimeInterval = 600
+
+    public static func seconds(_ stamp: UInt64, now: TimeInterval, nanosecondsPerTick: Double) -> TimeInterval? {
+        guard stamp != 0 else { return nil }
+        let readings = [Double(stamp) / 1e9, Double(stamp) * nanosecondsPerTick / 1e9]
+        return readings.filter { (-0.05...longestStall).contains(now - $0) }.max()
     }
 }
 

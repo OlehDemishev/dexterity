@@ -17,7 +17,7 @@ final class SnippetModelTests: XCTestCase {
 
     private func harness(snippets: Bool) -> TypingHarness {
         let t = TypingHarness()
-        for key in keys where !key.characters.isEmpty { TypingHarness.layout[key.code] = key.characters }
+        for key in keys where !key.characters.isEmpty { t.maps(key.code, to: key.characters) }
         t.execute(.saveLayers(settings: LayerSettings(layers: [Layer(key: "space", remaps: [LayerRemap(from: "h", to: "left")])], holdTime: 1)))
         t.execute(.saveKeyPresses(settings: KeyPressSettings(tapHold: [TapHoldKey(key: "f", modifiers: .cmd, holdTime: 1)])))
         if snippets {

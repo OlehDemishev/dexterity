@@ -2,6 +2,96 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>%lld clicks of other mouse buttons</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld clics d’autres boutons de la souris</string>
+			<key>one</key>
+			<string>%lld clic d’un autre bouton de la souris</string>
+			<key>other</key>
+			<string>%lld clics d’autres boutons de la souris</string>
+		</dict>
+	</dict>
+	<key>%lld clicks with no window to count the place from</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld clics sans fenêtre à partir de laquelle compter l’emplacement</string>
+			<key>one</key>
+			<string>%lld clic sans fenêtre à partir de laquelle compter l’emplacement</string>
+			<key>other</key>
+			<string>%lld clics sans fenêtre à partir de laquelle compter l’emplacement</string>
+		</dict>
+	</dict>
+	<key>%lld clicks with ⌘, ⌥, ⌃ or ⇧ held</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld clics avec ⌘, ⌥, ⌃ ou ⇧ enfoncée</string>
+			<key>one</key>
+			<string>%lld clic avec ⌘, ⌥, ⌃ ou ⇧ enfoncée</string>
+			<key>other</key>
+			<string>%lld clics avec ⌘, ⌥, ⌃ ou ⇧ enfoncée</string>
+		</dict>
+	</dict>
+	<key>%lld disks ejected.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld disques éjectés.</string>
+			<key>one</key>
+			<string>%lld disque éjecté.</string>
+			<key>other</key>
+			<string>%lld disques éjectés.</string>
+		</dict>
+	</dict>
+	<key>%lld drags or held buttons</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld glissements ou boutons maintenus</string>
+			<key>one</key>
+			<string>%lld glissement ou bouton maintenu</string>
+			<key>other</key>
+			<string>%lld glissements ou boutons maintenus</string>
+		</dict>
+	</dict>
 	<key>%lld fingers touched: more than this gesture uses.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -18,6 +108,60 @@
 			<string>%lld doigt a touché : plus que ce geste n’en utilise.</string>
 			<key>other</key>
 			<string>%lld doigts ont touché : plus que ce geste n’en utilise.</string>
+		</dict>
+	</dict>
+	<key>%lld keys or clicks in apps where Dexterity is off</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld touches ou clics dans des apps où Dexterity est désactivé</string>
+			<key>one</key>
+			<string>%lld touche ou clic dans une app où Dexterity est désactivé</string>
+			<key>other</key>
+			<string>%lld touches ou clics dans des apps où Dexterity est désactivé</string>
+		</dict>
+	</dict>
+	<key>%lld media or Fn keys</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld touches multimédias ou avec Fn</string>
+			<key>one</key>
+			<string>%lld touche multimédia ou avec Fn</string>
+			<key>other</key>
+			<string>%lld touches multimédias ou avec Fn</string>
+		</dict>
+	</dict>
+	<key>%lld repeats of a held key</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld répétitions d’une touche maintenue</string>
+			<key>one</key>
+			<string>%lld répétition d’une touche maintenue</string>
+			<key>other</key>
+			<string>%lld répétitions d’une touche maintenue</string>
 		</dict>
 	</dict>
 	<key>%lld rules changed after they were shown and still wait. Look at them again.</key>
@@ -1622,6 +1766,24 @@
 			<string>Seulement %lld doigts ont touché : moins que ce geste n’en utilise.</string>
 		</dict>
 	</dict>
+	<key>Play a macro of %lld steps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Exécuter une macro de %lld d’étapes</string>
+			<key>one</key>
+			<string>Exécuter une macro de %lld étape</string>
+			<key>other</key>
+			<string>Exécuter une macro de %lld étapes</string>
+		</dict>
+	</dict>
 	<key>Put your hand down to rest as when reading, with %lld fingers touching, for a few seconds, then lift it.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1710,6 +1872,24 @@
 			<string>Le contact a commencé avec %lld doigt ; un glissement sur un bord commence avec un seul doigt.</string>
 			<key>other</key>
 			<string>Le contact a commencé avec %lld doigts ; un glissement sur un bord commence avec un seul doigt.</string>
+		</dict>
+	</dict>
+	<key>Use at most %lld steps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>Utilisez %lld d’étapes au plus</string>
+			<key>one</key>
+			<string>Utilisez %lld étape au plus</string>
+			<key>other</key>
+			<string>Utilisez %lld étapes au plus</string>
 		</dict>
 	</dict>
 	<key>and %lld more</key>

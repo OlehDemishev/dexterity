@@ -126,6 +126,9 @@ final class ArmedFakeKeyTap: KeyTapping {
         }
     }
     var onDisabled: (() -> Void)?
+    var onDelayedKey: (() -> Void)?
+    /// What the protection from ⌘Q and ⌘W arrives as (the real tap listens to more then).
+    var protection: KeyProtecting?
     private(set) var isRunning = false
     private(set) var stopCount = 0
     private(set) var reinstalls = 0

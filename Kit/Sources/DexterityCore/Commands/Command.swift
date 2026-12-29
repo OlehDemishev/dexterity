@@ -53,6 +53,19 @@ public enum Command: Codable, Hashable, Sendable {
     /// `cancelShapeRecording`, a saved shape, Pause, sleep, Quit or a module that stops. The app's windows only.
     case startShapeRecording
     case cancelShapeRecording
+
+    // Recording a macro (#114, ADR-0061 part 2)
+    /// Takes down the user's keys and clicks as the steps of a macro until it is stopped: at most 60 s and `room` steps.
+    /// Meanwhile no rule runs and every key and click goes on to its app. Answered with `macroRecordingStarted`; what was
+    /// recorded arrives once through `Engine.onMacroRecording`, never in a CommandResult, the status or a log (ADR-0015).
+    /// A sign (`Engine.onMacroSign`) is on every screen for as long as it records, or it does not start. The app's windows only.
+    case startMacroRecording(origin: MacroOrigin, room: Int)
+    /// Ends recording `number` and delivers what it made. The app's windows only.
+    case stopMacroRecording(number: Int)
+    /// Ends recording `number` and forgets what it made. The app's windows only.
+    case cancelMacroRecording(number: Int)
+    /// How far the recording under way is (`macroRecording`), for the sign. The app's windows only.
+    case getMacroRecording
     /// Saves a shape, new or changed (the one with its `id`) in shapes.json. Nothing else writes the file. The app's
     /// windows only.
     case saveShape(shape: OwnShape)
@@ -72,10 +85,13 @@ public enum Command: Codable, Hashable, Sendable {
     case saveKeyRemaps(remaps: [KeyRemap])
 
     // Hyper and Super (#105)
+    /// Whether F1 to F12 are plain function keys (System Settings → Keyboard), for the note of the Keyboard section (#149).
+    /// Read only. `CommandResult.functionKeys`.
+    case getFunctionKeys
     /// The Hyper and Super settings with what is wrong with them, as `CommandResult.hyperSuper`. The app's windows only.
     case getHyperSuper
     /// Replaces the Hyper and Super settings (the keyboard module's options `hyper` and `super`) and applies them: Caps Lock
-    /// becomes F18 for Dexterity, and the keys it holds act as modifiers. Refused for settings that cannot be used (`problems`
+    /// becomes F19 for Dexterity, and the keys it holds act as modifiers. Refused for settings that cannot be used (`problems`
     /// are not refused: they are shown). The app's windows only: a transport that could change it could take a key away.
     case saveHyperSuper(settings: HyperSuperSettings)
 
@@ -94,6 +110,21 @@ public enum Command: Codable, Hashable, Sendable {
     /// Replaces them (the keyboard module's option `layers`) and applies them by starting the module again: a layer turns keys into
     /// other keys, so only the app's windows may send it. A layer or remap with a problem is not refused: it is shown, and stays off.
     case saveLayers(settings: LayerSettings)
+    /// The protection from ⌘Q and ⌘W (#112, ADR-0060), with its problems. The Keyboard settings.
+    case getQuitProtection
+    /// Replaces the settings of the protection from ⌘Q and ⌘W and applies them.
+    case saveQuitProtection(settings: QuitProtectionSettings)
+
+    /// The cleaning lock (#112, ADR-0060): its settings and, while it runs, the time left and how far the two ⌘ keys are.
+    /// The Keyboard settings and the lock's own window.
+    case getCleaningLock
+    /// Replaces the settings of the cleaning lock. A lock under way ends.
+    case saveCleaningLock(settings: CleaningLockSettings)
+    /// Locks the keyboard, and if set the trackpad and mouse, for cleaning. The app only: the menu and Settings; a rule of
+    /// the user's does the same by its action.
+    case startCleaningLock
+    /// Ends it: the lock window's button.
+    case endCleaningLock
 
     // Snippets (#109, ADR-0054). The app's windows only: the texts are the user's, and a snippet types into whatever app is
     // in front.
@@ -124,6 +155,52 @@ public enum Command: Codable, Hashable, Sendable {
     case getVariables
     /// Sets every variable `off`: the way out of a mode with the mouse (ADR-0053 point 8). The app's windows only.
     case turnAllVariablesOff
+
+    // Keyboard layouts (#110, ADR-0055)
+    /// The keyboard layouts switched on now, as `CommandResult.keyboardLayouts`, for the rule editor. The app's windows only:
+    /// which layouts someone uses is theirs.
+    case listKeyboardLayouts
+    /// The settings of the module "Keyboard layouts" (ADR-0055 point 8), what is wrong with them and the layouts switched on, as
+    /// `CommandResult.layoutSettings`. The app's windows only: which apps get which layout is the user's own (point 9).
+    case getLayoutSettings
+    /// Replaces those settings and applies them. The app's windows only.
+    case saveLayoutSettings(settings: LayoutModuleSettings)
+
+    // Keep awake (#172, ADR-0062)
+    /// The settings of the module "Keep Awake" and what holds the Mac awake now, as `CommandResult.keepAwake`. The app's windows
+    /// only: it names the chosen apps, which are the user's own (ADR-0015). Other transports have `getStatus`.
+    case getKeepAwake
+    /// Replaces those settings and applies them. The app's windows only.
+    case saveKeepAwake(settings: KeepAwakeSettings)
+    /// Holds the Mac awake by hand, for a time or until switched off.
+    case holdAwake(duration: KeepAwakeDuration)
+    /// Ends the hold by hand; a rule of the module that applies keeps holding.
+    case releaseAwake
+
+    // Mac load (#172, ADR-0062)
+    /// The settings of the module "Mac load" and its newest reading, as `CommandResult.macLoad`. The app's windows only:
+    /// readings and process names are the user's (ADR-0015).
+    case getMacLoad
+    /// Replaces those settings and applies them. The app's windows only.
+    case saveMacLoad(settings: MacLoadSettings)
+    /// The menu's section "Mac" appeared or went: while it is there, the Mac is read every 2 s and each reading goes to
+    /// `Engine.onMacLoad`. The app's windows only.
+    case setMacSectionOnScreen(active: Bool)
+
+    // The Accessibility permission (#156)
+    /// Asks macOS for the permission and watches for it. The app's windows and menu only: no other program makes macOS prompt.
+    case requestAccessibility
+
+    // Quick actions (#172, ADR-0062 point 6). The app's windows and menu only.
+    /// The settings of the module "Quick actions", what runs and what there is to say, as `CommandResult.quickActions`.
+    case getQuickActions
+    case saveQuickActions(settings: QuickActionsSettings)
+    /// A button of the menu: works while paused, as the button is the user's own click. Emptying the Trash only asks.
+    case performQuickAction(action: QuickAction)
+    case dismissQuickNotice
+    /// The yes of the question `question`: empties the Trash, once. An answer to another question is refused.
+    case confirmEmptyTrash(question: Int)
+    case cancelEmptyTrash(question: Int)
 
     // Problem reports (#10, ADR-0015)
     /// The report "Report a Problem…" shows: this Mac, the modules that are on and the crash from the
@@ -169,9 +246,12 @@ public enum Command: Codable, Hashable, Sendable {
     public var risk: RiskLevel {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
-             .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers,
-             .getVariables, .listSnippets, .listShortcuts:
+             .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers, .getQuitProtection, .getCleaningLock,
+             .getVariables, .listSnippets, .listShortcuts, .getMacroRecording, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings, .getKeepAwake, .getMacLoad, .setMacSectionOnScreen,
+             .getQuickActions:
             return .read
+        case .requestAccessibility:
+            return .modify
         case .setTouchVisualizer:
             // Reads the trackpad, changes nothing; what it reads goes to the app's own window only.
             return .read
@@ -186,8 +266,8 @@ public enum Command: Codable, Hashable, Sendable {
         case .runActions(let actions):
             // Up to 32 keys typed in one go can start a program in Terminal as well as code can (ADR-0053 point 1).
             if actions.contains(where: { $0.executesCode || $0.isKeySequence }) { return .execute }
-            // A variable changes what other rules do: more than running one's own rule.
-            return actions.contains(where: \.changesVariable) ? .modify : .run
+            // A variable changes what other rules do, a layout what every key types: more than running one's own rule.
+            return actions.contains(where: { $0.changesVariable || $0.isLayoutSwitch || $0.kind == .keepAwake }) ? .modify : .run
         case .turnAllVariablesOff:
             return .modify
         case .upsertRule(let rule, _):
@@ -196,7 +276,10 @@ public enum Command: Codable, Hashable, Sendable {
              .setPaused, .reloadConfig, .startTouchRecording, .stopTouchRecording,
              .setLaunchAtLogin, .startTriggerRecording, .cancelTriggerRecording, .markCrashReportShown,
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
-             .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers,
+             .startMacroRecording, .stopMacroRecording, .cancelMacroRecording,
+             .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveQuitProtection, .saveLayoutSettings,
+             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad,
+             .saveQuickActions, .performQuickAction, .dismissQuickNotice, .confirmEmptyTrash, .cancelEmptyTrash,
              .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
             return .modify
         }
@@ -231,11 +314,16 @@ public enum Command: Codable, Hashable, Sendable {
         case .startTriggerRecording: return "Record the next gesture or key combo"
         case .cancelTriggerRecording: return "Cancel trigger recording"
         case .listShapes: return "Read your own drawn shapes"
+        case .startMacroRecording: return "Record keys and clicks for a macro"
+        case .stopMacroRecording: return "Stop recording a macro"
+        case .cancelMacroRecording: return "Discard a macro recording"
+        case .getMacroRecording: return "Read how far a macro recording is"
         case .startShapeRecording: return "Record a drawing for a new shape"
         case .cancelShapeRecording: return "Stop recording a drawing"
         case .saveShape: return "Save a drawn shape"
         case .deleteShape: return "Delete a drawn shape"
         case .listKeyRemaps: return "Read your key remaps"
+        case .getFunctionKeys: return "Read whether F1 to F12 are function keys"
         case .refreshKeyboards: return "Read which keyboards are connected"
         case .saveKeyRemaps(let remaps): return "Save \(remaps.count) key remap(s)"
         case .getHyperSuper: return "Read the Hyper and Super key settings"
@@ -250,10 +338,34 @@ public enum Command: Codable, Hashable, Sendable {
         case .importSnippets(let snippets): return "Import \(snippets.count) snippet(s)"
         case .insertSnippetFromMenu: return "Insert a snippet"
         case .closeSnippetMenu: return "Close the snippets panel"
+        case .listKeyboardLayouts: return "Read which keyboard layouts are switched on"
+        case .getLayoutSettings: return "Read the settings of keyboard layouts per app"
+        case .saveLayoutSettings: return "Save the settings of keyboard layouts per app"
+        case .getKeepAwake: return "Read the Keep Awake settings and what holds the Mac awake"
+        case .saveKeepAwake: return "Save the Keep Awake settings"
+        case .holdAwake(let duration):
+            return duration.seconds.map { "Keep the Mac awake for \(Int($0 / 60)) minutes" } ?? "Keep the Mac awake until switched off"
+        case .releaseAwake: return "Stop keeping the Mac awake by hand"
+        case .getMacLoad: return "Read the Mac load settings and readings"
+        case .getQuickActions: return "Read the quick actions"
+        case .saveQuickActions: return "Save the quick actions settings"
+        case .performQuickAction(let action): return "Quick action: \(action.rawValue)"
+        case .dismissQuickNotice: return "Dismiss the quick actions message"
+        case .confirmEmptyTrash: return "Empty the Trash"
+        case .cancelEmptyTrash: return "Do not empty the Trash"
+        case .saveMacLoad: return "Save the Mac load settings"
+        case .setMacSectionOnScreen(let active): return active ? "Read the Mac's load while it is shown" : "Stop reading the Mac's load for the menu"
+        case .requestAccessibility: return "Ask macOS for the Accessibility permission"
         case .getVariables: return "Read which variables (modes) are on"
         case .turnAllVariablesOff: return "Turn all variables (modes) off"
         case .getLayers: return "Read the layer settings"
         case .saveLayers: return "Save the layer settings"
+        case .getQuitProtection: return "Read the quit and close protection settings"
+        case .saveQuitProtection: return "Save the quit and close protection settings"
+        case .getCleaningLock: return "Read the cleaning lock"
+        case .saveCleaningLock: return "Save the cleaning lock settings"
+        case .startCleaningLock: return "Lock the keyboard for cleaning"
+        case .endCleaningLock: return "End the cleaning lock"
         case .getProblemReport:
             return "Read the problem report: Dexterity and macOS versions, Mac model, modules on, "
                 + "the last crash (time, exception, stack) and the newest touch recording's file name"
@@ -321,14 +433,70 @@ public enum Command: Codable, Hashable, Sendable {
     /// could otherwise take a key away.
     public var isKeyRemapCommand: Bool {
         switch self {
-        case .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps, .getHyperSuper, .saveHyperSuper, .getKeyPresses, .saveKeyPresses, .getLayers, .saveLayers: return true
+        case .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps, .getHyperSuper, .saveHyperSuper, .getKeyPresses, .saveKeyPresses, .getLayers, .saveLayers, .getQuitProtection, .saveQuitProtection, .getFunctionKeys: return true
         default: return false
         }
     }
 
     /// Only the app's own windows may send it: approvals (ADR-0034), the touch visualizer (ADR-0037) and its
     /// gesture check (ADR-0045), own shapes (ADR-0046) and key remaps (#103).
-    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList }
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest || isCleaningCommand || isMacroRecordingCommand || isKeepAwakeSettings || isMacLoadCommand || isQuickActionsCommand }
+
+    /// Recording a macro writes down what the user types (ADR-0061 part 2): never for a link, a script, a local program or
+    /// an agent.
+    public var isMacroRecordingCommand: Bool {
+        switch self {
+        case .startMacroRecording, .stopMacroRecording, .cancelMacroRecording, .getMacroRecording: return true
+        default: return false
+        }
+    }
+
+    /// The cleaning lock takes the keyboard away (ADR-0060): never for a link, a script, a local program or an agent.
+    public var isCleaningCommand: Bool {
+        switch self {
+        case .getCleaningLock, .saveCleaningLock, .startCleaningLock, .endCleaningLock: return true
+        default: return false
+        }
+    }
+
+    /// A system prompt is for the user's own click (#156).
+    public var isAccessibilityRequest: Bool {
+        if case .requestAccessibility = self { return true }
+        return false
+    }
+
+    /// The settings of Keep Awake and the chosen apps in them (#172).
+    public var isKeepAwakeSettings: Bool {
+        switch self {
+        case .getKeepAwake, .saveKeepAwake: return true
+        default: return false
+        }
+    }
+
+    /// The quick actions of the menu and the answer to the question about the Trash (#172): the user's own clicks.
+    public var isQuickActionsCommand: Bool {
+        switch self {
+        case .getQuickActions, .saveQuickActions, .performQuickAction, .dismissQuickNotice, .confirmEmptyTrash, .cancelEmptyTrash:
+            return true
+        default: return false
+        }
+    }
+
+    /// What the Mac is busy with, and which apps (#172).
+    public var isMacLoadCommand: Bool {
+        switch self {
+        case .getMacLoad, .saveMacLoad, .setMacSectionOnScreen: return true
+        default: return false
+        }
+    }
+
+    /// The user's keyboard layouts (ADR-0055 point 9).
+    public var isLayoutList: Bool {
+        switch self {
+        case .listKeyboardLayouts, .getLayoutSettings, .saveLayoutSettings: return true
+        default: return false
+        }
+    }
 
     /// The list of shortcuts says which rules the user has and how macOS is set up (#113).
     public var isShortcutList: Bool {
@@ -395,6 +563,10 @@ public enum Transport: String, Codable, Sendable {
         // A variable is set by a rule the user wrote, or by the user: not from a link, a script, a local program or an agent
         // (ADR-0053 point 9). Running an allowed rule by name, which may set one, stays as it is.
         if case .runActions(let actions) = command, actions.contains(where: \.changesVariable) { return self == .ui ? .allow : .deny }
+        // The same for the cleaning lock as an action (ADR-0060): only the app, or a rule of the user's that he triggers.
+        if case .runActions(let actions) = command, actions.contains(.lockForCleaning) { return self == .ui ? .allow : .deny }
+        // Emptying the Trash cannot be undone (ADR-0062 point 6): only the app starts it.
+        if case .runActions(let actions) = command, actions.contains(.system(command: .emptyTrash)) { return self == .ui ? .allow : .deny }
         switch self {
         case .ui, .cli:
             // The user at the keyboard, or a socket readable only by the user.
@@ -427,6 +599,10 @@ public enum Transport: String, Codable, Sendable {
     /// Whether this transport may run a saved rule, after `decision(for: .runRule)` let the command in.
     /// `runRule` itself is only `.run` risk, so the rule's own actions decide (ADR-0016).
     public func mayRun(_ rule: Rule) -> Bool {
+        // A rule that takes the keyboard away is run by the user's own keys, fingers or menu, never from outside (ADR-0060).
+        if self != .ui, rule.actions.contains(.lockForCleaning) { return false }
+        // Nor one that empties the Trash, though the app asks before it does (ADR-0062 point 6).
+        if self != .ui, rule.actions.contains(.system(command: .emptyTrash)) { return false }
         switch self {
         case .ui, .cli:
             return true
@@ -473,6 +649,8 @@ public struct ActiveVariable: Codable, Hashable, Sendable {
 public struct EngineStatus: Codable, Hashable, Sendable {
     public var paused: Bool
     public var accessibilityGranted: Bool
+    /// How far the permission goes (#156): `accessibilityGranted` is true only for `.all`. nil while not known (an older engine).
+    public var accessibility: AccessibilityAccess?
     public var trackpadDevices: Int
     public var keyboardTapActive: Bool
     public var recordingTouches: Bool
@@ -522,6 +700,14 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     public var snippetsRevision: Int?
     /// Counts up whenever a variable changes value (#108): the menu reads the list again then. Never the variables themselves.
     public var variablesRevision: Int?
+    /// Whether the Mac is held awake, by what kind of reason and until when (#172). nil while the module does not run.
+    public var keepAwake: KeepAwakeStatus?
+    /// Counts up whenever anything of the module "Keep Awake" changes: the menu and Settings read it again then.
+    public var keepAwakeRevision: Int?
+    /// Counts up whenever the settings of "Mac load" change. Never a reading (ADR-0015).
+    public var macLoadRevision: Int?
+    /// Counts up whenever anything of "Quick actions" changes (#172); never what. Read it with `getQuickActions`.
+    public var quickActionsRevision: Int?
 
     public init(
         paused: Bool = false,
@@ -610,6 +796,16 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case systemGestures([SystemGestureUse])
     /// `listShortcuts` (#113).
     case shortcuts([ShortcutRow])
+    /// `listKeyboardLayouts` (#110): the layouts switched on, in macOS's order.
+    case keyboardLayouts([KeyboardLayoutInfo])
+    /// `getLayoutSettings` (ADR-0055).
+    case layoutSettings(LayoutSettingsState)
+    /// `getKeepAwake`.
+    case keepAwake(KeepAwakeState)
+    /// `getMacLoad`.
+    case macLoad(MacLoadState)
+    /// `getQuickActions`.
+    case quickActions(QuickActionsState)
     /// `listSystemLevels`: every level, with why it cannot be changed if it cannot.
     case systemLevels([SystemLevelInfo])
     case recordingSaved(path: String)
@@ -624,10 +820,16 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case unreadableRules([UnreadableRule])
     /// `listWaitingRules`: in file order (ADR-0034).
     case waitingRules([WaitingRule])
+    /// `startMacroRecording`: the number of this recording.
+    case macroRecordingStarted(number: Int)
+    /// `getMacroRecording`: nil when none is under way.
+    case macroRecording(MacroRecordingProgress?)
     /// `listShapes`: the user's own shapes (ADR-0046).
     case shapes(ShapeList)
     /// `listKeyRemaps`: the user's key remaps (#103).
     case keyRemaps(KeyRemapState)
+    /// `getFunctionKeys`: true if F1 to F12 work as F1 to F12, false while macOS uses them for brightness, volume and so on.
+    case functionKeys(standard: Bool)
     /// `getHyperSuper`: the settings and why one that is on does not work (#105).
     case hyperSuper(HyperSuperState)
     /// `getKeyPresses`: the tap-hold keys, the times, and why a key that is on does not work (#106).
@@ -638,6 +840,10 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case snippets(SnippetList)
     /// `getLayers`: the layers, and why a layer or a remap that is on does not work (#107).
     case layers(LayerState)
+    /// `getQuitProtection`.
+    case quitProtection(QuitProtectionState)
+    /// `getCleaningLock`.
+    case cleaningLock(CleaningLockState)
     /// The transport must show `summary` to the user and resend the command with confirmation.
     case needsConfirmation(summary: String)
     case denied(reason: String)

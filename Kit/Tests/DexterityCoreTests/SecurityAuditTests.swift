@@ -19,10 +19,17 @@ final class SecurityAuditTests: XCTestCase {
         case setGestureCheck, saveGestureCheck
         case listShapes, startShapeRecording, cancelShapeRecording, saveShape, deleteShape
         case listKeyRemaps, refreshKeyboards, saveKeyRemaps, getHyperSuper, saveHyperSuper, getKeyPresses, saveKeyPresses, getLayers, saveLayers
+        case getQuitProtection, saveQuitProtection
+        case getCleaningLock, saveCleaningLock, startCleaningLock, endCleaningLock
         case getVariables, turnAllVariablesOff
         case listSnippets, saveSnippet, deleteSnippet, setSnippetEnabled, approveSnippets, importSnippets
         case insertSnippetFromMenu, closeSnippetMenu
-        case listShortcuts
+        case listShortcuts, listKeyboardLayouts, getFunctionKeys, requestAccessibility
+        case getLayoutSettings, saveLayoutSettings
+        case getKeepAwake, saveKeepAwake, holdAwake, releaseAwake
+        case getMacLoad, saveMacLoad, setMacSectionOnScreen
+        case getQuickActions, saveQuickActions, performQuickAction, dismissQuickNotice, confirmEmptyTrash, cancelEmptyTrash
+        case startMacroRecording, stopMacroRecording, cancelMacroRecording, getMacroRecording
     }
 
     private func caseName(_ command: Command) -> CaseName {
@@ -69,6 +76,12 @@ final class SecurityAuditTests: XCTestCase {
         case .saveKeyPresses: return .saveKeyPresses
         case .getLayers: return .getLayers
         case .saveLayers: return .saveLayers
+        case .getQuitProtection: return .getQuitProtection
+        case .saveQuitProtection: return .saveQuitProtection
+        case .getCleaningLock: return .getCleaningLock
+        case .saveCleaningLock: return .saveCleaningLock
+        case .startCleaningLock: return .startCleaningLock
+        case .endCleaningLock: return .endCleaningLock
         case .getVariables: return .getVariables
         case .turnAllVariablesOff: return .turnAllVariablesOff
         case .listSnippets: return .listSnippets
@@ -80,6 +93,28 @@ final class SecurityAuditTests: XCTestCase {
         case .insertSnippetFromMenu: return .insertSnippetFromMenu
         case .closeSnippetMenu: return .closeSnippetMenu
         case .listShortcuts: return .listShortcuts
+        case .listKeyboardLayouts: return .listKeyboardLayouts
+        case .getLayoutSettings: return .getLayoutSettings
+        case .saveLayoutSettings: return .saveLayoutSettings
+        case .getKeepAwake: return .getKeepAwake
+        case .saveKeepAwake: return .saveKeepAwake
+        case .holdAwake: return .holdAwake
+        case .releaseAwake: return .releaseAwake
+        case .getMacLoad: return .getMacLoad
+        case .saveMacLoad: return .saveMacLoad
+        case .setMacSectionOnScreen: return .setMacSectionOnScreen
+        case .getQuickActions: return .getQuickActions
+        case .saveQuickActions: return .saveQuickActions
+        case .performQuickAction: return .performQuickAction
+        case .dismissQuickNotice: return .dismissQuickNotice
+        case .confirmEmptyTrash: return .confirmEmptyTrash
+        case .cancelEmptyTrash: return .cancelEmptyTrash
+        case .getFunctionKeys: return .getFunctionKeys
+        case .requestAccessibility: return .requestAccessibility
+        case .startMacroRecording: return .startMacroRecording
+        case .stopMacroRecording: return .stopMacroRecording
+        case .cancelMacroRecording: return .cancelMacroRecording
+        case .getMacroRecording: return .getMacroRecording
         }
     }
 
@@ -123,10 +158,22 @@ final class SecurityAuditTests: XCTestCase {
             .getHyperSuper, .saveHyperSuper(settings: HyperSuperSettings()),
             .getKeyPresses, .saveKeyPresses(settings: KeyPressSettings()),
             .getLayers, .saveLayers(settings: LayerSettings()),
-            .getVariables, .listShortcuts, .listSnippets, .saveSnippet(snippet: Snippet(text: "x")), .deleteSnippet(id: "x"), .setSnippetEnabled(id: "x", enabled: true),
+            .getQuitProtection, .saveQuitProtection(settings: QuitProtectionSettings()),
+            .startMacroRecording(origin: .window, room: 200), .stopMacroRecording(number: 1), .cancelMacroRecording(number: 1),
+            .getMacroRecording,
+            .getCleaningLock, .saveCleaningLock(settings: CleaningLockSettings()), .startCleaningLock, .endCleaningLock,
+            .runActions(actions: [.lockForCleaning]),
+            .getVariables, .listShortcuts, .listKeyboardLayouts, .getLayoutSettings, .saveLayoutSettings(settings: LayoutModuleSettings()), .getFunctionKeys, .requestAccessibility, .listSnippets, .saveSnippet(snippet: Snippet(text: "x")), .deleteSnippet(id: "x"), .setSnippetEnabled(id: "x", enabled: true),
          .approveSnippets(fingerprints: []), .importSnippets(snippets: []),
             .insertSnippetFromMenu(id: "x", session: 1), .closeSnippetMenu(session: 1),
          .turnAllVariablesOff,
+            .getKeepAwake, .saveKeepAwake(settings: KeepAwakeSettings(whileApps: ["com.example.app"])), .holdAwake(duration: .hour),
+            .releaseAwake, .runActions(actions: [.keepAwake(request: .untilOff)]),
+            .getMacLoad, .saveMacLoad(settings: MacLoadSettings(notifications: true)), .setMacSectionOnScreen(active: true),
+            .setMacSectionOnScreen(active: false),
+            .getQuickActions, .saveQuickActions(settings: QuickActionsSettings(hidden: [.emptyTrash])), .dismissQuickNotice,
+            .performQuickAction(action: .emptyTrash), .performQuickAction(action: .ejectDisks), .confirmEmptyTrash(question: 1),
+            .cancelEmptyTrash(question: 1), .runActions(actions: [.system(command: .emptyTrash)]),
             .runActions(actions: [.setVariable(name: "mode", value: "on")]), .runActions(actions: [.toggleVariable(name: "mode")]),
             .runActions(actions: [.pressKeys(combos: [KeyCombo(key: "a", modifiers: [])])])
         ]
@@ -145,11 +192,17 @@ final class SecurityAuditTests: XCTestCase {
     private let uiOnly: Set<CaseName> = [.approveRules, .setTouchVisualizer, .setGestureCheck, .saveGestureCheck,
                                          .listShapes, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
                                          .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps, .getHyperSuper, .saveHyperSuper,
-                                         .getKeyPresses, .saveKeyPresses, .getLayers, .saveLayers,
+                                         .getKeyPresses, .saveKeyPresses, .getLayers, .saveLayers, .getQuitProtection, .saveQuitProtection, .getLayoutSettings, .saveLayoutSettings,
                                          .getVariables, .turnAllVariablesOff,
                                          .listSnippets, .saveSnippet, .deleteSnippet, .setSnippetEnabled, .approveSnippets, .importSnippets,
                                          .insertSnippetFromMenu, .closeSnippetMenu,
-                                         .listShortcuts]
+                                         .listShortcuts, .listKeyboardLayouts, .getFunctionKeys, .requestAccessibility,
+                                         .getCleaningLock, .saveCleaningLock, .startCleaningLock, .endCleaningLock,
+                                         .startMacroRecording, .stopMacroRecording, .cancelMacroRecording, .getMacroRecording,
+                                         .getKeepAwake, .saveKeepAwake,
+                                         .getMacLoad, .saveMacLoad, .setMacSectionOnScreen,
+                                         .getQuickActions, .saveQuickActions, .performQuickAction, .dismissQuickNotice,
+                                         .confirmEmptyTrash, .cancelEmptyTrash]
 
     /// Only the app's own windows may send it: the cases of `uiOnly`, and a touch recording that names a run of
     /// the gesture check (an ordinary one stays open to every transport, as before).
@@ -157,6 +210,8 @@ final class SecurityAuditTests: XCTestCase {
         if case .startTouchRecording(_, .some) = command { return true }
         // Setting a variable from outside is refused, as the UI-only commands are (ADR-0053 point 9).
         if case .runActions(let actions) = command, actions.contains(where: \.changesVariable) { return true }
+        if case .runActions(let actions) = command, actions.contains(.lockForCleaning) { return true }
+        if case .runActions(let actions) = command, actions.contains(.system(command: .emptyTrash)) { return true }
         return uiOnly.contains(caseName(command))
     }
 

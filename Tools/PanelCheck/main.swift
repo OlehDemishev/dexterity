@@ -3,7 +3,7 @@ import DexterityCore
 import SwiftUI
 
 // PanelCheck (#130): builds every kind of content of the app's floating panels (the HUD, the leader hint, the window switcher,
-// the snippets panel)
+// the snippets panel, the keyboard layout label, the quit hint)
 // through the very functions the app uses, measures it, and fails on an empty or implausible size. It shows no window, posts no key
 // and needs no permission: the views are laid out and, with --render, drawn into an image of their own, off screen.
 //
@@ -225,11 +225,59 @@ func run() -> Int32 {
                     }
                 }
                 _ = limit
+                // The sign of a layer switched on by a tap (#114): a short key name and a long one.
+                for (name, key) in [("layer-sign", "A"), ("layer-sign-long", "⇪ Caps Lock")] {
+                    let fit = LayerSignPanel.fit(key, area: area)
+                    add("\(name)-\(screenName)", fit, blank: PanelSizing.fit(Color.clear), minInk: 100, min: NSSize(width: 100, height: 40),
+                        max: limit, dark: dark, arrange: { LayerSignPanel.arrange(fit, on: $0, area: area) })
+                }
+                // The hint of the protection from ⌘Q and ⌘W (#112): the longest of the four sentences has room.
+                for (name, hint) in [("quit-hold", QuitHint(shortcut: .quit, mode: .hold, letter: "Q")),
+                                     ("quit-twice", QuitHint(shortcut: .quit, mode: .pressTwice, letter: "Q")),
+                                     ("close-hold", QuitHint(shortcut: .close, mode: .hold, letter: "W")),
+                                     ("close-twice", QuitHint(shortcut: .close, mode: .pressTwice, letter: "W"))] {
+                    let fit = QuitHintPanel.fit(hint.text, area: area)
+                    add("\(name)-\(screenName)", fit, blank: QuitHintPanel.fit(" ", area: area), minInk: 100,
+                        min: NSSize(width: 100, height: 30), max: limit, dark: dark,
+                        arrange: { QuitHintPanel.arrange(fit, on: $0, area: area) })
+                }
+            }
+            // The sign of a macro being recorded (#114): at its start and with the widest numbers.
+            for (name, content) in [("macro-sign", MacroSignContent()), ("macro-sign-full", MacroSignContent(seconds: 60, steps: 200))] {
+                let fit = MacroSign.fit(content)
+                add(name, fit, blank: PanelSizing.fit(Color.clear), minInk: 100, min: NSSize(width: MacroSignView.width, height: 60),
+                    max: NSSize(width: MacroSignView.width, height: 160), dark: dark,
+                    arrange: { PanelSizing.apply(host: fit.host, size: fit.size, to: $0, wrap: { $0 }, origin: { _ in .zero }) })
+            }
+            // The cleaning lock (#112): the sign, and what stands on the black screens, with and without the button.
+            for (name, content) in [("cleaning", CleaningContent(locksPointer: false, secondsLeft: 119, commandProgress: 0.5)),
+                                    ("cleaning-all", CleaningContent(locksPointer: true, secondsLeft: 600, commandProgress: 0))] {
+                let sign = CleaningSign.fit(content)
+                add("\(name)-sign", sign, blank: PanelSizing.fit(Color.clear), minInk: 100,
+                    min: NSSize(width: CleaningContentView.width, height: 150), max: NSSize(width: CleaningContentView.width, height: 440),
+                    dark: dark, arrange: { CleaningSign.arrange(sign, on: $0, area: screens[1].1) })
+                let black = PanelSizing.fit(CleaningContentView(content: content).background(Color.black))
+                add("\(name)-black", black, blank: PanelSizing.fit(Color.clear), minInk: 100,
+                    min: NSSize(width: CleaningContentView.width, height: 150), max: NSSize(width: CleaningContentView.width, height: 440),
+                    dark: dark, arrange: { PanelSizing.apply(host: black.host, size: black.size, to: $0, wrap: { $0 }, origin: { _ in .zero }) })
             }
             for (name, text, w) in [("hud-text-short", "Tile left", CGFloat(60)), ("hud-text-long", "Open the project in the editor, then tile the windows", 150)] {
                 let fit = HUD.fitText(text)
                 add(name, fit, blank: HUD.fitText(" "), minInk: 100, min: NSSize(width: w, height: 24), dark: dark,
                     arrange: { HUD.arrange(fit.host, size: fit.size, on: $0, visible: screens[0].1) })
+            }
+            // What a quick action of a rule has to say (#172): one short sentence, and one that wraps.
+            for (name, text, height) in [("hud-notice-short", "2 disks ejected.", CGFloat(30)),
+                                         ("hud-notice-long", "macOS does not let Dexterity control System Events. Allow it in System Settings → Privacy & Security → Automation.", 50)] {
+                let fit = HUD.fitNotice(text)
+                add(name, fit, blank: HUD.fitNotice(" "), minInk: 100, min: NSSize(width: 100, height: height),
+                    max: NSSize(width: 440, height: 130), dark: dark, arrange: { HUD.arrange(fit.host, size: fit.size, on: $0, visible: screens[0].1) })
+            }
+            // The label with the layout's short name (#110): the shortest and the widest.
+            for (name, text) in [("layout-label", "DE"), ("layout-label-wide", "WWW")] {
+                let fit = LayoutLabelPanel.fit(text)
+                add(name, fit, blank: LayoutLabelPanel.fit(" "), minInk: 30, min: NSSize(width: 40, height: 24),
+                    max: NSSize(width: 90, height: 40), dark: dark, arrange: { LayoutLabelPanel.arrange(fit, on: $0, at: .zero) })
             }
             for (name, indicator) in levels {
                 let fit = HUD.fitLevel(indicator)
@@ -270,7 +318,14 @@ func run() -> Int32 {
         print("\(verdict) \(item.name) [\(language)] \(Int(item.size.width)) x \(Int(item.size.height))" + (problems.isEmpty ? "" : "  \(problems.joined(separator: "; "))"))
         if !problems.isEmpty { failures += 1 }
     }
-    print(failures == 0 ? "PanelCheck: \(cases.count) panels measured, all plausible" : "PanelCheck: \(failures) of \(cases.count) panels FAILED")
+    // A hint as tall as it may be stays on the screen (#129).
+    let tight = CGRect(x: 0, y: 0, width: 1024, height: 400)
+    let tallest = NSSize(width: 400, height: floor(tight.height * 0.8))
+    if SequenceHintPanel.origin(for: tallest, area: tight).y + tallest.height > tight.maxY {
+        print("FAIL a tall leader hint reaches past the top of the screen")
+        failures += 1
+    }
+    print(failures == 0 ? "PanelCheck: \(cases.count) panels measured, all plausible" : "PanelCheck: \(failures) checks FAILED (\(cases.count) panels measured)")
     return failures == 0 ? 0 : 1
 }
 

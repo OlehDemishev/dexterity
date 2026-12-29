@@ -1,27 +1,9 @@
 import SwiftUI
 import DexterityCore
 
-/// Settings → Keyboard (#105, #106, #107): the Hyper key and the Super key (`saveHyperSuper`), tap-hold keys and key timing
-/// (`saveKeyPresses`), layers (`saveLayers`).
-struct KeyboardTab: View {
-    @EnvironmentObject var model: AppModel
-    @StateObject private var apps = InstalledApps()
-
-    var body: some View {
-        HyperSuperForm(model: model.hyperSuper, keyPresses: model.keyPresses, layers: model.layers)
-            .environmentObject(apps)
-            .onAppear {
-                model.hyperSuper.open()
-                model.keyPresses.open()
-                model.layers.open()
-                apps.scan(extraBundleIDs: model.hyperSuper.settings.super.ordinaryApps)
-            }
-    }
-}
-
-private struct HyperSuperForm: View {
+/// The page Hyper and Super of the section Keyboard (#105): the Hyper key and the Super key (`saveHyperSuper`).
+struct HyperSuperPage: View {
     @ObservedObject var model: HyperSuperModel
-    @ObservedObject var keyPresses: KeyPressModel
     @ObservedObject var layers: LayerModel
     @EnvironmentObject var app: AppModel
     @EnvironmentObject var apps: InstalledApps
@@ -34,16 +16,9 @@ private struct HyperSuperForm: View {
         Form {
             hyperSection
             superSection
-            KeyPressSections(model: keyPresses)
-            LayerSections(model: layers)
-            if let text = app.status.keyRemapProblem, hyper.enabled || superKey.enabled || layers.settings.layers.contains(where: { $0.key == "capslock" }) {
-                Section {
-                    Label(text, systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(.orange)
-                }
-            }
+            KeyRemapProblemSection(page: .hyper, settings: model.settings, layers: nil)
         }
-        .formStyle(.grouped)
+        .lookForm()
     }
 
     // MARK: - Hyper
@@ -51,35 +26,35 @@ private struct HyperSuperForm: View {
     private var hyperSection: some View {
         Section {
             Toggle(isOn: Binding(get: { hyper.enabled }, set: { value in model.change { $0.hyper.enabled = value } })) {
-                Text("Hyper key", comment: "Settings → Keyboard: switch for the Hyper key, a key that held acts as Control, Option, Shift and Command together.")
+                Text("Hyper key", comment: "Keyboard section: switch for the Hyper key, a key that held acts as Control, Option, Shift and Command together.")
             }
             if hyper.enabled {
                 Picker(selection: Binding(get: { hyper.key }, set: { value in model.change { $0.hyper.key = value } })) {
                     ForEach(HyperKeyChoice.allCases, id: \.self) { key in Text(key.title).tag(key) }
                 } label: {
-                    Text("Key", comment: "Settings → Keyboard: picker for which key is the Hyper key or the Super key.")
+                    Text("Key", comment: "Keyboard section: picker for which key is the Hyper key or the Super key.")
                 }
                 Picker(selection: Binding(get: { hyper.tap }, set: { value in model.change { $0.hyper.tap = value } })) {
-                    Text("Escape", comment: "Settings → Keyboard → Hyper: pressed alone, the key gives Escape.").tag(HyperTap.escape)
-                    Text("Nothing", comment: "Settings → Keyboard: pressed alone, the key does nothing.").tag(HyperTap.nothing)
+                    Text("Escape", comment: "Keyboard section → Hyper: pressed alone, the key gives Escape.").tag(HyperTap.escape)
+                    Text("Nothing", comment: "Keyboard section: pressed alone, the key does nothing.").tag(HyperTap.nothing)
                     if hyper.key != .capsLock {
-                        Text("The key itself", comment: "Settings → Keyboard → Hyper: pressed alone, the key is typed as it is.").tag(HyperTap.itself)
+                        Text("The key itself", comment: "Keyboard section → Hyper: pressed alone, the key is typed as it is.").tag(HyperTap.itself)
                     }
                 } label: {
-                    Text("Pressed alone", comment: "Settings → Keyboard: picker for what the Hyper key or the Super key does when it is pressed and let go with no other key.")
+                    Text("Pressed alone", comment: "Keyboard section: picker for what the Hyper key or the Super key does when it is pressed and let go with no other key.")
                 }
                 ForEach(model.problems(of: .hyper), id: \.self) { problem in
-                    Label(problem.message, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                    WarningLabel(problem.message, symbol: "exclamationmark.triangle")
                 }
                 if hyper.key == .capsLock {
-                    Text("Dexterity changes Caps Lock to a key nothing else uses while Hyper is on, and gives it back when Hyper is off or Dexterity quits.", comment: "Settings → Keyboard → Hyper: what happens to Caps Lock.")
+                    Text("Dexterity changes Caps Lock to a key nothing else uses while Hyper is on, and gives it back when Hyper is off or Dexterity quits.", comment: "Keyboard section → Hyper: what happens to Caps Lock.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
         } header: {
-            Text("Hyper", comment: "Settings → Keyboard: heading of the Hyper key section.")
+            Text("Hyper", comment: "Keyboard section: heading of the Hyper key section.")
         } footer: {
-            Text("Held with another key, it acts as ⌃⌥⇧⌘ together. Use it in shortcut rules as a modifier of its own.", comment: "Settings → Keyboard → Hyper: what the Hyper key does. The symbols are Control, Option, Shift and Command.")
+            Text("Held with another key, it acts as ⌃⌥⇧⌘ together. Use it in shortcut rules as a modifier of its own.", comment: "Keyboard section → Hyper: what the Hyper key does. The symbols are Control, Option, Shift and Command.")
         }
     }
 
@@ -88,13 +63,13 @@ private struct HyperSuperForm: View {
     private var superSection: some View {
         Section {
             Toggle(isOn: Binding(get: { superKey.enabled }, set: { value in model.change { $0.super.enabled = value } })) {
-                Text("Super key", comment: "Settings → Keyboard: switch for the Super key, a key that held acts as a combination of modifiers the user chose.")
+                Text("Super key", comment: "Keyboard section: switch for the Super key, a key that held acts as a combination of modifiers the user chose.")
             }
             if superKey.enabled {
                 Picker(selection: Binding(get: { superKey.key }, set: { value in model.change { $0.super.key = value } })) {
                     ForEach(HyperKeyChoice.allCases, id: \.self) { key in Text(key.title).tag(key) }
                 } label: {
-                    Text("Key", comment: "Settings → Keyboard: picker for which key is the Hyper key or the Super key.")
+                    Text("Key", comment: "Keyboard section: picker for which key is the Hyper key or the Super key.")
                 }
                 LabeledContent {
                     HStack(spacing: 10) {
@@ -110,22 +85,22 @@ private struct HyperSuperForm: View {
                         }
                     }
                 } label: {
-                    Text("Held, it acts as", comment: "Settings → Keyboard → Super: label of the four modifier checkboxes the held key acts as.")
+                    Text("Held, it acts as", comment: "Keyboard section → Super: label of the four modifier checkboxes the held key acts as.")
                 }
                 tapRow
                 appsRows
                 ForEach(model.problems(of: .super), id: \.self) { problem in
-                    Label(problem.message, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                    WarningLabel(problem.message, symbol: "exclamationmark.triangle")
                 }
                 if superKey.key == .capsLock {
-                    Text("Dexterity changes Caps Lock to a key nothing else uses while Super is on, and gives it back when Super is off or Dexterity quits. In the apps listed below that key does nothing.", comment: "Settings → Keyboard → Super: what happens to Caps Lock.")
+                    Text("Dexterity changes Caps Lock to a key nothing else uses while Super is on, and gives it back when Super is off or Dexterity quits. In the apps listed below that key does nothing.", comment: "Keyboard section → Super: what happens to Caps Lock.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
         } header: {
-            Text("Super", comment: "Settings → Keyboard: heading of the Super key section.")
+            Text("Super", comment: "Keyboard section: heading of the Super key section.")
         } footer: {
-            Text("Held with another key, it acts as the modifiers you choose. Pressed alone, it can type a key of its own.", comment: "Settings → Keyboard → Super: what the Super key does.")
+            Text("Held with another key, it acts as the modifiers you choose. Pressed alone, it can type a key of its own.", comment: "Keyboard section → Super: what the Super key does.")
         }
     }
 
@@ -145,10 +120,10 @@ private struct HyperSuperForm: View {
             get: { typed != nil },
             set: { on in model.change { $0.super.tap = on ? (superKey.tap ?? KeyCombo(key: "escape", modifiers: [])) : nil } }
         )) {
-            Text("Nothing", comment: "Settings → Keyboard: pressed alone, the key does nothing.").tag(false)
-            Text("Types a key", comment: "Settings → Keyboard → Super: pressed alone, the key types a key the user picks.").tag(true)
+            Text("Nothing", comment: "Keyboard section: pressed alone, the key does nothing.").tag(false)
+            Text("Types a key", comment: "Keyboard section → Super: pressed alone, the key types a key the user picks.").tag(true)
         } label: {
-            Text("Pressed alone", comment: "Settings → Keyboard: picker for what the Hyper key or the Super key does when it is pressed and let go with no other key.")
+            Text("Pressed alone", comment: "Keyboard section: picker for what the Hyper key or the Super key does when it is pressed and let go with no other key.")
         }
         if let typed {
             Picker(selection: Binding(
@@ -157,7 +132,7 @@ private struct HyperSuperForm: View {
             )) {
                 ForEach(SuperSettings.tapKeyChoices(including: typed.key), id: \.self) { name in Text(KeyCodes.displayName(for: name)).tag(name) }
             } label: {
-                Text("Key", comment: "Settings → Keyboard: picker for which key is the Hyper key or the Super key.")
+                Text("Key", comment: "Keyboard section: picker for which key is the Hyper key or the Super key.")
             }
             LabeledContent {
                 HStack(spacing: 10) {
@@ -179,13 +154,13 @@ private struct HyperSuperForm: View {
                     }
                 }
             } label: {
-                Text("With", comment: "Settings → Keyboard → Super: label of the four modifier checkboxes of the key it types when pressed alone.")
+                Text("With", comment: "Keyboard section → Super: label of the four modifier checkboxes of the key it types when pressed alone.")
             }
         }
     }
 
     @ViewBuilder private var appsRows: some View {
-        Text("Stays an ordinary key in these apps", comment: "Settings → Keyboard → Super: heading over the list of apps where the Super key is not used.")
+        Text("Stays an ordinary key in these apps", comment: "Keyboard section → Super: heading over the list of apps where the Super key is not used.")
             .font(.subheadline)
         ForEach(superKey.ordinaryApps, id: \.self) { bundleID in
             HStack {
@@ -209,5 +184,60 @@ private struct HyperSuperForm: View {
                     showPicker = false
                 }
             }
+    }
+}
+
+/// The page Timing and Layers: tap-hold keys and key timing (`saveKeyPresses`), layers (`saveLayers`).
+struct KeyTimingPage: View {
+    @ObservedObject var keyPresses: KeyPressModel
+    @ObservedObject var layers: LayerModel
+
+    var body: some View {
+        Form {
+            KeyPressSections(model: keyPresses)
+            LayerSections(model: layers)
+            KeyRemapProblemSection(page: .timing, settings: nil, layers: layers.settings)
+        }
+        .lookForm()
+    }
+}
+
+/// The page Layouts: the module "Keyboard layouts".
+struct LayoutsPage: View {
+    let model: LayoutSettingsModel
+
+    var body: some View {
+        Form { LayoutSettingsSections(model: model) }
+            .lookForm()
+    }
+}
+
+/// The page Protection: the protection from ⌘Q and ⌘W and the lock for cleaning.
+struct ProtectionPage: View {
+    let quitProtection: QuitProtectionModel
+    let cleaning: CleaningModel
+
+    var body: some View {
+        Form {
+            QuitProtectionSections(model: quitProtection)
+            CleaningSections(model: cleaning)
+        }
+        .lookForm()
+    }
+}
+
+/// A problem of the key remaps, under the settings of a page it concerns.
+private struct KeyRemapProblemSection: View {
+    let page: KeyboardPage
+    let settings: HyperSuperSettings?
+    let layers: LayerSettings?
+    @EnvironmentObject var app: AppModel
+
+    var body: some View {
+        if let text = app.status.keyRemapProblem, page.showsRemapProblem(settings, layers) {
+            Section {
+                WarningLabel(text, symbol: "exclamationmark.triangle")
+            }
+        }
     }
 }

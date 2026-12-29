@@ -15,16 +15,25 @@ struct TriggerField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
+            // Record goes to the next line where both do not fit.
+            ChipsLayout(spacing: 8) {
                 Button {
                     showPicker = true
                 } label: {
-                    if let trigger {
-                        Label(trigger.title(shapes: editor.shapes), systemImage: TriggerCatalog.symbol(for: trigger))
-                    } else {
-                        Label("Choose Trigger…", systemImage: "hand.tap")
+                    Group {
+                        if let trigger {
+                            Label(trigger.title(shapes: editor.shapes), systemImage: TriggerCatalog.symbol(for: trigger))
+                        } else {
+                            Label("Choose Trigger…", systemImage: "hand.tap")
+                        }
                     }
+                    // A long trigger is read whole, on two lines.
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 4)
                 }
+                .buttonStyle(LookButtonStyle(kind: .field))
                 .popover(isPresented: $showPicker, arrowEdge: .bottom) {
                     TriggerPicker { picked in
                         // A pick replaces whatever was being recorded for this trigger.
@@ -36,9 +45,7 @@ struct TriggerField: View {
                         editor.startRecording(target)
                     }
                 }
-                .help("Pick a gesture from the list")
-
-                Spacer()
+                .help("Pick a trigger from the list")
 
                 if !editor.isRecording(target) {
                     Button {
@@ -46,6 +53,8 @@ struct TriggerField: View {
                     } label: {
                         Label("Record", systemImage: "record.circle")
                     }
+                    .buttonStyle(LookButtonStyle())
+                    .fixedSize()
                     .help("Do the gesture or press the key combo instead of picking it")
                 }
             }
@@ -198,7 +207,7 @@ private struct ShapeOptions: View {
             .help(Text("Keys: hold them, draw with one finger, let go to run the rule. Fingers: put them down together, draw, lift to run the rule.", comment: "Tooltip of the Draw with picker in the rule editor."))
 
             if way.fingers == 1 {
-                HStack(spacing: 12) {
+                ChipsLayout(spacing: 12) {
                     keyToggle(.ctrl, Text("Control key", comment: "Rule editor: a checkbox for a modifier key held while drawing a shape. Use the name of the key on a Mac keyboard in your language."))
                     keyToggle(.opt, Text("Option key", comment: "Rule editor: a checkbox for a modifier key held while drawing a shape. Use the name of the key on a Mac keyboard in your language."))
                     keyToggle(.shift, Text("Shift key", comment: "Rule editor: a checkbox for a modifier key held while drawing a shape. Use the name of the key on a Mac keyboard in your language."))
@@ -270,13 +279,21 @@ private struct KeyPressOptions: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             switch keys.canonical {
+            case .modifierTap(let key):
+                Picker(selection: Binding(get: { key }, set: { trigger = keys.withModifierTapKey($0) })) {
+                    ForEach(ModifierTapKey.allCases, id: \.self) { Text($0.title).tag($0) }
+                } label: {
+                    Text("Key", comment: "Keyboard section: picker for which key is the Hyper key or the Super key.")
+                }
+                Text("The key works as usual. The rule runs when it is pressed and let go quickly, with no other key, click or scroll in between.", comment: "Rule editor: note under a trigger of a modifier key pressed alone.")
+                    .font(.caption).foregroundStyle(.secondary)
             case .keyDoublePress(let key):
                 Picker(selection: Binding(get: { key }, set: { trigger = keys.withDoublePressKey($0) })) {
                     ForEach(Trigger.doublePressChoices(including: key), id: \.self) { name in
                         Text(keyName(name)).tag(name)
                     }
                 } label: {
-                    Text("Key", comment: "Settings → Keyboard: picker for which key is the Hyper key or the Super key.")
+                    Text("Key", comment: "Keyboard section: picker for which key is the Hyper key or the Super key.")
                 }
                 if PressedKey.modifier(named: key) == nil {
                     Text("The key waits a moment before it is typed, to see if a second press follows. A modifier key never waits.", comment: "Rule editor: note under a double press of an ordinary key.")
@@ -311,7 +328,7 @@ private struct KeyPressOptions: View {
     @ViewBuilder
     private func sequence(leader: KeyCombo, keys: [String]) -> some View {
         let modifiers = ModifierKeys(leader.modifiers)
-        HStack(spacing: 12) {
+        ChipsLayout(spacing: 12) {
             Picker(selection: Binding(get: { leader.key }, set: { trigger = keys0.withSequenceLeader(key: $0, modifiers: modifiers) })) {
                 ForEach(Trigger.sequenceLeaderChoices(including: leader.key), id: \.self) { name in
                     Text(keyName(name)).tag(name)
@@ -368,7 +385,7 @@ private struct KeyPressOptions: View {
                 Text("Add Key", comment: "Rule editor: button that adds one more key after the leader of a sequence.")
             }
         }
-        Text("After the leader, the next keys are not typed: a small panel lists what can follow. Escape, a key that is in no sequence, or the time set in Settings → Keyboard running out leaves it and types nothing. The leader itself is no longer typed where this rule works.", comment: "Rule editor: note under a leader sequence trigger. Settings → Keyboard is a place in the app's settings.")
+        Text("After the leader, the next keys are not typed: a small panel lists what can follow. Escape, a key that is in no sequence, or the time set in Keyboard → Timing and Layers running out leaves it and types nothing. The leader itself is no longer typed where this rule works.", comment: "Rule editor: note under a leader sequence trigger. Keyboard → Timing and Layers is the section Keyboard of the main window and its page.")
             .font(.caption).foregroundStyle(.secondary)
     }
 }
@@ -402,12 +419,12 @@ struct RecordingStatus: View {
                 .keyboardShortcut(.cancelAction)
         }
         .padding(8)
-        .background(.tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 6))
+        .lookCard(fill: Look.accentFill.opacity(0.12), line: Look.accentFill.opacity(0.4), radius: 9)
     }
 }
 
 /// The searchable trigger list. Return picks the first match.
-private struct TriggerPicker: View {
+struct TriggerPicker: View {
     let pick: (Trigger) -> Void
     let record: () -> Void
 
@@ -416,36 +433,17 @@ private struct TriggerPicker: View {
     var body: some View {
         let results = TriggerCatalog.search(query)
         VStack(alignment: .leading, spacing: 8) {
-            TextField("Search gestures", text: $query)
+            TextField("Search triggers", text: $query)
                 .textFieldStyle(.roundedBorder)
-                .onSubmit { if let first = results.first { pick(first.trigger) } }
-
-            List {
-                ForEach(TriggerCatalog.Group.allCases, id: \.self) { group in
-                    let entries = results.filter { $0.group == group }
-                    if !entries.isEmpty {
-                        Section(group.title) {
-                            ForEach(entries) { entry in
-                                Button {
-                                    pick(entry.trigger)
-                                } label: {
-                                    HStack {
-                                        Label(entry.title, systemImage: entry.symbol)
-                                        Spacer()
-                                        if entry.followsFingers {
-                                            Text("Follows fingers", comment: "Rules window, trigger list: marks a gesture whose level (volume, brightness) follows the fingers while they move, instead of acting once.")
-                                                .font(.caption)
-                                                .foregroundStyle(.secondary)
-                                        }
-                                    }
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
+                // A title that says the words wins over one that only has them among its search words.
+                .onSubmit {
+                    if let first = results.first(where: { $0.title.localizedStandardContains(query) }) ?? results.first {
+                        pick(first.trigger)
                     }
                 }
+
+            List {
+                // One Keyboard section, first (#149): recording a key combo, then the triggers of the keyboard.
                 Section("Keyboard") {
                     Button {
                         record()
@@ -455,11 +453,39 @@ private struct TriggerPicker: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    rows(results.filter { $0.group == .keyboard })
+                }
+                ForEach(TriggerCatalog.Group.allCases.filter { $0 != .keyboard }, id: \.self) { group in
+                    let entries = results.filter { $0.group == group }
+                    if !entries.isEmpty {
+                        Section(group.title) { rows(entries) }
+                    }
                 }
             }
             .listStyle(.inset)
         }
         .padding(10)
         .frame(width: 300, height: 380)
+    }
+
+    private func rows(_ entries: [TriggerCatalog.Entry]) -> some View {
+        ForEach(entries) { entry in
+            Button {
+                pick(entry.trigger)
+            } label: {
+                HStack {
+                    Label(entry.title, systemImage: entry.symbol)
+                    Spacer()
+                    if entry.followsFingers {
+                        Text("Follows fingers", comment: "Rules window, trigger list: marks a gesture whose level (volume, brightness) follows the fingers while they move, instead of acting once.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
     }
 }

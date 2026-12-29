@@ -26,6 +26,10 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
     case setVariable
     case toggleVariable
     case showSnippets
+    case switchLayout
+    case lockForCleaning
+    case playMacro
+    case keepAwake
 
     /// What the editor shows inline to edit the action.
     public enum Parameter: Hashable, Sendable {
@@ -49,6 +53,12 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case variableValue
         /// A variable's name only (#108).
         case variableName
+        /// The steps of a macro and where its clicks are placed from (#114).
+        case macro
+        /// A keyboard layout: one of those switched on, or the next or previous one (#110).
+        case layout
+        /// For how long the Mac is kept awake, or off (`KeepAwakeRequest`).
+        case keepAwake
     }
 
     public enum Category: String, CaseIterable, Sendable {
@@ -90,7 +100,11 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .pressKeys: return Loc.string("Press several keys", comment: "Action: press a number of key combinations one after the other, in order (up to 32), each one down and up, as if typed. Not the same as “Press keys”, which presses one.")
         case .setVariable: return Loc.string("Set variable", comment: "Action: a variable, a named switch that rules set and test (“navigation”), gets a value: On, Off or a value of one's own.")
         case .toggleVariable: return Loc.string("Switch variable on or off", comment: "Action: a variable, a named switch that rules set and test, goes from off to on, or from on to off.")
+        case .switchLayout: return Loc.string("Switch keyboard layout", comment: "Action: select another keyboard layout (input source): a chosen one, the next or the previous one. Use the macOS terms for input source and keyboard layout.")
         case .showSnippets: return Loc.string("Show snippets", comment: "Action: open the panel of snippets (saved texts) to find one and insert it into the app in front. Also the action's title in rules.")
+        case .lockForCleaning: return Loc.string("Lock for cleaning", comment: "Action: lock the keyboard (and if set the trackpad and mouse) for a while, so the Mac can be wiped. Also the action's title in rules.")
+        case .playMacro: return Loc.string("Play macro", comment: "Action: play a macro, a list of key presses, clicks and pauses, one after the other.")
+        case .keepAwake: return Loc.string("Keep awake", comment: "Action: keep the Mac from going to sleep by itself, for a time or until switched off. Also the feature's name. Use the macOS word for sleep.")
         case .middleClick: return Loc.string("Middle click", comment: "Action: click the middle mouse button (the wheel) where the pointer is. Opens a link in a new tab in browsers. Also a default rule name.")
         }
     }
@@ -114,7 +128,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .sendShortcut: words = Loc.string("shortcut send keyboard combo", comment: "Search words for the Press keys action, separated by spaces. Not shown.")
         case .openApp: words = Loc.string("launch start application", comment: "Search words for the Open app action, separated by spaces. Not shown.")
         case .openURL: words = Loc.string("url web website browser", comment: "Search words for the Open link action, separated by spaces. Not shown.")
-        case .system: words = Loc.string("mission control lock sleep display", comment: "Search words for the System command action, separated by spaces. Not shown.")
+        case .system: words = Loc.string("mission control lock sleep display dark mode appearance eject disk trash empty", comment: "Search words for the System command action, separated by spaces. Not shown. Add the words people use for these commands.")
         case .showHUD: words = Loc.string("hud message notify", comment: "Search words for the Show text action, separated by spaces. Not shown.")
         case .delay: words = Loc.string("delay pause seconds", comment: "Search words for the Wait action, separated by spaces. Not shown.")
         case .runShell: words = Loc.string("terminal bash zsh script", comment: "Search words for the Run shell command action, separated by spaces. Not shown.")
@@ -125,6 +139,10 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .setVariable: words = Loc.string("variable mode state flag set on off", comment: "Search words for the Set variable action, separated by spaces. Not shown.")
         case .toggleVariable: words = Loc.string("variable mode state flag toggle switch on off", comment: "Search words for the Switch variable on or off action, separated by spaces. Not shown.")
         case .showSnippets: words = Loc.string("snippet text template phrase insert paste search", comment: "Search words for the Show snippets action, separated by spaces. Not shown. Add the words people use for saved texts.")
+        case .switchLayout: words = Loc.string("keyboard layout input source language change", comment: "Search words for the Switch keyboard layout action, separated by spaces. Not shown. Add the words people use for changing the keyboard language.")
+        case .lockForCleaning: words = Loc.string("clean wipe lock keyboard trackpad screen", comment: "Search words for the Lock for cleaning action, separated by spaces. Not shown. Add the words people use for cleaning a keyboard or screen.")
+        case .playMacro: words = Loc.string("macro record replay automate steps clicks", comment: "Search words for the Play macro action, separated by spaces. Not shown. Add the words people use for automating keys and clicks.")
+        case .keepAwake: words = Loc.string("awake sleep caffeine insomnia display battery", comment: "Search words for the Keep awake action, separated by spaces. Not shown. Add the words people use for stopping a computer from sleeping.")
         case .middleClick: words = Loc.string("mouse button wheel third tab", comment: "Search words for the Middle click action, separated by spaces. Not shown.")
         }
         return words.split(separator: " ").map(String.init)
@@ -154,6 +172,10 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .setVariable: return "switch.2"
         case .toggleVariable: return "togglepower"
         case .showSnippets: return "text.quote"
+        case .switchLayout: return "globe"
+        case .lockForCleaning: return "sparkles"
+        case .playMacro: return "play.rectangle"
+        case .keepAwake: return "cup.and.saucer"
         }
     }
 
@@ -161,10 +183,10 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         switch self {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .openApp: return .apps
         case .closeFrontWindow, .minimizeFrontWindow, .snapWindow, .switchWindows: return .windows
-        case .sendShortcut, .pressKeys, .showSnippets: return .keyboard
+        case .sendShortcut, .pressKeys, .playMacro, .showSnippets, .switchLayout, .lockForCleaning: return .keyboard
         case .middleClick: return .mouse
         case .setVariable, .toggleVariable: return .modes
-        case .openURL, .system, .adjustLevel: return .system
+        case .openURL, .system, .adjustLevel, .keepAwake: return .system
         case .runShell, .runAppleScript: return .scripts
         case .showHUD, .delay: return .flow
         }
@@ -172,7 +194,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
 
     public var parameter: Parameter {
         switch self {
-        case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow, .middleClick, .showSnippets:
+        case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow, .middleClick, .showSnippets, .lockForCleaning:
             return .none
         case .snapWindow: return .snapPosition
         case .sendShortcut: return .keyCombo
@@ -188,6 +210,9 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .pressKeys: return .keyComboList
         case .setVariable: return .variableValue
         case .toggleVariable: return .variableName
+        case .switchLayout: return .layout
+        case .playMacro: return .macro
+        case .keepAwake: return .keepAwake
         }
     }
 
@@ -218,10 +243,15 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .adjustLevel: return .adjustLevel(level: .brightness)
         case .middleClick: return .middleClick
         case .showSnippets: return .showSnippets
+        case .lockForCleaning: return .lockForCleaning
+        case .switchLayout: return .switchLayout(target: .next)
         case .switchWindows: return .switchWindows(style: .windows, pick: .lift)
         case .pressKeys: return .pressKeys(combos: [KeyCombo(key: "", modifiers: [])])
         case .setVariable: return .setVariable(name: "", value: VariableRules.on)
         case .toggleVariable: return .toggleVariable(name: "")
+        // No step yet: the editor asks for one before the rule can be saved.
+        case .playMacro: return .playMacro(macro: Macro())
+        case .keepAwake: return .keepAwake(request: .untilOff)
         }
     }
 }
@@ -283,14 +313,34 @@ public enum ActionCatalog {
                 return Loc.format("Press at most %lld keys", VariableRules.maxPressedKeys, comment: "Why a rule cannot be saved: a Press several keys action has too many keys. %lld is the most allowed (32).")
             }
             return nil
+        case .playMacro(let macro):
+            return macroProblem(macro)
         case .setVariable(let name, let value):
             if let problem = variableProblem(name: name) { return problem }
             return valueProblem(value)
         case .toggleVariable(let name):
             return variableProblem(name: name)
+        case .switchLayout(let target):
+            return target.isStorable ? nil : Loc.string("Choose a keyboard layout", comment: "Why a rule cannot be saved: a Switch keyboard layout action has no layout. Shown after “Action 1: ”.")
         default:
             return nil
         }
+    }
+
+    private static func macroProblem(_ macro: Macro) -> String? {
+        if macro.steps.isEmpty {
+            return Loc.string("Add at least one step", comment: "Why a rule cannot be saved: a Play macro action has no steps. Shown after “Action 1: ”.")
+        }
+        if macro.steps.count > Macro.maxSteps {
+            return Loc.format("Use at most %lld steps", Macro.maxSteps, comment: "Why a rule cannot be saved: a macro has too many steps. %lld is the most allowed (200).")
+        }
+        if macro.steps.contains(where: { if case .key(let combo, _) = $0 { return combo.key.isEmpty } else { return false } }) {
+            return Loc.string("Record every key to press", comment: "Why a rule cannot be saved: a Press several keys action has an empty place, or no keys. Shown after “Action 1: ”.")
+        }
+        if macro.steps.contains(where: { !$0.isStorable }) || macro.totalPause > Macro.maxTotalPause {
+            return Loc.format("A pause is at most %1$lld seconds, all pauses together at most %2$lld minutes, and a click’s place at most %3$lld points away", Int(Macro.maxPause), Int(Macro.maxTotalPause / 60), Int(Macro.maxPlace), comment: "Why a rule cannot be saved: a value of a macro is out of range. %1$lld is 30, %2$lld is 10, %3$lld is 100000.")
+        }
+        return nil
     }
 
     /// What is said of a name or value with blanks at either end: it is never trimmed behind the user's back (a rule's condition and the
@@ -359,7 +409,44 @@ extension Action {
         case .setVariable: return .setVariable
         case .toggleVariable: return .toggleVariable
         case .showSnippets: return .showSnippets
+        case .switchLayout: return .switchLayout
+        case .lockForCleaning: return .lockForCleaning
+        case .playMacro: return .playMacro
+        case .keepAwake: return .keepAwake
         }
+    }
+
+    /// Which layout the Switch keyboard layout action asks for; nil for any other action.
+    public var layoutTarget: KeyboardLayoutTarget? {
+        if case .switchLayout(let target) = self { return target }
+        return nil
+    }
+
+    public func withLayoutTarget(_ target: KeyboardLayoutTarget) -> Action {
+        if case .switchLayout = self { return .switchLayout(target: target) }
+        return self
+    }
+
+    /// What Keep awake asks for; nil for any other action.
+    public var keepAwakeRequest: KeepAwakeRequest? {
+        if case .keepAwake(let request) = self { return request }
+        return nil
+    }
+
+    public func withKeepAwakeRequest(_ request: KeepAwakeRequest) -> Action {
+        if case .keepAwake = self { return .keepAwake(request: request) }
+        return self
+    }
+
+    /// The macro of Play macro; nil for any other action.
+    public var macro: Macro? {
+        if case .playMacro(let macro) = self { return macro }
+        return nil
+    }
+
+    public func withMacro(_ macro: Macro) -> Action {
+        if case .playMacro = self { return .playMacro(macro: macro) }
+        return self
     }
 
     /// The combinations of Press several keys; nil for any other action.
@@ -550,6 +637,21 @@ extension SystemCommand {
         case .missionControl: return Loc.string("Mission Control", comment: "System command and macOS feature name. Use the name macOS uses in your language.")
         case .lockScreen: return Loc.string("Lock screen", comment: "System command: lock the screen, like Lock Screen in the Apple menu.")
         case .sleepDisplay: return Loc.string("Turn display off", comment: "System command: put the display to sleep.")
+        case .toggleDarkMode: return Loc.string("Switch Dark Mode on or off", comment: "System command: the Mac's appearance goes from light to dark or back. Use the macOS name for Dark Mode.")
+        case .ejectDisks: return Loc.string("Eject disks", comment: "System command: eject every external and removable disk, as Finder's Eject does. Use Finder's word for Eject.")
+        case .emptyTrash: return Loc.string("Empty Trash", comment: "System command: empty the Trash; Dexterity asks first. Use Finder's words, as in its menu.")
+        }
+    }
+
+    /// SF Symbol name.
+    public var symbol: String {
+        switch self {
+        case .missionControl: return "rectangle.3.group"
+        case .lockScreen: return "lock"
+        case .sleepDisplay: return "display"
+        case .toggleDarkMode: return "circle.lefthalf.filled"
+        case .ejectDisks: return "eject"
+        case .emptyTrash: return "trash"
         }
     }
 }

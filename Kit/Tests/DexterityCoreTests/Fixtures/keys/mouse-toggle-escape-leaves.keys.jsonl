@@ -1,0 +1,9 @@
+{"recognizers": ["mouse-toggle"]}
+{"t": 1.0, "e": "down", "k": 12, "expect": "swallow"}
+{"t": 1.05, "e": "up", "k": 12, "expect": "swallow"}
+{"t": 1.5, "e": "down", "k": 13, "expect": "swallow", "did": "+click"}
+{"t": 2.0, "e": "down", "k": 53, "expect": "swallow", "did": "-click"}
+{"t": 2.05, "e": "up", "k": 53, "expect": "swallow"}
+{"t": 2.1, "e": "up", "k": 13, "expect": "swallow"}
+{"t": 2.2, "e": "down", "k": 14, "expect": "pass"}
+{"t": 2.25, "e": "up", "k": 14, "expect": "pass"}

@@ -4,14 +4,45 @@ import DexterityCore
 /// macOS permissions (TCC). They are tied to the app's code signature: sign every build with the
 /// Developer ID (ADR-0029), otherwise each rebuild looks like a new app and the grants disappear.
 public enum Permissions {
+    /// Allowed in every app. Where macOS can allow single apps only (27.3, #156), that is not enough. Asked every time: the access
+    /// can change at any moment.
     public static var isAccessibilityTrusted: Bool {
-        AXIsProcessTrusted()
+        fullAccessCheck(prompt: false) ?? AXIsProcessTrusted()
+    }
+
+    public static var accessibilityAccess: AccessibilityAccess {
+        AccessibilityAccess(full: fullAccessCheck(prompt: false), plain: { AXIsProcessTrusted() })
     }
 
     public static func requestAccessibility() {
-        let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-        _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
+        if fullAccessCheck(prompt: true) == nil {
+            _ = AXIsProcessTrustedWithOptions([promptKey: true] as CFDictionary)
+        }
     }
+
+    private static var promptKey: String { kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String }
+
+    /// Whether every application is allowed; with `prompt`, macOS is asked for all of them. nil where macOS has no such check.
+    private static func fullAccessCheck(prompt: Bool) -> Bool? {
+        guard let target = allApplicationsTarget else { return nil }
+        var options: [String: Any] = [target.key: target.value]
+        if prompt { options[promptKey] = true }
+        return AXIsProcessTrustedWithOptions(options as CFDictionary)
+    }
+
+    /// `kAXTrustedCheckOptionTargetBundleIdentifier` and `kAXTrustedCheckTargetAllApplications`, looked up once. CI's SDK does not
+    /// declare them, so they are found at run time.
+    private static let allApplicationsTarget: (key: String, value: CFString)? = {
+        guard let handle = dlopen("/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices", RTLD_LAZY) else {
+            return nil
+        }
+        func constant(_ name: String) -> CFString? {
+            dlsym(handle, name).flatMap { $0.load(as: Unmanaged<CFString>?.self)?.takeUnretainedValue() }
+        }
+        guard let key = constant("kAXTrustedCheckOptionTargetBundleIdentifier"),
+              let value = constant("kAXTrustedCheckTargetAllApplications") else { return nil }
+        return (key as String, value)
+    }()
 
     public static var isInputMonitoringGranted: Bool {
         CGPreflightListenEventAccess()

@@ -17,9 +17,20 @@ struct KeyRemapSheet: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
+            HStack(alignment: .firstTextBaseline) {
+                Text("A key that switches the language or runs an action is set up on the Keys page.",
+                     comment: "Key Remaps sheet: a line that leads back to the page Keys of the Keyboard section. “Keys” is the name of that page.")
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer()
+                Button(String(localized: "Open Keyboard", comment: "Button in the Key Remaps sheet: goes back to the page Keys of the Keyboard section.")) {
+                    // The sheet is opened from the page Keys: closing it goes back there.
+                    dismiss()
+                }
+            }
+
             if !model.moduleRunning {
-                Notice(text: String(localized: "The keyboard module is not running (it is switched off, or Accessibility is not allowed yet), so remaps are not applied.",
-                                    comment: "Key Remaps sheet: shown while the keyboard module does not run, so the remaps in the list are saved but not on."),
+                Notice(text: String(localized: "The keyboard module is not running (it is switched off, or “\(AccessibilityPane.current.name)” is not allowed yet), so remaps are not applied.",
+                                    comment: "Key Remaps sheet: shown while the keyboard module does not run, so the remaps in the list are saved but not on. The value is the name of the pane in System Settings → Privacy & Security."),
                        systemImage: "exclamationmark.triangle.fill", tint: .orange)
             }
             if let problem = app.status.keyRemapProblem {
@@ -80,7 +91,7 @@ struct KeyRemapSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(20)
-        .frame(width: 600)
+        .frame(width: 660)
         .onAppear { model.open() }
     }
 }
@@ -92,7 +103,7 @@ private struct Notice: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: systemImage).foregroundStyle(tint).accessibilityHidden(true)
+            WarningSign(symbol: systemImage, tint: tint)
             Text(verbatim: text).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
             Spacer(minLength: 0)
         }
@@ -118,19 +129,21 @@ private struct RemapRow: View {
                 .toggleStyle(.switch)
                 .controlSize(.mini)
 
-                keyPicker(String(localized: "Pressed key", comment: "Key Remaps sheet: the picker of the key that is pressed (the one that is changed)."),
-                          selection: remap.fromUsage) { usage in
+                RemapKeyPicker(label: String(localized: "Pressed key", comment: "Key Remaps sheet: the picker of the key that is pressed (the one that is changed)."),
+                               selection: remap.fromUsage) { usage in
                     var changed = remap
                     changed.fromUsage = usage
                     model.update(changed)
                 }
+                .frame(minWidth: 110)
                 Image(systemName: "arrow.right").foregroundStyle(.secondary).accessibilityHidden(true)
-                keyPicker(String(localized: "Becomes", comment: "Key Remaps sheet: the picker of the key the pressed key becomes."),
-                          selection: remap.toUsage) { usage in
+                RemapKeyPicker(label: String(localized: "Becomes", comment: "Key Remaps sheet: the picker of the key the pressed key becomes."),
+                               selection: remap.toUsage) { usage in
                     var changed = remap
                     changed.toUsage = usage
                     model.update(changed)
                 }
+                .frame(minWidth: 110)
 
                 Picker(String(localized: "Keyboard", comment: "Key Remaps sheet: the picker of which keyboards a remap is for."),
                        selection: Binding(get: { remap.keyboards }, set: { target in
@@ -153,22 +166,36 @@ private struct RemapRow: View {
                 .accessibilityLabel("Delete")
             }
             if let problem {
-                Text(verbatim: problem.message)
+                WarningLabel.failure(problem.message)
                     .font(.caption)
-                    .foregroundStyle(.red)
             }
         }
         .opacity(remap.enabled ? 1 : 0.6)
     }
+}
 
-    private func keyPicker(_ label: String, selection: UInt32, set: @escaping (UInt32) -> Void) -> some View {
-        Picker(label, selection: Binding(get: { selection }, set: set)) {
-            ForEach(model.keys(including: selection), id: \.self) { usage in
-                Text(verbatim: KeyRemapCatalog.name(of: usage)).tag(usage)
+/// The picker of a key, shared by the Key Remaps sheet and the Keyboard section: every key by name, in groups.
+struct RemapKeyPicker: View {
+    let label: String
+    /// nil: nothing chosen yet.
+    let selection: UInt32?
+    /// A key that is not offered: a key cannot become itself.
+    var excluding: UInt32?
+    let set: (UInt32) -> Void
+
+    var body: some View {
+        Picker(label, selection: Binding(get: { selection }, set: { if let usage = $0 { set(usage) } })) {
+            if selection == nil {
+                Text("Choose a key", comment: "A picker of keys before one is chosen.").tag(UInt32?.none)
+            }
+            ForEach(Array(KeyRemapCatalog.groups(including: selection, excluding: excluding).enumerated()), id: \.offset) { index, group in
+                if index > 0 { Divider() }
+                ForEach(group, id: \.self) { usage in
+                    Text(verbatim: KeyRemapCatalog.name(of: usage)).tag(UInt32?.some(usage))
+                }
             }
         }
         .labelsHidden()
-        .frame(minWidth: 110)
         .accessibilityLabel(label)
     }
 }

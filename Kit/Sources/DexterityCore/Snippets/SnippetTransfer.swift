@@ -46,8 +46,9 @@ public enum SnippetTransfer {
         guard data.count <= SnippetLimits.maxImportBytes else { throw ImportError.tooLarge }
         var bytes = data
         if bytes.starts(with: [0xEF, 0xBB, 0xBF]) { bytes = bytes.dropFirst(3) }
-        if bytes.starts(with: [0xFF, 0xFE]) || bytes.starts(with: [0xFE, 0xFF]) {
-            guard let text = String(data: data, encoding: .utf16) else { throw ImportError.encoding }
+        else if bytes.starts(with: [0xFF, 0xFE]) || bytes.starts(with: [0xFE, 0xFF]) {
+            // A UTF-32 file begins the same way and reads as UTF-16 full of NULs.
+            guard let text = String(data: data, encoding: .utf16), !text.unicodeScalars.contains("\0") else { throw ImportError.encoding }
             return text
         }
         guard let text = String(data: bytes, encoding: .utf8), !text.unicodeScalars.contains("\0") else { throw ImportError.encoding }
@@ -61,12 +62,22 @@ public enum SnippetTransfer {
         let scalars = Array(text.unicodeScalars)
         var counts: [Unicode.Scalar: Int] = [",": 0, ";": 0, "\t": 0]
         var quoted = false
-        for scalar in scalars {
-            if scalar == "\"" { quoted.toggle() }
+        var fieldStarts = true
+        var place = 0
+        while place < scalars.count {
+            let scalar = scalars[place]
+            // As below: a quotation mark opens a field only at its start; inside one a doubled one is text.
+            if scalar == "\"", quoted, place + 1 < scalars.count, scalars[place + 1] == "\"" {
+                place += 2
+                continue
+            }
+            if scalar == "\"", quoted || fieldStarts { quoted.toggle() }
+            fieldStarts = !quoted && counts[scalar] != nil
             if !quoted {
                 if scalar == "\n" || scalar == "\r" { break }
                 if counts[scalar] != nil { counts[scalar]! += 1 }
             }
+            place += 1
         }
         var delimiter: Unicode.Scalar = ","
         for candidate: Unicode.Scalar in [";", "\t"] where counts[candidate]! > counts[delimiter]! { delimiter = candidate }
@@ -182,7 +193,7 @@ public enum SnippetTransfer {
     public static func plan(_ imported: [Snippet], into existing: [Snippet]) -> Plan {
         var byID = Dictionary(existing.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         func key(_ snippet: Snippet) -> String? {
-            snippet.abbreviation.isEmpty ? nil : Abbreviation.canonical(snippet.abbreviation).lowercased()
+            snippet.abbreviation.isEmpty ? nil : Abbreviation.folded(snippet.abbreviation)
         }
         var byAbbreviation: [String: Snippet] = [:]
         for snippet in existing { if let k = key(snippet), byAbbreviation[k] == nil { byAbbreviation[k] = snippet } }

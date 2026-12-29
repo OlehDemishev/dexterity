@@ -1,0 +1,45 @@
+import AppKit
+import SwiftUI
+
+/// The colours of the app's own windows (#180, ADR-0064), light and dark, in one place; the menu takes its accent from here.
+/// Text on every surface has a contrast of at least 4.5 to 1.
+enum Look {
+    /// The window behind the cards.
+    static let page = dynamic(light: 0xF5F7F8, dark: 0x0D1117)
+    static let sidebar = dynamic(light: 0xE9EDF0, dark: 0x11161D)
+    static let card = dynamic(light: 0xFFFFFF, dark: 0x151A21)
+    /// A card's edge and the lines between parts.
+    static let line = dynamic(light: 0xDFE5EA, dark: 0x232B35)
+    /// The edge of a button or a field.
+    static let strongLine = dynamic(light: 0xC3CCD4, dark: 0x2F3A46)
+    static let text = dynamic(light: 0x17202A, dark: 0xE6EDF3)
+    static let mid = dynamic(light: 0x33404C, dark: 0xC9D4DF)
+    static let quiet = dynamic(light: 0x55616D, dark: 0x9AA7B4)
+    static let field = dynamic(light: 0xFFFFFF, dark: 0x0D1117)
+    static let selection = dynamic(light: 0x0F766E, dark: 0x134E4A)
+    static let selectionText = dynamic(light: 0xFFFFFF, dark: 0xE6FFFB)
+    /// The accent as a fill, with white text, the same in light and dark.
+    static let accentFill = Color(nsColor: color(0x0F766E))
+    /// The accent as text or a line.
+    static let accentText = dynamic(light: 0x0F766E, dark: 0x5EEAD4)
+    /// Fingers on a drawn trackpad and the dot of unsaved changes.
+    static let dot = dynamic(light: 0x0F766E, dark: 0x2DD4BF)
+    static let switchOff = dynamic(light: 0xB4BEC7, dark: 0x3B4756)
+    static let knob = dynamic(light: 0xFFFFFF, dark: 0xE6FFFB)
+    static let button = dynamic(light: 0xE8EDF0, dark: 0x1F2730)
+    static let warningFill = dynamic(light: 0xFFF6DC, dark: 0x2A1F08)
+    static let warningLine = dynamic(light: 0xE8CF86, dark: 0x5C4410)
+    static let warningText = dynamic(light: 0x7A5200, dark: 0xFCD34D)
+
+    static func color(_ hex: Int) -> NSColor {
+        NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    }
+
+    private static func dynamic(light: Int, dark: Int) -> Color {
+        let lightColor = color(light), darkColor = color(dark)
+        return Color(nsColor: NSColor(name: nil) {
+            $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? darkColor : lightColor
+        })
+    }
+}

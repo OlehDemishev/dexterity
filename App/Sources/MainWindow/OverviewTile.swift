@@ -1,0 +1,93 @@
+import SwiftUI
+import DexterityCore
+
+/// The tiles of the section Overview (#180, ADR-0064). Pure: AppCheck tests the list.
+enum OverviewTile: Hashable, Identifiable {
+    case trackpad, keyboard, layouts, snippets, keepAwake, macLoad, quickActions, protection, shortcuts, windows
+    /// A module this version has no tile for: title and switch, so that no feature can get lost.
+    case other(String)
+
+    var id: Self { self }
+
+    /// The module whose switch the tile has; nil: the tile stands for no module.
+    var moduleID: String? {
+        switch self {
+        case .trackpad: return "trackpad"
+        case .keyboard: return "keyboard"
+        case .layouts: return "layouts"
+        case .keepAwake: return "keepawake"
+        case .macLoad: return "macload"
+        case .quickActions: return "quickactions"
+        case .windows: return "windows"
+        case .other(let id): return id
+        case .snippets, .protection, .shortcuts: return nil
+        }
+    }
+
+    /// In the order of the grid. A tile of a module is there only if the engine has the module.
+    static func list(modules: [ModuleInfo]) -> [OverviewTile] {
+        let known: [OverviewTile] = [.trackpad, .keyboard, .layouts, .snippets, .keepAwake, .macLoad, .quickActions, .protection,
+                                     .shortcuts, .windows]
+        let ids = modules.map(\.id)
+        let knownIDs = Set(known.compactMap(\.moduleID))
+        let shown = known.filter { tile in tile.moduleID.map(ids.contains) ?? true }
+        return shown + ids.filter { !knownIDs.contains($0) }.map(OverviewTile.other)
+    }
+
+    /// Where the title leads. nil: nowhere.
+    var destination: MainSection.Destination? {
+        switch self {
+        case .trackpad: return .trackpad(.edges)
+        case .keyboard: return .keyboard(.keys)
+        case .layouts: return .keyboard(.layouts)
+        case .protection: return .keyboard(.protection)
+        case .snippets: return .here(.snippets)
+        case .keepAwake: return .system(.keepAwake)
+        case .macLoad: return .system(.macLoad)
+        case .quickActions: return .system(.quickActions)
+        case .shortcuts: return .here(.shortcuts)
+        case .windows: return .here(.rules)
+        case .other: return nil
+        }
+    }
+
+    func title(modules: [ModuleInfo]) -> String {
+        switch self {
+        case .snippets: return String(localized: "Snippets")
+        case .protection: return KeyboardPage.protection.title
+        case .shortcuts: return String(localized: "Keyboard Shortcuts")
+        default: return modules.first { $0.id == moduleID }?.title ?? moduleID ?? ""
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .trackpad: return MainSection.trackpad.symbol
+        case .keyboard: return MainSection.keyboard.symbol
+        case .layouts: return "globe"
+        case .snippets: return MainSection.snippets.symbol
+        case .keepAwake: return "cup.and.saucer"
+        case .macLoad: return "gauge.with.dots.needle.33percent"
+        case .quickActions: return "bolt"
+        case .protection: return "shield"
+        case .shortcuts: return MainSection.shortcuts.symbol
+        case .windows: return "macwindow"
+        case .other: return "puzzlepiece.extension"
+        }
+    }
+
+    /// What the feature does, said while its module is off (and by a tile with nothing else to say).
+    var about: Text? {
+        switch self {
+        case .trackpad: return Text("Runs your rules when you tap, swipe or click on a trackpad or Magic Mouse.", comment: "Overview: what the feature does, shown in its tile while it is switched off.")
+        case .keyboard: return Text("Runs your rules from keys, and changes what keys do.", comment: "Overview: what the feature does, shown in its tile while it is switched off.")
+        case .layouts: return Text("Gives each app its own keyboard layout, and shows the layout after a change.", comment: "Overview: what the feature does, shown in its tile while it is switched off.")
+        case .keepAwake: return Text("Stops the Mac from going to sleep by itself.", comment: "Overview: what the feature does, shown in its tile while it is switched off.")
+        case .macLoad: return Text("Shows how busy the processor, memory and disk are.", comment: "Overview: what the feature does, shown in its tile while it is switched off.")
+        case .quickActions: return Text("Buttons for Dark Mode, locking the screen, the display, ejecting disks and the Trash.", comment: "Overview: what the feature does, shown in its tile while it is switched off. Use macOS's names for Dark Mode and the Trash.")
+        case .windows: return Text("Moves, minimizes and closes windows from your rules.", comment: "Overview: what the feature does, shown in its tile.")
+        case .other: return Text("This feature is switched off.", comment: "Overview: in the tile of a feature that is off and has no description.")
+        case .snippets, .protection, .shortcuts: return nil
+        }
+    }
+}

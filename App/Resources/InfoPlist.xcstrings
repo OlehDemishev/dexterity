@@ -2,48 +2,48 @@
   "sourceLanguage" : "en",
   "strings" : {
     "NSAppleEventsUsageDescription" : {
-      "comment" : "Shown by macOS when a rule's AppleScript first controls another app. Source: Info.plist.",
+      "comment" : "Shown by macOS when Dexterity first controls another app: a rule's AppleScript, Dark Mode or the Trash. Source: Info.plist.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity führt die AppleScript-Aktionen der Regeln aus."
+            "value" : "Dexterity führt die AppleScript-Aktionen deiner Regeln aus und schaltet den Dunkelmodus um oder entleert den Papierkorb, wenn du es willst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity runs the AppleScript actions in your rules."
+            "value" : "Dexterity runs the AppleScript actions in your rules, and switches Dark Mode and empties the Trash when you ask."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity ejecuta las acciones de AppleScript de las reglas."
+            "value" : "Dexterity ejecuta las acciones de AppleScript de tus reglas, y activa o desactiva el modo oscuro y vacía la papelera cuando se lo pides."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity exécute les actions AppleScript de vos règles."
+            "value" : "Dexterity exécute les actions AppleScript de vos règles, et active ou désactive le mode sombre ou vide la corbeille à votre demande."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity uruchamia czynności AppleScript z Twoich reguł."
+            "value" : "Dexterity wykonuje czynności AppleScript z Twoich reguł oraz przełącza tryb ciemny i opróżnia Kosz, gdy o to poprosisz."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity выполняет действия AppleScript из Ваших правил."
+            "value" : "Dexterity выполняет действия AppleScript из ваших правил, а также включает и выключает тёмный режим и очищает Корзину, когда вы этого хотите."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity виконує дії AppleScript із ваших правил."
+            "value" : "Dexterity виконує дії AppleScript з ваших правил, а також вмикає чи вимикає темний режим і очищає Смітник, коли ви цього хочете."
           }
         }
       }

@@ -46,7 +46,7 @@ final class HyperSuperReviewTests: XCTestCase {
         XCTAssertEqual(rig.give(.down(hyper, at: 1.0)), .swallow)
         // Super's key in an app where it stays ordinary: it is the key that decides Hyper.
         rig.give(.down(superKey, at: 1.05), ordinaryDown: true)
-        XCTAssertEqual(tokens(rig.sent), ["59d", "58d", "56d", "55d", "105d"], "Hyper took hold, then F13 went on; no F18 reached the app")
+        XCTAssertEqual(tokens(rig.sent), ["59d", "58d", "56d", "55d", "105d"], "Hyper took hold, then F13 went on; no F19 reached the app")
         XCTAssertNil(rig.first(hyper, .down))
         XCTAssertTrue(rig.first(superKey, .down)!.flags.contains(allFour), "the key carries Hyper's modifiers")
         rig.give(.up(superKey, at: 1.1))

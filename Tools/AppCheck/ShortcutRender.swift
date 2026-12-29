@@ -3,10 +3,10 @@ import SwiftUI
 import DexterityCore
 import DexterityEngine
 
-/// Part of `AppCheck --render DIR`: draws the Shortcuts window (#113) into PNGs off screen, with made-up rules and settings
-/// on the engine of fakes. Not part of the checks.
+/// `AppCheck --render DIR [shortcuts]`: draws the section Keyboard Shortcuts of the main window (#113, #180) into PNGs off screen,
+/// with made-up rules and settings on the engine of fakes. Not part of the checks.
 @MainActor
-func renderShortcutsWindow(into directory: String, dark: Bool) -> Int32 {
+func renderShortcutsSection(into directory: String, dark: Bool) -> Int32 {
     let harness = Harness()
     defer { harness.tearDown() }
     let language = Bundle.main.preferredLocalizations.first ?? "en"
@@ -38,13 +38,25 @@ func renderShortcutsWindow(into directory: String, dark: Bool) -> Int32 {
         "15": .dictionary(["enabled": .number(0), "value": .dictionary([
             "type": .text("standard"), "parameters": .array([.number(56), .number(28), .number(1_572_864)])])])
     ])
-    model.open()
+    // As long as the names of the app's own features get, a rule that waits and one in words.
+    let rules = harness.fake.root.appendingPathComponent("rules/default.json")
+    let outside = [Rule(name: "Tidy the desktop", trigger: .keyboardShortcut(combo: KeyCombo(key: "t", modifiers: [.ctrl, .opt])),
+                        actions: [.runShell(command: "echo made up")])]
+    if let data = try? Data(contentsOf: rules), var file = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+       let added = try? JSONSerialization.jsonObject(with: JSONEncoder().encode(outside)) as? [Any] {
+        file["rules"] = (file["rules"] as? [Any] ?? []) + added
+        try? JSONSerialization.data(withJSONObject: file).write(to: rules)
+        app.run(.reloadConfig, quiet: true)
+    }
+    app.mainWindow.windowOpened()
+    app.mainWindow.showShortcuts()
 
-    func draw(_ name: String, _ size: NSSize, _ view: some View) {
-        let content = view
+    func draw(_ name: String, _ size: NSSize) {
+        let content = MainWindow(window: app.mainWindow)
             .environmentObject(app)
-            .environmentObject(model)
+            .environmentObject(app.editor)
             .environmentObject(app.editor.apps)
+            .environmentObject(UpdaterModel())
             .environment(\.locale, Loc.locale)
         let host = NSHostingView(rootView: content.frame(width: size.width, height: size.height)
             .background(Color(nsColor: .windowBackgroundColor)))
@@ -54,7 +66,7 @@ func renderShortcutsWindow(into directory: String, dark: Bool) -> Int32 {
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         window.contentView = host
         host.frame = NSRect(origin: .zero, size: size)
-        for _ in 0..<5 {
+        for _ in 0..<6 {
             host.layoutSubtreeIfNeeded()
             harness.pump(0.1)
         }
@@ -67,15 +79,27 @@ func renderShortcutsWindow(into directory: String, dark: Bool) -> Int32 {
         window.contentView = nil
     }
 
-    draw("shortcuts-window", NSSize(width: 760, height: 620), ShortcutsWindow())
-    // At the smallest width, the rows that conflict.
-    model.filter = .conflicts
-    draw("shortcuts-conflicts", NSSize(width: 620, height: 700), ShortcutsWindow())
+    let full = NSSize(width: 1230, height: 720), small = NSSize(width: MainWindow.minimumSize.width, height: MainWindow.minimumSize.height)
+    func both(_ name: String) {
+        draw("shortcuts-\(name)", full)
+        draw("shortcuts-\(name)-small", small)
+    }
+
+    both("all")
     model.filter = .dexterity
-    draw("shortcuts-own", NSSize(width: 620, height: 620), ShortcutsWindow())
+    both("own")
     model.filter = .macOS
-    draw("shortcuts-macos", NSSize(width: 620, height: 1100), ShortcutsWindow())
+    both("macos")
+    model.filter = .conflicts
+    both("conflicts")
+    draw("shortcuts-conflicts-tall", NSSize(width: MainWindow.minimumSize.width, height: 1500))
+    model.filter = .all
     model.query = "zzz"
-    draw("shortcuts-empty", NSSize(width: 620, height: 420), ShortcutsWindow())
+    both("empty")
+    model.query = ""
+    for rule in app.rules { app.run(.deleteRule(id: rule.id), quiet: true) }
+    harness.pump(0.2)
+    model.filter = .conflicts
+    both("no-conflicts")
     return 0
 }

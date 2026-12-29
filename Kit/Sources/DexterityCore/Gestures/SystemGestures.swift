@@ -243,7 +243,7 @@ public enum SystemSettingsPane: Hashable, Sendable {
     public var buttonTitle: String {
         switch self {
         case .trackpad: return Loc.string("Trackpad Settings…", comment: "Button next to a warning: opens System Settings → Trackpad. Use the macOS name of the pane.")
-        case .keyboard: return Loc.string("Keyboard Settings…", comment: "Button in the Shortcuts window: opens System Settings → Keyboard. Use the macOS name of the pane.")
+        case .keyboard: return Loc.string("Keyboard Settings…", comment: "Button in the section Keyboard Shortcuts: opens System Settings → Keyboard. Use the macOS name of the pane.")
         case .accessibility: return Loc.string("Accessibility Settings…", comment: "Button next to a warning: opens System Settings → Accessibility. Use the macOS name of the pane.")
         }
     }

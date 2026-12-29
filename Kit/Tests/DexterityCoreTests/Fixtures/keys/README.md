@@ -6,7 +6,7 @@ real typing** (ADR-0015): the key codes are made-up test codes (100 = a key tapp
 
 One JSON object per line. The first line names the recognizers armed (`tap-or-hold`, `double-press`; they are made up
 for the tests, in `KeyTestSupport.swift`; and `hyper`, `hyper-nothing`, `hyper-itself`, `super`: the real Hyper and Super recognizer on
-the made-up keys 79 and 105). Each next line is an event and what the arbiter must answer:
+the made-up keys 80 and 105). Each next line is an event and what the arbiter must answer:
 
     {"t": 1.00, "e": "down", "k": 100, "expect": "swallow"}
 
@@ -28,3 +28,11 @@ Layers (#107): `layer` (made-up key 12 holds a layer, tap = Escape; 13 becomes t
 Leader sequences (#107): a header with `"sequences": true` arms the plain leader 17 with the sequences 17 then 21, and 17 then 22 then 23
 (1 s for each key); 9 is a key of no sequence, 53 Escape. The mode swallows the leader and every key after it, their ups and repeats too
 (also after it ended), and types nothing when it ends by a miss, Escape or the timeout.
+
+A modifier pressed alone (#110, ADR-0055): a header with `"modifierTaps": ["right_command", …]` arms those keys (0.3 s). `e`:
+`modifier` is a change of a modifier key `k` (54 right Command, 55 left), `on` whether it is down afterwards; `fired` names the key
+whose rule the event runs (none if absent); `"mouse": true` says the mouse was used while the key was down.
+
+Mouse keys (#114): `mouse` (made-up key 12 holds a layer; 13 is the left button, 14 moves the pointer up) and `mouse-toggle` (the
+same, switched on by a tap of 12, off after 5 s without a key of it). `did` names what began (`+click`) and ended (`-up`) with the
+event; none if absent.

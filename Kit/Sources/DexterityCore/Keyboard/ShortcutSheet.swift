@@ -1,6 +1,6 @@
 import Foundation
 
-/// The list of the Shortcuts window (#113): Dexterity's rules with a keyboard trigger and macOS's own shortcuts, with what
+/// The list of the section Keyboard Shortcuts (#113): Dexterity's rules with a keyboard trigger and macOS's own shortcuts, with what
 /// uses the same keys marked. Pure: rules and shortcuts in, rows out. Rows hold rule names and keys, so they are for the
 /// window only: never logged, stored or reported (ADR-0015).
 public struct ShortcutRow: Codable, Hashable, Identifiable, Sendable {
@@ -64,7 +64,7 @@ public enum ShortcutSheet {
         let shown = KeyCodes.displayName(for: name)
         // A key with no name of its own comes back as its file spelling, in capitals.
         guard shown.hasPrefix("KEYCODE:") else { return shown }
-        return Loc.format("Key %lld", Int(code), comment: "A key Dexterity has no name for, in the list of the Shortcuts window. %lld is its number (the macOS key code).")
+        return Loc.format("Key %lld", Int(code), comment: "A key Dexterity has no name for, in the list of the section Keyboard Shortcuts. %lld is its number (the macOS key code).")
     }
 
     /// At most this many sentences on a row; one more then says how many are left out.
@@ -75,12 +75,17 @@ public enum ShortcutSheet {
     /// together; which of the two acts is said only where the engine fixes it. Snippets are no rows.
     public static func rows(rules: [Rule], waiting: Set<UUID>, system: [SystemShortcut], snippets: [Snippet] = []) -> [ShortcutRow] {
         let listed = rules.filter { isKeyboard($0.trigger) }
-        let conflicts = ShortcutConflicts(rules: listed.filter(canRun), system: system, snippets: snippets)
+        // A rule that waits for approval does not run: it takes no keys from the others.
+        let conflicts = ShortcutConflicts(rules: listed.filter { canRun($0) && !waiting.contains($0.id) }, system: system, snippets: snippets)
         let words = ModifierWords()
         let own = listed.map { rule -> ShortcutRow in
             let keys: String
             if case .keyboardShortcut(let combo) = rule.trigger {
-                keys = KeyCodes.code(for: combo.key).map { self.keys(code: $0, modifiers: ModifierKeys(combo.modifiers)) } ?? visible(combo.title)
+                // A spelling the key tap never asks for ("keycode:49") is shown as written, not as the key it names.
+                var code: UInt16?
+                if case .keyboardShortcut(let asked) = rule.trigger.matchKey, let found = KeyCodes.code(for: asked.key),
+                   KeyCodes.name(for: found) == asked.key.lowercased() { code = found }
+                keys = code.map { self.keys(code: $0, modifiers: ModifierKeys(combo.modifiers)) } ?? visible(combo.title)
             } else {
                 keys = visible(rule.trigger.title)
             }
@@ -125,7 +130,8 @@ public enum ShortcutSheet {
                         || (!character.isLetter && !character.isNumber && keys.contains(word))
                 }
                 if named.contains(where: { $0.hasPrefix(word) }) {
-                    return beginsAWord || own.contains { $0.hasPrefix(word) }
+                    // A whole key name too: "comma" begins "command" and is a key of its own.
+                    return beginsAWord || keyNames.contains(word) || own.contains { $0.hasPrefix(word) }
                 }
                 return text.contains(word)
             }
@@ -138,12 +144,12 @@ public enum ShortcutSheet {
 
     public static func title(of systemID: Int) -> String {
         SystemShortcutMap.name(of: systemID)
-            ?? Loc.string("Another macOS shortcut", comment: "In the list of the Shortcuts window: a keyboard shortcut of macOS whose meaning Dexterity does not know.")
+            ?? Loc.string("Another macOS shortcut", comment: "In the list of the section Keyboard Shortcuts: a keyboard shortcut of macOS whose meaning Dexterity does not know.")
     }
 
     static func isKeyboard(_ trigger: Trigger) -> Bool {
         switch trigger {
-        case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText: return true
+        case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText, .modifierTap: return true
         default: return false
         }
     }
@@ -158,8 +164,11 @@ public enum ShortcutSheet {
         switch trigger {
         case .keyboardShortcut(let combo): return [combo.key]
         case .keyDoublePress(let key): return [key]
+        // In English words, so "right command" finds it in any language.
+        case .modifierTap(let key): return [key.rawValue.replacingOccurrences(of: "_", with: " ")]
         case .keyChord(let keys): return keys
         case .keySequence(let leader, let keys): return [leader.key] + keys
+        case .typedText(let text, _, _): return [text]
         default: return []
         }
     }
@@ -200,6 +209,7 @@ private struct ModifierWords {
         case .keyboardShortcut(let combo): return of(ModifierKeys(combo.modifiers))
         case .keySequence(let leader, _): return of(ModifierKeys(leader.modifiers))
         case .keyDoublePress(let key): return PressedKey.modifier(named: key).map { of(ModifierKeys([$0])) } ?? []
+        case .modifierTap(let key): return of(ModifierKeys([key.modifier]))
         default: return []
         }
     }

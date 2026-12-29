@@ -26,6 +26,8 @@ public protocol DexterityModule: AnyObject {
     var title: String { get }
     var requiredPermissions: [Permission] { get }
     var isRunning: Bool { get }
+    /// Whether it runs while the user never switched it on or off.
+    var enabledByDefault: Bool { get }
 
     /// Returns false if the module could not start (missing permission, no device).
     func start(context: ModuleContext) -> Bool
@@ -49,6 +51,7 @@ public protocol DexterityModule: AnyObject {
 
 public extension DexterityModule {
     var actionHandlers: [ActionHandler] { [] }
+    var enabledByDefault: Bool { true }
     func rulesDidChange(_ index: RuleIndex, settings: AppSettings) {}
     func shapesDidChange(_ shapes: ShapeLibrary) {}
     func snippetsDidChange(_ snippets: [Snippet]) {}
@@ -80,10 +83,30 @@ public final class ModuleContext {
     /// A snapshot of what decides whether a rule can run a key trigger, and the way to run it from that same snapshot (#106, ADR-0051).
     /// Input thread. The engine sets it; without one nothing can fire (fail open).
     var keyTriggerSession: () -> KeyEngine.KeyTriggerSession = { KeyEngine.KeyTriggerSession() }
+    /// For the protection from ⌘Q and ⌘W (ADR-0060): the app in front, nil when nothing may be kept back (unknown, Dexterity,
+    /// paused, asleep, recording); the keys that type q and w with ⌘; its hint. Input thread; snapshots only. Without them
+    /// nothing is kept back.
+    var protectedApp: () -> String? = { nil }
+    var protectedKeys: () -> ProtectedKeys = { .ansi }
+    var quitHint: (QuitHint?) -> Void = { _ in }
+    /// Whether a slide holds the pointer (ADR-0036): mouse keys do not move it meanwhile (#114). Any thread.
+    var pointerIsHeld: () -> Bool = { false }
+    /// The key of the layer switched on by a tap, for its sign (nil: none). Input thread; never blocks.
+    var layerSign: (String?) -> Void = { _ in }
+    /// The user pressed a key (ADR-0061: a macro stops), and the key tap went blind for a moment. Input thread.
+    var userPressedKey: () -> Void = {}
+    var keyTapFailed: () -> Void = {}
     /// Tells the leader hint panel what to show (#107, ADR-0052). Input thread; never blocks. The default shows nothing.
     var sequenceHint: (SequenceHintContent) -> Void = { _ in }
     /// What matching and inserting abbreviations needs from the engine (ADR-0054). Without one nothing is ever matched.
     var typingEnvironment: () -> TypingEnvironment = { TypingEnvironment() }
+    /// For the module "Keyboard layouts" (ADR-0055): switching and showing its label. The engine sets it; without one the module
+    /// does not start.
+    var layouts: LayoutsHost?
+    /// For the module "Keep Awake" (#172). The engine sets it; without one the module does not start.
+    var keepAwake: KeepAwakeHost?
+    /// For the module "Mac load" (#172). The engine sets it; without one the module does not start.
+    var macLoad: MacLoadHost?
     private let statusHandler: () -> Void
     private let continuousHandler: ContinuousHandler
     private let explainedHandler: ExplainedHandler?

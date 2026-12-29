@@ -1,4 +1,4 @@
 {"recognizers":["hyper"]}
-{"t":1.0,"e":"down","k":79,"expect":"swallow"}
-{"t":1.05,"e":"repeat","k":79,"expect":"swallow"}
-{"t":1.1,"e":"up","k":79,"expect":"replace 53d 53u"}
+{"t":1.0,"e":"down","k":80,"expect":"swallow"}
+{"t":1.05,"e":"repeat","k":80,"expect":"swallow"}
+{"t":1.1,"e":"up","k":80,"expect":"replace 53d 53u"}

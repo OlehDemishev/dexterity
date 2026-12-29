@@ -209,7 +209,9 @@ public enum SystemShortcutMap {
         if flags & optionFlag != 0 { modifiers.insert(.opt) }
         if flags & commandFlag != 0 { modifiers.insert(.cmd) }
         let carriesFunction = KeyFlags.keyOwnFlags(of: UInt16(code)).contains(.function)
-        let globe = flags & functionFlag != 0 && (globeIDs.contains(id) || !carriesFunction)
+        // On an arrow or a function key fn is the key's own, except in a Globe shortcut left as macOS has it.
+        let asShipped = defaults[id].map { Int($0.code) == code && $0.flags & ~keypadFlag == flags & ~keypadFlag } ?? false
+        let globe = flags & functionFlag != 0 && (!carriesFunction || globeIDs.contains(id) && asShipped)
         return SystemShortcut(id: id, enabled: enabled, code: UInt16(code), modifiers: modifiers, globe: globe)
     }
 }

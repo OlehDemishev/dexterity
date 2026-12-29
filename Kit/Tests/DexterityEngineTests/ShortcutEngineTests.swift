@@ -91,5 +91,16 @@ final class ShortcutEngineTests: XCTestCase {
         XCTAssertEqual(converted, .other)
         XCTAssertEqual(SystemPreferencesReader.convert(Array(repeating: 1, count: 3000) as CFPropertyList, nested: true), .other)
         XCTAssertEqual(SystemPreferencesReader.convert(String(repeating: "x", count: 1000) as CFPropertyList, nested: true), .other)
+        // #129: one budget for the whole tree, not one for each list.
+        func count(_ value: PreferenceValue) -> Int {
+            switch value {
+            case .array(let items): return 1 + items.map(count).reduce(0, +)
+            case .dictionary(let table): return 1 + table.values.map(count).reduce(0, +)
+            default: return 1
+            }
+        }
+        let shared = Array(repeating: 1, count: 1000)
+        let wide = Array(repeating: shared, count: 1000)
+        XCTAssertLessThanOrEqual(count(SystemPreferencesReader.convert(wide as CFPropertyList, nested: true)), SystemPreferencesReader.maxValues + 1)
     }
 }

@@ -55,8 +55,12 @@ final class ConditionModelTests: XCTestCase {
         func reach(_ events: [KeyEvent]) {
             for event in events {
                 switch event.kind {
-                case .down: world[event.code, default: 0] += 1
-                case .up: world[event.code, default: 0] -= 1
+                case .down:
+                    if world[event.code, default: 0] != (event.isRepeat ? 1 : 0) { failures.append("a down of key \(event.code) on a count of \(world[event.code, default: 0])") }
+                    if !event.isRepeat { world[event.code, default: 0] += 1 }
+                case .up:
+                    if world[event.code, default: 0] != 1 { failures.append("an up of key \(event.code) on a count of \(world[event.code, default: 0])") }
+                    world[event.code, default: 0] -= 1
                 case .flagsChanged: break
                 }
             }

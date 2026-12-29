@@ -10,18 +10,85 @@ import Foundation
 // `allChecks` below. A check gets a fresh `Harness`; `h.expect(condition, "what is wrong")` records a failure with a message.
 // A command that is sent from inside itself over and over shows up as a failure too (`Harness.finish`), not as a crashed process.
 
-let allChecks: [Check] = recordingChecks + complexRulesChecks + snippetChecks + shortcutChecks
+// A list of lists, not a chain of +: CI's older compiler gives up on a long one.
+let allChecks: [Check] = ([
+    recordingChecks, complexRulesChecks, snippetChecks, shortcutChecks, shortcutSectionChecks, layoutChecks, keyboardChecks,
+    keyboardReviewChecks, keyboardSectionChecks, accessChecks, cleaningChecks, mouseLayerChecks, macroChecks, keepAwakeChecks, macLoadChecks,
+    quickActionsChecks, menuChecks, mainWindowChecks, overviewChecks, trackpadSectionChecks, snippetSectionChecks,
+    settingsSectionChecks
+] as [[Check]]).flatMap { $0 }
 
 @MainActor
 func runAll() -> Int32 {
     _ = NSApplication.shared
     NSApplication.shared.setActivationPolicy(.prohibited)
     // `-Key value` pairs are the defaults domain of the arguments (a language for --render), not a filter.
-    let arguments = Array(CommandLine.arguments.dropFirst())
+    var arguments: [String] = []
+    var rest = CommandLine.arguments.dropFirst()
+    while let next = rest.popFirst() {
+        if next.hasPrefix("-"), !next.hasPrefix("--") { _ = rest.popFirst() } else { arguments.append(next) }
+    }
+    if arguments.first == "--render", arguments.count < 2 {
+        print("--render needs a folder")
+        return 1
+    }
     if arguments.first == "--render", arguments.count > 1 {
+        // `--render DIR snippets` draws the section Snippets and the import sheet alone.
+        if arguments.dropFirst(2).first == "snippets" {
+            for dark in [false, true] { _ = renderSnippetWindows(into: arguments[1], dark: dark) }
+            return 0
+        }
+        // `--render DIR shortcuts` draws the section Keyboard Shortcuts alone.
+        if arguments.dropFirst(2).first == "shortcuts" {
+            for dark in [false, true] { _ = renderShortcutsSection(into: arguments[1], dark: dark) }
+            return 0
+        }
+        // `--render DIR keyboard` draws the section Keyboard alone.
+        if arguments.dropFirst(2).first == "keyboard" {
+            for dark in [false, true] { _ = renderKeyboardViews(into: arguments[1], dark: dark) }
+            return 0
+        }
+        // `--render DIR trackpad` draws the section Trackpad alone.
+        if arguments.dropFirst(2).first == "trackpad" {
+            for dark in [false, true] { _ = renderTrackpadViews(into: arguments[1], dark: dark) }
+            return 0
+        }
+        // `--render DIR settings` draws the sections System, General and Permissions alone.
+        if arguments.dropFirst(2).first == "settings" {
+            for dark in [false, true] { _ = renderSettingsSections(into: arguments[1], dark: dark) }
+            return 0
+        }
+        // `--render DIR window` draws the main window's pictures alone (#180).
+        if arguments.dropFirst(2).first == "window" {
+            for dark in [false, true] {
+                _ = renderMainWindow(into: arguments[1], dark: dark)
+                _ = renderOverview(into: arguments[1], dark: dark)
+                _ = renderKeyboardViews(into: arguments[1], dark: dark)
+                _ = renderTrackpadViews(into: arguments[1], dark: dark)
+                _ = renderShortcutsSection(into: arguments[1], dark: dark)
+                _ = renderSettingsSections(into: arguments[1], dark: dark)
+            }
+            return 0
+        }
         for dark in [false, true] {
             _ = renderSnippetWindows(into: arguments[1], dark: dark)
-            _ = renderShortcutsWindow(into: arguments[1], dark: dark)
+            _ = renderShortcutsSection(into: arguments[1], dark: dark)
+            _ = renderWarnings(into: arguments[1], dark: dark)
+            _ = renderLayoutViews(into: arguments[1], dark: dark)
+            _ = renderKeyboardViews(into: arguments[1], dark: dark)
+            _ = renderAccessWindow(into: arguments[1], dark: dark)
+            _ = renderCleaning(into: arguments[1], dark: dark)
+            _ = renderQuitProtection(into: arguments[1], dark: dark)
+            _ = renderMouseLayers(into: arguments[1], dark: dark)
+            _ = renderMacroEditor(into: arguments[1], dark: dark)
+            _ = renderKeepAwake(into: arguments[1], dark: dark)
+            _ = renderMacLoad(into: arguments[1], dark: dark)
+            _ = renderQuickActions(into: arguments[1], dark: dark)
+            _ = renderMenu(into: arguments[1], dark: dark)
+            _ = renderMainWindow(into: arguments[1], dark: dark)
+            _ = renderOverview(into: arguments[1], dark: dark)
+            _ = renderTrackpadViews(into: arguments[1], dark: dark)
+            _ = renderSettingsSections(into: arguments[1], dark: dark)
         }
         return 0
     }

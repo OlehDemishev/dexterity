@@ -488,17 +488,17 @@ final class LayerReviewTests: XCTestCase {
     // MARK: The user's modifier held before the layer key
 
     func testCommandHeldBeforeACapsLockLayerStillTurnsItOn() {
-        // ⌘ down, Caps Lock (F18) down, H: ⌘←, never ⌘H.
+        // ⌘ down, Caps Lock (F19) down, H: ⌘←, never ⌘H.
         let caps = Layer(key: "capslock", tap: .nothing, remaps: [LayerRemap(from: "h", to: "left")])
         var r = Run(arbiter: KeyArbiter(recognizers: recognizers([caps])))
         let command: KeyFlags = [.command, KeyFlags(rawValue: 0x8)]
         _ = r.send(KeyEvent(code: 55, kind: .flagsChanged, flags: command, time: 1.00))
-        XCTAssertEqual(said(r.send(.down(79, at: 1.05, flags: command))), "swallow")
+        XCTAssertEqual(said(r.send(.down(80, at: 1.05, flags: command))), "swallow")
         _ = r.send(.down(h, at: 1.10, flags: command))
         let up = r.send(.up(h, at: 1.15, flags: command))
         XCTAssertEqual(said(up), "replace 123d 123u")
         if case .replace(let events) = up { XCTAssertTrue(events.allSatisfy { $0.flags.contains(.command) }) }
-        _ = r.send(.up(79, at: 1.20, flags: command))
+        _ = r.send(.up(80, at: 1.20, flags: command))
         _ = r.send(KeyEvent(code: 55, kind: .flagsChanged, flags: [], time: 1.25))
         XCTAssertTrue(r.world.down.isEmpty)
     }
@@ -577,7 +577,7 @@ final class LayerReviewTests: XCTestCase {
         let tapHold = [KeyCodes.code(for: "h")!]
         let effective = settings.effective(remaps: [], holders: [], tapHold: tapHold)
         XCTAssertEqual(effective.layers.map(\.key), ["space"], "the Caps Lock layer has no remap that works: it is gone")
-        XCTAssertEqual(effective.remaps, [], "so Caps Lock is not remapped to F18")
+        XCTAssertEqual(effective.remaps, [], "so Caps Lock is not remapped to F19")
         XCTAssertEqual(effective.recognizers().count, 1)
         XCTAssertEqual(settings.problems(remaps: [], holders: [], tapHold: tapHold), [LayerProblem(layerKey: "capslock", reason: .noRemaps),
                         LayerProblem(layerKey: "capslock", remapKey: "h", reason: .remapKeyInUse)], "and the row of H says why")

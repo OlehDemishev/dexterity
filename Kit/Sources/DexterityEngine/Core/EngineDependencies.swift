@@ -12,6 +12,12 @@ struct EngineDependencies {
     var makeActionHandlers: (_ showHUD: @escaping (String) -> Void) -> [ActionHandler]
     var isAccessibilityTrusted: () -> Bool
     var requestAccessibility: () -> Void
+    /// How far the permission goes (#156). nil (fakes): all or none, as `isAccessibilityTrusted` says.
+    var accessibilityAccess: (() -> AccessibilityAccess)? = nil
+
+    func readAccessibility() -> AccessibilityAccess {
+        accessibilityAccess?() ?? (isAccessibilityTrusted() ? .all : .none)
+    }
     /// Opening Dexterity at login (SMAppService). Tests pass a fake, so they never register a real login item.
     var loginItem: LoginItemControlling
     /// How long a trigger recording waits before it times out (#5). Tests make it short.
@@ -45,6 +51,16 @@ struct EngineDependencies {
     /// Brightness and volume for edge slides (#65). The default reads nothing and never writes, so a test
     /// cannot change the Mac's levels; `live` uses DisplayServices and CoreAudio.
     var levels: SystemLevelAccess = NoSystemLevels()
+    /// The listen-only tap that exists while a macro is recorded (ADR-0061). The default makes none, so no recording starts
+    /// and a test never taps a real click; `live` makes a real one.
+    var macroPointer: MacroPointerTapping = NoMacroPointerTap()
+    /// How often a recording looks at its time limit, Secure Input and the permission. Tests make it short.
+    var recordingWatchInterval: TimeInterval = 0.1
+    /// The tap of a cleaning lock that takes the trackpad and mouse too (ADR-0060). The default makes none, so a test never
+    /// taps a real click; `live` makes a real one.
+    var cleaningPointer: CleaningPointerTapping = NoCleaningPointerTap()
+    /// How often a cleaning lock's timer looks. Tests make it short.
+    var cleaningWatchInterval: TimeInterval = CleaningLockController.defaultWatchInterval
     /// Holds the pointer during a slide. The default never touches it; `live` does.
     var pointer: PointerHolding = NoPointerHold()
     /// The windows a window switch lists and raises (#88). The default has none and raises nothing, so a test never
@@ -63,12 +79,26 @@ struct EngineDependencies {
     var haptics: HapticPlaying = NoHaptics()
     /// The keys of "Press several keys" (#108, ADR-0053). The default posts nothing, so a test never posts a real key; `live` does.
     var keySender: KeySending = NoKeySending()
+    /// The keys, clicks and window places of a macro (#114, ADR-0061). The default posts and reads nothing; `live` is real.
+    var macroSystem: MacroSystem = NoMacroSystem()
+    /// How a macro's waits go. Tests make them short.
+    var macroTiming = MacroRunner.Timing()
     /// The clipboard a snippet is pasted through (ADR-0054). The default reads and writes nothing; `live` uses the real one.
     var clipboard: ClipboardAccess = NoClipboard()
     /// Whether an input method is selected (ADR-0054 point 2). The default never says so.
     var inputMethods: InputMethodWatching = NoInputMethods()
+    /// What a key of a layout types with ⌘ held (ADR-0060). Pure: it reads the layout's data only, which the default
+    /// `inputMethods` never gives.
+    var commandCharacter: (Data, UInt16) -> String = { KeyboardLayout.commandCharacter(layout: $0, code: $1) }
     /// Whether a password field or Secure Input is active (ADR-0054 point 9). The default says no; `live` asks macOS.
     var secureInputIsOn: () -> Bool = { false }
+    /// The keyboard layouts and the switch between them (#110, ADR-0055). The default lists none and switches nothing; only `live`
+    /// touches the system.
+    var keyboardLayouts: KeyboardLayoutSwitching = NoKeyboardLayouts()
+    /// What the quick actions do to the Mac (#172): scripts of other apps and ejecting. The default does nothing, so a test
+    /// never changes the appearance, empties the Trash or ejects a disk; `live` does.
+    var quickActions: QuickActionSystem = NoQuickActionSystem()
+
     /// How long after the snippets panel closed the text goes, so the keyboard is back at the app. Tests make it short.
     var snippetMenuDelay: TimeInterval = 0.15
 
@@ -81,8 +111,16 @@ struct EngineDependencies {
             TrackpadModule(modifiers: SystemModifierFlags(), mouseTap: MouseEventTap(), pressureTap: PressureEventTap()),
             // The key engine posts real keys and reads Secure Input only here (ADR-0048); every other KeyboardModule posts nothing.
             KeyboardModule(keyPosting: SystemKeyPosting(), secureInputIsOn: { SecureInput.isOn },
-                         modifierFlags: { SessionModifierFlags.read() }, typingSystem: SystemTypingSystem()),
-            WindowsModule()
+                         modifierFlags: { SessionModifierFlags.read() }, typingSystem: SystemTypingSystem(),
+                         pointerActivity: SystemPointerActivity(), mouseKeys: SystemMouseKeys()),
+            WindowsModule(),
+            // Asks Accessibility where the text cursor is only here; every other LayoutsModule asks nothing.
+            LayoutsModule(caret: AXCaretReader()),
+            // Takes real power assertions only here; every other KeepAwakeModule holds nothing.
+            KeepAwakeModule(system: MacKeepAwakeSystem()),
+            // Reads the Mac's counters and runs `ps` only here; every other MacLoadModule reads nothing.
+            MacLoadModule(system: LiveMacLoadSystem()),
+            QuickActionsModule()
         ] },
         makeActionHandlers: { showHUD in
             [
@@ -96,6 +134,7 @@ struct EngineDependencies {
         },
         isAccessibilityTrusted: { Permissions.isAccessibilityTrusted },
         requestAccessibility: { Permissions.requestAccessibility() },
+        accessibilityAccess: { Permissions.accessibilityAccess },
         loginItem: SystemLoginItem(),
         crashLogs: DiagnosticReportsReader(),
         systemInfo: { SystemInfo.current() },
@@ -104,15 +143,20 @@ struct EngineDependencies {
         keyboardProductNames: IORegistryKeyboardProductNames(),
         ruleApprovals: KeychainRuleApprovalStore(),
         levels: LiveSystemLevels(),
+        macroPointer: MacroPointerTap(),
+        cleaningPointer: CleaningPointerTap(),
         pointer: WarpPointerHold(),
         windows: LiveWindowList.make(),
         switcherKeys: SystemSwitcherKeys(),
         ownUI: OwnUIMonitor(),
         haptics: TrackpadHaptics(),
         keySender: SystemKeySending(),
+        macroSystem: SystemMacroSystem(),
         clipboard: SystemClipboard(),
         inputMethods: SystemInputMethods(),
-        secureInputIsOn: { SecureInput.isOn }
+        secureInputIsOn: { SecureInput.isOn },
+        keyboardLayouts: SystemKeyboardLayouts(),
+        quickActions: LiveQuickActionSystem()
     )
 }
 
@@ -162,6 +206,27 @@ protocol KeyTapModule: DexterityModule {
     /// the work runs on the input thread, after the flag that stops new waits. Stopping the module and a changed armed set
     /// end it by themselves.
     func endKeys()
+    /// The protection from ⌘Q and ⌘W forgets what it waits for (ADR-0060): a trigger recording begins. Main thread.
+    func endProtection()
+    /// What the mouse keys hold ends (#114): a trigger recording begins. Main thread.
+    func endMouseKeys()
+    /// A macro is about to play (ADR-0061): what the key engine holds ends and the tap watches for the user's presses.
+    /// False: a snippet is being inserted or there is no tap. Main thread; waits for the input thread.
+    func beginMacro() -> Bool
+    /// No macro plays any more. Main thread.
+    func endMacro()
+    /// A macro is recorded from now on (ADR-0061): everything under way ends and the key tap only hands the user's events
+    /// to `sink`. False: there is no key tap. Main thread; waits for the input thread.
+    func beginRecording(_ sink: MacroKeySink) -> Bool
+    /// The recording is over. Main thread.
+    func endRecording()
+    /// The cleaning lock takes hold (ADR-0060): everything under way ends, the key tap asks `lock` first, then `begin` runs.
+    /// False: there is no key tap, and `begin` was not called. Main thread; waits for the input thread.
+    func beginCleaning(_ lock: KeyCleaning, begin: @escaping () -> Void) -> Bool
+    /// The lock is over: the tap goes back to what it did, once no release is owed. Main thread.
+    func retireCleaning()
+    /// Another app came to the front: what the protection waits for is over. Main thread.
+    func frontAppChanged()
     /// Begins inserting a snippet picked in the "Show snippets" panel into `front` (ADR-0054 point 9): the user's keys are
     /// held from now on. The text waits for `releaseSnippet`; `panelStays` is how long the panel is still there. `allowed`
     /// is asked again as the text goes. `keyTyped` is called on the input thread for a key taken while the panel stays
@@ -176,6 +241,15 @@ protocol KeyTapModule: DexterityModule {
 
 extension KeyTapModule {
     func endKeys() {}
+    func beginMacro() -> Bool { true }
+    func endMacro() {}
+    func beginRecording(_ sink: MacroKeySink) -> Bool { false }
+    func endRecording() {}
+    func endProtection() {}
+    func endMouseKeys() {}
+    func beginCleaning(_ lock: KeyCleaning, begin: @escaping () -> Void) -> Bool { false }
+    func retireCleaning() {}
+    func frontAppChanged() {}
     func insertSnippet(_ snippet: Snippet, front: String, panelStays: TimeInterval,
                        keyTyped: @escaping (_ escape: Bool) -> Void, allowed: @escaping () -> Bool) -> Bool { false }
     func snippetPanelClosed() {}

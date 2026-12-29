@@ -300,6 +300,15 @@ final class ComplexRulesRound3Tests: XCTestCase {
         XCTAssertEqual(choice.pick(.other, current: "insert"), "insert", "a value that is there is kept")
         XCTAssertEqual(choice.pick(.off, current: "insert"), "off")
         XCTAssertEqual(choice.kind, .off)
+
+        // #129: the value put back from outside (Revert, a reload) is shown for what it is.
+        choice = VariableValueChoice(value: "x")
+        XCTAssertEqual(choice.pick(.on, current: "x"), "on")
+        XCTAssertEqual(choice.kind(showing: "on"), .on)
+        XCTAssertEqual(choice.kind(showing: "x"), .other)
+        choice.edited(to: "of")
+        XCTAssertEqual(choice.kind(showing: "of"), .other)
+        XCTAssertEqual(choice.kind(showing: "off"), .off)
     }
 
     // MARK: - 6. A recording of a key in a list that changed

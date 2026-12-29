@@ -24,6 +24,10 @@ public enum Abbreviation {
     /// types them.
     public static func canonical(_ text: String) -> String { text.precomposedStringWithCanonicalMapping }
 
+    /// The spelling in which abbreviations that ignore capitals are the same, letter by letter as the matcher compares them
+    /// (`String.lowercased()` writes a last Σ as ς, the matcher as σ).
+    public static func folded(_ text: String) -> String { String(canonical(text).map(AbbreviationMatcher.fold)) }
+
     public static func problem(_ text: String) -> Problem? {
         let text = canonical(text)
         for scalar in text.unicodeScalars {

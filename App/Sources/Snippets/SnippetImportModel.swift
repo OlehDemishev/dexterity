@@ -193,20 +193,21 @@ final class SnippetImportModel: ObservableObject {
 
     func commit() {
         guard canImport, let parsed, let shown = preview else { return }
-        // The file may have changed since the preview: what is replaced must be what was shown.
-        let fresh = SnippetImportPreview.make(parsed, existing: current())
-        guard fresh.plan == shown.plan else {
-            preview = fresh
-            failure = String(localized: "Your snippets changed meanwhile. Check the preview again.", comment: "Import of snippets.")
-            return
-        }
         isWorking = true
         failure = nil
         let request = self.request
-        let resolved = SnippetTransfer.resolve(fresh.plan, duplicates: duplicates)
         // A moment for the sheet to say that it is busy: approving each snippet takes a while for a large file.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
             guard let self, request == self.request else { return }
+            // The file may have changed since the preview: what is replaced must be what was shown. Asked just before the import.
+            let fresh = SnippetImportPreview.make(parsed, existing: self.current())
+            guard fresh.plan == shown.plan else {
+                self.isWorking = false
+                self.preview = fresh
+                self.failure = String(localized: "Your snippets changed meanwhile. Check the preview again.", comment: "Import of snippets.")
+                return
+            }
+            let resolved = SnippetTransfer.resolve(fresh.plan, duplicates: self.duplicates)
             let result = self.app.run(.importSnippets(snippets: resolved), quiet: true)
             self.isWorking = false
             if case .failed(let text) = result {

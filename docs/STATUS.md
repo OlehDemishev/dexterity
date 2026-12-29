@@ -1,27 +1,369 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.237 is out (remaps, keyboard names, Hyper and Super)
-**Updated:** 2026-12-23
+**Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.542 is out (new: one main window with Overview, Rules and Keyboard; the Mac's load; quick actions)
+**Updated:** 2026-12-29
 
 **Now:**
-- #113: the searchable list of all shortcuts is done (PR 145); next its first criterion, the front app's menu shortcuts while Command is held
+- v0.1.0-beta.542 is on the owner's Mac mini and works (2026-12-29); the detailed hand checks below are open
+- #180 (ADR-0064): one window with sections; Overview, Rules, Trackpad, Keyboard and Snippets are in main; Keyboard Shortcuts waits for the owner's look (branch `feat/shortcuts-section`)
+- in main for the next beta: the section Trackpad (#180)
+- #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
+- #113: the front app's menu shortcuts while Command is held: approved (ADR-0057, PR 147), built after #180; the list of all shortcuts is in main
 
 **Next:**
+- #180: the sections Keyboard Shortcuts, System, General and Permissions, one by one
+- a module "Fans", like MacFanOverride (roadmap step 6): an ADR first; its helper with root rights needs the owner's yes
+- #113: menu shortcuts while Command is held (ADR-0057)
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
-- #129: Gemini reads what was merged without it (from 2026-12-24, before the next beta)
-- #110-#114 in the order of `docs/plan/step-3.md`; #113 first, because #110 waits for a decision
+- #112: repeated letters and the built-in keyboard off (both need the trial's answer about the keyboard's number)
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
-- decide on ADR-0055 (keyboard layouts, PR 141) and ADR-0056 (switched-off rules, PR 140)
-- try snippets on a real Mac (list in PR 142) before the next beta
+- #111: run the F1 to F12 trial on the MacBook Air (the command is in PR 162) and send the result
+- v0.1.0-beta.542: the new window (#180): the lists in PRs 183, 184 and 185; the Mac's load: close the menu on its section and see that Dexterity goes quiet, numbers against Activity Monitor, a notification (#172); quick actions, the Trash question above all (#172)
+- 495: the menu in sections: every icon, ⌘Q, More (#175); Keep Awake: switch it on in Settings → System (#172)
+- 495: mouse keys: speed, a drag, a double click, two displays, the sign (#114)
+- 495: a macro: keys and clicks in the right place, stopped by a key and by a click (#114, the list is in PR 171); recording one and playing it back
+- since 451: ⌘Q and ⌘W held in a few apps, the cleaning lock with both ⌘ keys and with its clock (#112); since 425: the layout per app and its label (#110), the permission window on the MacBook Air (#156)
+- since v0.1.0-beta.409: hand check on a real Mac: snippets (PR 142), layers (PR 126), sequences (PR 128), conditions (PR 131), tap-hold (PR 125), Caps Lock beside BetterDisplay (PR 154)
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.195: update the MacBook Air with Check for Updates… (the first in-app update)
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
-- v0.1.0-beta.237: hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen) and of the Key Remaps sheet
+- hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-29 — The section Keyboard Shortcuts (branch `feat/shortcuts-section`)
+
+Done: the Keyboard Shortcuts window is a section of the main window: search, four filters as chips (with the number of conflicts), single
+combinations drawn as key caps. A rule's row leads to the rule in Rules, past a search or chip there that would hide it; the rule list now
+scrolls to a rule chosen from elsewhere. macOS's shortcuts are read again when the window comes to the front. "Off" is written in full in
+Russian and Ukrainian.
+Checked: check.sh here; pictures in two sizes, light and dark, looked at in German and Russian. Read by Gemini: two points about the keyboard in the
+list fixed, one (the list does not follow the keys) shown to be wrong by a new check.
+Left: by hand in the running app: a click and Tab bring the keyboard into the list; VoiceOver. With 3,000 rules coming to the section takes about
+0.3 s and one letter in the search 0.13 s (debug build), as in the window before.
+
+## 2026-12-29 — The section Snippets (branch `feat/snippets-section`)
+
+Done: the Snippets window is a section of the main window, laid out like Rules: the list with search, waiting snippets, import and export; the
+editor in three cards (When, Text, Insert) with Save always in sight. The texts are in memory only while the section is on screen, an unsaved
+draft stays. The main window is never restored by the system, so no text gets into window restoration. With 5,000 snippets a key in the
+text costs 14 to 16 ms (24 before) and a search 33 to 39 ms (84 before), debug build. Russian texts are spelled with ё, "вы" is lower case.
+Checked: check.sh here; pictures in two sizes, light and dark, looked at in German and Russian. Read by Gemini. The owner's Mac mini runs 542
+since today: update from 451 went over 495, which had been downloaded before; keys, rules and settings are as before.
+Left: a hand check in the running app (the list is in the pull request).
+
+## 2026-12-29 — v0.1.0-beta.542 (branch `chore/release-542`)
+
+Done: released v0.1.0-beta.542 from 8d00b8b with the owner's yes: the main window with Overview, Rules and Keyboard (#180), light and dark,
+the Mac's load and quick actions (#172), punctual safety timers in the background. The section Trackpad (PR 186) was merged after it, with
+the owner's yes, for the next beta.
+Checked: CI green on 8d00b8b before the build. The published zip: signed with the Developer ID, notarized, ticket stapled, keychain group,
+build 542, 9,060,459 bytes as the signed appcast says.
+Left: the hand checks in the header; not installed on the owner's Mac yet (451 is).
+
+## 2026-12-29 — The section Trackpad (branch `feat/trackpad-section`)
+
+Done: the tab Settings → Gestures is a section of the main window with three pages: Edges and Check (a drawn trackpad that says what each
+edge changes, whether it works on this Mac, the devices, the last gesture, the Touch Visualizer, recording touches), Sensitivity (with the
+exact values), Palm and Haptics. Show Rules leads to Rules with the trackpad chip. The two sections with pages share their base
+(`SectionPages`, `SectionHead`). The engine did not change. PR 185 (Keyboard) was merged on the full local check: its CI got no runner.
+Checked: check.sh here; pictures in German, Russian, French and Polish, two sizes, light and dark. Read by Gemini.
+Left: a hand check in the running app (the list is in the pull request).
+
+## 2026-12-29 — The section Keyboard (branch `feat/keyboard-section`)
+
+Done: the Keyboard window and the tab Settings → Keyboard are one section of the main window with five pages: Keys, Hyper and Super, Timing
+and Layers, Layouts, Protection. The menu, the tiles of Overview and "Show Setting" lead to the right page. Save stays in sight; in a low
+window the drawing gets smaller, and a choice brings what it opens into sight. Leaving the page, the section or the window ends a recording;
+unsaved actions stay with their key. The engine did not change.
+Checked: CI, and check.sh here. Pictures in German and Russian, two sizes, light and dark. Read by Gemini.
+Left: a hand check in the running app (the list is in the pull request).
+
+## 2026-12-29 — The section Overview (branch `feat/overview`)
+
+Done: the main window opens on Overview: Pause, the warnings of the menu, and a tile for every feature with its switch; a tile's title
+opens the feature's window or settings. Settings → Modules is gone, its switches are the tiles'. What a warning says and where it leads is
+one place for the menu and Overview (`AttentionContent`). The Mac's load is read while the menu or Overview shows it, never otherwise.
+Gemini's findings are answered in the PR; the Ukrainian word for trackpad is macOS's own everywhere now, and Russian "ваш" is lower case.
+Checked: see the PR (check.sh, pictures in en, de and ru, light and dark, four sizes).
+Left: never opened on a real Mac. With a rule run by an abbreviation and thousands of snippets, counting the conflicts takes about half a
+second as Overview opens and each time Dexterity comes to the front (measured with 3,000 rules and 5,000 snippets, debug build: 0.7 s).
+
+## 2026-12-28 — The main window with the section Rules (branch `feat/main-window`)
+
+Done: ADR-0064 (one window with sections). The Rules window is now the main window: a sidebar whose other entries still open their old
+windows (marked with an arrow); the list of rules with search and the chips All, Trackpad, Keyboard, Others; the rule in four cards with a
+drawn trackpad for gestures; Save always in sight. The look, light and dark, is in one place (`App/Sources/Look`); Settings → General →
+Appearance: automatic, light or dark. Gemini's findings are fixed (PR has the list).
+Checked: `./scripts/check.sh`; pictures of the window in en, de and ru, light and dark, at the default and the smallest size.
+Left: never opened on a real Mac: moving the window by its top, full screen, Tab and VoiceOver, dragging actions, recording inside the
+cards. Overview and the other sections come one by one (#180); what opens the window from elsewhere must then also choose Rules.
+
+## 2026-12-28 — Punctual safety timers (branch `fix/strict-watch-timers`)
+
+Done: the timers that end a cleaning lock, a held pointer, a mouse button held by a key and a macro recording are strict. macOS puts off
+other timers of a process in the background: measured here, 10 ms became 100 ms and 250 ms up to 346 ms. Two tests of the cleaning lock
+failed for it in almost every run on the Mac mini.
+Checked: the measurement with and without the flag; the four test classes five times in a row (96 tests, 0 failures), before that the
+cleaning lock's failed in four runs of four; `./scripts/check.sh`.
+Left: run loop timers are put off in the same way (20 ms became 116 ms) and have no such flag: whether the running app is affected is a task of its own.
+
+## 2026-12-27 — Quick actions (branch `feat/quick-actions`)
+
+Done: #172 (ADR-0062 point 6), adapted from AI Hub Bar: Dark Mode, lock screen, display off, eject disks, empty Trash, as buttons on a card in the menu's section Now
+(a module, off until switched on in Settings → System) and as actions for any gesture or key. Emptying the Trash asks every time and only the app can start it; a rule
+with it needs approval. Ejecting never touches the startup disk, network volumes or the disks Dexterity and its settings are on, and names a disk that is in use.
+All texts in seven languages.
+Checked: `check.sh` on the Mac mini; Gemini's review in three parts and my own, the findings fixed: a question that could open as the Mac falls asleep, a failure
+wiped by another action, a protected disk written in another case, a script that ended just at its time limit.
+Left: nothing of it ran on a real Mac: macOS's Automation question, a real Trash, USB disks, the question's focus.
+
+## 2026-12-27 — The Mac's load (branch `feat/mac-load`)
+
+Done: #172 (ADR-0062 point 5), adapted from AI Hub Bar: a module, off until switched on in Settings → System. The menu's section Mac shows processor, memory,
+graphics, disk, network, battery and the five busiest processes; by choice numbers beside the menu bar icon and notifications (macOS is asked only when they
+are switched on). It reads every 2 s while the section is on screen, every 30 s for numbers or notifications, else never. All texts in seven languages.
+Checked: `check.sh` on the Mac mini; Gemini's review in three parts and my own, the findings fixed: a processor notification after one moment over 90 %, readings of a
+run that was stopped, a second reading put off by a change, a limit for the disk that could not be changed without notifications.
+Left: never tried in the real menu: that the section notices the menu closing (it also looks by itself every 2 s), the numbers in the menu bar, a real notification and
+macOS's question, a battery.
+
+## 2026-12-27 — v0.1.0-beta.495 (branch `docs/beta-495`)
+
+Done: the beta from main 60742bc, with the owner's yes: the menu in sections (#175), Keep Awake (#172), mouse keys and macros with their recorder
+(#114).
+Checked: CI green on 60742bc; `release.sh beta`; the downloaded zip: signature, notarization, stapled ticket, keychain group, build 495, both
+architectures, size as in the appcast; the appcast on GitHub Pages offers 495.
+Left: nothing of it was tried on a real Mac yet. PR 176 was merged on the full local check, because CI got no runner; CI passed on main afterwards.
+
+## 2026-12-27 — The menu in sections (branch `feat/menu-sections`)
+
+Done: #175 (ADR-0063), the layout the owner chose out of three. The window under the menu bar icon has one fixed size: a strip of icons (Now,
+Keyboard, Touches, Settings at the foot) and the chosen section. Now holds Pause, every warning, modes that are on, the last thing recognized,
+Keep Awake, the cleaning lock, and Rules, Snippets and More. While something needs the user, the icon of Now has a dot. All texts in seven languages.
+Checked: `check.sh` on the Mac mini; every line of the old menu compared with the new one; Gemini's review in two parts and my own, the findings fixed (hover and
+pressed not seen on filled buttons, ⌘Q only in Now, a refusal of Keep Awake that never put the dot on Now).
+Left: never tried on a real Mac: ⌘Q and ⌘, in the window, More, VoiceOver, focus rings, the window's material in light, dark and Increase Contrast.
+
+## 2026-12-27 — Keep Awake (branch `feat/system-tools`)
+
+Done: #172, first of three parts (ADR-0062). A module, off until switched on in the new tab Settings → System: it keeps the Mac from going to
+sleep by itself for 15 minutes, 1 hour, 2 hours or until switched off, and by choice on power, with an external display or while chosen apps
+run; the display too if wanted. A part of the menu says what holds the Mac and how long; the menu bar icon gets a dot; an action does it from a
+rule. The logic is adapted from AI Hub Bar. All texts in seven languages.
+Checked: `check.sh` on the Mac mini; Gemini's review in two parts and my own, the findings fixed with tests (ending a hold reported as a
+refusal, settings changed while the module is off, a change made before the settings were read).
+Left: never tried on a real Mac: the assertions, power, display and app notifications are tested only with fakes. Closing the lid still puts
+the Mac to sleep.
+
+## 2026-12-27 — Recording a macro (branch `feat/macro-recorder`)
+
+Done: #114, third part (ADR-0061). Record Macro under the steps of Play macro writes down keys, clicks and pauses while the user works in
+another app: at most 60 s or 200 steps, a sign with Stop on every screen, no rule runs meanwhile. A password field, Pause, sleep, the cleaning
+lock, a save and a lost permission end it. The steps are shown first, and only Use These Steps and Save keep them. All texts in seven languages.
+Checked: `check.sh` on the Mac mini; Gemini's review in three parts and my own, the findings fixed with tests (a late end of an older recording
+that stopped the new one's tap, steps handed over after a cancel or Quit, places counted from a drag that was left out, clicks that close
+Dexterity's menu, a double click that brings another app forward, a start after its window closed).
+Left: never tried on a real Mac, only with fakes: the tap for clicks, media keys, the sign over full screen apps, whether macOS asks for one more
+permission. A password typed where macOS does not hide it (Terminal) is recorded; the editor says so. The click that switches from Dexterity to
+the app is not a step; one that brings another app's window forward is stored for the app that was in front.
+
+## 2026-12-27 — Playing and editing a macro (branch `feat/macros`)
+
+Done: #114, second part (ADR-0061). A new action, Play macro: 1 to 200 steps of key presses, clicks and pauses, edited in the Rules window; it
+always waits for approval, which shows every step. Any key or click of the user, another app than the step's in front, Pause, sleep, Secure
+Input, a recording, the cleaning lock, a change of rules and Quit stop it, and a small text says why. All texts in seven languages.
+Checked: `check.sh` on the Mac mini, the pictures seen by Oleh; Gemini's review in three parts and my own, the findings fixed with tests (a click a rule keeps back, another
+app in front while the window is asked, a key right after the last step, old pauses coming back in the editor, a number still being typed).
+Left: never tried on a real Mac. The user's clicks are noticed from macOS's count of clicks, tested only with fakes; scrolling and media keys do
+not stop a macro. No recorder yet: it is the third part.
+
+## 2026-12-27 — Mouse keys (branch `feat/mouse-keys`)
+
+Done: #114, first part (ADR-0061). A layer's keys can move the pointer, scroll and hold the three mouse buttons; three ready-made sets (I J K L,
+the arrows, the number pad); a layer can also be switched on and off by a tap of its key, with a sign on screen; the pointer's top speed and
+the time to reach it are settings. Every end lets the buttons go, and a watchdog does after 30 s. All texts in seven languages.
+Checked: `check.sh` on the Mac mini (1363 + 1731 tests, 110 panels, 119 app checks); Gemini's review in three parts and my own, the findings
+fixed with tests (modifiers during a drag, the pointer pulled back, the corner between two screens); the pictures seen by Oleh.
+Left: never tried on a real Mac. Mouse keys do nothing while a Dexterity window is in front; the up of a mouse key behind a key that waits
+comes up to 1 s later. The macro recorder is the second part.
+
+## 2026-12-27 — v0.1.0-beta.451 (branch `docs/beta-451`)
+
+Done: the beta is out, from e6705f0. New since 425: protection from ⌘Q and ⌘W and the cleaning lock (#112), backups that survive a dragged
+slider (#159), unreadable options that are kept and named (#160).
+Checked: CI green on that commit; the zip downloaded from GitHub: signature, notarization, stapled ticket, keychain group; the update
+feed serves 451 with the size of that zip.
+Left: the update from 425 through Check for Updates… and the new parts have not been tried on a real Mac.
+
+## 2026-12-27 — Unreadable options are kept and named (branch `fix/unreadable-options`)
+
+Done: #160. An option of a module file whose JSON text cannot be read (a typo made by hand) counted as its defaults in silence, and the next
+change in Settings wrote over it. Now the file is copied to backups/broken-… (once per content, never pruned), the menu names the options,
+never their text, and if no copy can be made the file is not saved over. For all nine options of the keyboard and layouts modules.
+Checked: tests for every option, for a read-only backups folder and for saves after the copy; `check.sh` on the Mac mini; Gemini's review
+(nothing found).
+Left: a single wrong value inside an option that is valid JSON still counts as that value's default without a word (ADR-0004).
+
+## 2026-12-27 — Backups survive a dragged slider (branch `fix/backup-bursts`)
+
+Done: #159. A slider in Settings saves at every step, and one drag pushed out every older backup of that file. Every write is still preceded
+by a backup; over the limit of 20 the middle of a burst (backups less than 10 s apart) goes first, then the oldest. The backup just made is
+never the one removed, also after the clock went back.
+Checked: new tests for a drag, a long drag, saves far apart and a clock that went back (all but "far apart" fail with the old code);
+`check.sh` on the Mac mini; Gemini's review (it found the clock).
+Left: nothing known.
+
+## 2026-12-27 — The cleaning lock (branch `feat/cleaning-lock`)
+
+Done: ADR-0060 point 3. From the menu, Settings → Keyboard or a rule (which needs approval) the keyboard, and if wanted the trackpad and
+mouse, do nothing for 2 minutes (0.5 to 10). Black screens or a small sign show the time left. It ends by itself, with both ⌘ keys held
+for 3 seconds, or with a button when the pointer is free. No rule runs meanwhile.
+Checked: tests with fakes for every end, also with the main thread hung; a random model test; `check.sh` on the Mac mini; pictures in en, de,
+ru; Gemini's review (fixed: a mouse button held over the end could lose a release in a later lock; an arrow key brushed while holding both ⌘
+stopped the 3 seconds; a pointer tap failing before the lock began; a release waited for without end).
+Left: never tried on a real Mac: the real pointer tap, several screens, ⌘Tab and Spotlight while locked. Volume, brightness and media keys go
+on working: telling them apart needs AppKit on the input thread or an undocumented field.
+
+## 2026-12-27 — v0.1.0-beta.425 (branch `docs/beta-425`)
+
+Done: the beta is out, from 28a158f. New since 409: a keyboard layout per app with a label after a change (#110), the window that leads
+through macOS 27.3's permission (#156), the rule editor's warnings about clashes (#144). The protection from ⌘Q and ⌘W came into main after it.
+Checked: CI green on that commit; the zip downloaded from GitHub: signature, notarization, stapled ticket, keychain group; the update
+feed serves 425 with the size of that zip.
+Left: the update from 409 through Check for Updates… and the new parts have not been tried on a real Mac. CI got no runner twice and was
+started again each time.
+
+## 2026-12-26 — Protection from an accidental ⌘Q or ⌘W (branch `feat/keyboard-protection`)
+
+Done: ADR-0060, accepted by Oleh, and its point 1: ⌘Q and ⌘W can each need a hold or a second press, with a small hint on screen, times and
+a list of apps (Settings → Keyboard, off by default). It works on the key that types Q or W in the layout in use, and also on a key the
+key engine held for a while. The user's own rule on the same keys comes first.
+Checked: tests with fakes for every end, a random model test, `check.sh` on the Mac mini, pictures in en, de, ru; the ⌘ key of Q and W
+in the 264 layouts of macOS; Gemini's review (fixed: a late ⌘Q after ⌘ was let go; the layout unknown when the keyboard module is switched
+on later; a second click on Remove).
+Left: never tried with real keys. With a tap-hold on Q or W, "hold" cannot be reached. Points 2 to 4 of the ADR.
+
+## 2026-12-26 — Function keys per app: the decision (branch `docs/function-keys-decision`)
+
+Done: ADR-0059, accepted by Oleh: the mode is set in each keyboard's own filter in macOS and put back afterwards; media keys through the
+remaps for keyboards that have none. A small program for the trial is on `feat/function-keys` (PR 162); it does not go into main.
+Checked: Apple's published source; the program's window and steps on the Mac mini, where it changes nothing (no Apple keyboard there).
+Left: the trial itself. Until it has run, nobody has seen macOS 27.3 take the value.
+
+## 2026-12-26 — The rule editor warns about clashes it was silent on (branch `fix/editor-clash-warnings`)
+
+Done: #144. The rule editor now says when another rule has the same abbreviation with other options, when one abbreviation is the end
+of another, and when a shortcut's key is held back by a double press or by keys pressed together. The sentences are those of the list of
+all shortcuts, so they were already in every language. The first point of the issue (one abbreviation inside another) was done with #129.
+Checked: for every pair of 21 triggers the editor and the list say the same; random pairs against the real abbreviation matcher and
+every holder against the real key arbiter; `check.sh` on the Mac mini.
+Left: the rule editor does not look at snippets (the snippet editor and the list do). A hand-written `keycode:96` for F5 is still
+compared with a sequence that begins with F5, although it never runs.
+
+## 2026-12-26 — A keyboard layout per app and a label after a change (branch `feat/layout-per-app`)
+
+Done: #110, second part (ADR-0055 points 5 to 9): the module "Keyboard layouts", off until it is switched on in Settings → Keyboard. An
+app gets its layout when it comes to the front, a switch by hand then stays; a choice for all other apps; the last layout of each app
+remembered in memory only, if wanted; a short label (DE, UK) at the text cursor, the pointer or in the middle, or none.
+Checked: tests with fake layouts and a fake text cursor; pictures in en, de, ru; Gemini's review (fixed: a range from another app that
+could crash Dexterity, an incomplete line hiding a complete one, a refused switch forgetting the one under way, Settings not
+following a file changed outside); `check.sh` on the Mac mini.
+Left: not tried on a real Mac: the label's place in real apps, macOS's own "switch to a document's input source" beside it. A
+layouts.json written by hand without `enabled` switches the module on. Found on the way and older than this: #159, #160.
+
+## 2026-12-26 — The renamed Accessibility permission (branch `fix/accessibility-pane-name`)
+
+Done: #156. macOS 27.0 calls the pane "Device Control and Data Access", 27.3 "System & App Protection Override", and there it can allow an app
+for single apps only and may show no prompt. Dexterity names the pane as the running macOS does, in all languages; on 27.3 it opens a
+window with the steps when access is missing, says why it needs it, and counts "single apps only" as not allowed (Apple's check for all
+applications, looked up at run time). New UI-only command `requestAccessibility`. Looks and texts approved by Oleh.
+Checked: names compared with macOS's own texts in every language; tests with fakes; pictures in en, de, ru; Gemini's review;
+`check.sh` on the Mac mini.
+Left: the window was never followed on a real macOS 27.3 screen; macOS before 27.3 not tried; a permission taken back while Dexterity
+runs shows only at the next status refresh, as before.
+
+## 2026-12-26 — v0.1.0-beta.409 (branch `chore/status-beta-409`)
+
+Done: `release.sh beta` on the Mac mini from 7de81f4, with Oleh's yes: signed, notarized, stapled, Sparkle-signed.
+GitHub release https://github.com/OlehDemishev/dexterity/releases/tag/v0.1.0-beta.409 (pre-release), appcast updated. New since
+beta.237: the Keyboard window, a modifier pressed alone and the layout switch, snippets, tap-hold, double presses and keys together,
+layers, leader sequences, conditions and variables, the list of all shortcuts, readable warnings, gestures that leave out rules that do
+not apply, and the fix of the crash while a key is recorded. Caps Lock is F19 for Dexterity now.
+Checked: CI green on main at that commit; the zip downloaded from GitHub has the length the appcast says, is accepted as Notarized
+Developer ID and is build 409; the served appcast is the one on gh-pages.
+Left: updating an installed beta.237 through Check for Updates… was not tried; most of the new parts were never tried by hand.
+
+## 2026-12-26 — Caps Lock becomes F19, not F18 (branch `fix/caps-lock-f19`)
+
+Done: #151. Wherever Dexterity takes Caps Lock over (Hyper, Super, a layer, a language or an action in the Keyboard window) it now
+makes it F19. BetterDisplay turns the brightness and volume keys into F14 to F18 on every keyboard, so Caps Lock and volume up were
+one key. ADR-0050 point 2 is changed (approved by Oleh), ADR-0052 and 0058 follow. Nothing to carry over: Hyper is stored as
+`capsLock`, the Keyboard window was in no beta yet, and entries an older version left in hidutil are cleared by the marker. A Caps
+Lock made F18 by hand, with a rule on F18, stays as the user made it.
+Checked: new tests with BetterDisplay's mapping beside Hyper and with a hand-made F18; `check.sh` on the Mac mini.
+Left: not tried beside the real BetterDisplay. Whoever has a real F19 key presses Caps Lock's role with it too. F16 and F17, offered as
+Hyper keys, are BetterDisplay's mute and volume down.
+
+## 2026-12-25 — Fixes for the late reviews (branch `fix/late-review-findings`)
+
+Done: #129. Gemini read the twelve pull requests merged without it; what was real is fixed, each with a test where one is possible. Keys: the up
+of a key a snippet took could be lost after Pause; the first press of a modifier alone after a leader sequence ran out was not seen; a shortcut's
+repeats could swallow the next press of its key. The clipboard is never taken for a snippet that was given up. A key's rule that becomes the
+language switch may no longer be run from outside; a discarded draft is gone; Caps Lock beside other uses of F18 is shown as set up elsewhere.
+Clash warnings follow what the matcher really does. General settings that cannot be saved are reported and not taken over.
+Checked: `./scripts/check.sh` green; the random model test of the key engine with 20,000 rounds; one of its checks was wrong about a key
+a layer holds for another key and is corrected. CI had failed once on main on a test that depended on the machine's speed: those tests no
+longer do. Gemini read these fixes as well: one had made the import take the wrong delimiter for a CSV file with a doubled quotation mark in
+its first line; corrected, with a test.
+Left: nothing of this was tried by hand. Neither the Rules nor the Keyboard window shows that a saved rule may be run from outside.
+
+## 2026-12-25 — The Keyboard window (branch `feat/keyboard-window`)
+
+Done: #149 (ADR-0058). A drawn keyboard: click a key and choose as usual, switches the language, works as another key, or runs an action.
+It reads and writes the same rules and remaps as the Rules window and never writes over a key set up elsewhere. Key names in the pickers
+are readable, the keyboard comes first in the trigger list. A module setting that could not be saved is now reported and not taken over.
+Oleh's try on the Mac (25 Dec): Caps Lock and F5 work, but Save was below the edge of the window and not found. Save and Discard now stand in
+the bottom bar, always in sight, and the window opens larger; a check with the smallest window fails with the old place.
+Checked: `./scripts/check.sh` green. Two rounds by an independent Claude Opus 5.6 (not the author; Gemini
+reads it with #129): an unfinished action could overwrite a rule, and a failed save repeated itself and pushed out old backups; fixed with tests.
+Left: a European keyboard; Caps Lock on F18 beside BetterDisplay, which uses F18 for volume up (#151); VoiceOver and moving with the keys. Needs PR 141
+in main first.
+
+## 2026-12-23 — A modifier pressed alone, and "Switch keyboard layout" (branch `feat/keyboard-layouts`)
+
+Done: first part of #110 (ADR-0055). Left or right Command, Option, Control or Shift pressed and let go on its own runs a rule; the key
+works as always, nothing is held back. The action switches to a chosen, the next or the previous layout, of those that are switched on.
+A click, a scroll, a media key or any other key in between means it does not count. Which layouts are used is never logged or shown in
+the status.
+Checked: `./scripts/check.sh` green; pictures in English, German and Russian. Two rounds by an independent Claude Opus 5.6 (not the
+author; Gemini's quota is out, #129): presses played again after a snippet, a letter swallowed by another tool, a key held long; fixed
+with tests.
+Tried by Oleh on the Mac mini (a build of this branch): Right Command alone switches the layout.
+Open doubt: on 2026-12-23 Oleh said the layout also changed with shortcuts and clicks while Right Command was held; on 2026-12-25, with the
+same build, that it does not. No cause was found: in the code any key, click or scroll in between cancels the press. If it comes back,
+start with which of ⌘C, ⌘-click, ⌘-scroll and ⌘Tab does it, and with other tools that have an event tap there (Mos, Logi Options+).
+Left: the second part (a layout per app, a label at the text cursor). Known limits are in the ADR.
+
+## 2026-12-23 — Readable warnings in all windows (branch `fix/warning-contrast`)
+
+Done: #146. Orange text on light had a contrast of 2.3 to 1, small red text 3.6 to 1. Now only the sign has the colour and the sentence
+is in the normal text colour, through one view (`WarningLabel`): menu, Settings, Rules, Key Remaps, visualizer, snippets, shortcuts.
+Warnings in the menu that open something look like the menu's other links. `render-snippets.sh` draws all these places.
+Checked: `./scripts/check.sh` green; pictures in English, German and Russian, light and dark.
+Left: grey notes (`secondary`, 3.95 to 1) are macOS's own choice and stay. VoiceOver not tried. Not opened in a running app.
+
+## 2026-12-23 — Switched-off rules cannot be run from outside (branch `fix/switched-off-rules`)
+
+Done: D4 of the security audit (#39, ADR-0056). A link, a script, the command line or an AI agent cannot run a rule that is switched
+off; the app itself can. Of several rules with one name, the first that is on is meant outside the app.
+Checked: `./scripts/check.sh` green. Reviewed by an independent Claude Opus 5.6 (not the author; Gemini's quota is out, #129): no
+serious finding; a Ukrainian word, a line in the ADR and a test case added.
+Left: no link, HTTP or MCP transport exists yet, so this guards what comes. Before HTTP ships: may it switch rules on (noted at D3/D4)?
+PR 145 was merged on the full local check after CI got no macOS runner five times (ADR-0023).
 
 ## 2026-12-23 — One list of all keyboard shortcuts (branch `feat/shortcut-list`)
 

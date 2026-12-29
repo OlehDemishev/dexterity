@@ -4,7 +4,7 @@ import DexterityCore
 /// The Touch Visualizer (#54, ADR-0037): the fingers live on a drawing of the trackpad, the zones its
 /// gestures use, and in plain words what Dexterity recognized and what came of it, or why nothing was
 /// recognized. Touches can be recorded here, with a name, for bug reports and test fixtures. Opened from the
-/// menu and from Settings → Gestures; reads the trackpad only while it is open, and keeps nothing.
+/// menu and from the section Trackpad; reads the trackpad only while it is open, and keeps nothing.
 struct TouchVisualizerWindow: View {
     static let id = "touch-visualizer"
 
@@ -18,15 +18,11 @@ struct TouchVisualizerWindow: View {
         VStack(alignment: .leading, spacing: 12) {
             header
             ForEach(visualizer.notices, id: \.self) { notice in
-                Label {
+                WarningLabel(symbol: notice.hidesTouches ? "exclamationmark.triangle" : "pause.circle") {
                     Text(verbatim: notice.message)
                         .fixedSize(horizontal: false, vertical: true)
-                } icon: {
-                    Image(systemName: notice.hidesTouches ? "exclamationmark.triangle" : "pause.circle")
-                        .accessibilityHidden(true)
                 }
                 .font(.callout)
-                .foregroundStyle(.orange)
             }
             HStack(alignment: .top, spacing: 16) {
                 TouchSurfaceView(surface: visualizer.surface(for: visualizer.update), update: visualizer.update,
@@ -130,7 +126,7 @@ private struct BottomSection: View {
 }
 
 /// What came of the latest touches, newest first.
-private struct VerdictPanel: View {
+struct VerdictPanel: View {
     let history: [SessionVerdict]
     let slide: SlideReadout?
     let shape: ShapeReadout?
@@ -148,13 +144,8 @@ private struct VerdictPanel: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let sentence = palm?.sentence {
-                Label {
-                    Text(verbatim: sentence)
-                } icon: {
-                    Image(systemName: "hand.raised").accessibilityHidden(true)
-                }
-                .font(.callout)
-                .foregroundStyle(.orange)
+                WarningLabel(sentence, symbol: "hand.raised")
+                    .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
             }
             if let sentence = shape?.sentence(shapes: shapes) {

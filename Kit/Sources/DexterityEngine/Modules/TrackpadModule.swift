@@ -74,7 +74,7 @@ final class NoPressureTap: PressureTapping {
 /// in a session of their own, until it has triggers of its own (#63).
 final class TrackpadModule: TouchSourceModule {
     let id = "trackpad"
-    var title: String { Loc.string("Trackpad & Magic Mouse", comment: "Module name in Settings → Modules. Use the macOS word for trackpad; Magic Mouse is a product name.") }
+    var title: String { Loc.string("Trackpad & Magic Mouse", comment: "Module name, in a tile of the Overview. Use the macOS word for trackpad; Magic Mouse is a product name.") }
     let requiredPermissions: [Permission] = []
     private(set) var isRunning = false
 
@@ -911,6 +911,11 @@ final class KeyboardModule: KeyTapModule {
     private let watchInterval: TimeInterval
     private let modifierFlags: () -> KeyFlags?
     private let typingSystem: TypingSystem
+    private let mouseKeys: MouseKeysBackend
+    private let mouseTiming: MouseKeyDriver.Timing
+    /// Works the mouse for the layers (#114); nil while no layer has a mouse key.
+    private(set) var mouseDriver: MouseKeyDriver?
+    let pointerActivity: PointerActivityReading
     /// Matching and inserting (ADR-0054); nil while no abbreviation is armed.
     private var typing: TypingController?
     private(set) var typingPosting: TypingKeyPosting?
@@ -918,8 +923,14 @@ final class KeyboardModule: KeyTapModule {
     private var context: ModuleContext?
     private var appliedRemaps = false
     private var keyEngine: KeyEngine?
+    /// Protection from ⌘Q and ⌘W (ADR-0060), while one of them is on. Input thread.
+    private var protection: KeyProtection?
+    private var carriedProtectionGuard: Set<UInt16> = []
     /// Keys whose repeats stay swallowed across a restart of the engine (a settings change stops and starts it, the key may be held).
     private var carriedRepeatGuard: Set<UInt16> = []
+    private var carriedAt: TimeInterval = 0
+    /// A restart follows its stop at once; a guard older than this is from a module that was off, and is dropped.
+    private static let repeatGuardMemory: TimeInterval = 1
     /// Hyper and Super as they are used (#105): switched on and without a problem. Read at start (a save restarts the module).
     private var hyperSuper = HyperSuperSettings()
     /// Tap-hold keys and the times of double presses and chords (#106), as used: keys without a problem. Read at start too.
@@ -937,6 +948,9 @@ final class KeyboardModule: KeyTapModule {
          watchInterval: TimeInterval = KeyEngine.defaultWatchInterval,
          modifierFlags: @escaping () -> KeyFlags? = { nil },
          typingSystem: TypingSystem = NoTypingSystem(),
+         pointerActivity: PointerActivityReading = NoPointerActivity(),
+         mouseKeys: MouseKeysBackend = NoMouseKeys(),
+         mouseTiming: MouseKeyDriver.Timing = MouseKeyDriver.Timing(),
          recognizers: @escaping (RuleIndex) -> [any KeyRecognizer] = { _ in [] }) {
         self.watchInterval = watchInterval
         self.modifierFlags = modifierFlags
@@ -947,6 +961,9 @@ final class KeyboardModule: KeyTapModule {
         self.now = now
         self.recognizers = recognizers
         self.typingSystem = typingSystem
+        self.pointerActivity = pointerActivity
+        self.mouseKeys = mouseKeys
+        self.mouseTiming = mouseTiming
     }
 
     func start(context: ModuleContext) -> Bool {
@@ -969,10 +986,31 @@ final class KeyboardModule: KeyTapModule {
             mayWait: { [weak context] in context?.keysMayWait() ?? false },
             secureInputIsOn: secureInputIsOn, now: now, watchInterval: watchInterval,
             modifierFlags: modifierFlags)
+        // A modifier pressed alone asks about the mouse once, at its up (#110, ADR-0055).
+        environment.pointerActivity = pointerActivity
         // A double press or keys together take part only while a rule can run them (#106); the rule runs from the input thread.
         environment.triggerSession = { [weak context] in context?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
         // The leader hint (#107, ADR-0052): what can follow, from the input thread, newest only.
         environment.sequenceHint = { [weak context] content in context?.sequenceHint(content) }
+        // Mouse keys (#114): only with a layer that has one; without, the engine gets none of this.
+        if layers.usesMouse {
+            mouseKeys.start()
+            let driver = MouseKeyDriver(backend: mouseKeys, speed: layers.mouseSpeed, timing: mouseTiming, now: now,
+                                        pointerIsHeld: { [weak context] in context?.pointerIsHeld() ?? false })
+            mouseDriver = driver
+            environment.mouse = { [weak self, driver] changes in
+                driver.apply(changes)
+                // A click by a key ends what a real click ends in typing: the cursor may be anywhere now.
+                if changes.contains(where: { if case .began(let target, _) = $0 { return target.button != nil } else { return false } }) {
+                    self?.typing?.forget()
+                }
+            }
+            environment.mouseEnd = { [driver] in driver.endAll() }
+        }
+        // The sign of a layer switched on by a tap names its key.
+        let layerNames = Dictionary(layers.layers.compactMap { layer in layer.code.map { ($0, LayerSettings.signName(for: layer.key)) } },
+                                    uniquingKeysWith: { first, _ in first })
+        environment.layerSign = { [weak context] code in context?.layerSign(code.flatMap { layerNames[$0] }) }
         // Super stays an ordinary key in the apps the user listed: decided at the key-down, from the front app's snapshot.
         let superSettings = hyperSuper.super
         if superSettings.enabled, !superSettings.ordinaryApps.isEmpty {
@@ -983,19 +1021,45 @@ final class KeyboardModule: KeyTapModule {
         }
         let posting = TypingKeyPosting(keyPosting)
         typingPosting = posting
-        let engine = KeyEngine(poster: posting, environment: environment)
-        engine.repeatGuard = carriedRepeatGuard
+        var enginePoster: KeyPosting = posting
+        let protectionSettings = QuitProtectionSettings(settings: context.settings)
+        if protectionSettings.isOn {
+            var protectionEnvironment = KeyProtection.Environment(now: now)
+            protectionEnvironment.app = { [weak context] in context?.protectedApp() }
+            protectionEnvironment.keys = { [weak context] in context?.protectedKeys() ?? .ansi }
+            protectionEnvironment.secureInputIsOn = secureInputIsOn
+            protectionEnvironment.modifierFlags = modifierFlags
+            protectionEnvironment.hint = { [weak context] hint in context?.quitHint(hint) }
+            let made = KeyProtection(settings: protectionSettings, poster: posting, environment: protectionEnvironment)
+            made.repeatGuard = now() - carriedAt <= Self.repeatGuardMemory ? carriedProtectionGuard : []
+            protection = made
+            enginePoster = ProtectedKeyPosting(posting, protection: made)
+        }
+        carriedProtectionGuard = []
+        let engine = KeyEngine(poster: enginePoster, environment: environment)
+        engine.repeatGuard = now() - carriedAt <= Self.repeatGuardMemory ? carriedRepeatGuard : []
+        carriedRepeatGuard = []
         keyEngine = engine
+        tap.onUserPress = { [weak context] in context?.userPressedKey() }
         // macOS disabled the tap: keys were missed, so nothing the engine holds or waits for can be trusted (ADR-0048).
-        tap.onDisabled = { [weak engine] in engine?.endAll() }
+        tap.onDisabled = { [weak engine, weak self] in
+            self?.context?.keyTapFailed()
+            engine?.endAll()
+            self?.protection?.end()
+        }
+        tap.onDelayedKey = { [weak engine] in engine?.spoilModifierTaps() }
         engine.onEnd = { [weak self] in self?.typing?.forget() }
         let input = context.inputThread
         let tap = self.tap
-        let started = input.performSync { tap.start(on: CFRunLoopGetCurrent()) }
+        let protection = self.protection
+        let started = input.performSync {
+            tap.protection = protection
+            return tap.start(on: CFRunLoopGetCurrent())
+        }
 
         // Simple 1:1 remaps through hidutil, made in the Rules window (#103): option "keyRemaps" = JSON array of KeyRemap
         // (the older "hidRemaps" still reads). Does not wait; a marker covers a crash before `stop` (HIDRemapController).
-        // Caps Lock for Hyper or Super is one more remap of the same kind (to F18), cleared with the others on every way off.
+        // Caps Lock for Hyper or Super is one more remap of the same kind (to F19), cleared with the others on every way off.
         var remaps = HIDRemapController.configuredKeyRemaps(context.settings)
         remaps += hyperSuper.remaps.map { ($0, KeyboardTarget.all) }
         for remap in layers.remaps where !remaps.contains(where: { $0.0 == remap }) { remaps.append((remap, KeyboardTarget.all)) }
@@ -1018,6 +1082,7 @@ final class KeyboardModule: KeyTapModule {
         let triggers = index.activeTriggers
         let armed = hyperSuper.recognizers() + keyPresses.recognizers(triggers: triggers) + layers.recognizers() + recognizers(index)
         let watchers = keyPresses.watchers(triggers: triggers)
+        let modifierTaps = keyPresses.modifierTaps(triggers: triggers)
         // Leader sequences (#107, ADR-0052): a plain leader that is the key of Hyper, Super, tap-hold or a layer is left out (it could
         // never start: that key is already something else).
         var keyHolders = Set(keyPresses.tapHold.compactMap { KeyCodes.code(for: $0.key) })
@@ -1037,7 +1102,7 @@ final class KeyboardModule: KeyTapModule {
         targets += snippets.map(TypingTarget.snippet)
         input.performSync {
             self.armTyping(targets)
-            engine.configure(armed, watchers: watchers, sequences: sequences)
+            engine.configure(armed, watchers: watchers, sequences: sequences, modifierTaps: modifierTaps)
             tap.onKeyEvent = engine.isArmed ? { [weak engine] event in engine?.handle(event) ?? .pass } : nil
         }
         // Changing what the tap listens to installs it again; if that failed, the status shows it.
@@ -1051,7 +1116,8 @@ final class KeyboardModule: KeyTapModule {
     /// Input thread. Without an abbreviation there is no controller, and the tap looks at no character.
     private func armTyping(_ targets: [TypingTarget]) {
         guard !targets.isEmpty, let context else {
-            typing?.end()
+            // Not an end: the tap saw everything, so the up of a key that was taken is still taken.
+            typing?.drop()
             typing?.configure([])
             // One that still owes the up of a key it took (Escape after a choice in the panel) stays until then.
             retire(typing)
@@ -1138,7 +1204,114 @@ final class KeyboardModule: KeyTapModule {
         guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return }
         input.perform { [weak self, engine] in
             engine.endAll()
+            self?.protection?.end()
             self?.typing?.end()
+        }
+    }
+
+    /// A macro is about to play (ADR-0061): what the key engine holds or waits for ends (a leader, Hyper, a layer, a
+    /// button of the mouse keys), and the tap watches modifiers too. False: a snippet is being inserted, or there is no tap.
+    func beginMacro() -> Bool {
+        guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return false }
+        let began = input.performSync { [weak self] () -> Bool in
+            guard let self, self.tap.isRunning, self.typing?.isInserting != true else { return false }
+            engine.endAll()
+            self.protection?.end()
+            self.typing?.forget()
+            self.tap.watchesModifiers = true
+            return self.tap.isRunning
+        }
+        // The button the mouse keys held is up before the macro's first click.
+        if began { mouseDriver?.waitUntilIdle(timeout: 0.5) }
+        return began
+    }
+
+    func endMacro() {
+        guard isRunning, let input = context?.inputThread else { return }
+        input.perform { [weak self] in self?.tap.watchesModifiers = false }
+    }
+
+    /// A macro is recorded from now on (ADR-0061): what the engine holds, the protection and an insertion end, then the
+    /// tap only listens for `sink`.
+    func beginRecording(_ sink: MacroKeySink) -> Bool {
+        guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return false }
+        let began = input.performSync { [weak self] () -> Bool in
+            guard let self, self.tap.isRunning else { return false }
+            engine.endAll()
+            self.protection?.end()
+            self.typing?.end()
+            self.tap.recording = sink
+            return self.tap.recording != nil
+        }
+        // A button the mouse keys held is up before anything is recorded.
+        if began { mouseDriver?.waitUntilIdle(timeout: 0.5) }
+        return began
+    }
+
+    func endRecording() {
+        guard isRunning, let input = context?.inputThread else { return }
+        input.perform { [weak self] in
+            self?.tap.recording = nil
+            // What was typed meanwhile went past the abbreviations: their place in the text is lost.
+            self?.typing?.forget()
+        }
+    }
+
+    /// The cleaning lock takes hold (ADR-0060): everything under way ends, then the tap asks `lock` first, then `begin`
+    /// starts it, all in one turn of the input thread. False: there is no tap, and nothing was begun.
+    func beginCleaning(_ lock: KeyCleaning, begin: @escaping () -> Void) -> Bool {
+        guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return false }
+        return input.performSync { [weak self] in
+            guard let self, self.tap.isRunning else { return false }
+            engine.endAll()
+            self.protection?.end()
+            self.typing?.end()
+            self.tap.onCleaningIdle = { [weak self] in
+                // Later, not from inside the tap's callback: taking the lock away installs the tap again.
+                input.perform { self?.dropIdleCleaning() }
+            }
+            self.tap.cleaning = lock
+            guard self.tap.isRunning, self.tap.cleaning != nil else {
+                self.tap.cleaning = nil
+                return false
+            }
+            begin()
+            return true
+        }
+    }
+
+    /// The lock is over: the tap goes back to what it did, once no release is owed.
+    func retireCleaning() {
+        guard isRunning, let input = context?.inputThread else { return }
+        input.perform { [weak self] in self?.dropIdleCleaning() }
+    }
+
+    /// Input thread.
+    private func dropIdleCleaning() {
+        guard let cleaning = tap.cleaning, !cleaning.watches else { return }
+        tap.cleaning = nil
+    }
+
+    /// What the mouse keys hold ends (#114): a trigger recording begins. Without any, nothing changes.
+    func endMouseKeys() {
+        guard isRunning, let input = context?.inputThread, let engine = keyEngine else { return }
+        input.perform { [engine] in
+            if engine.hasMouseWork { engine.endAll() }
+        }
+    }
+
+    func endProtection() {
+        onProtection { $0.end() }
+    }
+
+    func frontAppChanged() {
+        onProtection { $0.appChanged() }
+    }
+
+    private func onProtection(_ body: @escaping (KeyProtection) -> Void) {
+        guard isRunning, let input = context?.inputThread else { return }
+        input.perform { [weak self] in
+            if let protection = self?.protection { body(protection) }
         }
     }
 
@@ -1150,7 +1323,12 @@ final class KeyboardModule: KeyTapModule {
             input.performSync {
                 engine?.endAll()
                 self.carriedRepeatGuard = engine?.repeatGuard ?? []
+                self.carriedAt = self.now()
                 engine?.close()
+                // After the engine's ups, which pass through it.
+                self.protection?.end()
+                self.carriedProtectionGuard = self.protection?.repeatGuard ?? []
+                self.protection = nil
                 // After the engine's ups, so they go out with what waited.
                 self.typing?.end()
                 self.typing = nil
@@ -1158,12 +1336,26 @@ final class KeyboardModule: KeyTapModule {
                 // Stopped first: clearing `onKeyEvent` on a running tap would install it again.
                 tap.stop()
                 tap.typing = nil
+                tap.protection = nil
+                tap.cleaning = nil
+                tap.onCleaningIdle = nil
                 tap.onKeyEvent = nil
                 tap.onDisabled = nil
+                tap.onDelayedKey = nil
                 tap.swallowsKey = nil
+                tap.onUserPress = nil
+                tap.watchesModifiers = false
+                tap.recording = nil
             }
         }
         keyEngine = nil
+        if let driver = mouseDriver {
+            // Every button is up before the module counts as stopped (Quit goes on right after).
+            driver.endAll()
+            driver.waitUntilIdle(timeout: 0.5)
+            mouseDriver = nil
+            mouseKeys.stop()
+        }
         if appliedRemaps {
             // Does not wait; Quit waits for it in `Engine.stop` (security audit F6).
             context?.hidRemaps.clear()

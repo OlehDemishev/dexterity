@@ -549,6 +549,19 @@ final class HIDRemapSharingTests: XCTestCase {
 
     // MARK: - Round 3
 
+    /// #151: up to v0.1.0-beta.237 Caps Lock became F18. One that crashed leaves no F18 behind once a newer one applies F19.
+    func testCapsLockLeftOnF18ByAnOlderVersionBecomesF19() throws {
+        let older = controller()
+        older.apply([HIDKeyRemap(fromUsage: HIDKeyRemap.capsLock, toUsage: 0x6D)])
+        idle(older)
+        let newer = controller()
+        let remap = try XCTUnwrap(HyperKeyChoice.capsLock.remappedTo)
+        newer.apply([remap])
+        idle(newer)
+        XCTAssertEqual(problems.last, .some(nil), "the old entry is ours, not another app's")
+        XCTAssertEqual(mapping("200000a11"), [brightness, volume, vendorKey, HIDMappingEntry(remap)])
+    }
+
     func testAnApplyOverAMarkerOfAnEarlierRunClearsItFirst() throws {
         // A run applied and crashed; its leftovers were not cleared (no clearLeftovers, or it failed).
         let before = hidutil.services

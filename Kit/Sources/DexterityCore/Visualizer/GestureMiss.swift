@@ -54,7 +54,7 @@ public enum GestureKind: Hashable, Sendable {
         case .trackpadHold(let n): self = .hold(fingers: n)
         case .trackpadTipTap(let resting, _): self = .tipTap(resting: resting)
         case .trackpadClick(let n, _), .trackpadForceClick(let n, _): self = .click(fingers: n)
-        case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText: return nil
+        case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText, .modifierTap: return nil
         }
     }
 

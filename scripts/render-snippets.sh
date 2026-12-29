@@ -1,11 +1,12 @@
 #!/bin/bash
-# Draws the Snippets window, the import sheet and the Shortcuts window into PNGs, off screen, in the given languages (default: en de ru), for a
+# Draws the section Snippets, the import sheet, the Shortcuts window, every place that warns (#146), the views of keyboard layouts, the Keyboard section, the permission window, the cleaning lock, the mouse layers, the rule editor with a macro, Keep Awake, Mac load and Quick actions into PNGs, off screen, in the given languages (default: en de ru), for a
 # look at cut-off text. After the app and AppCheck were built (scripts/check.sh does).
 #
 #   scripts/render-snippets.sh OUTPUT_DIR [language...]
 set -euo pipefail
-cd "$(dirname "$0")/.."
+# The folder first: a relative one is meant from where the script was called.
 out=$(mkdir -p "$1" && cd "$1" && pwd)
+cd "$(dirname "$0")/.."
 shift
 languages=("$@")
 [ ${#languages[@]} -gt 0 ] || languages=(en de ru)
