@@ -53,6 +53,7 @@ func runAll() -> Int32 {
             _ = renderQuickActions(into: arguments[1], dark: dark)
             _ = renderMenu(into: arguments[1], dark: dark)
             _ = renderMainWindow(into: arguments[1], dark: dark)
+            _ = renderOverview(into: arguments[1], dark: dark)
         }
         return 0
     }
