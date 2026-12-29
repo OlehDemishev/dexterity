@@ -14,7 +14,8 @@ import Foundation
 let allChecks: [Check] = ([
     recordingChecks, complexRulesChecks, snippetChecks, shortcutChecks, shortcutSectionChecks, layoutChecks, keyboardChecks,
     keyboardReviewChecks, keyboardSectionChecks, accessChecks, cleaningChecks, mouseLayerChecks, macroChecks, keepAwakeChecks, macLoadChecks,
-    quickActionsChecks, menuChecks, mainWindowChecks, overviewChecks, trackpadSectionChecks, snippetSectionChecks
+    quickActionsChecks, menuChecks, mainWindowChecks, overviewChecks, trackpadSectionChecks, snippetSectionChecks,
+    outsideRunChecks
 ] as [[Check]]).flatMap { $0 }
 
 @MainActor
