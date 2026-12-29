@@ -2,7 +2,7 @@ import SwiftUI
 import DexterityCore
 import DexterityEngine
 
-enum SettingsTab: Hashable { case general, rules, gestures, system, permissions }
+enum SettingsTab: Hashable { case general, rules, system, permissions }
 
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
@@ -15,9 +15,6 @@ struct SettingsView: View {
             RulesTab()
                 .tabItem { Label("Rules", systemImage: "list.bullet") }
                 .tag(SettingsTab.rules)
-            GesturesTab()
-                .tabItem { Label("Gestures", systemImage: "hand.draw") }
-                .tag(SettingsTab.gestures)
             SystemTab()
                 .tabItem { Label("System", systemImage: "desktopcomputer") }
                 .tag(SettingsTab.system)
@@ -111,136 +108,6 @@ private struct RulesTab: View {
             }
         }
         .formStyle(.grouped)
-    }
-}
-
-// MARK: - Gestures
-
-private struct GesturesTab: View {
-    @EnvironmentObject var model: AppModel
-    @Environment(\.openWindow) private var openWindow
-
-    private func binding(_ keyPath: WritableKeyPath<GestureSettings, Double>) -> Binding<Double> {
-        Binding(
-            get: { model.gestures[keyPath: keyPath] },
-            set: { newValue in
-                var settings = model.gestures
-                settings[keyPath: keyPath] = newValue
-                model.run(.updateGestureSettings(settings: settings))
-            }
-        )
-    }
-
-    var body: some View {
-        let g = model.gestures
-        Form {
-            FineSettingsSections()
-            Section {
-                DisclosureGroup {
-                    Slider(value: binding(\.tapMaxDuration), in: 0.1...0.6) {
-                        Text("Max duration: \(g.tapMaxDuration, specifier: "%.2f") s")
-                    }
-                    Slider(value: binding(\.tapMaxMovement), in: 0.01...0.1) {
-                        Text("Max movement: \(g.tapMaxMovement, specifier: "%.3f")")
-                    }
-                    Slider(value: binding(\.swipeMinDistance), in: 0.05...0.4) {
-                        Text("Min swipe distance: \(g.swipeMinDistance, specifier: "%.2f")")
-                    }
-                    Slider(value: binding(\.pinchMinRatioChange), in: 0.1...0.8) {
-                        Text("Pinch threshold: \(g.pinchMinRatioChange, specifier: "%.2f")")
-                    }
-                    Toggle("Invert Y axis (if up and down are swapped)", isOn: Binding(
-                        get: { model.gestures.invertY },
-                        set: { newValue in
-                            var settings = model.gestures
-                            settings.invertY = newValue
-                            model.run(.updateGestureSettings(settings: settings))
-                        }
-                    ))
-                    Text("The sensitivity steps above move these numbers a little for each kind of gesture; change them here only for an exact value.", comment: "Settings → Gestures → Exact Values: how the numbers relate to the sensitivity steps.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                } label: {
-                    Text("Exact Values", comment: "Settings → Gestures: collapsed group with the raw sliders (tap time and movement, swipe distance, pinch threshold).")
-                }
-            }
-            EdgeSlidersSection()
-            Section("Check") {
-                Text("Last gesture: \(model.status.lastEvent)")
-                    .font(.system(.body, design: .monospaced))
-                Text("The Touch Visualizer shows your fingers live and says what Dexterity recognized, or why a gesture did not work. It can also record touches.", comment: "Settings → Gestures → Check: what the Touch Visualizer is for.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Button("Open Touch Visualizer…") {
-                    openWindow(id: TouchVisualizerWindow.id)
-                    NSApp.activate(ignoringOtherApps: true)
-                }
-            }
-        }
-        .formStyle(.grouped)
-    }
-}
-
-/// Which edge can work on this Mac (#65): what each edge's rule changes, and whether macOS lets it.
-struct EdgeSlidersSection: View {
-    @EnvironmentObject var model: AppModel
-    @Environment(\.openWindow) private var openWindow
-    @State private var levels: [SystemLevelInfo] = []
-
-    /// The rule shown for an edge: one that works in every app if there is one, else the first that is on.
-    private func rule(for edge: TrackpadEdge) -> Rule? {
-        let rules = model.rules.filter { $0.enabled && $0.trigger == .trackpadEdgeSlide(edge: edge) && $0.followedLevel != nil }
-        return rules.first { ($0.onlyInApps ?? []).isEmpty } ?? rules.first
-    }
-
-    var body: some View {
-        Section("Edge sliders") {
-            ForEach(TrackpadEdge.allCases, id: \.self) { edge in
-                LabeledContent(edge == .left ? String(localized: "Left edge", comment: "Settings → Gestures → Edge sliders: the row of the trackpad's left edge.") : String(localized: "Right edge", comment: "Settings → Gestures → Edge sliders: the row of the trackpad's right edge.")) {
-                    if let rule = rule(for: edge), let level = rule.followedLevel {
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(level.title)
-                            let info = levels.first { $0.level == level }
-                            if let reason = info?.unavailable {
-                                WarningLabel(reason.message)
-                                    .font(.caption)
-                                    // A form row writes its value in grey.
-                                    .foregroundStyle(Color.primary)
-                                    .multilineTextAlignment(.trailing)
-                            } else if let app = info?.pressesKeysFor {
-                                Text("\(app) changes the brightness of this display; the slide presses the brightness keys for it.", comment: "Settings → Gestures → Edge sliders: macOS cannot change the display's brightness, but another app does when the brightness keys are pressed, so the edge slide presses those keys. The value is the app's name, e.g. BetterDisplay.")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .multilineTextAlignment(.trailing)
-                            } else if info != nil {
-                                Text("Works on this Mac.", comment: "Settings → Gestures → Edge sliders: macOS can change this level here.")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    } else {
-                        Text("Off", comment: "Settings → Gestures → Edge sliders: no rule for this edge is on.")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-            Text("Put one finger on the very edge of the trackpad and slide it up or down. Turn the edges on, or choose what they change, in the Rules window.", comment: "Settings → Gestures → Edge sliders: how to use them.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Button("Open Rule Editor…") {
-                model.mainWindow.showRules()
-                openWindow(id: MainWindow.id)
-                NSApp.activate(ignoringOtherApps: true)
-            }
-        }
-        .onAppear { levels = model.systemLevels() }
-        // An app that answers the brightness keys may start or quit while Settings is open (ADR-0038).
-        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { _ in
-            levels = model.systemLevels()
-        }
-        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didTerminateApplicationNotification)) { _ in
-            levels = model.systemLevels()
-        }
     }
 }
 

@@ -20,37 +20,39 @@ struct TrackpadTile: View {
 }
 
 /// A strip at an edge only if a rule slides there, fingers only if a gesture rule is on. Decoration: the foot says the number.
-private struct SmallTrackpad: View {
+struct SmallTrackpad: View {
     let summary: OverviewModel.Trackpad
+    /// Larger in the section Trackpad than in the tile.
+    var scale: CGFloat = 1
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 11).fill(Look.field)
+            RoundedRectangle(cornerRadius: 11 * scale).fill(Look.field)
             HStack {
                 strip(summary.leftEdge)
                 Spacer()
                 strip(summary.rightEdge)
             }
-            .padding(5)
+            .padding(5 * scale)
             if summary.rules > 0 {
-                HStack(alignment: .top, spacing: 16) {
+                HStack(alignment: .top, spacing: 16 * scale) {
                     dot(10)
                     dot(0)
                     dot(6)
                 }
             }
         }
-        .frame(height: 92)
-        .lookOutline(radius: 11, line: Look.strongLine)
+        .frame(height: 92 * scale)
+        .lookOutline(radius: 11 * scale, line: Look.strongLine)
         .accessibilityHidden(true)
     }
 
     private func strip(_ lit: Bool) -> some View {
-        RoundedRectangle(cornerRadius: 5).fill(lit ? Look.accentFill : Color.clear).frame(width: 12)
+        RoundedRectangle(cornerRadius: 5 * scale).fill(lit ? Look.accentFill : Color.clear).frame(width: 12 * scale)
     }
 
     private func dot(_ offset: CGFloat) -> some View {
-        Circle().fill(Look.dot).frame(width: 16, height: 16).padding(.top, offset)
+        Circle().fill(Look.dot).frame(width: 16 * scale, height: 16 * scale).padding(.top, offset * scale)
     }
 }
 

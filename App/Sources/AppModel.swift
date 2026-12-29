@@ -93,6 +93,7 @@ final class AppModel: ObservableObject {
     private(set) lazy var keyboard = KeyboardWindowModel(app: self, preferences: keyboardPreferences)
     /// The section Keyboard of the main window: its page and what is read while it is on screen (#180).
     private(set) lazy var keyboardSection = KeyboardSectionModel(app: self)
+    private(set) lazy var trackpadSection = TrackpadSectionModel(app: self)
     /// Keyboard section: Hyper and Super (#105).
     private(set) lazy var hyperSuper = HyperSuperModel(app: self)
     /// Keyboard section: tap-hold keys and the times of double presses and keys together (#106).

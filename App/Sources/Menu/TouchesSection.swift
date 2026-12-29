@@ -10,15 +10,7 @@ struct TouchesSection: View {
         VStack(spacing: 0) {
             MenuHeader(title: MenuSection.touches.title) { EmptyView() }
             MenuScroll {
-                Group {
-                    // Trackpads and Magic Mice: both are multitouch devices.
-                    if model.status.trackpadDevices == 0 {
-                        Text("No trackpad or Magic Mouse is connected.", comment: "Menu, Touches section: no multitouch device is found.")
-                    } else {
-                        Text("\(model.status.trackpadDevices) multitouch devices connected",
-                             comment: "Menu, Touches section: how many trackpads and Magic Mice are found. Plural.")
-                    }
-                }
+                TouchDevicesText()
                 .fixedSize(horizontal: false, vertical: true)
                 .menuCard()
                 MenuRow(symbol: "hand.point.up.left",
@@ -32,6 +24,21 @@ struct TouchesSection: View {
                     model.status.recordingTouches ? Text("Stop recording") : Text("Record touches")
                 }
             }
+        }
+    }
+}
+
+/// How many multitouch devices there are: in the menu and in the section Trackpad of the main window.
+struct TouchDevicesText: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        // Trackpads and Magic Mice: both are multitouch devices.
+        if model.status.trackpadDevices == 0 {
+            Text("No trackpad or Magic Mouse is connected.", comment: "Menu, Touches section: no multitouch device is found.")
+        } else {
+            Text("\(model.status.trackpadDevices) multitouch devices connected",
+                 comment: "Menu, Touches section: how many trackpads and Magic Mice are found. Plural.")
         }
     }
 }

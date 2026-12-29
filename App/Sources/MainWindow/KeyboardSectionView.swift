@@ -17,30 +17,11 @@ struct KeyboardSectionView: View {
     }
 
     private var head: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Text(verbatim: MainSection.keyboard.title)
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundStyle(Look.text)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                // The shape of the drawing, up here so that the drawing and the chosen key have the room.
-                if section.page == .keys { KeyboardShapeControls(model: keys) }
-            }
-            .frame(minHeight: 28)
-            ChipsLayout(spacing: 6) {
-                ForEach(KeyboardPage.allCases, id: \.self) { page in
-                    LookChip(title: page.title, selected: section.page == page) { section.choose(page) }
-                }
-            }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(Text("Pages", comment: "Keyboard section: VoiceOver name of the row of buttons that choose a page of the section."))
+        SectionHead(title: MainSection.keyboard.title, pages: KeyboardPage.allCases, selected: section.page, name: { $0.title },
+                    choose: { section.choose($0) }) {
+            // The shape of the drawing, up here so that the drawing and the chosen key have the room.
+            if section.page == .keys { KeyboardShapeControls(model: keys) }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 14)
-        .padding(.bottom, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(WindowDragArea())
     }
 
     @ViewBuilder private var page: some View {
