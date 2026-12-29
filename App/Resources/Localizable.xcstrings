@@ -15672,13 +15672,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выкл."
+            "value" : "Выключено"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вимк."
+            "value" : "Вимкнено"
           }
         }
       }
