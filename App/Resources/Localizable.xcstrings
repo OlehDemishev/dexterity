@@ -10886,6 +10886,47 @@
         }
       }
     },
+    "Switch this off and save the rule to stop them. Afterwards it can be allowed again only in the rules file." : {
+      "comment" : "Under “Links from other apps may run this rule.”, beside its switch. “Them”: the links. The rules file: the file in which Dexterity stores the rules.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalten Sie dies aus und sichern Sie die Regel, um das zu beenden. Danach lässt es sich nur in der Regeldatei wieder erlauben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactiva esto y guarda la regla para impedirlo. Después solo se puede volver a permitir en el archivo de reglas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivez cette option et enregistrez la règle pour l’empêcher. Ensuite, seul le fichier des règles permet de l’autoriser à nouveau."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłącz to i zachowaj regułę, aby to zakończyć. Później można na to ponownie zezwolić tylko w pliku reguł."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы запретить это, выключите и сохраните правило. Снова разрешить можно будет только в файле правил."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб заборонити це, вимкніть і збережіть правило. Знову дозволити можна буде лише у файлі правил."
+          }
+        }
+      }
+    },
     "Switches off after %lld s without a key of the layer" : {
       "comment" : "Keyboard section → Layers: a switched-on layer goes off by itself after this many seconds in which none of its keys was pressed. “s” stands for seconds.",
       "localizations" : {
@@ -14208,7 +14249,7 @@
       }
     },
     "Links from other apps may run this rule." : {
-      "comment" : "Shown for a waiting rule that may be run from dexterity:// links.",
+      "comment" : "Said of a rule that dexterity:// links may run: in the list of waiting rules, in the rule's editor (there also the name of a switch) and for a key in the section Keyboard.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

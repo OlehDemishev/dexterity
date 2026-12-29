@@ -34,13 +34,14 @@ enum KeyNote: Hashable {
     /// Warnings, the most important first.
     case capsDoesNothing, typingKey, oneLayout
     /// Quiet lines.
-    case typingKeyChosen, functionKeys, losesOwnFunction, passwordFields, capsIdle
+    case typingKeyChosen, functionKeys, losesOwnFunction, passwordFields, capsIdle, linksMayRun
     case unreachableRules(Int)
 
     var isWarning: Bool {
         switch self {
         case .capsDoesNothing, .typingKey, .oneLayout: return true
-        case .typingKeyChosen, .functionKeys, .losesOwnFunction, .passwordFields, .capsIdle, .unreachableRules: return false
+        case .typingKeyChosen, .functionKeys, .losesOwnFunction, .passwordFields, .capsIdle, .linksMayRun,
+             .unreachableRules: return false
         }
     }
 }
@@ -293,6 +294,8 @@ final class KeyboardWindowModel: ObservableObject {
             notes.append(.losesOwnFunction)
         }
         if runsRule { notes.append(usage == HIDKeyRemap.capsLock ? .capsIdle : .passwordFields) }
+        // About the saved rule, whatever is being chosen meanwhile (#153).
+        if KeyRoles.rule(of: usage, in: sources)?.allowExternalRun == true { notes.append(.linksMayRun) }
         if choice == .otherKey {
             let count = KeyRoles.unreachableRules(of: usage, in: sources)
             if count > 0 { notes.append(.unreachableRules(count)) }

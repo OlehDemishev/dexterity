@@ -401,6 +401,13 @@ final class RuleEditorModel: ObservableObject {
         }
     }
 
+    /// Whether the editor says that links of other apps may run this rule: as long as the draft, the rule it was made from
+    /// or the saved rule allows it, so a switch turned off can be turned on again until the rule is saved (#153).
+    func showsOutsideRun(_ id: UUID) -> Bool {
+        session.draft(for: id)?.allowExternalRun == true || session.madeFrom(id)?.allowExternalRun == true
+            || session.savedRule(id)?.allowExternalRun == true
+    }
+
     func displayName(_ id: UUID) -> String {
         session.draft(for: id)?.displayName(isNew: state(id) == .new) ?? ""
     }
