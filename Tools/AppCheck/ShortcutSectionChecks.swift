@@ -22,6 +22,15 @@ private extension Harness {
         ((window.firstResponder as? NSTextView)?.delegate as? NSTextField)?.placeholderString
     }
 
+    /// The keyboard goes to the list the way a user brings it there: ⌘F, then Tab. Which view has it in a new window depends on the
+    /// macOS version: in macOS 15 it is the first section in the sidebar, in macOS 27 the list.
+    func keyboardToList(in window: NSWindow) {
+        command("f", code: 3, in: window)
+        expect(searching(window) != nil, "⌘F: the keyboard is not in the search")
+        key(48, "\t", in: window)
+        expect(searching(window) == nil, "Tab: the keyboard is still in the search")
+    }
+
     /// What VoiceOver can read in the window.
     func says(_ text: String, in window: NSWindow) -> Bool {
         accessibilityElements(window).contains {
@@ -186,8 +195,9 @@ let shortcutSectionChecks: [Check] = [
             h.app.mainWindow.showShortcuts()
             // Only rules: Return on a row of macOS would open System Settings.
             h.shortcuts.filter = .dexterity
-            // A new window: the list has the keyboard as it comes.
+            // A new window, so that nothing is marked from before.
             let window = h.mainWindowHosted()
+            h.keyboardToList(in: window)
             for (code, characters) in keys { h.key(UInt16(code), characters, in: window) }
             h.expect(h.app.mainWindow.section == .shortcuts, "\(what): a move left the section")
             h.key(36, "\r", in: window)
@@ -212,6 +222,7 @@ let shortcutSectionChecks: [Check] = [
             }
         }
         h.expect(!inSight(), "the last row is in sight from the start: nothing is checked")
+        h.keyboardToList(in: window)
         h.key(119, "\u{F72B}", in: window)
         h.pump(0.6)
         h.expect(inSight(), "the list did not go to its last row")
