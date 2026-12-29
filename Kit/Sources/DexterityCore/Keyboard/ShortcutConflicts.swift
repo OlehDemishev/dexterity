@@ -138,7 +138,9 @@ struct ShortcutConflicts {
                 groups[.claims(leader, claim), default: []].append(member)
             }
         }
-        for (order, snippet) in snippets.enumerated() where snippet.enabled && !snippet.abbreviation.isEmpty {
+        // Only a rule run by an abbreviation is compared with snippets: without one, thousands of them are not even grouped.
+        let typed = rules.contains { if case .typedText = $0.trigger { return true } else { return false } }
+        for (order, snippet) in (typed ? snippets : []).enumerated() where snippet.enabled && !snippet.abbreviation.isEmpty {
             let key = Abbreviated(text: Abbreviation.canonical(snippet.abbreviation), exactCase: snippet.exactCase,
                                   wordStart: snippet.wordStart)
             note(key)
