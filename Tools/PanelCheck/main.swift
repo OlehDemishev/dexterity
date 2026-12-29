@@ -47,6 +47,18 @@ func menuContents() -> [(String, MenuPanelContent)] {
             ("incomplete", content(few, complete: false)), ("off", content([menu("Format", 8, off: true)]))]
 }
 
+/// The same content without one thing: what is missing from the picture is that thing's ink. (what, content, without it)
+func menuParts() -> [(String, MenuPanelContent, MenuPanelContent)] {
+    let rows = (0..<6).map { MenuShortcutRow(title: "Item \($0)", keys: "⌘S", enabled: false) }
+    let off = MenuPanelContent(appName: "Made-up Editor", list: MenuShortcutList(menus: [MenuShortcutSection(title: "Edit", rows: rows)]))
+    var noRows = off
+    for row in rows.indices {
+        noRows.list.menus[0].rows[row].title = ""
+        noRows.list.menus[0].rows[row].keys = ""
+    }
+    return [("only-off-rows", off, noRows)]
+}
+
 func emptied(_ content: MenuPanelContent) -> MenuPanelContent {
     var result = content
     result.appName = ""
@@ -321,6 +333,18 @@ func run() -> Int32 {
                         min: NSSize(width: 300, height: 80), max: NSSize(width: area.width, height: area.height), dark: dark,
                         arrange: { MenuShortcutsPanel.arrange(fit, on: $0, area: area) })
                 }
+            }
+            for (name, content, without) in menuParts() {
+                let fit = MenuShortcutsPanel.fit(content, area: screens[0].1)
+                add("menus-\(name)", fit, blank: MenuShortcutsPanel.fit(without, area: screens[0].1), minInk: 150,
+                    min: NSSize(width: 300, height: 80), dark: dark, arrange: { MenuShortcutsPanel.arrange(fit, on: $0, area: screens[0].1) })
+            }
+            // The two notes at the foot, with nothing else in the panel: all the ink is theirs.
+            for (name, list) in [("incomplete", MenuShortcutList(complete: false)),
+                                 ("nothing-fits", MenuShortcutList(menus: [MenuShortcutSection(title: "", rows: (0..<300).map { _ in MenuShortcutRow(title: "", keys: "") })]))] {
+                let fit = MenuShortcutsPanel.fit(MenuPanelContent(appName: "", list: list), area: screens[0].1)
+                add("menus-only-note-\(name)", fit, blank: PanelSizing.fit(Color.clear), minInk: 150,
+                    min: NSSize(width: 200, height: 40), dark: dark, arrange: { MenuShortcutsPanel.arrange(fit, on: $0, area: screens[0].1) })
             }
             for (name, indicator) in levels {
                 let fit = HUD.fitLevel(indicator)

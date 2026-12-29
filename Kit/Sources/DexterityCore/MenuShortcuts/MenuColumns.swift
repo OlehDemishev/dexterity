@@ -34,7 +34,8 @@ public struct MenuColumns: Equatable, Sendable {
         let total = chosen.reduce(chosen.count - 1) { $0 + rowCounts[$1] + 1 }
         let comfortable = min(lines, comfortableLines)
         let wanted = min(maxColumns, (total + comfortable - 1) / comfortable)
-        var height = max(2, (total + wanted - 1) / wanted)
+        // The total counts gaps that a new column makes unnecessary, so it can ask for more than there is.
+        var height = min(lines, max(2, (total + wanted - 1) / wanted))
         while height < lines, flow(chosen, rowCounts, height).count > wanted { height += 1 }
         var columns = flow(chosen, rowCounts, height)
         if columns.count > maxColumns { columns = flow(chosen, rowCounts, lines) }

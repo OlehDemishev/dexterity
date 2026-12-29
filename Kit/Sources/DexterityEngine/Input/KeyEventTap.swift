@@ -279,10 +279,6 @@ final class KeyEventTap: KeyTapping {
         if event.getIntegerValueField(.eventSourceUserData) == syntheticEventMarker {
             return Unmanaged.passUnretained(event)
         }
-        // Looked at before anything can take it, and only looked at. Not what an insertion gives back: it was seen as typed.
-        if let observer, event.getIntegerValueField(.eventSourceUserData) != typingGivenBackMarker {
-            observer.saw(KeyEvent(type: type, event: event, time: clock()))
-        }
         // A macro is recorded: the key only goes on (ADR-0061). Not while Command is held for the app switcher: the key
         // would become a shortcut.
         if let recording, swallowsKey?() != true, recording.heard(type, event) {
@@ -322,6 +318,9 @@ final class KeyEventTap: KeyTapping {
                 if cleaning.isLocked { return Unmanaged.passUnretained(event) }
             }
         }
+        // Looked at before anything below can take it, and only looked at. Never while the keyboard is locked for cleaning or a macro
+        // is recorded. Not what an insertion gives back: it was seen as typed.
+        if let observer, !givenBack { observer.saw(KeyEvent(type: type, event: event, time: clock())) }
         // Told of the key at once, also one that waits for an insertion or that something else takes: another key, or ⌘ let
         // go, ends what the protection waits for.
         if let protection { protection.saw(KeyEvent(type: type, event: event, time: clock())) }

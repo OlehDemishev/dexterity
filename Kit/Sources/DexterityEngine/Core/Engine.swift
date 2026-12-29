@@ -2099,6 +2099,8 @@ public final class Engine {
         let prints = Dictionary(listed.map { ($0.id, snippetPrints.of($0)) }, uniquingKeysWith: { first, _ in first })
         snippetMenu = (snippetSessions, front, prints)
         snippetMenuOpen.set(true)
+        // One panel at a time.
+        closeMenuShortcuts()
         macros.stop(.ownWindow)
         // What was typed before the panel counts no more.
         ruleRuns.increment()

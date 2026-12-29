@@ -176,6 +176,63 @@ final class MenuShortcutsEngineTests: XCTestCase {
         XCTAssertEqual(opened.map(\.list), [list])
     }
 
+    func testAnAppWithNoMenusEndsTheHoldAndTheActionStillAnswers() {
+        start()
+        command(true)
+        pass(0.6)
+        reader.answer(MenuShortcutList())
+        turnMain()
+        XCTAssertNil(timer.due, "nothing is watched for a list that will not come")
+        pass(1)
+        XCTAssertFalse(module.controller.isOpen)
+        module.controller.action()
+        XCTAssertEqual(reader.reads, 2, "the action closed a list nobody saw")
+    }
+
+    func testAnAnswerFromBeforeTheModuleWasSwitchedOffIsDropped() {
+        start()
+        command(true)
+        pass(1.2)
+        let late = reader.done
+        turn(on: false)
+        turn(on: true)
+        command(false)
+        command(true)
+        pass(1.2)
+        late?(list)
+        turnMain()
+        XCTAssertEqual(opened, [], "an answer of the run before was shown")
+    }
+
+    func testNothingRunsAfterStopping() {
+        start()
+        command(true)
+        XCTAssertNotNil(timer.due)
+        turn(on: false)
+        XCTAssertNil(timer.due)
+        module.controller.saw(KeyEvent(code: 55, kind: .flagsChanged, flags: KeyFlags.flags(forModifierCode: 55)!, time: clock.value))
+        XCTAssertNil(timer.due)
+    }
+
+    func testAClosingThatComesLateToMainDoesNotStopTheNextReading() {
+        start()
+        hold()
+        // Command goes up on the input thread; before main hears of it, a rule opens the list anew.
+        let up = KeyEvent(code: 55, kind: .flagsChanged, flags: [], time: clock.value)
+        let seen = DispatchSemaphore(value: 0)
+        let tap = self.tap!
+        Thread { tap.show(up); seen.signal() }.start()
+        XCTAssertEqual(seen.wait(timeout: .now() + 5), .success)
+        module.controller.action()
+        XCTAssertEqual(reader.reads, 2)
+        let cancels = reader.cancels
+        turnMain()
+        XCTAssertEqual(reader.cancels, cancels, "the new reading was stopped by the old closing")
+        reader.answer(list)
+        turnMain()
+        XCTAssertTrue(isShown)
+    }
+
     func testTwoThousandItems() {
         start()
         command(true)
@@ -396,7 +453,7 @@ final class MenuShortcutsEngineTests: XCTestCase {
         func walk(_ value: Any, depth: Int) {
             guard depth < 6 else { return }
             if let text = value as? String {
-                XCTAssertFalse(text.contains("Secret Item") || text.contains("Secret Menu") || text.contains("⌘K"), text)
+                XCTAssertFalse(text.contains("Secret Item") || text.contains("Secret Menu") || text.contains("Secret Editor") || text.contains("⌘K"), text)
                 return
             }
             if type(of: value) is AnyClass {

@@ -88,19 +88,20 @@ public enum MenuWalker {
 
     private struct Walk<Source: MenuSource> {
         let source: Source
+        let isCancelled: () -> Bool
         let shouldStop: () -> Bool
         var items = 0
 
         /// Every question goes through here: no other is asked once the time is over.
         func ask<T>(_ question: () throws -> T) throws -> T {
-            guard !shouldStop() else { throw Stopped() }
+            guard !isCancelled(), !shouldStop() else { throw Stopped() }
             return try question()
         }
 
         /// The title of a menu that leads to rows already read: asked also after the time ran out, never of an app that no
-        /// longer answers.
+        /// longer answers, nor when nobody waits for the list any more.
         func name(of node: Source.Node, after failure: Error?) throws -> String? {
-            guard !(failure is MenuSourceDead) else { return nil }
+            guard !(failure is MenuSourceDead), !isCancelled() else { return nil }
             return try source.title(of: node)
         }
 
@@ -135,9 +136,11 @@ public enum MenuWalker {
         }
     }
 
-    /// `shouldStop`: asked before every question (the time is over, or nobody waits any more).
-    public static func read<Source: MenuSource>(_ source: Source, appleMenu: Bool, shouldStop: @escaping () -> Bool) -> MenuShortcutList {
-        var walk = Walk(source: source, shouldStop: shouldStop)
+    /// Both are asked before every question. `isCancelled`: nobody waits any more, nothing else is asked. `shouldStop`: the time is
+    /// over, and only the names that what was read needs are still asked for.
+    public static func read<Source: MenuSource>(_ source: Source, appleMenu: Bool, isCancelled: @escaping () -> Bool = { false },
+                                                shouldStop: @escaping () -> Bool) -> MenuShortcutList {
+        var walk = Walk(source: source, isCancelled: isCancelled, shouldStop: shouldStop)
         var list = MenuShortcutList()
         do {
             let bar = try walk.ask { try source.barItems() }

@@ -59,9 +59,14 @@ public struct MenuHoldMachine {
     private var keysDown: [UInt16: TimeInterval] = [:]
     private var closedByKeyAt: TimeInterval?
 
-    public init(settings: MenuShortcutsSettings = MenuShortcutsSettings()) {
+    /// `generation`: where the count of openings goes on.
+    public init(settings: MenuShortcutsSettings = MenuShortcutsSettings(), generation: Int = 0) {
         self.settings = settings
+        self.generation = generation
     }
+
+    /// The keys `tick` will ask about: the Command keys that count and those believed to be down.
+    public var codesToAsk: Set<UInt16> { Set(settings.side.keyCodes).union(keysDown.keys) }
 
     /// Whether the list is, or is about to be, on screen.
     public var isOpen: Bool {

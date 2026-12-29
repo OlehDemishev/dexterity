@@ -368,6 +368,22 @@ final class MenuWalkerTests: XCTestCase {
         ])
     }
 
+    func testACancelledReadingAsksNothingMoreAndATimedOutOneOnlyForNames() {
+        for cancelled in [true, false] {
+            let source = menus()
+            var questions = 0
+            // Over once "As Text", two submenus deep, was read.
+            let list = MenuWalker.read(source, appleMenu: false, isCancelled: { cancelled && source.titlesAsked.contains("As Text") }, shouldStop: {
+                questions += 1
+                return source.titlesAsked.contains("As Text")
+            })
+            XCTAssertFalse(list.complete)
+            XCTAssertGreaterThan(questions, 5)
+            let after = source.titlesAsked.drop { $0 != "As Text" }.dropFirst()
+            XCTAssertEqual(Array(after), cancelled ? [] : ["Deeper", "Export", "File"])
+        }
+    }
+
     func testOrderPathsAndOnlyItemsWithAShortcut() {
         let source = menus()
         let list = MenuWalker.read(source, appleMenu: false) { false }
@@ -504,6 +520,12 @@ final class MenuColumnTests: XCTestCase {
                 XCTAssertEqual(shown.count + columns.missing, counts.count, "\(lines) \(counts)")
             }
         }
+    }
+
+    func testGapsThatColumnsMakeUnnecessaryDoNotMakeAColumnTooLong() {
+        let columns = MenuColumns.pack(rowCounts: [4, 5, 2], lines: 5, maxColumns: 3)
+        XCTAssertEqual(columns.columns.map(\.count), [5, 5, 5])
+        XCTAssertEqual(columns.missing, 0)
     }
 
     func testWhatHasNoRoomIsCountedByWholeMenus() {

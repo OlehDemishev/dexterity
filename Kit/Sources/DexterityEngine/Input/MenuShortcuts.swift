@@ -10,7 +10,7 @@ protocol KeyObserving: AnyObject {
     func tapFailed()
 }
 
-/// The menus of one app, read off main and off the input thread (ADR-0057 point 7). Both calls from any thread.
+/// The menus of one app, read off main and off the input thread (ADR-0057 point 7). Both calls from main.
 protocol MenuReading: AnyObject {
     /// `done` is called once, on the reader's queue, for the newest reading only; never for one that was cancelled.
     func read(pid: pid_t, appleMenu: Bool, done: @escaping (MenuShortcutList) -> Void)
@@ -98,6 +98,8 @@ final class MenuShortcutsController: KeyObserving {
     private var read: (generation: Int, byHold: Bool, content: MenuPanelContent)?
     /// Main thread.
     private var shown: Int?
+    /// The generation the reader was last asked for, until it is over. Main thread.
+    private var asked: Int?
     var host = MenuShortcutsHost()
 
     init(system: MenuShortcutsSystem) {
@@ -109,15 +111,21 @@ final class MenuShortcutsController: KeyObserving {
     func start(_ settings: MenuShortcutsSettings) {
         lock.lock()
         running = true
-        machine = MenuHoldMachine(settings: settings)
+        // Counted on from the run before: an answer that is still on its way to main belongs to none of this one's.
+        machine = MenuHoldMachine(settings: settings, generation: machine.generation + 1)
         lock.unlock()
     }
 
     func stop() {
-        end()
+        // In one piece: a key seen meanwhile must not begin a hold that nobody ends.
         lock.lock()
+        _ = machine.end()
         running = false
+        read = nil
+        system.timer.set(nil) {}
         lock.unlock()
+        cancelOldReading()
+        refresh()
     }
 
     func change(_ settings: MenuShortcutsSettings) {
@@ -163,16 +171,16 @@ final class MenuShortcutsController: KeyObserving {
 
     private func fired() {
         lock.lock()
-        let due = machine.deadline.map { system.now() + 1e-9 >= $0 } ?? false
+        let due = running && machine.deadline.map { system.now() + 1e-9 >= $0 } ?? false
+        let codes = machine.codesToAsk
         lock.unlock()
-        // Asked outside the lock: the event state may take a moment.
-        var surroundings = MenuHoldSurroundings(secondsSinceActivity: nil)
-        if due {
-            surroundings.secondsSinceActivity = system.pointer.secondsSinceActivity()
-            surroundings.secureInput = system.secureInputIsOn()
-            let pointer = system.pointer
-            surroundings.isKeyDown = { pointer.isKeyDown($0) }
-        }
+        // A timer that was replaced as it fired: the new one comes.
+        guard due else { return }
+        // Asked outside the lock, which the input thread takes too: the event state may take a moment.
+        let down = codes.filter(system.pointer.isKeyDown)
+        let surroundings = MenuHoldSurroundings(secondsSinceActivity: system.pointer.secondsSinceActivity(),
+                                                secureInput: system.secureInputIsOn(),
+                                                isKeyDown: { down.contains($0) || !codes.contains($0) })
         let now = system.now()
         step { $0.tick(now: now, surroundings) }
     }
@@ -199,8 +207,10 @@ final class MenuShortcutsController: KeyObserving {
             case .open:
                 onMain { [weak self] in self?.refresh() }
             case .close:
-                system.reader.cancel()
-                onMain { [weak self] in self?.refresh() }
+                onMain { [weak self] in
+                    self?.cancelOldReading()
+                    self?.refresh()
+                }
             }
         }
     }
@@ -221,6 +231,13 @@ final class MenuShortcutsController: KeyObserving {
         return running && machine.generation == generation
     }
 
+    /// A close can come here after the next opening has begun: that one's reading goes on.
+    private func cancelOldReading() {
+        guard let asked, !isCurrent(asked) else { return }
+        self.asked = nil
+        system.reader.cancel()
+    }
+
     private func beginReading(_ generation: Int, byHold: Bool) {
         lock.lock()
         let current = running && machine.generation == generation
@@ -234,6 +251,7 @@ final class MenuShortcutsController: KeyObserving {
             if !byHold { host.nothingToShow() }
             return
         }
+        asked = generation
         system.reader.read(pid: app.pid, appleMenu: settings.showAppleMenu) { [weak self] list in
             DispatchQueue.main.async { self?.arrived(list, generation: generation, byHold: byHold, appName: app.name) }
         }
@@ -243,10 +261,8 @@ final class MenuShortcutsController: KeyObserving {
     private func arrived(_ list: MenuShortcutList, generation: Int, byHold: Bool, appName: String) {
         guard isCurrent(generation) else { return }
         guard !list.isEmpty else {
-            if !byHold {
-                end()
-                host.nothingToShow()
-            }
+            end()
+            if !byHold { host.nothingToShow() }
             return
         }
         lock.lock()
@@ -287,9 +303,9 @@ final class AXMenuReader: MenuReading {
         queue.async { [number] in
             guard number.value == mine else { return }
             let end = DispatchTime.now().uptimeNanoseconds + UInt64(Self.budget * 1e9)
-            let list = MenuWalker.read(AXMenuSource(pid: pid), appleMenu: appleMenu) {
-                number.value != mine || DispatchTime.now().uptimeNanoseconds >= end
-            }
+            let list = MenuWalker.read(AXMenuSource(pid: pid), appleMenu: appleMenu,
+                                       isCancelled: { number.value != mine },
+                                       shouldStop: { DispatchTime.now().uptimeNanoseconds >= end })
             if number.value == mine { done(list) }
         }
     }

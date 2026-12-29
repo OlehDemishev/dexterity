@@ -129,7 +129,7 @@ struct MenuShortcutsView: View {
                 .fixedSize()
         }
         .font(.system(size: 13))
-        .foregroundStyle(row.enabled ? AnyShapeStyle(.primary) : AnyShapeStyle(strong ? Color.secondary : Color.primary.opacity(0.4)))
+        .foregroundStyle(row.enabled ? AnyShapeStyle(.primary) : AnyShapeStyle(strong ? Color.secondary : Color.primary.opacity(0.7)))
         .accessibilityElement(children: .combine)
     }
 
