@@ -74,7 +74,6 @@ private struct TileTitle: View {
     let tile: OverviewTile
     let title: String
     @EnvironmentObject var model: AppModel
-    @Environment(\.openSettings) private var openSettings
     @State private var hovering = false
 
     var body: some View {
@@ -104,19 +103,12 @@ private struct TileTitle: View {
     private func help(_ destination: MainSection.Destination) -> Text {
         switch destination {
         case .here(.rules): return Text("Shows the rules", comment: "Overview: tooltip of a tile's title that leads to the rules.")
-        case .here, .keyboard, .trackpad: return Text("Opens its settings", comment: "Overview: tooltip of a tile's title that leads to the feature's settings.")
-        case .settings: return Text("Opens its settings", comment: "Overview: tooltip of a tile's title that leads to the feature's settings.")
+        case .here, .keyboard, .trackpad, .system: return Text("Opens its settings", comment: "Overview: tooltip of a tile's title that leads to the feature's settings.")
         }
     }
 
     private func open(_ destination: MainSection.Destination) {
-        switch model.mainWindow.follow(destination) {
-        case nil, .here?, .keyboard?, .trackpad?: break
-        case .settings(let tab)?:
-            model.settingsTab = tab
-            openSettings()
-            NSApp.activate(ignoringOtherApps: true)
-        }
+        model.mainWindow.follow(destination)
     }
 }
 

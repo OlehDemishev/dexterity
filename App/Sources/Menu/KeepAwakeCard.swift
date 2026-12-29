@@ -16,7 +16,7 @@ struct KeepAwakeCard: View {
                 Image(systemName: state.holds ? "cup.and.saucer.fill" : "cup.and.saucer")
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Keep Awake", comment: "The name of the feature that stops the Mac from going to sleep by itself: heading in the menu and in Settings.")
+                    Text("Keep Awake", comment: "The name of the feature that stops the Mac from going to sleep by itself: heading in the menu and in the section System.")
                         .fontWeight(.semibold)
                     // Recounted only while the menu is on screen.
                     TimelineView(.periodic(from: .now, by: 15)) { context in

@@ -41,9 +41,11 @@ enum OverviewTile: Hashable, Identifiable {
         case .keyboard: return .keyboard(.keys)
         case .layouts: return .keyboard(.layouts)
         case .protection: return .keyboard(.protection)
-        case .snippets: return MainSection.snippets.destination
-        case .keepAwake, .macLoad, .quickActions: return MainSection.system.destination
-        case .shortcuts: return MainSection.shortcuts.destination
+        case .snippets: return .here(.snippets)
+        case .keepAwake: return .system(.keepAwake)
+        case .macLoad: return .system(.macLoad)
+        case .quickActions: return .system(.quickActions)
+        case .shortcuts: return .here(.shortcuts)
         case .windows: return .here(.rules)
         case .other: return nil
         }

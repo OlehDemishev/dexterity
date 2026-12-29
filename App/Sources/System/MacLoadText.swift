@@ -144,7 +144,7 @@ struct MacRow: Identifiable, Equatable {
             disk.value = String(localized: "\(amount) free", comment: "Menu, Mac: free space on the startup disk, such as “112 GB free”.")
             disk.spokenValue = nil
             if free < Int64(state.settings.diskLimitGB) * MacAlerts.gigabyte {
-                disk.note = String(localized: "low on space", comment: "Menu, Mac: the disk has less free space than the limit set in Settings.")
+                disk.note = String(localized: "low on space", comment: "Menu, Mac: the disk has less free space than the limit set in the section System.")
                 disk.high = true
             }
         }

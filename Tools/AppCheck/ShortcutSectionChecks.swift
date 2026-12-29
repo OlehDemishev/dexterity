@@ -47,7 +47,6 @@ private extension Harness {
 let shortcutSectionChecks: [Check] = [
     Check(name: "shortcuts section: every way in leads to it, with the window closed and open") { h in
         let window = h.app.mainWindow
-        h.expect(MainSection.shortcuts.destination == .here(.shortcuts) && window.ready.contains(.shortcuts), "not in the window")
         @MainActor func check(_ name: String, _ go: () -> Void) {
             window.showOverview()
             go()
@@ -55,10 +54,10 @@ let shortcutSectionChecks: [Check] = [
         }
         for open in [false, true] {
             if open { window.windowOpened() }
-            check("sidebar") { h.expect(window.choose(.shortcuts) == nil, "the sidebar opens another window") }
+            check("sidebar") { window.choose(.shortcuts) }
             check("tile of Overview") {
                 guard let destination = OverviewTile.shortcuts.destination else { return h.expect(false, "no destination") }
-                h.expect(window.follow(destination) == nil, "the tile opens another window")
+                window.follow(destination)
             }
             check("function") { window.showShortcuts() }
             h.expect(h.shortcuts.isOpen == open && h.shortcuts.rows.isEmpty != open, "open \(open): \(h.shortcuts.rows.count) rows")
@@ -80,7 +79,7 @@ let shortcutSectionChecks: [Check] = [
         h.expect(h.fake.shortcutReads == 1 && model.rows.contains { $0.id == .rule(rule) }, "not read as the window opened")
         h.expect(h.editor.apps.isScanning, "the installed apps were not asked for")
         var other = 0
-        for (what, leave) in [("another section", { _ = window.choose(.rules) }), ("closing", { window.windowClosed() })] {
+        for (what, leave) in [("another section", { window.choose(.rules) }), ("closing", { window.windowClosed() })] {
             window.windowOpened()
             window.showShortcuts()
             model.query = "Mine"

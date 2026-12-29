@@ -1,11 +1,12 @@
 import SwiftUI
 import DexterityCore
 
-/// The strip of icons at the left: one per section, Settings at its foot.
+/// The strip of icons at the left: one per section, Settings (the section General of the main window) at its foot.
 struct MenuStrip: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var updater: UpdaterModel
     @ObservedObject var menu: MenuModel
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         let shown = menu.shown(model.modules)
@@ -15,7 +16,10 @@ struct MenuStrip: View {
                 button(section, chosen: section == shown, dot: section == .now && shown != .now && attention)
             }
             Spacer()
-            SettingsLink {
+            Button {
+                model.mainWindow.showGeneral()
+                openWindow.front(MainWindow.id)
+            } label: {
                 Image(systemName: "gearshape")
                     .font(.system(size: 16))
                     .frame(width: 40, height: 38)

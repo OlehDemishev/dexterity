@@ -108,11 +108,10 @@ let snippetSectionChecks: [Check] = [
         window.windowOpened()
         window.showSnippets()
         h.writeOutside([Snippet(name: "Out", abbreviation: ";o", text: "from outside")])
-        h.expect(MainSection.snippets.destination == .here(.snippets) && window.ready.contains(.snippets), "not in the window")
-        checkWay(h, "sidebar", reviews: false) { _ = window.choose(.snippets) }
+        checkWay(h, "sidebar", reviews: false) { window.choose(.snippets) }
         checkWay(h, "tile of Overview", reviews: false) {
             guard let destination = OverviewTile.snippets.destination else { return }
-            h.expect(window.follow(destination) == nil, "the tile opens another window")
+            window.follow(destination)
         }
         checkWay(h, "warning", reviews: true) {
             var opened: [String] = []
@@ -160,7 +159,7 @@ let snippetSectionChecks: [Check] = [
         h.expect(model.list.snippets.count == 1, "not read as the window opened")
         h.expect(h.editor.apps.isScanning, "the installed apps were not asked for")
         h.makeSnippet("B", ";bb", "two")
-        for (what, leave) in [("another section", { _ = window.choose(.rules) }), ("closing", { window.windowClosed() })] {
+        for (what, leave) in [("another section", { window.choose(.rules) }), ("closing", { window.windowClosed() })] {
             if !model.list.snippets.isEmpty { model.discard() }
             h.app.snippetImport.load(h.temporaryFile("in.csv", "N,;nn,hello\n"))
             model.query = "a"
@@ -178,9 +177,9 @@ let snippetSectionChecks: [Check] = [
         }
         model.newSnippet()
         model.draft?.text = "unsaved"
-        _ = window.choose(.overview)
+        window.choose(.overview)
         h.expect(model.draft?.text == "unsaved" && model.pendingSelection == nil, "the draft was lost, or asked about on leaving")
-        _ = window.choose(.snippets)
+        window.choose(.snippets)
         h.expect(model.draft?.text == "unsaved" && model.selection == .draft, "the draft is not there on coming back")
         window.windowClosed()
         h.expect(model.draft?.text == "unsaved", "closing lost the draft")

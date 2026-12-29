@@ -16,7 +16,6 @@ func renderMainWindow(into directory: String, dark: Bool) -> Int32 {
     let defaults = UserDefaults(suiteName: "app.dexterity.appcheck.render")!
     let appearance = AppearanceModel(defaults: defaults) { _ in }
     let updater = UpdaterModel()
-    let languageModel = LanguageModel()
 
     func draw(_ name: String, _ size: NSSize, @ViewBuilder _ view: () -> some View) {
         let content = view()
@@ -25,7 +24,6 @@ func renderMainWindow(into directory: String, dark: Bool) -> Int32 {
             .environmentObject(editor.apps)
             .environmentObject(appearance)
             .environmentObject(updater)
-            .environmentObject(languageModel)
             .environment(\.locale, Loc.locale)
         let host = NSHostingView(rootView: content.frame(width: size.width, height: size.height, alignment: .top)
             .background(Color(nsColor: .windowBackgroundColor)))
@@ -125,6 +123,6 @@ func renderMainWindow(into directory: String, dark: Bool) -> Int32 {
         editor.unreadableSelection = unreadable.id
         window("unreadable", small)
     }
-    draw("appearance", NSSize(width: 680, height: 620)) { GeneralTab() }
+    draw("appearance", NSSize(width: 731, height: 720)) { GeneralSectionView(app: app) }
     return 0
 }

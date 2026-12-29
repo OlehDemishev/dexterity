@@ -22,7 +22,10 @@ struct MainWindow: View {
             case .keyboard: KeyboardSectionView(section: window.app.keyboardSection, keys: window.app.keyboard, app: window.app)
             case .snippets: SnippetsSectionView(window: window, snippets: window.app.snippets, importer: window.app.snippetImport)
             case .shortcuts: ShortcutsSectionView(shortcuts: window.app.shortcuts)
-            default: RulesSection(window: window)
+            case .rules: RulesSection(window: window)
+            case .system: SystemSectionView(section: window.app.systemSection, app: window.app)
+            case .general: GeneralSectionView(app: window.app)
+            case .permissions: PermissionsSectionView(section: window.app.permissionsSection)
             }
         }
         .frame(minWidth: Self.minimumSize.width, minHeight: Self.minimumSize.height)

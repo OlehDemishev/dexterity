@@ -2,8 +2,7 @@ import AppKit
 import SwiftUI
 import DexterityCore
 
-/// The sections of the main window (#180, ADR-0064), in the order of the sidebar. Pure: AppCheck tests it. A section that is not yet
-/// in this window opens what it was.
+/// The sections of the main window (#180, ADR-0064), in the order of the sidebar. Pure: AppCheck tests it.
 enum MainSection: String, CaseIterable, Identifiable, Hashable {
     case overview, rules, trackpad, keyboard, snippets, shortcuts, system, general, permissions
 
@@ -23,14 +22,14 @@ enum MainSection: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// Where a section, or what a tile of Overview is about, is.
+    /// Where what a tile of Overview is about is.
     enum Destination: Equatable {
-        /// In this window: the section, at the page it was left at.
+        /// The section, at the page it was left at.
         case here(MainSection)
-        /// In this window: a page of the section Keyboard or Trackpad.
+        /// A page of the section Keyboard, Trackpad or System.
         case keyboard(KeyboardPage)
         case trackpad(TrackpadPage)
-        case settings(SettingsTab)
+        case system(SystemPage)
     }
 
     var group: Group {
@@ -70,15 +69,6 @@ enum MainSection: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    var destination: Destination {
-        switch self {
-        case .overview, .rules, .trackpad, .keyboard, .snippets, .shortcuts: return .here(self)
-        case .system: return .settings(.system)
-        case .general: return .settings(.general)
-        case .permissions: return .settings(.permissions)
-        }
-    }
-
     /// The help tag, the one the toolbar button of the Rules window had.
     var help: String? {
         switch self {
@@ -97,8 +87,6 @@ final class MainWindowModel: ObservableObject {
     @Published var listWidth: CGFloat = MainWindowModel.listWidths.lowerBound + 56
 
     static let listWidths: ClosedRange<CGFloat> = 280...440
-    /// The sections that are in this window; the others open their old place.
-    let ready: Set<MainSection>
     unowned let app: AppModel
     /// The main window is on screen or minimized: not closed. Read from the NSWindow (#31).
     private(set) var isWindowOpen = false
@@ -106,9 +94,8 @@ final class MainWindowModel: ObservableObject {
     /// The section Snippets is chosen and the window is open: its model holds the texts only then.
     private var snippetsOpen = false
 
-    init(app: AppModel, ready: Set<MainSection> = [.overview, .rules, .trackpad, .keyboard, .snippets, .shortcuts]) {
+    init(app: AppModel) {
         self.app = app
-        self.ready = ready
         tracker.onOpen = { [weak self] in self?.windowOpened() }
         tracker.onClose = { [weak self] in self?.windowClosed() }
     }
@@ -142,15 +129,21 @@ final class MainWindowModel: ObservableObject {
         if active {
             app.trackpadSection.cameToFront()
             app.keyboardSection.cameToFront()
+            app.systemSection.cameToFront()
+            app.generalSection.cameToFront()
+            app.permissionsSection.cameToFront()
             // macOS's settings may have changed meanwhile; nothing if the section is not open.
             app.shortcuts.refresh()
         }
     }
 
-    /// A section with pages is open exactly while it is chosen and the window is open.
+    /// A section is open exactly while it is chosen and the window is open.
     private func followSections() {
         app.trackpadSection.setOpen(isWindowOpen && section == .trackpad)
         app.keyboardSection.setOpen(isWindowOpen && section == .keyboard)
+        app.systemSection.setOpen(isWindowOpen && section == .system)
+        app.generalSection.setOpen(isWindowOpen && section == .general)
+        app.permissionsSection.setOpen(isWindowOpen && section == .permissions)
         followSnippets()
         followShortcuts()
     }
@@ -182,35 +175,42 @@ final class MainWindowModel: ObservableObject {
         }
     }
 
-    var sections: [MainSection] { MainSection.allCases.filter { $0 != .overview || ready.contains($0) } }
-
     /// Whoever opens the window to show rules, a list or one rule of it calls this first. Opening or fronting the window is the
     /// caller's.
-    func showRules() { _ = choose(.rules) }
+    func showRules() { choose(.rules) }
 
     /// The menu's "Open Dexterity…".
-    func showOverview() { _ = choose(.overview) }
+    func showOverview() { choose(.overview) }
+
+    /// "Settings…": the menu's gear and ⌘,.
+    func showGeneral() { choose(.general) }
 
     /// The section Keyboard at one of its pages. Opening or fronting the window is the caller's.
     func showKeyboard(_ page: KeyboardPage) {
         app.keyboardSection.choose(page)
-        _ = choose(.keyboard)
+        choose(.keyboard)
     }
 
     /// The section Trackpad at one of its pages.
     func showTrackpad(_ page: TrackpadPage) {
         app.trackpadSection.choose(page)
-        _ = choose(.trackpad)
+        choose(.trackpad)
     }
 
     /// The section Snippets. `review`: at the snippets that wait for approval, asking first if a draft has changes.
     func showSnippets(review: Bool = false) {
-        _ = choose(.snippets)
+        choose(.snippets)
         if review { app.snippets.request(.waiting) }
     }
 
     /// The section Keyboard Shortcuts.
-    func showShortcuts() { _ = choose(.shortcuts) }
+    func showShortcuts() { choose(.shortcuts) }
+
+    /// The section System at one of its pages.
+    func showSystem(_ page: SystemPage) {
+        app.systemSection.choose(page)
+        choose(.system)
+    }
 
     /// The section Trackpad's "Show Rules": the section Rules with the chip of trackpad rules, nothing searched for.
     func showTrackpadRules() {
@@ -219,21 +219,18 @@ final class MainWindowModel: ObservableObject {
         showRules()
     }
 
-    /// Goes where a tile of Overview leads, if that is in this window. Otherwise the view opens what is returned.
-    func follow(_ destination: MainSection.Destination) -> MainSection.Destination? {
+    /// Goes where a tile of Overview leads.
+    func follow(_ destination: MainSection.Destination) {
         switch destination {
-        case .here(let section): return choose(section)
+        case .here(let section): choose(section)
         case .keyboard(let page): showKeyboard(page)
         case .trackpad(let page): showTrackpad(page)
-        case .settings: return destination
+        case .system(let page): showSystem(page)
         }
-        return nil
     }
 
-    /// nil: the section is shown here now. Otherwise the view opens what is returned.
-    func choose(_ next: MainSection) -> MainSection.Destination? {
-        guard ready.contains(next) else { return next.destination }
-        guard next != section else { return nil }
+    func choose(_ next: MainSection) {
+        guard next != section else { return }
         // Leaving Rules ends what only its screen may record (ADR-0064 point 6).
         if section == .rules { app.editor.endRecordings() }
         // Leaving Overview ends what only its screen reads.
@@ -242,6 +239,5 @@ final class MainWindowModel: ObservableObject {
         // What the Rules screen reads as it appears, also when the window was already open.
         if next == .rules { app.editor.screenShown() }
         followSections()
-        return nil
     }
 }

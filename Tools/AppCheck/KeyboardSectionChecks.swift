@@ -36,7 +36,7 @@ private extension Harness {
     let window = h.app.mainWindow
     let back: () -> Void = { window.windowOpened(); window.showKeyboard(.keys) }
     return [
-        ("leaving the section", { _ = window.choose(.overview) }, back),
+        ("leaving the section", { window.choose(.overview) }, back),
         ("changing the page", { h.section.choose(.timing) }, back),
         ("closing the window", { window.windowClosed() }, back)
     ]
@@ -69,12 +69,12 @@ let keyboardSectionChecks: [Check] = [
         window.showKeyboard(.keys)
         h.expect(changes == [true, false, true], "to another page and back: \(changes)")
         changes = [true]
-        _ = window.choose(.keyboard)
+        window.choose(.keyboard)
         h.expect(changes == [true], "the same section again: \(changes)")
-        _ = window.choose(.rules)
-        _ = window.choose(.overview)
+        window.choose(.rules)
+        window.choose(.overview)
         h.expect(changes == [true, false], "left: \(changes)")
-        _ = window.choose(.keyboard)
+        window.choose(.keyboard)
         window.windowClosed()
         window.windowClosed()
         h.expect(changes == [true, false, true, false], "closed: \(changes)")
@@ -196,7 +196,7 @@ let keyboardSectionChecks: [Check] = [
         model.editor.startRecording(.keys(ruleID: draft.rule, actionID: draft.action))
         h.resetCommands()
         h.section.choose(.hyper)
-        _ = window.choose(.overview)
+        window.choose(.overview)
         h.expect(h.count { if case .cancelShapeRecording = $0 { return true } else { return false } } == 0,
                  "leaving Keyboard cancelled a shape recording of Rules")
         h.expect(h.editor.draft(rule)?.name == "Unsaved in Rules", "the Rules draft changed")
@@ -224,14 +224,14 @@ let keyboardSectionChecks: [Check] = [
             window.windowActivityChanged(active: true)
             h.expect(reads == [page], "\(page): came to the front: \(reads)")
         }
-        _ = window.choose(.overview)
+        window.choose(.overview)
         reads = []
         window.windowActivityChanged(active: true)
         h.app.run(.saveKeyRemaps(remaps: []), quiet: true)
         h.pump(0.2)
         h.expect(reads.isEmpty, "read from another section: \(reads)")
         // The model of the page Keys follows the lists only with its page on screen.
-        for away in [{ _ = window.choose(.overview) }, { window.showKeyboard(.hyper) }, { window.windowClosed() }] {
+        for away in [{ window.choose(.overview) }, { window.showKeyboard(.hyper) }, { window.windowClosed() }] {
             window.windowOpened()
             window.showKeyboard(.keys)
             h.app.run(.saveKeyRemaps(remaps: []), quiet: true)
@@ -249,7 +249,6 @@ let keyboardSectionChecks: [Check] = [
     Check(name: "keyboard section: each way in lands on its section and page") { h in
         _ = h.keyboardModel()
         let window = h.app.mainWindow
-        h.expect(MainSection.keyboard.destination == .here(.keyboard), "the sidebar's entry leads elsewhere")
         h.expect(OverviewTile.keyboard.destination == .keyboard(.keys)
                      && OverviewTile.layouts.destination == .keyboard(.layouts)
                      && OverviewTile.protection.destination == .keyboard(.protection)
@@ -257,13 +256,16 @@ let keyboardSectionChecks: [Check] = [
         for tile in [OverviewTile.protection, .keyboard, .layouts] {
             window.showOverview()
             guard let destination = tile.destination else { return h.expect(false, "no destination") }
-            h.expect(window.follow(destination) == nil && window.section == .keyboard, "\(tile) does not open the section")
+            window.follow(destination)
+            h.expect(window.section == .keyboard, "\(tile) does not open the section")
             h.expect(h.section.page == (tile == .keyboard ? .keys : tile == .layouts ? .layouts : .protection),
                      "\(tile): page \(h.section.page)")
         }
         window.showOverview()
-        h.expect(window.follow(.here(.rules)) == nil && window.section == .rules, "the Windows tile")
-        h.expect(window.choose(.keyboard) == nil && window.section == .keyboard, "the sidebar")
+        window.follow(.here(.rules))
+        h.expect(window.section == .rules, "the Windows tile")
+        window.choose(.keyboard)
+        h.expect(window.section == .keyboard, "the sidebar")
         for (why, page) in [(KeyElsewhere.hyperSuper, KeyboardPage.hyper), (.tapHold, .timing), (.layer, .timing)] {
             window.showKeyboard(.keys)
             h.app.keyboard.showSetting(why)
