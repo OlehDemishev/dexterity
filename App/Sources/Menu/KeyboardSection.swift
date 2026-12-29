@@ -24,8 +24,11 @@ struct KeyboardSection: View {
                     Text("Keyboard Shortcuts…", comment: "Opens the Shortcuts window: every keyboard shortcut of Dexterity and macOS in one list.")
                 }
                 MenuRow(symbol: "text.cursor",
-                        subtitle: Text("Saved texts, inserted by an abbreviation", comment: "Menu, Keyboard section: what the Snippets window is for."),
-                        action: { openWindow.front(SnippetsWindow.id) }) {
+                        subtitle: Text("Saved texts, inserted by an abbreviation", comment: "Menu, Keyboard section: what the section Snippets of the main window is for."),
+                        action: {
+                            model.mainWindow.showSnippets()
+                            openWindow.front(MainWindow.id)
+                        }) {
                     Text("Snippets…")
                 }
             }

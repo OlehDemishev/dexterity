@@ -35,6 +35,15 @@ extension View {
             .toggleStyle(LookFormSwitchStyle())
     }
 
+    /// A one-line text field as drawn: plain, with its own fill and edge.
+    func lookField() -> some View {
+        textFieldStyle(.plain)
+            .padding(.horizontal, 9)
+            .frame(height: 28)
+            .background(RoundedRectangle(cornerRadius: 7).fill(Look.field))
+            .lookOutline(radius: 7, line: Look.strongLine)
+    }
+
     /// The fill and edge of a warning.
     func lookWarningBox(radius: CGFloat = 9) -> some View {
         lookCard(fill: Look.warningFill, line: Look.warningLine, radius: radius)

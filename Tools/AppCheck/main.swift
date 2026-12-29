@@ -14,7 +14,7 @@ import Foundation
 let allChecks: [Check] = ([
     recordingChecks, complexRulesChecks, snippetChecks, shortcutChecks, layoutChecks, keyboardChecks,
     keyboardReviewChecks, keyboardSectionChecks, accessChecks, cleaningChecks, mouseLayerChecks, macroChecks, keepAwakeChecks, macLoadChecks,
-    quickActionsChecks, menuChecks, mainWindowChecks, overviewChecks, trackpadSectionChecks
+    quickActionsChecks, menuChecks, mainWindowChecks, overviewChecks, trackpadSectionChecks, snippetSectionChecks
 ] as [[Check]]).flatMap { $0 }
 
 @MainActor
@@ -32,6 +32,11 @@ func runAll() -> Int32 {
         return 1
     }
     if arguments.first == "--render", arguments.count > 1 {
+        // `--render DIR snippets` draws the section Snippets and the import sheet alone.
+        if arguments.dropFirst(2).first == "snippets" {
+            for dark in [false, true] { _ = renderSnippetWindows(into: arguments[1], dark: dark) }
+            return 0
+        }
         // `--render DIR keyboard` draws the section Keyboard alone.
         if arguments.dropFirst(2).first == "keyboard" {
             for dark in [false, true] { _ = renderKeyboardViews(into: arguments[1], dark: dark) }

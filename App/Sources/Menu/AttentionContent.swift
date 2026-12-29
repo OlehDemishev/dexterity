@@ -73,12 +73,12 @@ extension MenuWarning {
                 open(MainWindow.id)
             })
         case .waitingSnippets(let count):
-            // By number only: the texts are shown in the Snippets window (ADR-0054 point 8).
+            // By number only: the texts are shown in the section Snippets (ADR-0054 point 8).
             return AttentionContent(symbol: "hand.raised.fill", sentence: Text("\(count) snippets wait for your approval.",
                                                                                comment: "Warning when snippets wait for the user's approval (they were added or changed outside Dexterity). Plural."),
                                     link: AttentionContent.Link(title: Text("Review…")) { open in
-                model.snippets.request(.waiting)
-                open(SnippetsWindow.id)
+                model.mainWindow.showSnippets(review: true)
+                open(MainWindow.id)
             })
         case .crashReport:
             return AttentionContent(sentence: Text("Dexterity quit unexpectedly last time.", comment: "Warning after a crash, before the link to the report."),

@@ -18,9 +18,8 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
   German, fails on an empty or implausible size, #130; `--render DIR` draws them into PNGs off screen), `Tools/AppCheck` (the app's real `RuleEditorModel` on an `AppModel` with `EngineForChecks`: fakes, a temp folder, no window or key; a recursion shows as a failure; add a case in a file of that folder and its list to `allChecks`, #134), the app's string catalog
   against the texts the compiler extracted (`scripts/tests/app_catalog_test.py`).
   Must be green before a PR is opened and before it is merged.
-- `./scripts/render-snippets.sh DIR [en de ru]` — after check.sh: draws the Snippets window and the import sheet
-  into PNGs off screen (AppCheck `--render`, made-up data), to look for cut-off text. The split view's list stays
-  empty there; it is drawn on its own (`sidebar-*.png`).
+- `./scripts/render-snippets.sh DIR [en de ru]` — after check.sh: draws the section Snippets of the main window, the import
+  sheet and the other views into PNGs off screen (AppCheck `--render`, made-up data), to look for cut-off text.
 - `make run` — build and launch the app locally (signed with the team's Apple Development certificate,
   so Accessibility grants survive rebuilds). Needs `export DEXTERITY_TEAM_ID=…`. Xcode makes the development
   provisioning profile the keychain group needs (ADR-0034). Without a team id, project.yml leaves the group
@@ -54,7 +53,8 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             it too) and LookParts (card, buttons, chip, switch, key cap, sidebar row; Increase Contrast outlines)
   MainWindow/               the main window (#180, ADR-0064; scene id `rules`): MainSection (the one enum of the sidebar, pure),
                             MainWindowModel (chosen section, list width), SidebarView, RuleListColumn (search, chips; pure parts
-                            RuleSearch and RuleFilter in DexterityCore/Editor), TrackpadPictureView (draws TriggerPicture).
+                            RuleSearch and RuleFilter in DexterityCore/Editor), ListColumnParts (the split with its divider, the search field
+                            and the arrow steps, shared with Snippets), TrackpadPictureView (draws TriggerPicture).
                             Overview (the section shown first after launch): OverviewModel (reads when on screen and on a change,
                             drops when it goes; `OverviewTile.list` is the pure list, one tile per module, an unknown one too),
                             OverviewView (head, notices, grid), OverviewTileView and Overview*Tiles. The tiles are where modules are
@@ -367,7 +367,8 @@ SnippetTransfer = CSV/JSON, SnippetDisplay = approval), `Trigger.typedText`, `Ru
 `Input/TypingController` behind `TypedKeySink` in the key tap (+ `TypingKeyPosting` for the key engine's late keys),
 `Actions/SnippetClipboard`, `System/InputMethods` (+ layout translation for keys Dexterity posts itself). Commands `listSnippets`,
 `saveSnippet`, `deleteSnippet`, `setSnippetEnabled`, `approveSnippets`, `importSnippets` (app only). Defaults type and read nothing.
-App: `App/Sources/Snippets` (SnippetsModel + window: a draft is never saved over an outside change; SnippetImportModel: size checked,
+App: `App/Sources/Snippets` (SnippetsModel + the section Snippets of the main window, open exactly while it is chosen and
+the window is open (`MainWindowModel`): a draft is never saved over an outside change; SnippetImportModel: size checked,
 parsed off main, preview before save; SnippetMenuPanel: the "Show snippets" panel, compiled by PanelCheck). The panel: action
 `Action.showSnippets` → `SnippetMenuActionHandler` → `Engine.showSnippetMenu` → `onSnippetMenu`; the choice comes back as
 `insertSnippetFromMenu(id:session:afterClicks:)` (app only) → `KeyTapModule.insertSnippet` → `TypingController.insert`, the same way as

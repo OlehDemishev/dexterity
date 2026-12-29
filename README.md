@@ -361,7 +361,7 @@ the Mac's load is read only while you can see it.
 **Rules…** opens the same window at its section **Rules**. The list has a search field (⌘F; name, what the rule says, apps)
 and the chips **All**, **Trackpad**, **Keyboard** and **Others**; drag the line beside it to make it wider. The chosen rule is
 shown as **When**, **In**, **While** and **Do**, with a drawn trackpad for a gesture, and a bar with **Save** that is always in
-sight. The sidebar entries with a small arrow (Snippets, Keyboard Shortcuts, System, General, Permissions) still open their own windows.
+sight. The sidebar entries with a small arrow (Keyboard Shortcuts, System, General, Permissions) still open their own windows.
 **Settings… → General → Appearance** makes Dexterity always light or always dark, or follow macOS (**Auto**).
 
 ## Trackpad section
@@ -615,8 +615,9 @@ Settings → Keyboard. A macOS shortcut Dexterity does not know is listed as "An
 
 ## Snippets
 
-Snippets are saved texts. Make them in **Snippets…** (menu, or the sidebar of the main window): a name, the text, an abbreviation if typing it
-should insert the text, in which apps, and how (typed or pasted). `{date}`, `{time}`, `{clipboard}` and `{cursor}` are filled in as the
+Snippets are saved texts. Make them in the section **Snippets** of the main window (**Snippets…** in the menu, or the sidebar): a name,
+the text, an abbreviation if typing it should insert the text, in which apps, and how (typed or pasted). The list at the left has a
+search field (⌘F), **+** (⌘N) and a menu for import and export; the bar with **Save** (⌘S) under the editor is always in sight. `{date}`, `{time}`, `{clipboard}` and `{cursor}` are filled in as the
 text is inserted. The action **Show snippets** (bind it to a gesture or a shortcut) opens a search panel: type, choose with the arrows,
 press Return, and the text goes into the app you were in; Escape or a click elsewhere closes it. CSV and JSON files can be imported
 (with a preview) and the list exported as JSON.

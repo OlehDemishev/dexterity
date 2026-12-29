@@ -20,6 +20,7 @@ struct MainWindow: View {
             case .overview: OverviewSection(overview: window.app.overview)
             case .trackpad: TrackpadSectionView(section: window.app.trackpadSection)
             case .keyboard: KeyboardSectionView(section: window.app.keyboardSection, keys: window.app.keyboard, app: window.app)
+            case .snippets: SnippetsSectionView(window: window, snippets: window.app.snippets, importer: window.app.snippetImport)
             default: RulesSection(window: window)
             }
         }
@@ -39,88 +40,25 @@ struct MainWindow: View {
 
 /// The section Rules: the list at the left, what is chosen at the right.
 struct RulesSection: View {
-    /// What the right side needs at least.
-    static let detailWidth: CGFloat = 450
-
     @ObservedObject var window: MainWindowModel
     @EnvironmentObject var editor: RuleEditorModel
     @EnvironmentObject var model: AppModel
-    /// The width of the list when a drag began.
-    @State private var dragFrom: CGFloat?
-    /// The pointer is over the line and has its cursor.
-    @State private var overDivider = false
 
     var body: some View {
-        GeometryReader { geometry in
-            let width = listWidth(in: geometry.size.width)
-            HStack(spacing: 0) {
-                RuleListColumn()
-                    .frame(width: width)
-                divider(width, most: most(in: geometry.size.width))
-                VStack(spacing: 0) {
-                    if let reason = model.status.approvalStoreProblem {
-                        ApprovalStoreBanner(reason: reason)
-                    }
-                    if let failure = editor.failure {
-                        FailureBanner(text: failure) { editor.failure = nil }
-                    }
-                    detail
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        ListDetailSplit(window: window, dividerLabel: Text("Width of the rule list", comment: "Read by VoiceOver for the line that is dragged to make the list of rules wider.")) {
+            RuleListColumn()
+        } detail: {
+            VStack(spacing: 0) {
+                if let reason = model.status.approvalStoreProblem {
+                    ApprovalStoreBanner(reason: reason)
                 }
-                .frame(minWidth: 0, maxWidth: .infinity)
+                if let failure = editor.failure {
+                    FailureBanner(text: failure) { editor.failure = nil }
+                }
+                detail
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-    }
-
-    private func listWidth(in total: CGFloat) -> CGFloat {
-        min(max(window.listWidth, MainWindowModel.listWidths.lowerBound), most(in: total))
-    }
-
-    /// The widest the list may be in a window of this width.
-    private func most(in total: CGFloat) -> CGFloat {
-        let limits = MainWindowModel.listWidths
-        return max(limits.lowerBound, min(limits.upperBound, total - Self.detailWidth))
-    }
-
-    /// Every push has its pop, also while a drag leaves the line or the line goes away.
-    private func showCursor(_ show: Bool) {
-        guard show != overDivider else { return }
-        overDivider = show
-        if show { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }
-    }
-
-    private func divider(_ width: CGFloat, most: CGFloat) -> some View {
-        Rectangle()
-            .fill(Look.line)
-            .frame(width: 1)
-            .overlay {
-                Color.clear
-                    .frame(width: 9)
-                    .contentShape(Rectangle())
-                    .onHover { inside in showCursor(inside || dragFrom != nil) }
-                    .onDisappear { showCursor(false) }
-                    .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
-                        .onChanged { drag in
-                            let from = dragFrom ?? width
-                            dragFrom = from
-                            resize(to: from + drag.translation.width, most: most)
-                        }
-                        .onEnded { _ in
-                            dragFrom = nil
-                            showCursor(false)
-                        })
-                    .accessibilityElement()
-                    .accessibilityLabel(Text("Width of the rule list", comment: "Read by VoiceOver for the line that is dragged to make the list of rules wider."))
-                    .accessibilityValue(Text(verbatim: Loc.integer(Int(width))))
-                    .accessibilityAdjustableAction { direction in
-                        resize(to: width + (direction == .increment ? 20 : -20), most: most)
-                    }
-            }
-            .zIndex(1)
-    }
-
-    private func resize(to width: CGFloat, most: CGFloat) {
-        window.listWidth = min(max(width, MainWindowModel.listWidths.lowerBound), most)
     }
 
     @ViewBuilder private var detail: some View {

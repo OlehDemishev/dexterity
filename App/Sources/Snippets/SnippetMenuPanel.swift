@@ -264,7 +264,7 @@ struct SnippetMenuView: View {
     }
 
     private var prompt: String {
-        String(localized: "Search snippets", bundle: PanelSizing.resources, comment: "Placeholder of the search field of the snippets panel and of the Snippets window.")
+        String(localized: "Search snippets", bundle: PanelSizing.resources, comment: "Placeholder of the search field of the snippets panel and of the section Snippets.")
     }
 
     @ViewBuilder private var list: some View {

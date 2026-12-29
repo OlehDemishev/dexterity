@@ -1,9 +1,9 @@
 import Foundation
 import DexterityCore
 
-/// The state of the Snippets window (#109, ADR-0054): the list, the one draft being edited, and what happens when
+/// The state of the section Snippets (#109, ADR-0054): the list, the one draft being edited, and what happens when
 /// snippets.json changes under it. Everything goes through commands (ADR-0003). Lives as long as the app, so a draft
-/// survives closing the window. Nothing of it is stored, logged or restored by the system.
+/// survives leaving the section and closing the window. Nothing of it is stored, logged or restored by the system.
 final class SnippetsModel: ObservableObject {
     /// What the right side shows.
     enum Selection: Hashable {
@@ -56,14 +56,14 @@ final class SnippetsModel: ObservableObject {
         self.app = app
     }
 
-    // MARK: - Window
+    // MARK: - The section
 
     func open() {
         isOpen = true
         refresh()
     }
 
-    /// The texts are dropped with the window; a draft with changes stays.
+    /// The texts are dropped as the section goes; a draft with changes stays.
     func close() {
         isOpen = false
         if !isDirty { discard() }

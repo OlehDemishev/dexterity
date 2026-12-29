@@ -174,8 +174,8 @@ struct RuleDetailView: View {
     }
 }
 
-/// One of the four parts of a rule: its name in the accent, then what it holds.
-private struct EditorCard<Content: View>: View {
+/// One part of a rule, or of a snippet: its name in the accent, then what it holds.
+struct EditorCard<Content: View>: View {
     let title: Text
     let narrow: Bool
     @ViewBuilder var content: Content

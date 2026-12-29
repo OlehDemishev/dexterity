@@ -82,7 +82,7 @@ final class AppModel: ObservableObject {
     private(set) lazy var editor = RuleEditorModel(app: self)
     /// The "Report a Problem" window's state (#10).
     private(set) lazy var problemReport = ProblemReportModel(app: self)
-    /// The Snippets window's state, and its import and export (#109).
+    /// The state of the section Snippets, and its import and export (#109).
     private(set) lazy var snippets = SnippetsModel(app: self)
     private(set) lazy var snippetImport = SnippetImportModel(app: self)
     /// The Shortcuts window's state (#113).

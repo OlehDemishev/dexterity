@@ -8,10 +8,11 @@ struct WaitingSnippetsRow: View {
     let count: Int
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            WarningSign(symbol: "hand.raised.fill")
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            WarningSign(symbol: "hand.raised.fill", tint: Look.warningText)
             Text("\(count) snippets wait for your approval", comment: "Row at the top of the snippet list. Plural.")
-                .font(.headline)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Look.warningText)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 4)
@@ -31,15 +32,19 @@ struct WaitingSnippetsDetail: View {
                         WarningLabel.failure(failure).fixedSize(horizontal: false, vertical: true)
                     }
                     Text("These snippets have no approval as they are now, so they are not inserted until you approve them. A snippet types into whatever app is in front. Approve only snippets you wrote yourself. If you do not know one, delete it.")
-                        .foregroundStyle(.secondary)
+                        .font(.system(size: 13))
+                        .foregroundStyle(Look.quiet)
                         .fixedSize(horizontal: false, vertical: true)
                     ForEach(shown) { waiting in
                         WaitingSnippetCard(waiting: waiting, canApprove: true)
                     }
                 }
-                .padding(16)
+                .padding(EdgeInsets(top: 18, leading: 22, bottom: 16, trailing: 22))
             }
-            Divider()
+            .background(alignment: .top) {
+                Color.clear.frame(height: 18).background(WindowDragArea())
+            }
+            Rectangle().fill(Look.line).frame(height: 1)
             HStack {
                 Spacer()
                 Button {
@@ -47,10 +52,11 @@ struct WaitingSnippetsDetail: View {
                 } label: {
                     Text("Approve All (\(shown.count))", comment: "Button under the list of waiting rules. The value is how many.")
                 }
+                .buttonStyle(LookButtonStyle(kind: .prominent))
                 .disabled(shown.isEmpty)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+            .padding(.horizontal, 22)
+            .padding(.vertical, 12)
         }
         // `presenting:` hands the list that was on screen to the button.
         .confirmationDialog(
@@ -70,32 +76,28 @@ struct WaitingSnippetCard: View {
     @EnvironmentObject var snippets: SnippetsModel
     let waiting: WaitingSnippet
     let canApprove: Bool
-    @State private var confirmDelete = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: SnippetsModel.title(waiting.snippet))
-                .font(.headline)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Look.text)
                 .textSelection(.enabled)
             SnippetFullDisplay(snippet: waiting.snippet)
             HStack {
                 Spacer()
-                Button("Delete…", role: .destructive) { confirmDelete = true }
+                // The list asks.
+                Button("Delete…", role: .destructive) { snippets.pendingDelete = waiting.snippet.id }
+                    .buttonStyle(LookButtonStyle())
                 if canApprove {
                     Button("Approve") { snippets.approve([waiting]) }
+                        .buttonStyle(LookButtonStyle(kind: .prominent))
                 }
             }
         }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 8).fill(.background.secondary))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
-        .confirmationDialog(
-            Text("Delete this snippet?", comment: "Title of the confirmation."),
-            isPresented: $confirmDelete,
-            titleVisibility: .visible
-        ) {
-            Button("Delete", role: .destructive) { snippets.delete(waiting.snippet.id) }
-        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .lookCard()
     }
 }
 
@@ -124,7 +126,7 @@ struct SnippetFullDisplay: View {
                     }
                 }
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Look.quiet)
             }
             if !shown.onlyInApps.isEmpty {
                 line(Text("Only in these apps", comment: "Snippet editor: heading of the apps in which alone the snippet is inserted. None: every app."), shown.onlyInApps.map(\.text).joined(separator: "\n"))
@@ -147,7 +149,7 @@ struct SnippetFullDisplay: View {
                 Text("\(shown.characters) characters", comment: "Size of a command shown for approval. Plural.")
             }
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Look.quiet)
             ReadOnlyTextView(text: shown.text.text, wraps: true) { needed = $0 }
                 .frame(height: min(needed ?? Self.maxHeight, Self.maxHeight))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))

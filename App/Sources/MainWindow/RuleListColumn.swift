@@ -10,8 +10,7 @@ enum RuleListItem: Hashable {
 
     /// The item an arrow key goes to; with none of them chosen, the first or the last.
     static func next(from selected: RuleListItem?, down: Bool, in items: [RuleListItem]) -> RuleListItem? {
-        guard let index = selected.flatMap(items.firstIndex) else { return down ? items.first : items.last }
-        return items[min(max(index + (down ? 1 : -1), 0), items.count - 1)]
+        items.step(from: selected, down: down)
     }
 }
 
@@ -26,7 +25,6 @@ struct RuleListColumn: View {
     @State private var confirmDelete: UUID?
     @State private var confirmDeleteUnreadable: UnreadableRuleID?
     @FocusState private var listFocused: Bool
-    @FocusState private var searchFocused: Bool
 
     var body: some View {
         let all = editor.session.rows
@@ -84,40 +82,8 @@ struct RuleListColumn: View {
     }
 
     private var searchField: some View {
-        HStack(spacing: 6) {
-            TextField("Search", text: $editor.search, prompt: Text("Search", comment: "Prompt of the search field above the list of rules."))
-                .textFieldStyle(.plain)
-                .labelsHidden()
-                .focused($searchFocused)
-                .accessibilityLabel(Text("Search rules", comment: "Read by VoiceOver for the search field above the list of rules."))
-            if !editor.search.isEmpty {
-                Button {
-                    editor.search = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(Look.quiet)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Clear Search", comment: "Read by VoiceOver for the button that empties the search field."))
-            }
-        }
-        .font(.system(size: 13))
-        .padding(.horizontal, 11)
-        .frame(height: 30)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Look.field))
-        .lookOutline(radius: 8, line: Look.strongLine)
-        .padding(.horizontal, 18)
-        // ⌘F goes to the field.
-        .background {
-            Button {
-                searchFocused = true
-            } label: {
-                EmptyView()
-            }
-                .keyboardShortcut("f", modifiers: .command)
-                .opacity(0)
-                .focusable(false)
-                .accessibilityHidden(true)
-        }
+        LookSearchField(text: $editor.search, prompt: Text("Search", comment: "Prompt of the search field above the list of rules."),
+                        label: Text("Search rules", comment: "Read by VoiceOver for the search field above the list of rules."))
     }
 
     private var chips: some View {

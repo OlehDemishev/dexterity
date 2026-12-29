@@ -161,7 +161,10 @@ private struct MenuFoot: View {
                     openWindow.front(MainWindow.id)
                 }
                 Spacer()
-                link(Text("Snippets…")) { openWindow.front(SnippetsWindow.id) }
+                link(Text("Snippets…")) {
+                    model.mainWindow.showSnippets()
+                    openWindow.front(MainWindow.id)
+                }
                 Spacer()
                 more
             }
