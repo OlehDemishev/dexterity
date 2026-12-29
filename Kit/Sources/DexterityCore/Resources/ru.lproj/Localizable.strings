@@ -29,7 +29,7 @@
 	<key>%1$@: %2$@. It could not be moved to backups/, so it was left as it is and is not saved over.</key>
 	<string>%1$@: %2$@. Не удалось переместить файл в backups/, поэтому он оставлен как есть и не будет перезаписан.</string>
 	<key>%1$@: %2$@. Moved to backups/%3$@.</key>
-	<string>%1$@: %2$@. Файл перемещен в backups/%3$@.</string>
+	<string>%1$@: %2$@. Файл перемещён в backups/%3$@.</string>
 	<key>%1$@: %2$lld %% of the full range so far.</key>
 	<string>%1$@: пока %2$lld %% полного диапазона.</string>
 	<key>%1$@: cancelled (a finger landed or the gesture was stopped), no window was switched to, at %2$lld %% of the full range.</key>
@@ -141,7 +141,7 @@
 	<key>A rule for this key waits for your approval.</key>
 	<string>Правило для этой клавиши ждёт вашего одобрения.</string>
 	<key>A rule for this key works only in some apps or modes.</key>
-	<string>Правило для этой клавиши действует только в некоторых программах или режимах.</string>
+	<string>Правило для этой клавиши действует только в некоторых приложениях или режимах.</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Коснулся второй палец, поэтому это не было скольжением вдоль края.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
@@ -163,7 +163,7 @@
 	<key>Action %1$lld: %2$@.</key>
 	<string>Действие %1$lld: %2$@.</string>
 	<key>Add a rule for a 3-finger hold. Rest three fingers on the trackpad; while they rest, turn Pause on with the mouse, then off again, then lift the fingers. Is it true that nothing ran, neither during the pause nor at the lift?</key>
-	<string>Добавьте правило для удержания 3 пальцами. Положите три пальца на трекпад; пока они лежат, мышью включите «Паузу», затем выключите, а потом поднимите пальцы. Верно ли, что ничего не сработало ни во время паузы, ни когда Вы подняли пальцы?</string>
+	<string>Добавьте правило для удержания 3 пальцами. Положите три пальца на трекпад; пока они лежат, мышью включите «Паузу», затем выключите, а потом поднимите пальцы. Верно ли, что ничего не сработало ни во время паузы, ни когда вы подняли пальцы?</string>
 	<key>Add at least one action.</key>
 	<string>Добавьте хотя бы одно действие.</string>
 	<key>Add at least one step</key>
@@ -1043,7 +1043,7 @@
 	<key>That keyboard layout is not switched on in System Settings.</key>
 	<string>Эта раскладка клавиатуры не включена в Системных настройках.</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
-	<string>Этого правила больше нет в файле правил в том виде, в котором оно показано, поэтому ничего не удалено. Проверьте список и попробуйте еще раз.</string>
+	<string>Этого правила больше нет в файле правил в том виде, в котором оно показано, поэтому ничего не удалено. Проверьте список и попробуйте ещё раз.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
 	<string>Это был жест. Запишите сочетание клавиш, которое нужно нажать.</string>
 	<key>The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
@@ -1293,7 +1293,7 @@
 	<key>The rule “%@” uses the same keys.</key>
 	<string>Правило «%@» использует те же клавиши.</string>
 	<key>The rules file changed on disk, so nothing was deleted. The list now shows the file as it is. Check it and try again.</key>
-	<string>Файл правил изменился на диске, поэтому ничего не удалено. Теперь список показывает файл таким, какой он есть. Проверьте его и попробуйте еще раз.</string>
+	<string>Файл правил изменился на диске, поэтому ничего не удалено. Теперь список показывает файл таким, какой он есть. Проверьте его и попробуйте ещё раз.</string>
 	<key>The sequence rule “%@” begins with the same keys. Where both work, this shortcut runs and that sequence never starts.</key>
 	<string>Правило-последовательность «%@» начинается с тех же клавиш. Там, где действуют оба, срабатывает это сочетание, а та последовательность никогда не начинается.</string>
 	<key>The sequence rule “%@” has one of these two keys as its leader. Pressed first, that key starts the sequence, so press the other one first.</key>
@@ -1387,7 +1387,7 @@
 	<key>This key has no ⌘, ⌃ or ⌥: while the conditions of this rule hold, you will not be able to type it where the rule works.</key>
 	<string>У этой клавиши нет ⌘, ⌃ или ⌥: пока выполняются условия этого правила, вы не сможете печатать её там, где правило работает.</string>
 	<key>This key has no ⌘, ⌃ or ⌥: you will not be able to type it where the rule works.</key>
-	<string>У этой клавиши нет ⌘, ⌃ или ⌥: там, где действует правило, ее нельзя будет ввести.</string>
+	<string>У этой клавиши нет ⌘, ⌃ или ⌥: там, где действует правило, её нельзя будет ввести.</string>
 	<key>This key is changed for one keyboard only.</key>
 	<string>Эта клавиша изменена только для одной клавиатуры.</string>
 	<key>This key is changed in more than one way.</key>
@@ -1407,7 +1407,7 @@
 	<key>This key works as another key and also has a rule.</key>
 	<string>Эта клавиша работает как другая и при этом имеет правило.</string>
 	<key>This leader is a key you type with: where the rule works you could not type it any more. Use a function key such as F13, or a key with ⌘ or ⌃.</key>
-	<string>Эта клавиша-лидер нужна для набора текста: там, где действует правило, ее нельзя будет ввести. Используйте функциональную клавишу, например F13, или клавишу с ⌘ или ⌃.</string>
+	<string>Эта клавиша-лидер нужна для набора текста: там, где действует правило, её нельзя будет ввести. Используйте функциональную клавишу, например F13, или клавишу с ⌘ или ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
 	<string>Эта клавиша-лидер уже является клавишей Hyper, Super, клавишей с нажатием и удержанием или слоя, поэтому правило никогда не запустится. Выберите другую клавишу или добавьте модификатор.</string>
 	<key>This name mixes letters of different alphabets.</key>
@@ -1527,11 +1527,11 @@
 	<key>Up Arrow</key>
 	<string>Стрелка вверх</string>
 	<key>Updates are not set up in this build yet.</key>
-	<string>В этой сборке обновления еще не настроены.</string>
+	<string>В этой сборке обновления ещё не настроены.</string>
 	<key>Updates are off in development builds.</key>
 	<string>В сборках для разработки обновления выключены.</string>
 	<key>Updates are off: the update address is not secure.</key>
-	<string>Обновления выключены: адрес обновлений не защищен.</string>
+	<string>Обновления выключены: адрес обновлений не защищён.</string>
 	<key>Updates could not start: %@</key>
 	<string>Не удалось запустить обновления: %@</string>
 	<key>Use trackpad for dragging</key>
@@ -1619,7 +1619,7 @@
 	<key>any app except %@</key>
 	<string>любом приложении, кроме %@</string>
 	<key>apps like Safari go back or forward a page</key>
-	<string>приложения вроде Safari перейдут на страницу назад или вперед</string>
+	<string>приложения вроде Safari перейдут на страницу назад или вперёд</string>
 	<key>awake sleep caffeine insomnia display battery</key>
 	<string>сон спать кофеин бессонница дисплей батарея</string>
 	<key>bottom edge</key>
@@ -1779,7 +1779,7 @@
 	<key>unknown or invalid value</key>
 	<string>неизвестное или неверное значение</string>
 	<key>unreadable</key>
-	<string>не удается прочитать</string>
+	<string>не удаётся прочитать</string>
 	<key>up</key>
 	<string>вверх</string>
 	<key>upper part</key>

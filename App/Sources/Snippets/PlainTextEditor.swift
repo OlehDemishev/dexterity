@@ -32,6 +32,7 @@ struct PlainTextEditor: NSViewRepresentable {
         view.importsGraphics = false
         view.allowsUndo = true
         view.font = .systemFont(ofSize: NSFont.systemFontSize)
+        view.backgroundColor = NSColor(Look.field)
         view.isAutomaticQuoteSubstitutionEnabled = false
         view.isAutomaticDashSubstitutionEnabled = false
         view.isAutomaticTextReplacementEnabled = false
