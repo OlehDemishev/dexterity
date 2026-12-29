@@ -1,6 +1,6 @@
 # 0057. The front app's menu shortcuts while Command is held
 
-Status: Proposed, 2026-12-23 (#113)
+Status: Accepted, 2026-12-29 (#113; approved by Oleh)
 
 ## Context
 
