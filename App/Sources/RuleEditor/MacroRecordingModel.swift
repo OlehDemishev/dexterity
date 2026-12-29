@@ -46,7 +46,7 @@ struct MacroReview: Identifiable, Equatable {
     }
 }
 
-/// "Record" of "Play macro" as the Rules and Keyboard windows use it.
+/// "Record" of "Play macro" as the Rules and Keyboard sections use it.
 extension RuleEditorModel {
     /// The button: what is still being typed in a field is taken over first, so it starts a moment later, and not at all if the
     /// window closed or another rule was chosen meanwhile.
@@ -103,7 +103,7 @@ extension RuleEditorModel {
             NSApp.activate(ignoringOtherApps: true)
             window.makeKeyAndOrderFront(nil)
         } else if let ended = recording.end.message {
-            HUD.show(recording.steps.isEmpty ? ended : ended + " " + String(localized: "The recorded steps are waiting in Dexterity’s window.", comment: "Short note on screen when the recording of a macro ended by itself, after the sentence that says why. The list of steps is open in the Rules or Keyboard window."))
+            HUD.show(recording.steps.isEmpty ? ended : ended + " " + String(localized: "The recorded steps are waiting in Dexterity’s window.", comment: "Short note on screen when the recording of a macro ended by itself, after the sentence that says why. The list of steps is open in the Rules or Keyboard section."))
         }
     }
 

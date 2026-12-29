@@ -1,7 +1,7 @@
 import SwiftUI
 import DexterityCore
 
-/// Settings → Keyboard (#107): layers. Every change is the command `saveLayers`.
+/// Keyboard section (#107): layers. Every change is the command `saveLayers`.
 struct LayerSections: View {
     @ObservedObject var model: LayerModel
 
@@ -19,7 +19,7 @@ struct LayerSections: View {
                 Button {
                     if let key = nextFreeKey { model.add(nil, on: key) }
                 } label: {
-                    Text("Layer of Keys", comment: "Settings → Keyboard → Layers: item of the Add Layer menu: a layer where keys turn into other keys.")
+                    Text("Layer of Keys", comment: "Keyboard section → Layers: item of the Add Layer menu: a layer where keys turn into other keys.")
                 }
                 Divider()
                 ForEach(MouseLayerPreset.allCases, id: \.self) { preset in
@@ -28,7 +28,7 @@ struct LayerSections: View {
                     }
                 }
             } label: {
-                Text("Add Layer", comment: "Settings → Keyboard → Layers: button that adds a layer, a key that, held, turns other keys into keys of your choice.")
+                Text("Add Layer", comment: "Keyboard section → Layers: button that adds a layer, a key that, held, turns other keys into keys of your choice.")
             }
             .fixedSize()
             .disabled(settings.layers.count >= LayerSettings.maxLayers || nextFreeKey == nil)
@@ -38,13 +38,13 @@ struct LayerSections: View {
                            in: LayerSettings.holdTimeRange, step: 0.05)
                         .frame(maxWidth: 220)
                 } label: {
-                    Text("Layer hold time: \(settings.holdTime, specifier: "%.2f") s", comment: "Settings → Keyboard → Layers: how long a layer key must be held before the layer is on. %.2f is a number of seconds, “s” stands for seconds.")
+                    Text("Layer hold time: \(settings.holdTime, specifier: "%.2f") s", comment: "Keyboard section → Layers: how long a layer key must be held before the layer is on. %.2f is a number of seconds, “s” stands for seconds.")
                 }
                 Picker(selection: Binding(get: { settings.decision }, set: { value in model.change { $0.decision = value } })) {
-                    Text("Another key is pressed and let go", comment: "Settings → Keyboard → Tap-hold keys: a held key becomes its modifiers when another key is pressed and let go while it is held. The safe choice: letters typed in a quick roll stay letters.").tag(TapHoldDecision.onRelease)
-                    Text("Another key is pressed", comment: "Settings → Keyboard → Tap-hold keys: a held key becomes its modifiers as soon as another key is pressed while it is held. Faster, but letters typed in a quick roll can turn into shortcuts.").tag(TapHoldDecision.onPress)
+                    Text("Another key is pressed and let go", comment: "Keyboard section → Tap-hold keys: a held key becomes its modifiers when another key is pressed and let go while it is held. The safe choice: letters typed in a quick roll stay letters.").tag(TapHoldDecision.onRelease)
+                    Text("Another key is pressed", comment: "Keyboard section → Tap-hold keys: a held key becomes its modifiers as soon as another key is pressed while it is held. Faster, but letters typed in a quick roll can turn into shortcuts.").tag(TapHoldDecision.onPress)
                 } label: {
-                    Text("A held layer key turns the layer on when", comment: "Settings → Keyboard → Layers: picker for when a held layer key turns its layer on before the hold time is up.")
+                    Text("A held layer key turns the layer on when", comment: "Keyboard section → Layers: picker for when a held layer key turns its layer on before the hold time is up.")
                 }
             }
             if settings.usesMouse {
@@ -53,20 +53,20 @@ struct LayerSections: View {
                            in: MouseKeySpeed.topRange, step: 100)
                         .frame(maxWidth: 220)
                 } label: {
-                    Text("Pointer top speed: \(Int(settings.pointerSpeed)) points per second", comment: "Settings → Keyboard → Layers: how fast the pointer moves at most when a key moves it. The number is in screen points.")
+                    Text("Pointer top speed: \(Int(settings.pointerSpeed)) points per second", comment: "Keyboard section → Layers: how fast the pointer moves at most when a key moves it. The number is in screen points.")
                 }
                 LabeledContent {
                     Slider(value: Binding(get: { settings.pointerRamp }, set: { value in model.change { $0.pointerRamp = value } }),
                            in: MouseKeySpeed.rampRange, step: 0.1)
                         .frame(maxWidth: 220)
                 } label: {
-                    Text("Time to reach top speed: \(settings.pointerRamp, specifier: "%.1f") s", comment: "Settings → Keyboard → Layers: how long a key that moves the pointer is held until the pointer is at its top speed. %.1f is a number of seconds, “s” stands for seconds.")
+                    Text("Time to reach top speed: \(settings.pointerRamp, specifier: "%.1f") s", comment: "Keyboard section → Layers: how long a key that moves the pointer is held until the pointer is at its top speed. %.1f is a number of seconds, “s” stands for seconds.")
                 }
             }
         } header: {
-            Text("Layers", comment: "Settings → Keyboard: heading of the section of layers: while a key is held, other keys turn into other keys (for example H J K L into the arrow keys).")
+            Text("Layers", comment: "Keyboard section: heading of the section of layers: while a key is held, other keys turn into other keys (for example H J K L into the arrow keys).")
         } footer: {
-            Text("While a layer key is held, the keys below turn into the keys you choose. Tapped alone, the layer key does what you set. A layer key waits a moment before it is typed.", comment: "Settings → Keyboard → Layers: what a layer does, and that its key is typed a moment late.")
+            Text("While a layer key is held, the keys below turn into the keys you choose. Tapped alone, the layer key does what you set. A layer key waits a moment before it is typed.", comment: "Keyboard section → Layers: what a layer does, and that its key is typed a moment late.")
         }
         ForEach(settings.layers) { layer in
             LayerSection(model: model, layer: layer)
@@ -101,11 +101,11 @@ private struct LayerSection: View {
                         if LayerSettings.holderCode(for: name) != nil {
                             Text(KeyCodes.displayName(for: name)).tag(name)
                         } else {
-                            Text("Unknown key “\(name)”", comment: "Settings → Keyboard → Tap-hold keys: the picker's entry for a key the settings file names that Dexterity does not know. %@ is the name as the file has it. Use the quotation marks of your language.").tag(name)
+                            Text("Unknown key “\(name)”", comment: "Keyboard section → Tap-hold keys: the picker's entry for a key the settings file names that Dexterity does not know. %@ is the name as the file has it. Use the quotation marks of your language.").tag(name)
                         }
                     }
                 } label: {
-                    Text("Key", comment: "Settings → Keyboard: picker for which key is the Hyper key or the Super key.")
+                    Text("Key", comment: "Keyboard section: picker for which key is the Hyper key or the Super key.")
                 }
                 .frame(maxWidth: 190)
                 // A layer that a tap switches has no tap action of its own.
@@ -113,13 +113,13 @@ private struct LayerSection: View {
                 Picker(selection: Binding(get: { layer.tap }, set: { value in
                     update { $0 = Layer(key: $0.key, tap: value, remaps: $0.remaps, toggles: $0.toggles, offAfter: $0.offAfter) }
                 })) {
-                    Text("Does nothing", comment: "Settings → Keyboard → Layers: what a layer key does when it is pressed and let go alone: nothing.").tag(LayerTap.nothing)
+                    Text("Does nothing", comment: "Keyboard section → Layers: what a layer key does when it is pressed and let go alone: nothing.").tag(LayerTap.nothing)
                     if layer.key != "capslock" {
-                        Text("Types the key", comment: "Settings → Keyboard → Layers: what a layer key does when it is pressed and let go alone: it is typed as it is.").tag(LayerTap.itself)
+                        Text("Types the key", comment: "Keyboard section → Layers: what a layer key does when it is pressed and let go alone: it is typed as it is.").tag(LayerTap.itself)
                     }
-                    Text("Presses Escape", comment: "Settings → Keyboard → Layers: what a layer key does when it is pressed and let go alone: it presses Escape.").tag(LayerTap.escape)
+                    Text("Presses Escape", comment: "Keyboard section → Layers: what a layer key does when it is pressed and let go alone: it presses Escape.").tag(LayerTap.escape)
                 } label: {
-                    Text("Tapped alone", comment: "Settings → Keyboard → Layers: picker for what a layer key does when it is pressed and let go alone.")
+                    Text("Tapped alone", comment: "Keyboard section → Layers: picker for what a layer key does when it is pressed and let go alone.")
                 }
                 .frame(maxWidth: 320)
                 }
@@ -142,7 +142,7 @@ private struct LayerSection: View {
                 WarningLabel(problem.message, symbol: "exclamationmark.triangle")
             }
             Toggle(isOn: Binding(get: { layer.toggles }, set: { model.setToggles($0, layer: layer.key) })) {
-                Text("A tap also switches the layer on and off", comment: "Settings → Keyboard → Layers: switch of one layer: pressing and letting go of its key turns the layer on until the key is tapped again. Held, the key works as before.")
+                Text("A tap also switches the layer on and off", comment: "Keyboard section → Layers: switch of one layer: pressing and letting go of its key turns the layer on until the key is tapped again. Held, the key works as before.")
             }
             if layer.toggles {
                 LabeledContent {
@@ -150,9 +150,9 @@ private struct LayerSection: View {
                            in: Layer.offAfterRange, step: 5)
                         .frame(maxWidth: 220)
                 } label: {
-                    Text("Switches off after \(Int(layer.offAfter)) s without a key of the layer", comment: "Settings → Keyboard → Layers: a switched-on layer goes off by itself after this many seconds in which none of its keys was pressed. “s” stands for seconds.")
+                    Text("Switches off after \(Int(layer.offAfter)) s without a key of the layer", comment: "Keyboard section → Layers: a switched-on layer goes off by itself after this many seconds in which none of its keys was pressed. “s” stands for seconds.")
                 }
-                Text("Escape also switches it off.", comment: "Settings → Keyboard → Layers: under the switch for a layer turned on by a tap.")
+                Text("Escape also switches it off.", comment: "Keyboard section → Layers: under the switch for a layer turned on by a tap.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -163,11 +163,11 @@ private struct LayerSection: View {
                 guard let next = nextFreeRemap else { return }
                 update { $0.remaps.append(next) }
             } label: {
-                Text("Add Remap", comment: "Settings → Keyboard → Layers: button that adds a key that turns into another key while the layer is on.")
+                Text("Add Remap", comment: "Keyboard section → Layers: button that adds a key that turns into another key while the layer is on.")
             }
             .disabled(layer.remaps.count >= Layer.maxRemaps || nextFreeRemap == nil)
         } header: {
-            Text("Layer on \(KeyCodes.displayName(for: layer.key))", comment: "Settings → Keyboard → Layers: heading of one layer. %@ is the key that holds it, as a menu shows it (a letter, ⇪, Space).")
+            Text("Layer on \(KeyCodes.displayName(for: layer.key))", comment: "Keyboard section → Layers: heading of one layer. %@ is the key that holds it, as a menu shows it (a letter, ⇪, Space).")
         }
     }
 }
@@ -200,7 +200,7 @@ private struct LayerRemapRow: View {
         Section {
             ForEach(MouseKeyTarget.allCases, id: \.self) { target in Text(target.title).tag(target.rawValue) }
         } header: {
-            Text("Mouse", comment: "Settings → Keyboard → Layers: heading in the menu of what a key becomes, above the mouse actions (move the pointer, scroll, click).")
+            Text("Mouse", comment: "Keyboard section → Layers: heading in the menu of what a key becomes, above the mouse actions (move the pointer, scroll, click).")
         }
     }
 
@@ -209,7 +209,7 @@ private struct LayerRemapRow: View {
             if LayerSettings.remapCode(for: name) != nil {
                 Text(LayerSettings.displayName(for: name)).tag(name)
             } else {
-                Text("Unknown key “\(name)”", comment: "Settings → Keyboard → Tap-hold keys: the picker's entry for a key the settings file names that Dexterity does not know. %@ is the name as the file has it. Use the quotation marks of your language.").tag(name)
+                Text("Unknown key “\(name)”", comment: "Keyboard section → Tap-hold keys: the picker's entry for a key the settings file names that Dexterity does not know. %@ is the name as the file has it. Use the quotation marks of your language.").tag(name)
             }
         }
     }
@@ -229,7 +229,7 @@ private struct LayerRemapRow: View {
                 )) {
                     keyChoices(remap.from)
                 } label: {
-                    Text("Key to remap", comment: "Settings → Keyboard → Layers: picker for the key that turns into another key while the layer is on.")
+                    Text("Key to remap", comment: "Keyboard section → Layers: picker for the key that turns into another key while the layer is on.")
                 }
                 .labelsHidden()
                 // The names of the number pad's keys are long.
@@ -244,7 +244,7 @@ private struct LayerRemapRow: View {
                     }
                     mouseChoices
                 } label: {
-                    Text("Becomes", comment: "Settings → Keyboard → Layers: picker for the key that a remapped key turns into while the layer is on.")
+                    Text("Becomes", comment: "Keyboard section → Layers: picker for the key that a remapped key turns into while the layer is on.")
                 }
                 .labelsHidden()
                 .frame(maxWidth: remap.mouseTarget != nil ? 290 : LayerSettings.keypadKeys.contains(remap.to.lowercased()) ? 230 : 130)

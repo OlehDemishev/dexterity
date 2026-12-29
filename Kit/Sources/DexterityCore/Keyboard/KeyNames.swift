@@ -1,6 +1,6 @@
 import Foundation
 
-/// The names of the keys for people (#149): the pickers of the remaps and the Keyboard window. Rule sentences keep their short
+/// The names of the keys for people (#149): the pickers of the remaps and the Keyboard section. Rule sentences keep their short
 /// symbols (`KeyCombo.title`), and nothing here is saved or fingerprinted.
 public enum KeyNames {
     /// The virtual key code (what a rule sees) of a key of the keyboard page; nil for one a rule cannot name.

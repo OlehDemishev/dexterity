@@ -1,6 +1,6 @@
 import Foundation
 
-/// What a key does, as the Keyboard window says it (#149, ADR-0058), and how to change it. Nothing new is stored: a role is read
+/// What a key does, as the Keyboard section says it (#149, ADR-0058), and how to change it. Nothing new is stored: a role is read
 /// from the remaps and the rules and written back as such. Pure.
 
 public enum KeyRole: Equatable, Sendable {
@@ -37,20 +37,20 @@ public enum KeyElsewhere: Hashable, Sendable {
 
     public var message: String {
         switch self {
-        case .hyperSuper: return Loc.string("This key is the Hyper or Super key.", comment: "Keyboard window: why a key cannot be changed here. Hyper and Super are names.")
-        case .tapHold: return Loc.string("This key is set up to work differently when it is held.", comment: "Keyboard window: why a key cannot be changed here (a tap-hold key).")
-        case .layer: return Loc.string("A layer uses this key.", comment: "Keyboard window: why a key cannot be changed here. A layer: while a key is held, other keys work as different keys.")
-        case .oneKeyboardRemap: return Loc.string("This key is changed for one keyboard only.", comment: "Keyboard window: why a key cannot be changed here.")
-        case .severalRemaps: return Loc.string("This key is changed in more than one way.", comment: "Keyboard window: why a key cannot be changed here (two remaps of one key).")
-        case .remapAndRule: return Loc.string("This key works as another key and also has a rule.", comment: "Keyboard window: why a key cannot be changed here.")
-        case .severalRules: return Loc.string("Several rules use this key.", comment: "Keyboard window: why a key cannot be changed here.")
-        case .otherTrigger: return Loc.string("A rule for a double press, keys together or a key sequence uses this key.", comment: "Keyboard window: why a key cannot be changed here.")
-        case .switchedOff: return Loc.string("A rule for this key is switched off.", comment: "Keyboard window: why a key cannot be changed here.")
-        case .limited: return Loc.string("A rule for this key works only in some apps or modes.", comment: "Keyboard window: why a key cannot be changed here.")
-        case .waiting: return Loc.string("A rule for this key waits for your approval.", comment: "Keyboard window: why a key cannot be changed here.")
-        case .unreadable: return Loc.string("A rule for this key cannot be read by this version of Dexterity.", comment: "Keyboard window: why a key cannot be changed here.")
-        case .f19Taken: return Loc.string("Caps Lock needs the F19 key for this, and something else already uses F19.", comment: "Keyboard window: why Caps Lock cannot be changed here. F19 is a key's name.")
-        case .usedByCapsLock: return Loc.string("Caps Lock uses this key.", comment: "Keyboard window: why the F19 key cannot be changed here.")
+        case .hyperSuper: return Loc.string("This key is the Hyper or Super key.", comment: "Keyboard section: why a key cannot be changed here. Hyper and Super are names.")
+        case .tapHold: return Loc.string("This key is set up to work differently when it is held.", comment: "Keyboard section: why a key cannot be changed here (a tap-hold key).")
+        case .layer: return Loc.string("A layer uses this key.", comment: "Keyboard section: why a key cannot be changed here. A layer: while a key is held, other keys work as different keys.")
+        case .oneKeyboardRemap: return Loc.string("This key is changed for one keyboard only.", comment: "Keyboard section: why a key cannot be changed here.")
+        case .severalRemaps: return Loc.string("This key is changed in more than one way.", comment: "Keyboard section: why a key cannot be changed here (two remaps of one key).")
+        case .remapAndRule: return Loc.string("This key works as another key and also has a rule.", comment: "Keyboard section: why a key cannot be changed here.")
+        case .severalRules: return Loc.string("Several rules use this key.", comment: "Keyboard section: why a key cannot be changed here.")
+        case .otherTrigger: return Loc.string("A rule for a double press, keys together or a key sequence uses this key.", comment: "Keyboard section: why a key cannot be changed here.")
+        case .switchedOff: return Loc.string("A rule for this key is switched off.", comment: "Keyboard section: why a key cannot be changed here.")
+        case .limited: return Loc.string("A rule for this key works only in some apps or modes.", comment: "Keyboard section: why a key cannot be changed here.")
+        case .waiting: return Loc.string("A rule for this key waits for your approval.", comment: "Keyboard section: why a key cannot be changed here.")
+        case .unreadable: return Loc.string("A rule for this key cannot be read by this version of Dexterity.", comment: "Keyboard section: why a key cannot be changed here.")
+        case .f19Taken: return Loc.string("Caps Lock needs the F19 key for this, and something else already uses F19.", comment: "Keyboard section: why Caps Lock cannot be changed here. F19 is a key's name.")
+        case .usedByCapsLock: return Loc.string("Caps Lock uses this key.", comment: "Keyboard section: why the F19 key cannot be changed here.")
         }
     }
 }
@@ -122,15 +122,15 @@ public enum KeyPlanError: Error, Equatable {
 
     public var message: String {
         switch self {
-        case .elsewhere: return Loc.string("This key was set up elsewhere in the meantime, so nothing was changed.", comment: "Keyboard window: error after a click.")
-        case .wouldSwitchOff: return Loc.string("This would switch off Hyper, a tap-hold key or a layer, so nothing was changed.", comment: "Keyboard window: error after a click. Hyper is a name.")
-        case .notPossible: return Loc.string("This key cannot do that.", comment: "Keyboard window: error after a click.")
+        case .elsewhere: return Loc.string("This key was set up elsewhere in the meantime, so nothing was changed.", comment: "Keyboard section: error after a click.")
+        case .wouldSwitchOff: return Loc.string("This would switch off Hyper, a tap-hold key or a layer, so nothing was changed.", comment: "Keyboard section: error after a click. Hyper is a name.")
+        case .notPossible: return Loc.string("This key cannot do that.", comment: "Keyboard section: error after a click.")
         case .f19Taken: return KeyElsewhere.f19Taken.message
         case .usedByCapsLock: return KeyElsewhere.usedByCapsLock.message
         case .remaps(.tooMany): return KeyRemapProblem.tooMany.message
         case .remaps(let problem):
             // What this window writes is in order: the fault is in an entry that was there before.
-            return Loc.format("Another entry in Key Remaps is wrong: %@", problem.message, comment: "Keyboard window: why a key cannot be changed. The value is what is wrong, a sentence. “Key Remaps” is the name of a list.")
+            return Loc.format("Another entry in Key Remaps is wrong: %@", problem.message, comment: "Keyboard section: why a key cannot be changed. The value is what is wrong, a sentence. “Key Remaps” is the name of a list.")
         }
     }
 }

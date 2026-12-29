@@ -73,7 +73,7 @@ struct KeyboardTile: View {
             // Not read yet: nothing is said about the keys.
             TileFoot(nil)
         } else {
-            TileLine(Text("No key is changed yet. In the Keyboard window you click a key and choose what it does.", comment: "Overview, Keyboard tile: when no key is set up."))
+            TileLine(Text("No key is changed yet. In the Keyboard section you click a key and choose what it does.", comment: "Overview, Keyboard tile: when no key is set up."))
             TileFoot(nil)
         }
     }

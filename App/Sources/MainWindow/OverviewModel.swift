@@ -182,10 +182,10 @@ final class OverviewModel: ObservableObject {
         if next != keyboard { keyboard = next }
     }
 
-    /// In the words of the Keyboard window; Hyper and Super are named, which that window says in its settings.
+    /// In the words of the page Keys; Hyper and Super are named, which that page says are set up elsewhere.
     private static func roleText(_ usage: UInt32, _ reading: KeyReading, _ sources: KeyRoleSources, running: Bool) -> String {
         if usage == HIDKeyRemap.capsLock, running, KeyRoles.capsLockDoesNothing(in: sources) {
-            return String(localized: "Runs nothing now", comment: "Keyboard window: the role of Caps Lock when it is changed but nothing runs on it.")
+            return String(localized: "Runs nothing now", comment: "Keyboard section: the role of Caps Lock when it is changed but nothing runs on it.")
         }
         guard case .elsewhere(.hyperSuper, _, _) = reading else { return keyRoleText(reading) }
         let hyper = sources.hyperSuper.hyper

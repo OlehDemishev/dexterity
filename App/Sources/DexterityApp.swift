@@ -42,17 +42,6 @@ struct DexterityApp: App {
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentMinSize)
 
-        // The keyboard (#149): from the menu and the Rules window.
-        Window("Keyboard", id: KeyboardWindow.id) {
-            KeyboardWindow()
-                .environmentObject(model)
-                .environmentObject(model.keyboard)
-                .environmentObject(model.keyboard.editor)
-                .environmentObject(model.keyboard.editor.apps)
-                .environment(\.locale, Loc.locale)
-        }
-        .defaultSize(width: 820, height: 940)
-
         // Snippets (#109): from the menu and the Rules window.
         Window("Snippets", id: SnippetsWindow.id) {
             SnippetsWindow()

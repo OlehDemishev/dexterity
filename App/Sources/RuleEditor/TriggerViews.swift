@@ -283,7 +283,7 @@ private struct KeyPressOptions: View {
                 Picker(selection: Binding(get: { key }, set: { trigger = keys.withModifierTapKey($0) })) {
                     ForEach(ModifierTapKey.allCases, id: \.self) { Text($0.title).tag($0) }
                 } label: {
-                    Text("Key", comment: "Settings → Keyboard: picker for which key is the Hyper key or the Super key.")
+                    Text("Key", comment: "Keyboard section: picker for which key is the Hyper key or the Super key.")
                 }
                 Text("The key works as usual. The rule runs when it is pressed and let go quickly, with no other key, click or scroll in between.", comment: "Rule editor: note under a trigger of a modifier key pressed alone.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -293,7 +293,7 @@ private struct KeyPressOptions: View {
                         Text(keyName(name)).tag(name)
                     }
                 } label: {
-                    Text("Key", comment: "Settings → Keyboard: picker for which key is the Hyper key or the Super key.")
+                    Text("Key", comment: "Keyboard section: picker for which key is the Hyper key or the Super key.")
                 }
                 if PressedKey.modifier(named: key) == nil {
                     Text("The key waits a moment before it is typed, to see if a second press follows. A modifier key never waits.", comment: "Rule editor: note under a double press of an ordinary key.")
@@ -385,7 +385,7 @@ private struct KeyPressOptions: View {
                 Text("Add Key", comment: "Rule editor: button that adds one more key after the leader of a sequence.")
             }
         }
-        Text("After the leader, the next keys are not typed: a small panel lists what can follow. Escape, a key that is in no sequence, or the time set in Settings → Keyboard running out leaves it and types nothing. The leader itself is no longer typed where this rule works.", comment: "Rule editor: note under a leader sequence trigger. Settings → Keyboard is a place in the app's settings.")
+        Text("After the leader, the next keys are not typed: a small panel lists what can follow. Escape, a key that is in no sequence, or the time set in Keyboard → Timing and Layers running out leaves it and types nothing. The leader itself is no longer typed where this rule works.", comment: "Rule editor: note under a leader sequence trigger. Keyboard → Timing and Layers is the section Keyboard of the main window and its page.")
             .font(.caption).foregroundStyle(.secondary)
     }
 }

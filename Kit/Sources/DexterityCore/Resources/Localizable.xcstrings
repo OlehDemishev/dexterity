@@ -14510,7 +14510,7 @@
       }
     },
     "A layer uses this key." : {
-      "comment" : "Keyboard window: why a key cannot be changed here.",
+      "comment" : "Keyboard section: why a key cannot be changed here.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14674,7 +14674,7 @@
       }
     },
     "A rule for a double press, keys together or a key sequence uses this key." : {
-      "comment" : "Keyboard window: why a key cannot be changed here.",
+      "comment" : "Keyboard section: why a key cannot be changed here.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14715,7 +14715,7 @@
       }
     },
     "A rule for this key cannot be read by this version of Dexterity." : {
-      "comment" : "Keyboard window: why a key cannot be changed here.",
+      "comment" : "Keyboard section: why a key cannot be changed here.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14756,7 +14756,7 @@
       }
     },
     "A rule for this key is switched off." : {
-      "comment" : "Keyboard window: why a key cannot be changed here.",
+      "comment" : "Keyboard section: why a key cannot be changed here.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14797,7 +14797,7 @@
       }
     },
     "A rule for this key waits for your approval." : {
-      "comment" : "Keyboard window: why a key cannot be changed here.",
+      "comment" : "Keyboard section: why a key cannot be changed here.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14838,7 +14838,7 @@
       }
     },
     "A rule for this key works only in some apps or modes." : {
-      "comment" : "Keyboard window: why a key cannot be changed here.",
+      "comment" : "Keyboard section: why a key cannot be changed here.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15286,7 +15286,7 @@
       }
     },
     "Another entry in Key Remaps is wrong: %@" : {
-      "comment" : "Keyboard window: why a key cannot be changed. The value is what is wrong, a sentence. “Key Remaps” is the name of a list.",
+      "comment" : "Keyboard section: why a key cannot be changed. The value is what is wrong, a sentence. “Key Remaps” is the name of a list.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15409,7 +15409,7 @@
       }
     },
     "Caps Lock needs the F19 key for this, and something else already uses F19." : {
-      "comment" : "Keyboard window: why Caps Lock cannot be changed here. F19 is a key's name.",
+      "comment" : "Keyboard section: why Caps Lock cannot be changed here. F19 is a key's name.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15450,7 +15450,7 @@
       }
     },
     "Caps Lock uses this key." : {
-      "comment" : "Keyboard window: why the F19 key cannot be changed here.",
+      "comment" : "Keyboard section: why the F19 key cannot be changed here.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19058,7 +19058,7 @@
       }
     },
     "Several rules use this key." : {
-      "comment" : "Keyboard window: why a key cannot be changed here.",
+      "comment" : "Keyboard section: why a key cannot be changed here.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31625,7 +31625,7 @@
       }
     },
     "This key cannot do that." : {
-      "comment" : "Keyboard window: error.",
+      "comment" : "Keyboard section: error.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31666,7 +31666,7 @@
       }
     },
     "This key is changed for one keyboard only." : {
-      "comment" : "Keyboard window: why a key cannot be changed here.",
+      "comment" : "Keyboard section: why a key cannot be changed here.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31707,7 +31707,7 @@
       }
     },
     "This key is changed in more than one way." : {
-      "comment" : "Keyboard window: why a key cannot be changed here.",
+      "comment" : "Keyboard section: why a key cannot be changed here.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31748,7 +31748,7 @@
       }
     },
     "This key is set up to work differently when it is held." : {
-      "comment" : "Keyboard window: why a key cannot be changed here: it is a tap-hold key.",
+      "comment" : "Keyboard section: why a key cannot be changed here: it is a tap-hold key.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31789,7 +31789,7 @@
       }
     },
     "This key is the Hyper or Super key." : {
-      "comment" : "Keyboard window: why a key cannot be changed here.",
+      "comment" : "Keyboard section: why a key cannot be changed here.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31830,7 +31830,7 @@
       }
     },
     "This key was set up elsewhere in the meantime, so nothing was changed." : {
-      "comment" : "Keyboard window: error.",
+      "comment" : "Keyboard section: error.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31871,7 +31871,7 @@
       }
     },
     "This key works as another key and also has a rule." : {
-      "comment" : "Keyboard window: why a key cannot be changed here.",
+      "comment" : "Keyboard section: why a key cannot be changed here.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34795,7 +34795,7 @@
       }
     },
     "This would switch off Hyper, a tap-hold key or a layer, so nothing was changed." : {
-      "comment" : "Keyboard window: error.",
+      "comment" : "Keyboard section: error.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -46894,7 +46894,7 @@
       }
     },
     "This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier." : {
-      "comment" : "Warning in the rule editor for a leader sequence whose first key (with no modifier) is already used by Hyper, Super, a tap-hold key or a layer in Settings → Keyboard.",
+      "comment" : "Warning in the rule editor for a leader sequence whose first key (with no modifier) is already used by Hyper, Super, a tap-hold key or a layer in Keyboard section.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -46935,7 +46935,7 @@
       }
     },
     "The leader of the rule “%1$@” never starts: its key, %2$@, is already the key of Hyper, Super, a tap-hold key or a layer." : {
-      "comment" : "Settings → Keyboard → Leader sequences: shown when a rule's leader (a key with no modifier) is a key that Hyper, Super, a tap-hold key or a layer already uses. %1$@ is the name of the rule, %2$@ the key (F13, a letter). Use the quotation marks of your language.",
+      "comment" : "Keyboard section → Leader sequences: shown when a rule's leader (a key with no modifier) is a key that Hyper, Super, a tap-hold key or a layer already uses. %1$@ is the name of the rule, %2$@ the key (F13, a letter). Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -50353,7 +50353,7 @@
       }
     },
     "“%@” is in the list twice. Only the first line is used." : {
-      "comment" : "Settings → Keyboard → layouts: a problem with the list of apps and their keyboard layouts. %@ is the app's name.",
+      "comment" : "Keyboard section → layouts: a problem with the list of apps and their keyboard layouts. %@ is the app's name.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -50394,7 +50394,7 @@
       }
     },
     "The layout chosen for “%@” is not switched on in System Settings, so nothing is switched for it." : {
-      "comment" : "Settings → Keyboard → layouts: the keyboard layout (input source) chosen for an app is no longer switched on. %@ is the app's name.",
+      "comment" : "Keyboard section → layouts: the keyboard layout (input source) chosen for an app is no longer switched on. %@ is the app's name.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -50435,7 +50435,7 @@
       }
     },
     "The layout chosen for all other apps is not switched on in System Settings, so nothing is switched for them." : {
-      "comment" : "Settings → Keyboard → layouts: the keyboard layout (input source) chosen for all apps not in the list is no longer switched on.",
+      "comment" : "Keyboard section → layouts: the keyboard layout (input source) chosen for all apps not in the list is no longer switched on.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -50476,7 +50476,7 @@
       }
     },
     "A line of the list in the settings file has no app or no layout and is not used." : {
-      "comment" : "Settings → Keyboard → layouts: a line of the list of apps with a keyboard layout, written by hand into the file, is incomplete.",
+      "comment" : "Keyboard section → layouts: a line of the list of apps with a keyboard layout, written by hand into the file, is incomplete.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

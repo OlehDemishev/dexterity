@@ -2,7 +2,7 @@ import SwiftUI
 import Combine
 import DexterityCore
 
-/// The state of Settings → Keyboard → Tap-hold keys and key timing (#106). It only sends commands (ADR-0003): `getKeyPresses` reads
+/// The state of Keyboard section → Tap-hold keys and key timing (#106). It only sends commands (ADR-0003): `getKeyPresses` reads
 /// what the engine has and what is wrong with it, `saveKeyPresses` writes and applies it (the keyboard module starts again).
 final class KeyPressModel: ObservableObject {
     @Published private(set) var settings = KeyPressSettings()

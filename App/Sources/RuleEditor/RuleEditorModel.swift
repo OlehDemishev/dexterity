@@ -79,17 +79,17 @@ final class RuleEditorModel: ObservableObject {
     private var jsonCache: [UnreadableRuleID: UnreadableRuleDisplay.JSONText] = [:]
 
     unowned let app: AppModel
-    /// Whether closing its window ends a drawing recorded for a new shape: only the Rules window makes shapes.
-    private let recordsShapes: Bool
+    /// The section of the main window this editor's views are in. Only the one of Rules makes shapes.
+    private let home: MainSection
     private var cancellables: Set<AnyCancellable> = []
     /// Set only while this model's own cancel is being sent: the recording it ends and whether nobody is to be told. The engine
     /// reports a cancel (or the outcome it was holding) synchronously, inside the command; that report belongs to this target.
     /// `discarding`: whatever the engine was holding is not put anywhere.
     private var cancelling: (target: RuleEditorSession.RecordingTarget, silently: Bool, discarding: Bool)?
 
-    init(app: AppModel, recordsShapes: Bool = true) {
+    init(app: AppModel, home: MainSection = .rules) {
         self.app = app
-        self.recordsShapes = recordsShapes
+        self.home = home
         session = RuleEditorSession(rules: app.rules)
         app.$rules
             .sink { [weak self] rules in
@@ -137,7 +137,7 @@ final class RuleEditorModel: ObservableObject {
         cancelRecording(silently: true)
         discardMacroRecording()
         // A drawing recorded for a new shape ends too (ADR-0046); nothing if none is.
-        if recordsShapes { app.run(.cancelShapeRecording) }
+        if home == .rules { app.run(.cancelShapeRecording) }
     }
 
     // MARK: - The list (#180)
@@ -210,17 +210,20 @@ final class RuleEditorModel: ObservableObject {
     /// The window this editor is shown in.
     var window: NSWindow? { windowTracker.window }
 
-    /// The Rules screen is on screen, or about to be. The Keyboard window's editor has no other section.
-    private var isRulesScreen: Bool { !recordsShapes || app.mainWindow.section == .rules }
+    /// This editor's views are on screen, or about to be: the two editors share one window.
+    private var isOnScreen: Bool {
+        guard app.mainWindow.section == home else { return false }
+        return home != .keyboard || app.keyboardSection.page == .keys
+    }
 
-    /// The main window went to Rules while it was open.
-    func rulesShown() {
+    /// Its section, or page, came on screen while the window was open.
+    func screenShown() {
         if windowTracker.isOpen { windowOpened() }
     }
 
-    /// Every time the window opens, however it was opened; in the main window only with Rules on screen.
+    /// Every time the window opens, however it was opened, with this editor's views on screen.
     private func windowOpened() {
-        guard isRulesScreen else { return }
+        guard isOnScreen else { return }
         // Apps installed meanwhile show up.
         apps.scan(extraBundleIDs: AppCatalog.bundleIDs(in: session.rules))
         // Trackpad settings may have changed since the window was last open (#7).
@@ -377,7 +380,7 @@ final class RuleEditorModel: ObservableObject {
         selection = session.newDraft()
     }
 
-    /// A draft that is not selected anywhere (the Keyboard window's action of a key).
+    /// A draft that is not selected anywhere (the Keyboard section's action of a key).
     func newDraft(_ draft: RuleDraft) -> UUID {
         session.newDraft(draft)
     }
@@ -548,7 +551,7 @@ final class RuleEditorModel: ObservableObject {
     func windowActivityChanged(active: Bool) {
         windowActive = active
         // Back from Trackpad settings, perhaps: read the gestures again.
-        if active, isRulesScreen {
+        if active, isOnScreen {
             refreshSystemGestures()
             refreshLayouts()
         }

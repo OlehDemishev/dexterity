@@ -2,7 +2,7 @@ import SwiftUI
 import DexterityCore
 
 /// "Do": the actions in order, parameters edited in place, reorder (buttons or drag) and remove, add from a searchable list.
-/// Each action is a box of its own, so it looks the same in the rule editor and in the Keyboard window.
+/// Each action is a box of its own, so it looks the same in the rule editor and in the Keyboard section.
 struct ActionListEditor: View {
     let ruleID: UUID
     @Binding var draft: RuleDraft

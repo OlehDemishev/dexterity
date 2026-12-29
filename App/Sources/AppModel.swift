@@ -45,7 +45,7 @@ final class AppModel: ObservableObject {
     /// recording. The outcome may hold a key combo: it goes to the editor's draft only, never to
     /// `message`, logs or status (ADR-0015).
     var onTriggerRecordingFinished: ((TriggerRecordingOutcome) -> Void)?
-    /// The editor that started the last recording (the Rules window's or the Keyboard window's).
+    /// The editor that started the last recording (the Rules window's or the Keyboard section's).
     weak var recorder: RuleEditorModel?
     /// The editor that started the last recording of a macro: its result goes there, or nowhere.
     weak var macroRecorder: RuleEditorModel?
@@ -67,7 +67,7 @@ final class AppModel: ObservableObject {
     /// The tab of the Settings window.
     @Published var settingsTab = SettingsTab.general
 
-    /// How the Keyboard window is drawn is remembered here; checks give their own.
+    /// How the Keyboard section is drawn is remembered here; checks give their own.
     var keyboardPreferences: KeyboardViewPreferences = DefaultsKeyboardPreferences()
 
     /// What the engine saw while a drawing for a new shape is recorded (ADR-0046). Set by the New Shape sheet only. A
@@ -89,17 +89,19 @@ final class AppModel: ObservableObject {
     private(set) lazy var shortcuts = ShortcutsModel(app: self)
     /// The Key Remaps sheet's state (#103).
     private(set) lazy var keyRemaps = KeyRemapModel(app: self)
-    /// The Keyboard window's state (#149).
+    /// The page Keys of the section Keyboard (#149).
     private(set) lazy var keyboard = KeyboardWindowModel(app: self, preferences: keyboardPreferences)
-    /// Settings → Keyboard: Hyper and Super (#105).
+    /// The section Keyboard of the main window: its page and what is read while it is on screen (#180).
+    private(set) lazy var keyboardSection = KeyboardSectionModel(app: self)
+    /// Keyboard section: Hyper and Super (#105).
     private(set) lazy var hyperSuper = HyperSuperModel(app: self)
-    /// Settings → Keyboard: tap-hold keys and the times of double presses and keys together (#106).
+    /// Keyboard section: tap-hold keys and the times of double presses and keys together (#106).
     private(set) lazy var keyPresses = KeyPressModel(app: self)
-    /// Settings → Keyboard: layers (#107).
+    /// Keyboard section: layers (#107).
     private(set) lazy var layers = LayerModel(app: self)
-    /// Settings → Keyboard: protection from ⌘Q and ⌘W (#112).
+    /// Keyboard section: protection from ⌘Q and ⌘W (#112).
     private(set) lazy var quitProtection = QuitProtectionModel(app: self)
-    /// Settings → Keyboard: the lock for cleaning (#112).
+    /// Keyboard section: the lock for cleaning (#112).
     private(set) lazy var cleaning = CleaningModel(app: self)
     /// The windows of that lock, made when the first lock starts.
     private var cleaningWindowsMade: CleaningWindows?
@@ -117,7 +119,7 @@ final class AppModel: ObservableObject {
         cleaningWindowsMade = windows
         return windows
     }
-    /// Settings → Keyboard: keyboard layouts per app and the label (#110).
+    /// Keyboard section: keyboard layouts per app and the label (#110).
     private(set) lazy var layoutSettings = LayoutSettingsModel(app: self)
     /// Keep awake (#172): the menu and Settings → System.
     private(set) lazy var keepAwake = KeepAwakeModel(app: self)

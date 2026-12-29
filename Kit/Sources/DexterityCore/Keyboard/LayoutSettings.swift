@@ -152,13 +152,13 @@ public enum LayoutProblem: Codable, Hashable, Sendable {
     public func message(appName name: String) -> String {
         switch self {
         case .listedTwice:
-            return Loc.format("“%@” is in the list twice. Only the first line is used.", name, comment: "Settings → Keyboard → layouts: a problem with the list of apps and their keyboard layouts. %@ is the app's name.")
+            return Loc.format("“%@” is in the list twice. Only the first line is used.", name, comment: "Keyboard section → layouts: a problem with the list of apps and their keyboard layouts. %@ is the app's name.")
         case .layoutMissing:
-            return Loc.format("The layout chosen for “%@” is not switched on in System Settings, so nothing is switched for it.", name, comment: "Settings → Keyboard → layouts: the keyboard layout (input source) chosen for an app is no longer switched on. %@ is the app's name.")
+            return Loc.format("The layout chosen for “%@” is not switched on in System Settings, so nothing is switched for it.", name, comment: "Keyboard section → layouts: the keyboard layout (input source) chosen for an app is no longer switched on. %@ is the app's name.")
         case .otherLayoutMissing:
-            return Loc.string("The layout chosen for all other apps is not switched on in System Settings, so nothing is switched for them.", comment: "Settings → Keyboard → layouts: the keyboard layout (input source) chosen for all apps not in the list is no longer switched on.")
+            return Loc.string("The layout chosen for all other apps is not switched on in System Settings, so nothing is switched for them.", comment: "Keyboard section → layouts: the keyboard layout (input source) chosen for all apps not in the list is no longer switched on.")
         case .incomplete:
-            return Loc.string("A line of the list in the settings file has no app or no layout and is not used.", comment: "Settings → Keyboard → layouts: a line of the list of apps with a keyboard layout, written by hand into the file, is incomplete.")
+            return Loc.string("A line of the list in the settings file has no app or no layout and is not used.", comment: "Keyboard section → layouts: a line of the list of apps with a keyboard layout, written by hand into the file, is incomplete.")
         }
     }
 }

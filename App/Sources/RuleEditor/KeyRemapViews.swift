@@ -18,12 +18,12 @@ struct KeyRemapSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(alignment: .firstTextBaseline) {
-                Text("A key that switches the language or runs an action is set up in the Keyboard window.",
-                     comment: "Key Remaps sheet: a line that leads to the Keyboard window.")
+                Text("A key that switches the language or runs an action is set up on the Keys page.",
+                     comment: "Key Remaps sheet: a line that leads back to the page Keys of the Keyboard section. “Keys” is the name of that page.")
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer()
-                Button(String(localized: "Open Keyboard", comment: "Button in the Key Remaps sheet: goes to the Keyboard window.")) {
-                    // The sheet is opened from the Keyboard window: closing it goes back there.
+                Button(String(localized: "Open Keyboard", comment: "Button in the Key Remaps sheet: goes back to the page Keys of the Keyboard section.")) {
+                    // The sheet is opened from the page Keys: closing it goes back there.
                     dismiss()
                 }
             }
@@ -174,7 +174,7 @@ private struct RemapRow: View {
     }
 }
 
-/// The picker of a key, shared by the Key Remaps sheet and the Keyboard window: every key by name, in groups.
+/// The picker of a key, shared by the Key Remaps sheet and the Keyboard section: every key by name, in groups.
 struct RemapKeyPicker: View {
     let label: String
     /// nil: nothing chosen yet.

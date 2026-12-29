@@ -2,7 +2,7 @@ import SwiftUI
 import Combine
 import DexterityCore
 
-/// The state of Settings → Keyboard → Cleaning (#112, ADR-0060). It only sends commands (ADR-0003).
+/// The state of Keyboard section → Cleaning (#112, ADR-0060). It only sends commands (ADR-0003).
 final class CleaningModel: ObservableObject {
     @Published private(set) var settings = CleaningLockSettings()
     @Published private(set) var moduleRunning = true

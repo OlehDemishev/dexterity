@@ -85,7 +85,7 @@ public enum Command: Codable, Hashable, Sendable {
     case saveKeyRemaps(remaps: [KeyRemap])
 
     // Hyper and Super (#105)
-    /// Whether F1 to F12 are plain function keys (System Settings → Keyboard), for the note of the Keyboard window (#149).
+    /// Whether F1 to F12 are plain function keys (System Settings → Keyboard), for the note of the Keyboard section (#149).
     /// Read only. `CommandResult.functionKeys`.
     case getFunctionKeys
     /// The Hyper and Super settings with what is wrong with them, as `CommandResult.hyperSuper`. The app's windows only.

@@ -104,17 +104,18 @@ private struct TileTitle: View {
 
     private func help(_ destination: MainSection.Destination) -> Text {
         switch destination {
-        case .here: return Text("Shows the rules", comment: "Overview: tooltip of a tile's title that leads to the rules.")
+        case .here(.rules, _): return Text("Shows the rules", comment: "Overview: tooltip of a tile's title that leads to the rules.")
+        case .here: return Text("Opens its settings", comment: "Overview: tooltip of a tile's title that leads to the feature's settings.")
         case .window: return Text("Opens another window", comment: "Read by VoiceOver for an entry of the sidebar that is still a window of its own.")
         case .settings: return Text("Opens its settings", comment: "Overview: tooltip of a tile's title that leads to the feature's settings.")
         }
     }
 
     private func open(_ destination: MainSection.Destination) {
-        switch destination {
-        case .here: model.mainWindow.showRules()
-        case .window(let id): openWindow.front(id)
-        case .settings(let tab):
+        switch model.mainWindow.follow(destination) {
+        case nil, .here?: break
+        case .window(let id)?: openWindow.front(id)
+        case .settings(let tab)?:
             model.settingsTab = tab
             openSettings()
             NSApp.activate(ignoringOtherApps: true)

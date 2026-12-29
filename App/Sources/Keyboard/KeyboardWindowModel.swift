@@ -4,7 +4,7 @@ import Combine
 import SwiftUI
 import DexterityCore
 
-/// What the Keyboard window remembers of how it looks: the size and the shape of the drawing. Not configuration.
+/// What the Keyboard section remembers of how it looks: the size and the shape of the drawing. Not configuration.
 protocol KeyboardViewPreferences: AnyObject {
     var fullSize: Bool { get set }
     var form: KeyboardForm { get set }
@@ -45,7 +45,7 @@ enum KeyNote: Hashable {
     }
 }
 
-/// The state of the Keyboard window (#149, ADR-0058). It reads the engine's lists, shows each key's role (`KeyRoles`), and writes
+/// The state of the Keyboard section (#149, ADR-0058). It reads the engine's lists, shows each key's role (`KeyRoles`), and writes
 /// with the commands that exist, and only on a click of the user: the three plain roles at once, an action with its Save button.
 /// Nothing is stored here but what is not written yet, and that stays, per key, as long as the app runs.
 final class KeyboardWindowModel: ObservableObject {
@@ -122,7 +122,8 @@ final class KeyboardWindowModel: ObservableObject {
     private unowned let app: AppModel
     private let preferences: KeyboardViewPreferences
     private var subscriptions: Set<AnyCancellable> = []
-    private let tracker = SceneWindowTracker()
+    /// Each open and each close: for the checks.
+    var onOpenChange: ((Bool) -> Void)?
     /// True while this model writes: the reports that come back are its own and are read afterwards.
     private var writing = false
 
@@ -131,14 +132,7 @@ final class KeyboardWindowModel: ObservableObject {
         self.preferences = preferences
         fullSize = preferences.fullSize
         form = preferences.form
-        editor = RuleEditorModel(app: app, recordsShapes: false)
-        tracker.onOpen = { [weak self] in self?.open() }
-        tracker.onClose = { [weak self] in self?.close() }
-    }
-
-    func attachWindow(_ window: NSWindow) {
-        editor.attachWindow(window)
-        tracker.attach(window)
+        editor = RuleEditorModel(app: app, home: .keyboard)
     }
 
     var board: KeyboardBoard { KeyboardBoard.make(form: form, fullSize: fullSize) }
@@ -146,6 +140,7 @@ final class KeyboardWindowModel: ObservableObject {
     // MARK: - Reading
 
     func open() {
+        onOpenChange?(true)
         subscriptions = []
         error = nil
         // The engine holds the new state by the time the app's copies are published.
@@ -156,9 +151,15 @@ final class KeyboardWindowModel: ObservableObject {
         refresh()
     }
 
-    /// Drafts with something in them stay: they are there when the window opens again.
+    /// The section was left or its window closed. Drafts with something in them stay: they are there on return.
     func close() {
+        onOpenChange?(false)
         subscriptions = []
+        endEditing()
+    }
+
+    /// The page went: what waits for an answer goes, and a recording ends.
+    func endEditing() {
         confirmation = nil
         showingRemaps = false
         editor.cancelRecording(silently: true)
@@ -202,7 +203,7 @@ final class KeyboardWindowModel: ObservableObject {
 
     func roleText(_ usage: UInt32) -> String {
         doesNothing(usage)
-            ? String(localized: "Runs nothing now", comment: "Keyboard window: the role of Caps Lock when it is changed but nothing runs on it.")
+            ? String(localized: "Runs nothing now", comment: "Keyboard section: the role of Caps Lock when it is changed but nothing runs on it.")
             : keyRoleText(reading(usage))
     }
 
@@ -300,7 +301,7 @@ final class KeyboardWindowModel: ObservableObject {
         if let error { list.append(error) }
         if !moduleRunning {
             list.append(String(localized: "Changes are saved but do not work yet: the keyboard module is switched off, or “\(AccessibilityPane.current.name)” is not allowed.",
-                               comment: "Keyboard window: warning while the keyboard module does not run. The value is the name of the pane in System Settings → Privacy & Security."))
+                               comment: "Keyboard section: warning while the keyboard module does not run. The value is the name of the pane in System Settings → Privacy & Security."))
         }
         if let problem = app.status.keyRemapProblem { list.append(problem) }
         if let reason = app.status.approvalStoreProblem { list.append(reason) }
@@ -341,7 +342,7 @@ final class KeyboardWindowModel: ObservableObject {
         guard let usage = selection, isUnsaved(usage), let draft = drafts[usage], let rule = editor.draft(draft.id) else { return nil }
         if rule.actions.isEmpty {
             return String(localized: "Add an action, or choose “As usual” to remove what the key runs.",
-                          comment: "Keyboard window: why Save is off after the last action of a key was removed.")
+                          comment: "Keyboard section: why Save is off after the last action of a key was removed.")
         }
         return rule.problems.first?.message ?? (draftIsStale ? nil : refusal(.action))
     }
@@ -350,7 +351,7 @@ final class KeyboardWindowModel: ObservableObject {
     var savingNote: String? {
         guard let usage = selection, isUnsaved(usage) else { return nil }
         return error ?? actionProblem
-            ?? String(localized: "Not saved", comment: "Keyboard window: a key has actions that were not saved.")
+            ?? String(localized: "Not saved", comment: "Keyboard section: a key has actions that were not saved.")
     }
 
     func saveAction() {
@@ -478,7 +479,7 @@ final class KeyboardWindowModel: ObservableObject {
 
     static var changedElsewhere: String {
         String(localized: "This key was changed in another place in the meantime, so nothing was written. It is shown as it is now.",
-               comment: "Keyboard window: error when a rule or a remap changed elsewhere just before a click.")
+               comment: "Keyboard section: error when a rule or a remap changed elsewhere just before a click.")
     }
 
     /// Reads what the files say now, not what was drawn: an edit from outside is never overwritten. False if the key is no longer
@@ -538,10 +539,10 @@ final class KeyboardWindowModel: ObservableObject {
                 for earlier in done.reversed() where send(earlier.undo) != nil { left = true }
                 if left {
                     return String(localized: "\(reason) Part of the change could not be taken back: check the key, the Rules window and Key Remaps.",
-                                  comment: "Keyboard window: error when the second of two writes failed and the first could not be undone. The value is the reason, a sentence.")
+                                  comment: "Keyboard section: error when the second of two writes failed and the first could not be undone. The value is the reason, a sentence.")
                 }
                 return String(localized: "\(reason) Nothing was changed.",
-                              comment: "Keyboard window: error when a change could not be written. The value is the reason, a sentence.")
+                              comment: "Keyboard section: error when a change could not be written. The value is the reason, a sentence.")
             }
             done.append(step)
         }
@@ -579,7 +580,8 @@ final class KeyboardWindowModel: ObservableObject {
         }
     }
 
-    func showKeyboardSettings() {
-        app.settingsTab = .keyboard
+    /// Goes to the page that has the setting which keeps the key from being changed here.
+    func showSetting(_ why: KeyElsewhere) {
+        app.mainWindow.showKeyboard(KeyboardPage.holding(why))
     }
 }

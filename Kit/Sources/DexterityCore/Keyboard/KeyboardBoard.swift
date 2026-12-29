@@ -1,6 +1,6 @@
 import Foundation
 
-/// The keyboard the Keyboard window draws (#149, ADR-0058): the keys of a Mac keyboard with where they are, as data. A key is
+/// The keyboard the Keyboard section draws (#149, ADR-0058): the keys of a Mac keyboard with where they are, as data. A key is
 /// known by its HID usage on the keyboard page (7), the number a remap names; `code` is the virtual key code a rule sees.
 /// Physical positions on the US layout: what a key types depends on the layout selected.
 
