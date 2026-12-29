@@ -2,7 +2,7 @@ import SwiftUI
 import DexterityCore
 import DexterityEngine
 
-enum SettingsTab: Hashable { case general, rules, modules, keyboard, gestures, system, permissions }
+enum SettingsTab: Hashable { case general, rules, keyboard, gestures, system, permissions }
 
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
@@ -15,9 +15,6 @@ struct SettingsView: View {
             RulesTab()
                 .tabItem { Label("Rules", systemImage: "list.bullet") }
                 .tag(SettingsTab.rules)
-            ModulesTab()
-                .tabItem { Label("Modules", systemImage: "square.grid.2x2") }
-                .tag(SettingsTab.modules)
             KeyboardTab()
                 .tabItem { Label("Keyboard", systemImage: "keyboard") }
                 .tag(SettingsTab.keyboard)
@@ -101,6 +98,7 @@ private struct RulesTab: View {
                     Text("\(model.rules.filter(\.enabled).count) of \(model.rules.count) on")
                 }
                 Button("Open Rule Editor…") {
+                    model.mainWindow.showRules()
                     openWindow(id: MainWindow.id)
                     NSApp.activate(ignoringOtherApps: true)
                 }
@@ -116,47 +114,6 @@ private struct RulesTab: View {
             }
         }
         .formStyle(.grouped)
-    }
-}
-
-// MARK: - Modules (ADR-0002)
-
-struct ModulesTab: View {
-    @EnvironmentObject var model: AppModel
-
-    var body: some View {
-        Form {
-            ForEach(model.modules, id: \.id) { module in
-                HStack {
-                    Toggle(module.title, isOn: Binding(
-                        get: { module.enabled },
-                        set: { model.run(.setModuleEnabled(moduleID: module.id, enabled: $0)) }
-                    ))
-                    Spacer()
-                    if module.enabled && !module.running {
-                        WarningLabel {
-                            if module.missingPermissions.isEmpty {
-                                Text("not running")
-                            } else {
-                                Text("needs \(Loc.list(module.missingPermissions.map(permissionName)))")
-                            }
-                        }
-                        .font(.caption)
-                    }
-                }
-            }
-        }
-        .formStyle(.grouped)
-    }
-}
-
-/// A permission's name as System Settings → Privacy & Security shows it. `raw` is `Permission.rawValue`.
-private func permissionName(_ raw: String) -> String {
-    switch raw {
-    case "accessibility": return AccessibilityPane.current.name
-    case "inputMonitoring": return String(localized: "Input Monitoring", comment: "macOS privacy permission, as named in System Settings → Privacy & Security.")
-    case "screenRecording": return String(localized: "Screen Recording", comment: "macOS privacy permission, as named in System Settings → Privacy & Security.")
-    default: return raw
     }
 }
 
@@ -274,6 +231,7 @@ struct EdgeSlidersSection: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Button("Open Rule Editor…") {
+                model.mainWindow.showRules()
                 openWindow(id: MainWindow.id)
                 NSApp.activate(ignoringOtherApps: true)
             }

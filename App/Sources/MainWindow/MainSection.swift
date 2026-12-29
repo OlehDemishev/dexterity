@@ -1,8 +1,8 @@
 import SwiftUI
 import DexterityCore
 
-/// The sections of the main window (#180, ADR-0064), in the order of the sidebar. Pure: AppCheck tests it. Overview is not shown
-/// until it exists; a section that is not yet in this window opens what it was.
+/// The sections of the main window (#180, ADR-0064), in the order of the sidebar. Pure: AppCheck tests it. A section that is not yet
+/// in this window opens what it was.
 enum MainSection: String, CaseIterable, Identifiable, Hashable {
     case overview, rules, trackpad, keyboard, snippets, shortcuts, system, general, permissions
 
@@ -90,9 +90,9 @@ enum MainSection: String, CaseIterable, Identifiable, Hashable {
     }
 }
 
-/// Which section the main window shows. Lives as long as the app.
+/// Which section the main window shows: Overview the first time after launch, later the last one shown. Lives as long as the app.
 final class MainWindowModel: ObservableObject {
-    @Published private(set) var section = MainSection.rules
+    @Published private(set) var section = MainSection.overview
     /// How wide the list of rules is, as dragged.
     @Published var listWidth: CGFloat = MainWindowModel.listWidths.lowerBound + 56
 
@@ -101,12 +101,19 @@ final class MainWindowModel: ObservableObject {
     let ready: Set<MainSection>
     unowned let app: AppModel
 
-    init(app: AppModel, ready: Set<MainSection> = [.rules]) {
+    init(app: AppModel, ready: Set<MainSection> = [.overview, .rules]) {
         self.app = app
         self.ready = ready
     }
 
     var sections: [MainSection] { MainSection.allCases.filter { $0 != .overview || ready.contains($0) } }
+
+    /// Whoever opens the window to show rules, a list or one rule of it calls this first. Opening or fronting the window is the
+    /// caller's.
+    func showRules() { _ = choose(.rules) }
+
+    /// The menu's "Open Dexterity…".
+    func showOverview() { _ = choose(.overview) }
 
     /// nil: the section is shown here now. Otherwise the view opens what is returned.
     func choose(_ next: MainSection) -> MainSection.Destination? {
@@ -114,7 +121,11 @@ final class MainWindowModel: ObservableObject {
         guard next != section else { return nil }
         // Leaving Rules ends what only its screen may record (ADR-0064 point 6).
         if section == .rules { app.editor.endRecordings() }
+        // Leaving Overview ends what only its screen reads.
+        if section == .overview { app.overview.leave() }
         section = next
+        // What the Rules screen reads as it appears, also when the window was already open.
+        if next == .rules { app.editor.rulesShown() }
         return nil
     }
 }

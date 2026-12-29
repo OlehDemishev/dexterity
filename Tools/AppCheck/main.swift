@@ -14,7 +14,7 @@ import Foundation
 let allChecks: [Check] = ([
     recordingChecks, complexRulesChecks, snippetChecks, shortcutChecks, layoutChecks, keyboardChecks,
     keyboardReviewChecks, accessChecks, cleaningChecks, mouseLayerChecks, macroChecks, keepAwakeChecks, macLoadChecks,
-    quickActionsChecks, menuChecks, mainWindowChecks
+    quickActionsChecks, menuChecks, mainWindowChecks, overviewChecks
 ] as [[Check]]).flatMap { $0 }
 
 @MainActor
@@ -34,7 +34,7 @@ func runAll() -> Int32 {
     if arguments.first == "--render", arguments.count > 1 {
         // `--render DIR window` draws the main window's pictures alone (#180).
         if arguments.dropFirst(2).first == "window" {
-            for dark in [false, true] { _ = renderMainWindow(into: arguments[1], dark: dark) }
+            for dark in [false, true] { _ = renderMainWindow(into: arguments[1], dark: dark); _ = renderOverview(into: arguments[1], dark: dark) }
             return 0
         }
         for dark in [false, true] {

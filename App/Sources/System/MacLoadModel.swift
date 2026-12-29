@@ -10,8 +10,9 @@ final class MacLoadModel: ObservableObject {
 
     @Published private(set) var state = MacLoadState()
     @Published private(set) var permission = NotificationPermission.notAsked
-    /// Whether the menu's section is on screen.
-    private(set) var sectionOnScreen = false
+    /// Who has the readings on screen: the engine is told of the first and the last.
+    enum Viewer: Hashable { case menu, overview }
+    private(set) var viewers: Set<Viewer> = []
 
     private unowned let app: AppModel
     private let notifications: NotificationSending
@@ -53,10 +54,14 @@ final class MacLoadModel: ObservableObject {
         refreshPermission()
     }
 
-    func sectionVisible(_ visible: Bool) {
-        guard visible != sectionOnScreen else { return }
-        sectionOnScreen = visible
-        _ = app.engine.execute(.setMacSectionOnScreen(active: visible), from: .ui)
+    /// The menu's section.
+    func sectionVisible(_ visible: Bool) { setViewer(.menu, visible) }
+
+    func setViewer(_ viewer: Viewer, _ visible: Bool) {
+        let watched = !viewers.isEmpty
+        if visible { viewers.insert(viewer) } else { viewers.remove(viewer) }
+        guard watched != !viewers.isEmpty else { return }
+        _ = app.engine.execute(.setMacSectionOnScreen(active: !viewers.isEmpty), from: .ui)
         load()
     }
 

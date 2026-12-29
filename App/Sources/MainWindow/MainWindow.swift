@@ -16,8 +16,10 @@ struct MainWindow: View {
         HStack(spacing: 0) {
             SidebarView(window: window)
             Rectangle().fill(Look.line).frame(width: 1)
-            // Rules is the one section here so far.
-            RulesSection(window: window)
+            switch window.section {
+            case .overview: OverviewSection(overview: window.app.overview)
+            default: RulesSection(window: window)
+            }
         }
         .frame(minWidth: Self.minimumSize.width, minHeight: Self.minimumSize.height)
         .background(Look.page)

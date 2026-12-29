@@ -8,20 +8,22 @@ import DexterityEngine
 let mainWindowChecks: [Check] = [
     Check(name: "window: the sections, their order, groups and where each one is") { h in
         let window = h.app.mainWindow
-        h.expect(window.sections == [.rules, .trackpad, .keyboard, .snippets, .shortcuts, .system, .general, .permissions],
+        h.expect(window.sections == [.overview, .rules, .trackpad, .keyboard, .snippets, .shortcuts, .system, .general, .permissions],
                  "sections: \(window.sections)")
-        h.expect(window.sections.map(\.group) == [.top, .input, .input, .input, .input, .mac, .dexterity, .dexterity], "groups")
-        h.expect(window.section == .rules, "the window does not begin with Rules")
+        h.expect(window.sections.map(\.group) == [.top, .top, .input, .input, .input, .input, .mac, .dexterity, .dexterity], "groups")
+        h.expect(window.section == .overview, "the window does not begin with Overview")
         let expected: [MainSection: MainSection.Destination] = [
             .keyboard: .window(KeyboardWindow.id), .snippets: .window(SnippetsWindow.id), .shortcuts: .window(ShortcutsWindow.id),
             .trackpad: .settings(.gestures), .system: .settings(.system), .general: .settings(.general),
             .permissions: .settings(.permissions)
         ]
+        h.expect(window.choose(.rules) == nil && window.section == .rules, "Rules is not in the window")
         for (section, destination) in expected {
             h.expect(window.choose(section) == destination, "\(section) does not open its old place")
             h.expect(window.section == .rules, "\(section) took the window")
         }
-        h.expect(window.choose(.rules) == nil, "Rules is not in the window")
+        h.expect(window.choose(.overview) == nil && window.section == .overview, "Overview is not in the window")
+        h.expect(window.choose(.rules) == nil && window.section == .rules, "Rules is not in the window")
         h.expect(MainWindow.minimumSize.width <= 960 && MainWindow.minimumSize.height <= 560, "too large for a MacBook Air")
         h.expect(Set(MainSection.allCases.map(\.title)).count == MainSection.allCases.count, "two sections with one name")
     },
@@ -127,7 +129,8 @@ let mainWindowChecks: [Check] = [
         h.expect(made.count == 1, "the field was made \(made.count) times")
     },
     Check(name: "window: leaving Rules ends a recording") { h in
-        let window = MainWindowModel(app: h.app, ready: [.rules, .system])
+        let window = MainWindowModel(app: h.app, ready: [.overview, .rules, .system])
+        window.showRules()
         let rule = h.savedRule().id
         h.editor.startRecording(.trigger(ruleID: rule))
         h.expect(h.engineRecording, "nothing records")

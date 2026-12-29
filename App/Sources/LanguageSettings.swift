@@ -154,6 +154,7 @@ struct LanguageSettingsSection: View {
             }
             if let id = loss.ruleDraft {
                 Button("Show Rule") {
+                    model.mainWindow.showRules()
                     model.editor.selection = id
                     self.loss = nil
                     openWindow(id: MainWindow.id)

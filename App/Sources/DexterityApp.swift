@@ -28,12 +28,13 @@ struct DexterityApp: App {
         }
         .menuBarExtraStyle(.window)
 
-        // The main window (#180, ADR-0064): the sidebar and the rule editor (#6). A SwiftUI scene, not a hand-made NSWindow (#17).
-        Window("Rules", id: MainWindow.id) {
+        // The main window (#180, ADR-0064): the sidebar, the Overview and the rule editor (#6). A SwiftUI scene, not a hand-made NSWindow (#17).
+        Window(Text(verbatim: "Dexterity"), id: MainWindow.id) {
             MainWindow(window: model.mainWindow)
                 .environmentObject(model)
                 .environmentObject(model.editor)
                 .environmentObject(model.editor.apps)
+                .environmentObject(updater)
                 .environment(\.locale, Loc.locale)
         }
         .defaultSize(width: 1230, height: 720)

@@ -45,7 +45,7 @@ struct NowSection: View {
                 .frame(width: 30, height: 30)
         }
         .buttonStyle(MenuButtonStyle(fill: paused ? MenuLook.accentFill : MenuLook.card, radius: 15, overFill: paused))
-        .help(paused ? Text("Resume", comment: "Menu: button that ends the pause.") : Text("Pause"))
+        .help(paused ? AttentionContent.resumeText : Text("Pause"))
         // VoiceOver reads a switch with its state.
         .accessibilityRepresentation {
             Toggle("Pause", isOn: Binding(get: { model.status.paused }, set: { model.setPaused($0) }))
@@ -54,13 +54,13 @@ struct NowSection: View {
 
     private var pausedCard: some View {
         HStack(spacing: 8) {
-            Text("Paused: no rule runs.", comment: "Menu: shown while the user paused Dexterity.")
+            AttentionContent.pausedText
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             Button {
                 model.setPaused(false)
             } label: {
-                Text("Resume", comment: "Menu: button that ends the pause.")
+                AttentionContent.resumeText
                     .foregroundStyle(.white)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
@@ -71,8 +71,8 @@ struct NowSection: View {
     }
 
     private var updateCard: some View {
-        MenuRow(symbol: "arrow.down.circle.fill", subtitle: Text("Update available"), action: { updater.checkForUpdates() }) {
-            Text("Install Update…")
+        MenuRow(symbol: "arrow.down.circle.fill", subtitle: AttentionContent.updateText, action: { updater.checkForUpdates() }) {
+            AttentionContent.installText
         }
         .disabled(!updater.canCheckForUpdates)
     }
@@ -156,7 +156,10 @@ private struct MenuFoot: View {
         VStack(spacing: 0) {
             Divider()
             HStack {
-                link(Text("Rules…")) { openWindow.front(MainWindow.id) }
+                link(Text("Rules…")) {
+                    model.mainWindow.showRules()
+                    openWindow.front(MainWindow.id)
+                }
                 Spacer()
                 link(Text("Snippets…")) { openWindow.front(SnippetsWindow.id) }
                 Spacer()
@@ -176,6 +179,13 @@ private struct MenuFoot: View {
 
     private var more: some View {
         Menu {
+            Button {
+                model.mainWindow.showOverview()
+                openWindow.front(MainWindow.id)
+            } label: {
+                Text("Open Dexterity…", comment: "Menu, More: opens the main window at its Overview.")
+            }
+            Divider()
             UpdatesMenuItems()
             Button {
                 model.problemReport.present(byUser: true) { openWindow(id: ProblemReportWindow.id) }

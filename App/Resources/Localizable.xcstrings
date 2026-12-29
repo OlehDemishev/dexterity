@@ -467,6 +467,185 @@
         }
       }
     },
+    "%lld conflicts" : {
+      "comment" : "Overview, Keyboard Shortcuts tile: how many shortcuts use the same keys as another. Plural.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Konflikt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Konflikte"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conflict"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conflicts"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conflicto"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conflictos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conflictos"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conflit"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conflits"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conflits"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld konflikt"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld konflikty"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld konfliktów"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld konflikty"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld конфликт"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld конфликта"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld конфликтов"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld конфликта"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld конфлікт"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld конфлікти"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld конфліктів"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld конфлікти"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld fingers down" : {
       "comment" : "Touch Visualizer: VoiceOver value of the drawn trackpad, how many fingers touch it.",
       "localizations" : {
@@ -639,6 +818,364 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld пальца касаются"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld gesture rules on" : {
+      "comment" : "Overview, Trackpad tile: how many rules for gestures are switched on. Plural.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Gestenregel aktiv"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Gestenregeln aktiv"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld gesture rule on"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld gesture rules on"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld regla de gestos activada"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reglas de gestos activadas"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reglas de gestos activadas"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld règle de geste activée"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld règles de gestes activées"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld règles de gestes activées"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld włączona reguła gestów"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld włączone reguły gestów"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld włączonych reguł gestów"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld włączone reguły gestów"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Включено %lld правило жестов"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Включено %lld правила жестов"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Включено %lld правил жестов"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Включено %lld правила жестов"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Увімкнено %lld правило жестів"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Увімкнено %lld правила жестів"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Увімкнено %lld правил жестів"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Увімкнено %lld правила жестів"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld keys set up" : {
+      "comment" : "Overview, Keyboard tile: how many keys do something else than usual. Plural.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Taste belegt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tasten belegt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld key set up"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld keys set up"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tecla configurada"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld teclas configuradas"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld teclas configuradas"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld touche configurée"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld touches configurées"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld touches configurées"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ustawiony klawisz"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ustawione klawisze"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ustawionych klawiszy"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ustawione klawisze"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Настроена %lld клавиша"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Настроены %lld клавиши"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Настроено %lld клавиш"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Настроены %lld клавиши"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Налаштовано %lld клавішу"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Налаштовано %lld клавіші"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Налаштовано %lld клавіш"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Налаштовано %lld клавіші"
                 }
               }
             }
@@ -1224,8 +1761,8 @@
         }
       }
     },
-    "%lld rules wait for your approval before they can run. Review…" : {
-      "comment" : "Link in the menu when rules wait for the user's approval (they were added or changed outside Dexterity). Opens the list. Plural.",
+    "%lld rules wait for your approval before they can run." : {
+      "comment" : "Warning when rules wait for the user's approval (they were added or changed outside Dexterity). Plural.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -1233,13 +1770,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Regel wartet auf Freigabe, bevor sie ausgeführt werden kann. Prüfen …"
+                  "value" : "%lld Regel wartet auf Freigabe, bevor sie ausgeführt werden kann."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Regeln warten auf Freigabe, bevor sie ausgeführt werden können. Prüfen …"
+                  "value" : "%lld Regeln warten auf Freigabe, bevor sie ausgeführt werden können."
                 }
               }
             }
@@ -1251,13 +1788,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld rule waits for your approval before it can run. Review…"
+                  "value" : "%lld rule waits for your approval before it can run."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld rules wait for your approval before they can run. Review…"
+                  "value" : "%lld rules wait for your approval before they can run."
                 }
               }
             }
@@ -1269,19 +1806,19 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld regla está pendiente de aprobación y no se ejecutará hasta entonces. Revisar…"
+                  "value" : "%lld regla está pendiente de aprobación y no se ejecutará hasta entonces."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld reglas están pendientes de aprobación y no se ejecutarán hasta entonces. Revisar…"
+                  "value" : "%lld reglas están pendientes de aprobación y no se ejecutarán hasta entonces."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld reglas están pendientes de aprobación y no se ejecutarán hasta entonces. Revisar…"
+                  "value" : "%lld reglas están pendientes de aprobación y no se ejecutarán hasta entonces."
                 }
               }
             }
@@ -1293,19 +1830,19 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld règle attend votre approbation avant de pouvoir s’exécuter. Vérifier…"
+                  "value" : "%lld règle attend votre approbation avant de pouvoir s’exécuter."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld règles attendent votre approbation avant de pouvoir s’exécuter. Vérifier…"
+                  "value" : "%lld règles attendent votre approbation avant de pouvoir s’exécuter."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld règles attendent votre approbation avant de pouvoir s’exécuter. Vérifier…"
+                  "value" : "%lld règles attendent votre approbation avant de pouvoir s’exécuter."
                 }
               }
             }
@@ -1317,25 +1854,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld reguła czeka na zatwierdzenie, zanim będzie mogła działać. Przejrzyj…"
+                  "value" : "%lld reguła czeka na zatwierdzenie, zanim będzie mogła działać."
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld reguły czekają na zatwierdzenie, zanim będą mogły działać. Przejrzyj…"
+                  "value" : "%lld reguły czekają na zatwierdzenie, zanim będą mogły działać."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld reguł czeka na zatwierdzenie, zanim będą mogły działać. Przejrzyj…"
+                  "value" : "%lld reguł czeka na zatwierdzenie, zanim będą mogły działać."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld reguły czeka na zatwierdzenie, zanim będą mogły działać. Przejrzyj…"
+                  "value" : "%lld reguły czeka na zatwierdzenie, zanim będą mogły działać."
                 }
               }
             }
@@ -1347,25 +1884,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld правило ожидает Вашего одобрения и пока не работает. Просмотреть…"
+                  "value" : "%lld правило ожидает Вашего одобрения и пока не работает."
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld правила ожидают Вашего одобрения и пока не работают. Просмотреть…"
+                  "value" : "%lld правила ожидают Вашего одобрения и пока не работают."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld правил ожидают Вашего одобрения и пока не работают. Просмотреть…"
+                  "value" : "%lld правил ожидают Вашего одобрения и пока не работают."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld правила ожидают Вашего одобрения и пока не работают. Просмотреть…"
+                  "value" : "%lld правила ожидают Вашего одобрения и пока не работают."
                 }
               }
             }
@@ -1377,25 +1914,383 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld правило чекає на схвалення, перш ніж зможе працювати. Переглянути…"
+                  "value" : "%lld правило чекає на схвалення, перш ніж зможе працювати."
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld правила чекають на схвалення, перш ніж зможуть працювати. Переглянути…"
+                  "value" : "%lld правила чекають на схвалення, перш ніж зможуть працювати."
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld правил чекають на схвалення, перш ніж зможуть працювати. Переглянути…"
+                  "value" : "%lld правил чекають на схвалення, перш ніж зможуть працювати."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld правила чекають на схвалення, перш ніж зможуть працювати. Переглянути…"
+                  "value" : "%lld правила чекають на схвалення, перш ніж зможуть працювати."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld snippets" : {
+      "comment" : "Overview, Snippets tile: how many snippets there are. Plural.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Textbaustein"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Textbausteine"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld snippet"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld snippets"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragmento"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragmentos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragmentos"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld extrait"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld extraits"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld extraits"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragment"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragmenty"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragmentów"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragmenty"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагмент"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагмента"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагментов"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагмента"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагмент"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагменти"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагментів"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагменти"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld snippets wait for your approval." : {
+      "comment" : "Warning when snippets wait for the user's approval (they were added or changed outside Dexterity). Plural.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Textbaustein wartet auf deine Freigabe."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Textbausteine warten auf deine Freigabe."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld snippet waits for your approval."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld snippets wait for your approval."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragmento espera tu aprobación."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragmentos esperan tu aprobación."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragmentos esperan tu aprobación."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld extrait attend votre approbation."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld extraits attendent votre approbation."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld extraits attendent votre approbation."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragment czeka na zatwierdzenie."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragmenty czekają na zatwierdzenie."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragmentów czeka na zatwierdzenie."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fragmentów czeka na zatwierdzenie."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагмент ждёт вашего одобрения."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагмента ждут вашего одобрения."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагментов ждут вашего одобрения."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагментов ждут вашего одобрения."
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагмент чекає на ваше схвалення."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагменти чекають на ваше схвалення."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагментів чекають на ваше схвалення."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld фрагментів чекають на ваше схвалення."
                 }
               }
             }
@@ -1645,6 +2540,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Клавиша, которая переключает язык или выполняет действие, настраивается в окне «Клавиатура»."
+          }
+        }
+      }
+    },
+    "A label shows the layout after a change" : {
+      "comment" : "Overview, Keyboard layouts tile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach einem Wechsel zeigt ein Hinweis das Layout"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une étiquette indique la disposition après un changement"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Після зміни мітка показує розкладку"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po zmianie etykieta pokazuje układ"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras un cambio, una etiqueta muestra la distribución"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После смены метка показывает раскладку"
           }
         }
       }
@@ -2547,6 +3483,129 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Все приложения, кроме этих"
+          }
+        }
+      }
+    },
+    "Also while a chosen app runs." : {
+      "comment" : "Overview, Keep Awake tile: a rule that holds the Mac awake by itself.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch solange eine ausgewählte App läuft."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aussi tant qu’une app choisie est ouverte."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Також поки працює вибрана програма."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Także gdy działa wybrana aplikacja."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También mientras esté abierta una app elegida."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Также пока работает выбранное приложение."
+          }
+        }
+      }
+    },
+    "Also while an external display is connected." : {
+      "comment" : "Overview, Keep Awake tile: a rule that holds the Mac awake by itself.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch solange ein externes Display angeschlossen ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aussi tant qu’un écran externe est connecté."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Також поки під’єднано зовнішній дисплей."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Także gdy podłączony jest zewnętrzny monitor."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También mientras haya una pantalla externa conectada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Также пока подключён внешний дисплей."
+          }
+        }
+      }
+    },
+    "Also while the Mac is on power." : {
+      "comment" : "Overview, Keep Awake tile: a rule that holds the Mac awake by itself. On power: plugged in.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch solange der Mac am Strom hängt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aussi tant que le Mac est sur secteur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Також поки Mac живиться від мережі."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Także gdy Mac jest podłączony do zasilania."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También mientras el Mac esté conectado a la corriente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Также пока Mac подключён к питанию."
           }
         }
       }
@@ -3852,6 +4911,47 @@
         }
       }
     },
+    "Buttons for Dark Mode, locking the screen, the display, ejecting disks and the Trash." : {
+      "comment" : "Overview: what the feature does, shown in its tile while it is switched off. Use macOS's names for Dark Mode and the Trash.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasten für den Dunkelmodus, die Bildschirmsperre, das Display, das Auswerfen von Volumes und den Papierkorb."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des boutons pour le mode sombre, le verrouillage de l’écran, l’écran, l’éjection des disques et la corbeille."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопки темного режиму, замикання екрана, дисплея, виймання дисків і Смітника."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przyciski: tryb ciemny, blokada ekranu, monitor, wysuwanie dysków i Kosz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botones para el modo oscuro, el bloqueo de pantalla, la pantalla, la expulsión de discos y la Papelera."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопки тёмного режима, блокировки экрана, дисплея, извлечения дисков и Корзины."
+          }
+        }
+      }
+    },
     "Buttons in the menu" : {
       "comment" : "Settings → System → Quick actions: heading of the switches that choose the buttons.",
       "localizations" : {
@@ -4672,6 +5772,47 @@
         }
       }
     },
+    "Chosen apps have their own layout" : {
+      "comment" : "Overview, Keyboard layouts tile. A layout is what macOS calls an input source.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgewählte Apps haben ein eigenes Layout"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les apps choisies ont leur propre disposition"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибрані програми мають власну розкладку"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybrane aplikacje mają własny układ"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las apps elegidas tienen su propia distribución"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У выбранных приложений своя раскладка"
+          }
+        }
+      }
+    },
     "Clear Search" : {
       "comment" : "Read by VoiceOver for the button that empties the search field.",
       "localizations" : {
@@ -4918,6 +6059,185 @@
         }
       }
     },
+    "Could not read %lld rules; they are off and kept in the file." : {
+      "comment" : "Warning when rules of the rules file cannot be read. Plural.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Regel konnte nicht gelesen werden; sie ist aus und bleibt in der Datei."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Regeln konnten nicht gelesen werden; sie sind aus und bleiben in der Datei."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Could not read %lld rule; it is off and kept in the file."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Could not read %lld rules; they are off and kept in the file."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No se ha podido leer %lld regla; está desactivada y se conserva en el archivo."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No se han podido leer %lld reglas; están desactivadas y se conservan en el archivo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No se han podido leer %lld reglas; están desactivadas y se conservan en el archivo."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Impossible de lire %lld règle ; elle est désactivée et conservée dans le fichier."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Impossible de lire %lld règles ; elles sont désactivées et conservées dans le fichier."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Impossible de lire %lld règles ; elles sont désactivées et conservées dans le fichier."
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nie udało się odczytać %lld reguły; jest wyłączona i pozostaje w pliku."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nie udało się odczytać %lld reguł; są wyłączone i pozostają w pliku."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nie udało się odczytać %lld reguł; są wyłączone i pozostają w pliku."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nie udało się odczytać %lld reguły; są wyłączone i pozostają w pliku."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не удалось прочитать %lld правило; оно выключено и оставлено в файле."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не удалось прочитать %lld правила; они выключены и оставлены в файле."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не удалось прочитать %lld правил; они выключены и оставлены в файле."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не удалось прочитать %lld правила; они выключены и оставлены в файле."
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не вдалося прочитати %lld правило; його вимкнено й залишено у файлі."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не вдалося прочитати %lld правила; їх вимкнено й залишено у файлі."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не вдалося прочитати %lld правил; їх вимкнено й залишено у файлі."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не вдалося прочитати %lld правила; їх вимкнено й залишено у файлі."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Dark" : {
       "comment" : "Appearance picker. Use the word of System Settings → Appearance.",
       "localizations" : {
@@ -4996,6 +6316,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Темна"
+          }
+        }
+      }
+    },
+    "Dexterity does not have the permission it needs." : {
+      "comment" : "Overview: a warning, with the button “Allow Access…” beside it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity fehlt die nötige Berechtigung."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity n’a pas l’autorisation nécessaire."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity не має потрібного дозволу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity nie ma potrzebnego uprawnienia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity no tiene el permiso que necesita."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У Dexterity нет нужного разрешения."
+          }
+        }
+      }
+    },
+    "Dexterity quit unexpectedly last time." : {
+      "comment" : "Warning after a crash, before the link to the report.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity wurde beim letzten Mal unerwartet beendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity se cerró de forma inesperada la última vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity a quitté inopinément la dernière fois."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnio aplikacja Dexterity nieoczekiwanie zakończyła pracę."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В прошлый раз приложение Dexterity неожиданно завершило работу."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Минулого разу Dexterity неочікувано завершила роботу."
           }
         }
       }
@@ -5205,6 +6607,47 @@
         }
       }
     },
+    "Each app keeps its last layout" : {
+      "comment" : "Overview, Keyboard layouts tile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede App behält ihr letztes Layout"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque app garde sa dernière disposition"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кожна програма зберігає свою останню розкладку"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każda aplikacja zachowuje ostatni układ"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada app conserva su última distribución"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждое приложение сохраняет свою последнюю раскладку"
+          }
+        }
+      }
+    },
     "Eject" : {
       "comment" : "Menu, quick actions: short name of the button that ejects disks. Use Finder's word.",
       "localizations" : {
@@ -5369,6 +6812,226 @@
         }
       }
     },
+    "Every shortcut of Dexterity and macOS in one list." : {
+      "comment" : "Overview, Keyboard Shortcuts tile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Kurzbefehle von Dexterity und macOS in einer Liste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les raccourcis de Dexterity et de macOS dans une seule liste."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усі скорочення Dexterity і macOS в одному списку."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie skróty Dexterity i macOS na jednej liście."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los atajos de Dexterity y macOS en una lista."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все сочетания клавиш Dexterity и macOS в одном списке."
+          }
+        }
+      }
+    },
+    "For %lld apps" : {
+      "comment" : "Overview, Keyboard layouts tile: for how many apps a layout is chosen. Plural.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Für %lld App"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Für %lld Apps"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "For %lld app"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "For %lld apps"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Para %lld app"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Para %lld apps"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Para %lld apps"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pour %lld app"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pour %lld apps"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pour %lld apps"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dla %lld aplikacji"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dla %lld aplikacji"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dla %lld aplikacji"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dla %lld aplikacji"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Для %lld приложения"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Для %lld приложений"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Для %lld приложений"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Для %lld приложений"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Для %lld програми"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Для %lld програм"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Для %lld програм"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Для %lld програм"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Full-size keyboard" : {
       "comment" : "Keyboard window: a checkbox; on, the drawing has the number pad and the navigation keys.",
       "localizations" : {
@@ -5406,6 +7069,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Полноразмерная клавиатура"
+          }
+        }
+      }
+    },
+    "Gives each app its own keyboard layout, and shows the layout after a change." : {
+      "comment" : "Overview: what the feature does, shown in its tile while it is switched off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gibt jeder App ein eigenes Tastaturlayout und zeigt das Layout nach einem Wechsel an."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attribue à chaque app sa disposition de clavier et affiche la disposition après un changement."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дає кожній програмі власну розкладку клавіатури й показує розкладку після зміни."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daje każdej aplikacji własny układ klawiatury i pokazuje układ po zmianie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asigna a cada app su distribución de teclado y muestra la distribución tras un cambio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Даёт каждому приложению свою раскладку клавиатуры и показывает раскладку после смены."
           }
         }
       }
@@ -5488,6 +7192,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Время удержания: %.1f с"
+          }
+        }
+      }
+    },
+    "Hyper, Escape when pressed alone" : {
+      "comment" : "Overview, Keyboard tile: the role of the Hyper key. Hyper is a name; Escape is the key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper, allein gedrückt Escape"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper, Échap si pressée seule"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper, окремо — Escape"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper, naciśnięty sam — Escape"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper; pulsada sola, Escape"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper, отдельно — Escape"
           }
         }
       }
@@ -5902,6 +7647,47 @@
         }
       }
     },
+    "Last recognized: %@" : {
+      "comment" : "Overview, under the title: the last gesture or key that Dexterity recognized.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt erkannt: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière reconnaissance : %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Останнє розпізнане: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnio rozpoznane: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último reconocido: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последнее распознанное: %@"
+          }
+        }
+      }
+    },
     "Layer of Keys" : {
       "comment" : "Settings → Keyboard → Layers: item of the Add Layer menu: a layer where keys turn into other keys.",
       "localizations" : {
@@ -6271,6 +8057,47 @@
         }
       }
     },
+    "Moves, minimizes and closes windows from your rules." : {
+      "comment" : "Overview: what the feature does, shown in its tile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewegt, minimiert und schließt Fenster nach deinen Regeln."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplace, réduit et ferme les fenêtres selon vos règles."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переміщує, згортає й закриває вікна за вашими правилами."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesuwa, minimalizuje i zamyka okna zgodnie z regułami."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mueve, minimiza y cierra ventanas según tus reglas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемещает, сворачивает и закрывает окна по вашим правилам."
+          }
+        }
+      }
+    },
     "Next" : {
       "comment" : "Picker of the action Switch keyboard layout: the next layout in the list.",
       "localizations" : {
@@ -6308,6 +8135,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Следующая"
+          }
+        }
+      }
+    },
+    "No key is changed yet. In the Keyboard window you click a key and choose what it does." : {
+      "comment" : "Overview, Keyboard tile: when no key is set up.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch ist keine Taste geändert. Im Fenster „Tastatur“ klickst du auf eine Taste und wählst, was sie tut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune touche n’est encore modifiée. Dans la fenêtre Clavier, cliquez sur une touche et choisissez son rôle."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жодну клавішу ще не змінено. У вікні «Клавіатура» клацніть клавішу й виберіть, що вона робить."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Żaden klawisz nie jest jeszcze zmieniony. W oknie Klawiatura kliknij klawisz i wybierz, co ma robić."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay ninguna tecla cambiada. En la ventana Teclado, haz clic en una tecla y elige qué hace."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока ни одна клавиша не изменена. В окне «Клавиатура» нажмите клавишу и выберите, что она делает."
           }
         }
       }
@@ -6353,6 +8221,47 @@
         }
       }
     },
+    "No trackpad is connected." : {
+      "comment" : "Overview, Trackpad tile: at its foot.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Trackpad verbunden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun trackpad n’est connecté."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпад не під’єднано."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie podłączono gładzika."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ningún trackpad conectado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпад не подключён."
+          }
+        }
+      }
+    },
     "Not saved" : {
       "comment" : "Keyboard window: a key has actions that were not saved.",
       "localizations" : {
@@ -6390,6 +8299,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не сохранено"
+          }
+        }
+      }
+    },
+    "Nothing is set up yet." : {
+      "comment" : "Overview: a feature that is on but has nothing to do.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch ist nichts eingerichtet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’est encore configuré."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ще нічого не налаштовано."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic jeszcze nie jest ustawione."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay nada configurado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока ничего не настроено."
           }
         }
       }
@@ -6513,6 +8463,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Только эти приложения"
+          }
+        }
+      }
+    },
+    "Open Dexterity…" : {
+      "comment" : "Menu, More: opens the main window at its Overview.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity öffnen …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Dexterity…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити Dexterity…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Dexterity…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Dexterity…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть Dexterity…"
           }
         }
       }
@@ -6677,6 +8668,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открывает другое окно"
+          }
+        }
+      }
+    },
+    "Opens its settings" : {
+      "comment" : "Overview: tooltip of a tile's title that leads to the feature's settings.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet die Einstellungen dazu"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre ses réglages"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкриває параметри"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera ustawienia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre sus ajustes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает настройки"
+          }
+        }
+      }
+    },
+    "Other apps get one set layout" : {
+      "comment" : "Overview, Keyboard layouts tile: every app that is not in the list gets the same layout.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Apps erhalten ein festes Layout"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les autres apps reçoivent une disposition fixe"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Інші програми отримують одну задану розкладку"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozostałe aplikacje dostają jeden ustalony układ"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las demás apps reciben una distribución fija"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остальные приложения получают одну заданную раскладку"
           }
         }
       }
@@ -7087,6 +9160,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Защищённые приложения"
+          }
+        }
+      }
+    },
+    "Protection" : {
+      "comment" : "Overview: title of the tile with the protection from ⌘Q and ⌘W and the lock for cleaning.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schutz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protection"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Захист"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ochrona"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protección"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Защита"
           }
         }
       }
@@ -7665,6 +9779,88 @@
         }
       }
     },
+    "Runs your rules from keys, and changes what keys do." : {
+      "comment" : "Overview: what the feature does, shown in its tile while it is switched off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führt deine Regeln über Tasten aus und ändert, was Tasten tun."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécute vos règles depuis le clavier et change le rôle des touches."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запускає ваші правила клавішами й змінює, що роблять клавіші."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchamia reguły klawiszami i zmienia działanie klawiszy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecuta tus reglas con teclas y cambia lo que hacen las teclas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запускает ваши правила клавишами и меняет, что делают клавиши."
+          }
+        }
+      }
+    },
+    "Runs your rules when you tap, swipe or click on a trackpad or Magic Mouse." : {
+      "comment" : "Overview: what the feature does, shown in its tile while it is switched off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führt deine Regeln aus, wenn du auf einem Trackpad oder der Magic Mouse tippst, streichst oder klickst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécute vos règles quand vous touchez, balayez ou cliquez sur un trackpad ou une Magic Mouse."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запускає ваші правила, коли ви торкаєтесь, проводите або клацаєте на трекпаді чи Magic Mouse."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchamia reguły, gdy stukasz, przesuwasz lub klikasz na gładziku albo Magic Mouse."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecuta tus reglas cuando tocas, deslizas o haces clic en un trackpad o un Magic Mouse."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запускает ваши правила, когда вы касаетесь, смахиваете или нажимаете на трекпаде или Magic Mouse."
+          }
+        }
+      }
+    },
     "Runs: %@" : {
       "comment" : "Keyboard window: the key runs these actions. The value lists their names.",
       "localizations" : {
@@ -7870,6 +10066,47 @@
         }
       }
     },
+    "See the report…" : {
+      "comment" : "Link or button after the warning that Dexterity quit unexpectedly.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bericht ansehen …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir le rapport…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переглянути звіт…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobacz raport…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver el informe…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посмотреть отчет…"
+          }
+        }
+      }
+    },
     "Set up elsewhere" : {
       "comment" : "Keyboard window: the role of a key that is set up in another place of the app.",
       "localizations" : {
@@ -8034,6 +10271,129 @@
         }
       }
     },
+    "Shows how busy the processor, memory and disk are." : {
+      "comment" : "Overview: what the feature does, shown in its tile while it is switched off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt die Auslastung von Prozessor, Speicher und Festplatte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche l’occupation du processeur, de la mémoire et du disque."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показує завантаженість процесора, пам’яті й диска."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje obciążenie procesora, pamięci i dysku."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra la carga del procesador, la memoria y el disco."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает загрузку процессора, памяти и диска."
+          }
+        }
+      }
+    },
+    "Shows the rules" : {
+      "comment" : "Overview: tooltip of a tile's title that leads to the rules.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt die Regeln"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche les règles"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показує правила"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje reguły"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra las reglas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает правила"
+          }
+        }
+      }
+    },
+    "Show…" : {
+      "comment" : "Link or button after a warning: shows the rules it is about.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzeigen …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать…"
+          }
+        }
+      }
+    },
     "Start Again from What Is There Now" : {
       "comment" : "Keyboard window: button that drops unsaved actions of a key changed elsewhere.",
       "localizations" : {
@@ -8071,6 +10431,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Начать заново с того, что есть сейчас"
+          }
+        }
+      }
+    },
+    "Stops the Mac from going to sleep by itself." : {
+      "comment" : "Overview: what the feature does, shown in its tile while it is switched off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verhindert, dass der Mac von selbst in den Ruhezustand geht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empêche le Mac de se mettre en veille tout seul."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не дає Mac самому переходити в режим сну."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie pozwala Macowi samemu przejść w tryb uśpienia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impide que el Mac entre en reposo por sí solo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не даёт Mac самому переходить в режим сна."
           }
         }
       }
@@ -8239,6 +10640,47 @@
         }
       }
     },
+    "The keyboard module is off or has no access, so nothing here works." : {
+      "comment" : "Overview, Protection tile: why neither the protection nor the lock for cleaning works.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Tastaturmodul ist aus oder hat keinen Zugriff, daher funktioniert hier nichts."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le module clavier est désactivé ou n’a pas accès : rien ne fonctionne ici."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль клавіатури вимкнено або він не має доступу, тому тут нічого не працює."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moduł klawiatury jest wyłączony lub nie ma dostępu, więc nic tu nie działa."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El módulo de teclado está desactivado o no tiene acceso, así que aquí no funciona nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль клавиатуры выключен или не имеет доступа, поэтому здесь ничего не работает."
+          }
+        }
+      }
+    },
     "The Mac sleeps as usual." : {
       "comment" : "Menu, Keep Awake: nothing holds the Mac awake now.",
       "localizations" : {
@@ -8321,6 +10763,47 @@
         }
       }
     },
+    "The same actions work in rules." : {
+      "comment" : "Overview, Quick Actions tile: at its foot.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieselben Aktionen gibt es auch in Regeln."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les mêmes actions fonctionnent dans les règles."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ті самі дії працюють і в правилах."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te same działania są dostępne w regułach."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las mismas acciones funcionan en las reglas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Те же действия работают и в правилах."
+          }
+        }
+      }
+    },
     "The shortcut is held back until you hold it or press it twice; with Shift, Option or Control added it is left alone. Your own rule for the same keys comes first. Quitting from a menu or a rule is not held back." : {
       "comment" : "Settings → Keyboard → Quit and close protection: what it does.",
       "localizations" : {
@@ -8358,6 +10841,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сочетание сработает, только если удержать его или нажать дважды. Сочетания с Shift, Option или Control не затрагиваются. Ваше собственное правило для тех же клавиш важнее. Завершение из меню или правилом не задерживается."
+          }
+        }
+      }
+    },
+    "This feature is switched off." : {
+      "comment" : "Overview: in the tile of a feature that is off and has no description.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Funktion ist ausgeschaltet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette fonction est désactivée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цю функцію вимкнено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta funkcja jest wyłączona."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta función está desactivada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта функция выключена."
           }
         }
       }
@@ -8727,185 +11251,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не вдалося дублювати правило: %@"
-          }
-        }
-      }
-    },
-    "Could not read %lld rules; they are off and kept in the file. Show…" : {
-      "comment" : "Link in the menu when rules in the file could not be read.",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Regel konnte nicht gelesen werden; sie ist aus und bleibt in der Datei. Anzeigen …"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Regeln konnten nicht gelesen werden; sie sind aus und bleiben in der Datei. Anzeigen …"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Could not read %lld rule; it is off and kept in the file. Show…"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Could not read %lld rules; they are off and kept in the file. Show…"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "No se ha podido leer %lld regla; está desactivada y se conserva en el archivo. Mostrar…"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "No se han podido leer %lld reglas; están desactivadas y se conservan en el archivo. Mostrar…"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "No se han podido leer %lld reglas; están desactivadas y se conservan en el archivo. Mostrar…"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Impossible de lire %lld règle ; elle est désactivée et conservée dans le fichier. Afficher…"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Impossible de lire %lld règles ; elles sont désactivées et conservées dans le fichier. Afficher…"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Impossible de lire %lld règles ; elles sont désactivées et conservées dans le fichier. Afficher…"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Nie udało się odczytać %lld reguły; jest wyłączona i pozostaje w pliku. Pokaż…"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Nie udało się odczytać %lld reguł; są wyłączone i pozostają w pliku. Pokaż…"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Nie udało się odczytać %lld reguł; są wyłączone i pozostają w pliku. Pokaż…"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Nie udało się odczytać %lld reguły; są wyłączone i pozostają w pliku. Pokaż…"
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Не удалось прочитать %lld правило; оно выключено и оставлено в файле. Показать…"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Не удалось прочитать %lld правила; они выключены и оставлены в файле. Показать…"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Не удалось прочитать %lld правил; они выключены и оставлены в файле. Показать…"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Не удалось прочитать %lld правила; они выключены и оставлены в файле. Показать…"
-                }
-              }
-            }
-          }
-        },
-        "uk" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Не вдалося прочитати %lld правило; його вимкнено й залишено у файлі. Показати…"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Не вдалося прочитати %lld правила; їх вимкнено й залишено у файлі. Показати…"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Не вдалося прочитати %lld правил; їх вимкнено й залишено у файлі. Показати…"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Не вдалося прочитати %lld правила; їх вимкнено й залишено у файлі. Показати…"
-                }
-              }
-            }
           }
         }
       }
@@ -9357,47 +11702,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Минулого разу Dexterity неочікувано завершила роботу"
-          }
-        }
-      }
-    },
-    "Dexterity quit unexpectedly last time. See the report…" : {
-      "comment" : "Link in the menu after a crash. Like macOS's “quit unexpectedly”.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity wurde beim letzten Mal unerwartet beendet. Bericht ansehen …"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity se cerró de forma inesperada la última vez. Ver el informe…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dexterity a quitté inopinément la dernière fois. Voir le rapport…"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ostatnio aplikacja Dexterity nieoczekiwanie zakończyła pracę. Zobacz raport…"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В прошлый раз приложение Dexterity неожиданно завершило работу. Посмотреть отчет…"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Минулого разу Dexterity неочікувано завершила роботу. Переглянути звіт…"
           }
         }
       }
@@ -11940,47 +14244,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Включённые режимы"
-          }
-        }
-      }
-    },
-    "Modules" : {
-      "comment" : "Settings tab: switch features on or off.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Module"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Módulos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modules"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moduły"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Модули"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Модулі"
           }
         }
       }
@@ -19873,7 +22136,7 @@
       }
     },
     "needs %@" : {
-      "comment" : "Next to a module in Settings → Modules. The value lists permission names, e.g. “Accessibility”.",
+      "comment" : "Next to a module in a tile of Overview. The value lists permission names, e.g. “Accessibility”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19955,7 +22218,7 @@
       }
     },
     "not running" : {
-      "comment" : "Next to a module in Settings → Modules: it is on but does not run.",
+      "comment" : "Next to a module in a tile of Overview: it is on but does not run.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -30787,185 +33050,6 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld фрагментів чекають на ваше схвалення"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld snippets wait for your approval. Review…" : {
-      "comment" : "Link in the menu when snippets wait for the user's approval (they were added or changed outside Dexterity). Opens the list. Plural.",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Textbaustein wartet auf deine Freigabe. Prüfen …"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Textbausteine warten auf deine Freigabe. Prüfen …"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld snippet waits for your approval. Review…"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld snippets wait for your approval. Review…"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld fragmento espera tu aprobación. Revisar…"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld fragmentos esperan tu aprobación. Revisar…"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld fragmentos esperan tu aprobación. Revisar…"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld extrait attend votre approbation. Examiner…"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld extraits attendent votre approbation. Examiner…"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld extraits attendent votre approbation. Examiner…"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld fragment czeka na zatwierdzenie. Sprawdź…"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld fragmenty czekają na zatwierdzenie. Sprawdź…"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld fragmentów czeka na zatwierdzenie. Sprawdź…"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld fragmentów czeka na zatwierdzenie. Sprawdź…"
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld фрагмент ждёт вашего одобрения. Проверить…"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld фрагмента ждут вашего одобрения. Проверить…"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld фрагментов ждут вашего одобрения. Проверить…"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld фрагментов ждут вашего одобрения. Проверить…"
-                }
-              }
-            }
-          }
-        },
-        "uk" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld фрагмент чекає на ваше схвалення. Переглянути…"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld фрагменти чекають на ваше схвалення. Переглянути…"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld фрагментів чекають на ваше схвалення. Переглянути…"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld фрагментів чекають на ваше схвалення. Переглянути…"
                 }
               }
             }

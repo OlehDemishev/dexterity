@@ -146,11 +146,6 @@ func renderWarnings(into directory: String, dark: Bool) -> Int32 {
     draw("settings-general", NSSize(width: 680, height: 620), prepare: { app.showForRender { $0.launchAtLogin = .requiresApproval } }) {
         GeneralTab()
     }
-    let modules = [
-        ModuleInfo(id: "trackpad", title: "Trackpad", enabled: true, running: false, missingPermissions: []),
-        ModuleInfo(id: "keyboard", title: "Keyboard", enabled: true, running: false, missingPermissions: ["accessibility"])
-    ]
-    draw("settings-modules", NSSize(width: 680, height: 200), prepare: { app.showForRender({ _ in }, modules: modules) }) { ModulesTab() }
     draw("settings-edge-sliders", NSSize(width: 680, height: 320)) { Form { EdgeSlidersSection() }.formStyle(.grouped) }
 
     // MARK: Menu
