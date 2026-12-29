@@ -292,5 +292,36 @@ let keyboardSectionChecks: [Check] = [
         h.app.mainWindow.windowClosed()
         window.orderOut(nil)
         window.contentView = nil
+    },
+    Check(name: "keyboard section: in the smallest window a click on a choice brings what it opens into sight") { h in
+        let model = h.keyboardModel()
+        h.app.mainWindow.windowOpened()
+        h.app.mainWindow.showKeyboard(.keys)
+        model.selection = rightCommand
+        let size = MainWindow.minimumSize
+        let view = MainWindow(window: h.app.mainWindow)
+            .environmentObject(h.app).environmentObject(h.editor).environmentObject(h.editor.apps)
+            .frame(width: size.width, height: size.height)
+        let window = FreeWindow(contentRect: NSRect(x: -20000, y: -20000, width: size.width, height: size.height),
+                                styleMask: [.titled], backing: .buffered, defer: false)
+        window.alphaValue = 0
+        window.contentView = NSHostingView(rootView: view)
+        window.orderBack(nil)
+        NSApplication.shared.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+        h.pump(0.8)
+        let choice = accessibilityElements(window).first {
+            ($0.accessibilityRole?() ?? nil) == .button && ($0.accessibilityLabel?() ?? nil)?.hasPrefix("Runs an action") == true
+        }
+        h.expect(choice != nil, "the choice is not there")
+        _ = choice?.accessibilityPerformPress?()
+        h.pump(0.5)
+        h.expect(model.choice == .action, "not chosen")
+        // Above the footer: the frame of the button is whole inside what scrolls.
+        let add = shownButton("Add Action…", in: window)?.accessibilityFrame?() ?? .zero
+        let save = shownButton("Save", in: window)?.accessibilityFrame?() ?? .zero
+        h.expect(!add.isEmpty && !save.isEmpty && add.minY >= save.maxY, "Add Action is under the footer: \(add), Save \(save)")
+        h.app.mainWindow.windowClosed()
+        window.orderOut(nil)
+        window.contentView = nil
     }
 ]

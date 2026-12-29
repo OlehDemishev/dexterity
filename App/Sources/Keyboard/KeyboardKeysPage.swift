@@ -20,15 +20,20 @@ struct KeyboardKeysPage: View {
     var body: some View {
         VStack(spacing: 0) {
             GeometryReader { geometry in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 12) {
-                        banners
-                        drawing(height: geometry.size.height)
-                        changedKeys(oneRow: geometry.size.height < Self.lowPage)
-                        selected
+                ScrollViewReader { scroller in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 12) {
+                            banners
+                            drawing(height: geometry.size.height)
+                            changedKeys(oneRow: geometry.size.height < Self.lowPage)
+                            selected {
+                                // Once the choice has its editor. No anchor: what is in sight already does not move.
+                                DispatchQueue.main.async { scroller.scrollTo(KeyPanel.editorPlace) }
+                            }
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 14)
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 14)
                 }
             }
             footer
@@ -112,9 +117,10 @@ struct KeyboardKeysPage: View {
             .lookCard()
     }
 
-    @ViewBuilder private var selected: some View {
+    /// `reveal`: brings what a choice opened under it into sight.
+    @ViewBuilder private func selected(reveal: @escaping () -> Void) -> some View {
         if let usage = model.selection {
-            KeyPanel(model: model, usage: usage)
+            KeyPanel(model: model, usage: usage, reveal: reveal)
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .lookCard()
@@ -301,8 +307,13 @@ struct KeyboardShapeControls: View {
 
 /// What the selected key does, and the four choices.
 private struct KeyPanel: View {
+    /// Where the key picker or the actions of a choice are: at most one of them is there.
+    static let editorPlace = "editor of the choice"
+
     @ObservedObject var model: KeyboardWindowModel
     let usage: UInt32
+    /// Called after a click on a choice: in a low window its editor opens below the edge.
+    let reveal: () -> Void
     @EnvironmentObject var app: AppModel
     @EnvironmentObject var editor: RuleEditorModel
     @Environment(\.openWindow) private var openWindow
@@ -355,6 +366,7 @@ private struct KeyPanel: View {
                            selection: model.target, excluding: usage) { model.choose(target: $0) }
                 .fixedSize()
                 .padding(.leading, 26)
+                .id(Self.editorPlace)
         }
         row(.action, String(localized: "Runs an action", comment: "Keyboard section: a choice for a key."), nil)
         if model.choice == .action { actionEditor }
@@ -375,6 +387,7 @@ private struct KeyPanel: View {
                 ActionListEditor(ruleID: id, draft: editor.binding(id))
             }
             .padding(.leading, 26)
+            .id(Self.editorPlace)
         }
     }
 
@@ -384,6 +397,7 @@ private struct KeyPanel: View {
         let refused = on ? nil : model.refusal(choice)
         return Button {
             model.choose(choice)
+            reveal()
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: on ? "largecircle.fill.circle" : "circle")
