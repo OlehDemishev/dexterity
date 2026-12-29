@@ -38,7 +38,7 @@
 Done: #113, ADR-0057. A module of its own, off until switched on (Overview, or Keyboard → Menus): hold ⌘ alone and a panel lists the shortcuts in the
 menus of the app in front; the action "Show menu shortcuts" opens the same from any gesture or key. It only looks: no key is held back or posted, no
 menu item is pressed, and what was read is forgotten when the panel closes.
-Checked: check.sh here (1845 Kit tests, 152 panels, 221 app checks) before the last sections were merged in. Read by Gemini: a late closing stopped the
+Checked: check.sh here (1845 Kit tests, 152 panels, 226 app checks), with the last sections merged in. Read by Gemini: a late closing stopped the
 next reading, an app without menus was watched on and made the action do nothing, an old answer could show after switching off and on, a cancelled
 reading still asked for titles, a column one line too long, keys seen during a cleaning lock or a macro recording, off items too faint. All fixed; six of
 the fixes were taken back one by one and a test failed each time.
