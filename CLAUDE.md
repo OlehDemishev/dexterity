@@ -773,7 +773,7 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   config folder. Names of volumes go only into a `QuickNotice` (card, on screen). Tests use fakes: no test runs a script, ejects
   or empties.
 - A module option that holds JSON text needs an entry in `ModuleOptions.readers` (#160): text that cannot be read is then copied to
-  backups/broken-… and named in the menu, before a save in Settings writes over it.
+  backups/broken-… and named in the menu, before a save in the app writes over it.
 - Edge slides hold the pointer (ADR-0036) by warping it to its place every 0.1 s; a hold ends by itself after
   0.25 s. `CGAssociateMouseAndMouseCursorPosition` does nothing here: it works only for the app in front.
   A held pointer is the worst bug this app can have: hold and release only through

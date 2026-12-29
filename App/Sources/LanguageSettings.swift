@@ -3,13 +3,6 @@ import SwiftUI
 import DexterityCore
 import DexterityEngine
 
-/// The language choice in the section General (#51, ADR-0013 amendment). The logic (choice ↔ stored value,
-/// regions, "does this need a restart?") is `AppLanguage` in DexterityCore; this file only reads and
-/// writes the defaults and shows the section.
-///
-/// UI-only, like updates: not a `Command`, so no url, http or mcp transport can change the language.
-/// The value is `AppleLanguages` in the app's own defaults domain, where System Settings → General →
-/// Language & Region → Applications keeps the per-app language: one setting, two places to change it.
 /// Where the language value is kept. `stored` and `write` are the app's own value, `global` the Mac's list (only read).
 struct LanguageStore {
     var stored: () -> [String]?
@@ -45,6 +38,13 @@ struct LanguageStore {
     }
 }
 
+/// The language choice in the section General (#51, ADR-0013 amendment). The logic (choice ↔ stored value,
+/// regions, "does this need a restart?") is `AppLanguage` in DexterityCore; this file only reads and
+/// writes the defaults and shows the section.
+///
+/// UI-only, like updates: not a `Command`, so no url, http or mcp transport can change the language.
+/// The value is `AppleLanguages` in the app's own defaults domain, where System Settings → General →
+/// Language & Region → Applications keeps the per-app language: one setting, two places to change it.
 @MainActor
 final class LanguageModel: ObservableObject {
     @Published private(set) var choice: LanguageChoice = .system

@@ -3,7 +3,7 @@ import SwiftUI
 import DexterityCore
 import DexterityEngine
 
-/// Mouse keys in Settings → Keyboard → Layers (#114): the app's real `LayerModel` on the engine of fakes.
+/// Mouse keys in Keyboard → Layers (#114): the app's real `LayerModel` on the engine of fakes.
 let mouseLayerChecks: [Check] = [
     Check(name: "mouse layers: ready-made, switched by a tap, a mouse action takes no modifiers") { h in
         let model = h.app.layers

@@ -21,8 +21,10 @@ func renderSettingsSections(into directory: String, dark: Bool) -> Int32 {
     let appearance = AppearanceModel(defaults: UserDefaults(suiteName: "app.dexterity.appcheck.render")!) { _ in }
     let updater = UpdaterModel()
 
-    func draw(_ name: String, prepare: () -> Void = {}) {
-        for (suffix, size) in [("", NSSize(width: 1230, height: 720)), ("-small", NSSize(width: 940, height: 540))] {
+    let usual = [("", NSSize(width: 1230, height: 720)), ("-small", NSSize(width: 940, height: 540))]
+
+    func draw(_ name: String, sizes: [(String, NSSize)]? = nil, prepare: () -> Void = {}) {
+        for (suffix, size) in sizes ?? usual {
             let content = MainWindow(window: window)
                 .environmentObject(app).environmentObject(app.editor).environmentObject(app.editor.apps)
                 .environmentObject(appearance).environmentObject(updater)
@@ -71,6 +73,8 @@ func renderSettingsSections(into directory: String, dark: Bool) -> Int32 {
 
     window.showGeneral()
     draw("general")
+    // The whole page, so that what is below the fold (updates, files) is seen too.
+    draw("general-whole", sizes: [("", NSSize(width: 940, height: 1150))])
     harness.fake.loginItemState = .requiresApproval
     language = ["de"]
     app.refreshStatus()

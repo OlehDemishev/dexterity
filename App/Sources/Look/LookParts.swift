@@ -188,7 +188,7 @@ struct LookKeyCap: View {
     }
 }
 
-/// One entry of the sidebar: symbol, title and, on the right, a number or the sign of a window of its own.
+/// One entry of the sidebar: symbol, title and, on the right, a number.
 struct LookSidebarRow: View {
     let symbol: String
     let title: String

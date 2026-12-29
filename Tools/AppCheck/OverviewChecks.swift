@@ -98,7 +98,7 @@ let overviewChecks: [Check] = [
         window.showOverview()
         h.expect(window.section == .overview, "Open Dexterity does not show Overview")
         h.app.keyboard.showInRules(.elsewhere(.tapHold))
-        h.expect(window.section == .overview, "a key set up in Settings took the window to Rules")
+        h.expect(window.section == .overview, "a key set up elsewhere took the window to Rules")
     },
     Check(name: "overview: leaving Rules ends a recording, and nothing of Rules works from Overview") { h in
         let window = h.app.mainWindow

@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import DexterityCore
 
-/// Part of `AppCheck --render DIR`: the menu's section, Settings → System and the menu bar item of "Mac load" (#172), off screen,
+/// Part of `AppCheck --render DIR`: the menu's section, the section System and the menu bar item of "Mac load" (#172), off screen,
 /// with made-up readings. Not part of the checks.
 @MainActor
 func renderMacLoad(into directory: String, dark: Bool) -> Int32 {

@@ -5,7 +5,7 @@ import DexterityEngine
 
 /// Part of `AppCheck --render DIR`: draws every place that warns (#146) into PNGs off screen, with made-up rules and settings
 /// on the engine of fakes. Not part of the checks. Not drawn: the Rules window as a whole (the split view's list stays empty off
-/// screen, so its rows are drawn on their own), Settings → Permissions and the problem report (both would read this Mac; neither
+/// screen, so its rows are drawn on their own), the section Permissions and the problem report (both would read this Mac; neither
 /// has a warning sentence), and Settings' tab bar.
 @MainActor
 func renderWarnings(into directory: String, dark: Bool) -> Int32 {
