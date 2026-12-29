@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import DexterityCore
 
@@ -22,9 +23,10 @@ enum MainSection: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// Where a section that is not in this window is.
+    /// Where a section, or what a tile of Overview is about, is.
     enum Destination: Equatable {
-        case here
+        /// In this window; a page only for the section Keyboard.
+        case here(MainSection, KeyboardPage? = nil)
         case window(String)
         case settings(SettingsTab)
     }
@@ -68,8 +70,7 @@ enum MainSection: String, CaseIterable, Identifiable, Hashable {
 
     var destination: Destination {
         switch self {
-        case .overview, .rules: return .here
-        case .keyboard: return .window(KeyboardWindow.id)
+        case .overview, .rules, .keyboard: return .here(self)
         case .snippets: return .window(SnippetsWindow.id)
         case .shortcuts: return .window(ShortcutsWindow.id)
         case .trackpad: return .settings(.gestures)
@@ -82,7 +83,7 @@ enum MainSection: String, CaseIterable, Identifiable, Hashable {
     /// The help tag, the one the toolbar button of the Rules window had.
     var help: String? {
         switch self {
-        case .keyboard: return String(localized: "Click a key and choose what it does.", comment: "Tooltip of the Keyboard button in the Rules window.")
+        case .keyboard: return String(localized: "Click a key and choose what it does.", comment: "Tooltip of the section Keyboard in the sidebar of the main window.")
         case .snippets: return String(localized: "Texts that are inserted when you type their abbreviation.", comment: "Tooltip of the Snippets button in the Rules window.")
         case .shortcuts: return String(localized: "Every keyboard shortcut of Dexterity and macOS, with conflicts.", comment: "Tooltip of the Shortcuts button in the Rules window.")
         default: return nil
@@ -100,10 +101,47 @@ final class MainWindowModel: ObservableObject {
     /// The sections that are in this window; the others open their old place.
     let ready: Set<MainSection>
     unowned let app: AppModel
+    /// The main window is on screen or minimized: not closed. Read from the NSWindow (#31).
+    private(set) var isWindowOpen = false
+    private let tracker = SceneWindowTracker()
 
-    init(app: AppModel, ready: Set<MainSection> = [.overview, .rules]) {
+    init(app: AppModel, ready: Set<MainSection> = [.overview, .rules, .keyboard]) {
         self.app = app
         self.ready = ready
+        tracker.onOpen = { [weak self] in self?.windowOpened() }
+        tracker.onClose = { [weak self] in self?.windowClosed() }
+    }
+
+    // MARK: - The window
+
+    /// The main window's NSWindow, once it has one. The section first, then the two editors: each follows the window itself.
+    func attachWindow(_ window: NSWindow) {
+        tracker.attach(window)
+        app.editor.attachWindow(window)
+        app.keyboard.editor.attachWindow(window)
+    }
+
+    func windowOpened() {
+        isWindowOpen = true
+        followKeyboard()
+    }
+
+    func windowClosed() {
+        isWindowOpen = false
+        followKeyboard()
+    }
+
+    /// The window became key or stopped being key (app inactive, window minimized, another window in front). Both editors hear
+    /// it: each acts only for its own section.
+    func windowActivityChanged(active: Bool) {
+        app.editor.windowActivityChanged(active: active)
+        app.keyboard.editor.windowActivityChanged(active: active)
+        if active { app.keyboardSection.cameToFront() }
+    }
+
+    /// The section Keyboard is open exactly while it is chosen and the window is open.
+    private func followKeyboard() {
+        app.keyboardSection.setOpen(isWindowOpen && section == .keyboard)
     }
 
     var sections: [MainSection] { MainSection.allCases.filter { $0 != .overview || ready.contains($0) } }
@@ -115,6 +153,20 @@ final class MainWindowModel: ObservableObject {
     /// The menu's "Open Dexterity…".
     func showOverview() { _ = choose(.overview) }
 
+    /// The section Keyboard at one of its pages. Opening or fronting the window is the caller's.
+    func showKeyboard(_ page: KeyboardPage) {
+        app.keyboardSection.choose(page)
+        _ = choose(.keyboard)
+    }
+
+    /// Goes where a tile of Overview leads, if that is in this window. Otherwise the view opens what is returned.
+    func follow(_ destination: MainSection.Destination) -> MainSection.Destination? {
+        guard case .here(let section, let page) = destination else { return destination }
+        guard let page else { return choose(section) }
+        showKeyboard(page)
+        return nil
+    }
+
     /// nil: the section is shown here now. Otherwise the view opens what is returned.
     func choose(_ next: MainSection) -> MainSection.Destination? {
         guard ready.contains(next) else { return next.destination }
@@ -125,7 +177,8 @@ final class MainWindowModel: ObservableObject {
         if section == .overview { app.overview.leave() }
         section = next
         // What the Rules screen reads as it appears, also when the window was already open.
-        if next == .rules { app.editor.rulesShown() }
+        if next == .rules { app.editor.screenShown() }
+        followKeyboard()
         return nil
     }
 }

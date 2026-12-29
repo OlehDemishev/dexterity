@@ -92,7 +92,7 @@ let overviewChecks: [Check] = [
         h.expect(opened == [MainWindow.id, MainWindow.id], "the window was not opened: \(opened)")
         check("the Shortcuts window") { h.app.shortcuts.select(rule: UUID()) }
         for why in [KeyElsewhere.severalRules, .waiting, .unreadable] {
-            check("the Keyboard window (\(why))") { h.app.keyboard.showInRules(.elsewhere(why, rule: UUID())) }
+            check("the Keyboard section (\(why))") { h.app.keyboard.showInRules(.elsewhere(why, rule: UUID())) }
         }
         check("the menu's and Settings' buttons and Show Rule") { window.showRules() }
         window.showOverview()
@@ -153,7 +153,7 @@ let overviewChecks: [Check] = [
         h.expect(overview.snippets?.count == 1, "not read: \(String(describing: overview.snippets))")
         h.expect(overview.snippets?.lines.isEmpty == true, "a waiting snippet is shown")
     },
-    Check(name: "overview: the Keyboard tile says roles in the Keyboard window's words") { h in
+    Check(name: "overview: the Keyboard tile says roles in the Keyboard section's words") { h in
         h.app.run(.saveKeyRemaps(remaps: [KeyRemap(fromUsage: 0x39, toUsage: 0x29)]), quiet: true)
         h.app.run(.upsertRule(rule: Rule(name: "Next", trigger: .modifierTap(key: .rightCommand),
                                          actions: [.switchLayout(target: .next)])), quiet: true)

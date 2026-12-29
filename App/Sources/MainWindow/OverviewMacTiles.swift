@@ -178,8 +178,8 @@ struct ProtectionTile: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            row(.quit, Text("Quit (⌘Q)", comment: "Settings → Keyboard → Quit and close protection: picker for what ⌘Q needs before it quits an app. Use macOS's own word for Quit."))
-            row(.close, Text("Close (⌘W)", comment: "Settings → Keyboard → Quit and close protection: picker for what ⌘W needs before it closes a window. Use macOS's own word for Close."))
+            row(.quit, Text("Quit (⌘Q)", comment: "Keyboard section → Quit and close protection: picker for what ⌘Q needs before it quits an app. Use macOS's own word for Quit."))
+            row(.close, Text("Close (⌘W)", comment: "Keyboard section → Quit and close protection: picker for what ⌘W needs before it closes a window. Use macOS's own word for Close."))
         }
         Button { cleaning.start() } label: {
             Text("Lock Keyboard for Cleaning", comment: "Menu item and button: locks the keyboard for a while, so it can be wiped.")
@@ -206,9 +206,9 @@ struct ProtectionTile: View {
 
     private func modeText(_ mode: QuitProtectionMode) -> Text {
         switch mode {
-        case .off: return Text("Off", comment: "Settings → Keyboard → Quit and close protection: the shortcut is not held back.")
-        case .hold: return Text("Hold", comment: "Settings → Keyboard → Quit and close protection: the shortcut must be held.")
-        case .pressTwice: return Text("Press twice", comment: "Settings → Keyboard → Quit and close protection: the shortcut must be pressed twice.")
+        case .off: return Text("Off", comment: "Keyboard section → Quit and close protection: the shortcut is not held back.")
+        case .hold: return Text("Hold", comment: "Keyboard section → Quit and close protection: the shortcut must be held.")
+        case .pressTwice: return Text("Press twice", comment: "Keyboard section → Quit and close protection: the shortcut must be pressed twice.")
         }
     }
 }

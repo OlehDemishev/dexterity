@@ -2,7 +2,7 @@ import SwiftUI
 import Combine
 import DexterityCore
 
-/// The state of Settings → Keyboard → Quit and close protection (#112, ADR-0060). It only sends commands (ADR-0003):
+/// The state of Keyboard section → Quit and close protection (#112, ADR-0060). It only sends commands (ADR-0003):
 /// `getQuitProtection` reads, `saveQuitProtection` writes and applies.
 final class QuitProtectionModel: ObservableObject {
     @Published private(set) var settings = QuitProtectionSettings()

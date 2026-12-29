@@ -18,6 +18,7 @@ struct MainWindow: View {
             Rectangle().fill(Look.line).frame(width: 1)
             switch window.section {
             case .overview: OverviewSection(overview: window.app.overview)
+            case .keyboard: KeyboardSectionView(section: window.app.keyboardSection, keys: window.app.keyboard, app: window.app)
             default: RulesSection(window: window)
             }
         }
@@ -26,11 +27,11 @@ struct MainWindow: View {
         .ignoresSafeArea(.container, edges: .top)
         // Opening (rescan apps, read system gestures) and closing (stop a recording) are read from the
         // NSWindow, not from onAppear and onDisappear (#31).
-        .background(WindowFinder { editor.attachWindow($0) })
+        .background(WindowFinder { window.attachWindow($0) })
         .onChange(of: editor.selection) { editor.cancelRecording(silently: true) }
         // Inactive app or minimized window: a forgotten recording must not take another app's key.
         .onChange(of: controlActiveState) {
-            editor.windowActivityChanged(active: controlActiveState != .inactive)
+            window.windowActivityChanged(active: controlActiveState != .inactive)
         }
     }
 }

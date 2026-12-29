@@ -13,7 +13,7 @@ import Foundation
 // A list of lists, not a chain of +: CI's older compiler gives up on a long one.
 let allChecks: [Check] = ([
     recordingChecks, complexRulesChecks, snippetChecks, shortcutChecks, layoutChecks, keyboardChecks,
-    keyboardReviewChecks, accessChecks, cleaningChecks, mouseLayerChecks, macroChecks, keepAwakeChecks, macLoadChecks,
+    keyboardReviewChecks, keyboardSectionChecks, accessChecks, cleaningChecks, mouseLayerChecks, macroChecks, keepAwakeChecks, macLoadChecks,
     quickActionsChecks, menuChecks, mainWindowChecks, overviewChecks
 ] as [[Check]]).flatMap { $0 }
 
@@ -32,9 +32,18 @@ func runAll() -> Int32 {
         return 1
     }
     if arguments.first == "--render", arguments.count > 1 {
+        // `--render DIR keyboard` draws the section Keyboard alone.
+        if arguments.dropFirst(2).first == "keyboard" {
+            for dark in [false, true] { _ = renderKeyboardViews(into: arguments[1], dark: dark) }
+            return 0
+        }
         // `--render DIR window` draws the main window's pictures alone (#180).
         if arguments.dropFirst(2).first == "window" {
-            for dark in [false, true] { _ = renderMainWindow(into: arguments[1], dark: dark); _ = renderOverview(into: arguments[1], dark: dark) }
+            for dark in [false, true] {
+                _ = renderMainWindow(into: arguments[1], dark: dark)
+                _ = renderOverview(into: arguments[1], dark: dark)
+                _ = renderKeyboardViews(into: arguments[1], dark: dark)
+            }
             return 0
         }
         for dark in [false, true] {

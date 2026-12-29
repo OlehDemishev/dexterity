@@ -2,7 +2,7 @@ import SwiftUI
 import Combine
 import DexterityCore
 
-/// The state of Settings → Keyboard → Layers (#107). It only sends commands (ADR-0003): `getLayers` reads what the engine has and what
+/// The state of Keyboard section → Layers (#107). It only sends commands (ADR-0003): `getLayers` reads what the engine has and what
 /// is wrong with it, `saveLayers` writes and applies it (the keyboard module starts again).
 final class LayerModel: ObservableObject {
     @Published private(set) var settings = LayerSettings()

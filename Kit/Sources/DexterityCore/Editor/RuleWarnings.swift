@@ -202,7 +202,7 @@ public enum RuleWarning: Hashable, Sendable {
             case .chordHoldsOther: return ShortcutConflicts.sentence(.chordHoldsShortcut, name)
             }
         case .sequenceLeaderIsHolder:
-            return Loc.string("This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.", comment: "Warning in the rule editor for a leader sequence whose first key (with no modifier) is already used by Hyper, Super, a tap-hold key or a layer in Settings → Keyboard.")
+            return Loc.string("This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.", comment: "Warning in the rule editor for a leader sequence whose first key (with no modifier) is already used by Hyper, Super, a tap-hold key or a layer in Keyboard section.")
         case .shapeDoesNotExist(let id) where OwnShape.isID(id):
             return Loc.string("The shape this rule uses was deleted, so the rule never runs. Choose another shape.", comment: "Warning in the rule editor: the rule's drawn shape was one of the user's own, and it has been deleted.")
         case .shapeDoesNotExist(let id):

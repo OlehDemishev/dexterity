@@ -1,6 +1,7 @@
 # 0058. A Keyboard window: click a key, choose what it does
 
-Status: Accepted, 2026-12-23 (#149; the window and its four choices approved by Oleh on a mock-up)
+Status: Accepted, 2026-12-23 (#149; the window and its four choices approved by Oleh on a mock-up). Since #180 the window is the page Keys of the section Keyboard (ADR-0064);
+the decisions below hold for it.
 
 ## Context
 

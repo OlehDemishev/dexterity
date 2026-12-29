@@ -48,7 +48,7 @@ struct SidebarView: View {
     }
 
     private func row(_ section: MainSection) -> some View {
-        let here = section.destination == .here || window.ready.contains(section)
+        let here = window.ready.contains(section)
         let selected = window.section == section
         return Button {
             choose(section)

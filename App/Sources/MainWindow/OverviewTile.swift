@@ -38,12 +38,13 @@ enum OverviewTile: Hashable, Identifiable {
     var destination: MainSection.Destination? {
         switch self {
         case .trackpad: return MainSection.trackpad.destination
-        case .keyboard: return MainSection.keyboard.destination
-        case .layouts, .protection: return .settings(.keyboard)
+        case .keyboard: return .here(.keyboard, .keys)
+        case .layouts: return .here(.keyboard, .layouts)
+        case .protection: return .here(.keyboard, .protection)
         case .snippets: return MainSection.snippets.destination
         case .keepAwake, .macLoad, .quickActions: return MainSection.system.destination
         case .shortcuts: return MainSection.shortcuts.destination
-        case .windows: return .here
+        case .windows: return .here(.rules)
         case .other: return nil
         }
     }
@@ -51,7 +52,7 @@ enum OverviewTile: Hashable, Identifiable {
     func title(modules: [ModuleInfo]) -> String {
         switch self {
         case .snippets: return String(localized: "Snippets")
-        case .protection: return String(localized: "Protection", comment: "Overview: title of the tile with the protection from ⌘Q and ⌘W and the lock for cleaning.")
+        case .protection: return KeyboardPage.protection.title
         case .shortcuts: return String(localized: "Keyboard Shortcuts")
         default: return modules.first { $0.id == moduleID }?.title ?? moduleID ?? ""
         }

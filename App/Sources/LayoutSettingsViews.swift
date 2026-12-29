@@ -3,7 +3,7 @@ import Combine
 import DexterityCore
 import SwiftUI
 
-/// The state of Settings → Keyboard → keyboard layouts (#110, ADR-0055). It only sends commands (ADR-0003): `getLayoutSettings`
+/// The state of Keyboard section → keyboard layouts (#110, ADR-0055). It only sends commands (ADR-0003): `getLayoutSettings`
 /// reads what the engine has, `saveLayoutSettings` writes and applies it, the switch is `setModuleEnabled`.
 final class LayoutSettingsModel: ObservableObject {
     @Published private(set) var state = LayoutSettingsState(settings: LayoutModuleSettings(), problems: [], layouts: [], enabled: false)
@@ -53,7 +53,7 @@ final class LayoutSettingsModel: ObservableObject {
     }
 }
 
-/// Settings → Keyboard: the module "Keyboard layouts".
+/// Keyboard section: the module "Keyboard layouts".
 struct LayoutSettingsSections: View {
     @ObservedObject var model: LayoutSettingsModel
     @EnvironmentObject var apps: InstalledApps
@@ -64,19 +64,19 @@ struct LayoutSettingsSections: View {
     var body: some View {
         Section {
             Toggle(isOn: Binding(get: { model.state.enabled }, set: { model.setEnabled($0) })) {
-                Text("Keyboard layout per app, and a label after a change", comment: "Settings → Keyboard: switch of the module “Keyboard layouts”. A keyboard layout is what macOS calls an input source.")
+                Text("Keyboard layout per app, and a label after a change", comment: "Keyboard section: switch of the module “Keyboard layouts”. A keyboard layout is what macOS calls an input source.")
             }
             WarningLabel(symbol: "info.circle") {
-                Text("In System Settings → Keyboard → Text Input → Edit, turn off “Automatically switch to a document’s input source”. With it on, macOS and Dexterity switch against each other.", comment: "Settings → Keyboard → keyboard layouts: a macOS setting that must be off. Use the names exactly as System Settings shows them in this language.")
+                Text("In System Settings → Keyboard → Text Input → Edit, turn off “Automatically switch to a document’s input source”. With it on, macOS and Dexterity switch against each other.", comment: "Keyboard section → keyboard layouts: a macOS setting that must be off. Use the names exactly as System Settings shows them in this language.")
             }
             .font(.caption)
             Button {
                 LayoutSettingsModel.openKeyboardSettings()
             } label: {
-                Text("Open Keyboard Settings", comment: "Settings → Keyboard → keyboard layouts: button that opens System Settings → Keyboard.")
+                Text("Open Keyboard Settings", comment: "Keyboard section → keyboard layouts: button that opens System Settings → Keyboard.")
             }
         } header: {
-            Text("Keyboard layouts", comment: "Settings → Keyboard: heading of the section about keyboard layouts (input sources).")
+            Text("Keyboard layouts", comment: "Keyboard section: heading of the section about keyboard layouts (input sources).")
         }
         Section {
             // Two lists in one section: their ids must differ, or a row is drawn as another one.
@@ -115,14 +115,14 @@ struct LayoutSettingsSections: View {
             Picker(selection: Binding(get: { settings.otherApps ?? "" }, set: { value in
                 model.change { $0.otherApps = value.isEmpty ? nil : value }
             })) {
-                Text("Leave the layout as it is", comment: "Settings → Keyboard → keyboard layouts: the choice for all apps that are not in the list.").tag("")
+                Text("Leave the layout as it is", comment: "Keyboard section → keyboard layouts: the choice for all apps that are not in the list.").tag("")
                 layoutOptions(selected: settings.otherApps ?? "")
             } label: {
-                Text("All other apps", comment: "Settings → Keyboard → keyboard layouts: picker for the layout of every app that is not in the list.")
+                Text("All other apps", comment: "Keyboard section → keyboard layouts: picker for the layout of every app that is not in the list.")
             }
             Toggle(isOn: Binding(get: { settings.remember }, set: { value in model.change { $0.remember = value } })) {
-                Text("Remember the last layout of each app", comment: "Settings → Keyboard → keyboard layouts: switch.")
-                Text("Kept in memory only, and forgotten when Dexterity quits or this module is switched off.", comment: "Settings → Keyboard → keyboard layouts: under “Remember the last layout of each app”.")
+                Text("Remember the last layout of each app", comment: "Keyboard section → keyboard layouts: switch.")
+                Text("Kept in memory only, and forgotten when Dexterity quits or this module is switched off.", comment: "Keyboard section → keyboard layouts: under “Remember the last layout of each app”.")
             }
             ForEach(rows(model.state.problems, "problem"), id: \.id) { row in
                 let problem = row.value
@@ -136,18 +136,18 @@ struct LayoutSettingsSections: View {
                 .font(.caption)
             }
         } header: {
-            Text("Layout for each app", comment: "Settings → Keyboard → keyboard layouts: heading of the list of apps with a layout.")
+            Text("Layout for each app", comment: "Keyboard section → keyboard layouts: heading of the list of apps with a layout.")
         } footer: {
-            Text("An app gets its layout when it comes to the front. A layout you then choose yourself stays until the app comes to the front again. An app in the list always gets its own layout, also while the last layout of each app is remembered.", comment: "Settings → Keyboard → keyboard layouts: how the list works.")
+            Text("An app gets its layout when it comes to the front. A layout you then choose yourself stays until the app comes to the front again. An app in the list always gets its own layout, also while the last layout of each app is remembered.", comment: "Keyboard section → keyboard layouts: how the list works.")
         }
         Section {
             Picker(selection: Binding(get: { settings.labelPlace }, set: { value in model.change { $0.labelPlace = value } })) {
-                Text("At the text cursor", comment: "Settings → Keyboard → layout label: where the label is shown.").tag(LayoutLabelPlace.textCursor)
-                Text("At the pointer", comment: "Settings → Keyboard → layout label: where the label is shown. The pointer is the mouse pointer.").tag(LayoutLabelPlace.pointer)
-                Text("In the middle of the screen", comment: "Settings → Keyboard → layout label: where the label is shown.").tag(LayoutLabelPlace.middle)
-                Text("Do not show", comment: "Settings → Keyboard → layout label: the label is not shown at all.").tag(LayoutLabelPlace.off)
+                Text("At the text cursor", comment: "Keyboard section → layout label: where the label is shown.").tag(LayoutLabelPlace.textCursor)
+                Text("At the pointer", comment: "Keyboard section → layout label: where the label is shown. The pointer is the mouse pointer.").tag(LayoutLabelPlace.pointer)
+                Text("In the middle of the screen", comment: "Keyboard section → layout label: where the label is shown.").tag(LayoutLabelPlace.middle)
+                Text("Do not show", comment: "Keyboard section → layout label: the label is not shown at all.").tag(LayoutLabelPlace.off)
             } label: {
-                Text("Show the label", comment: "Settings → Keyboard → layout label: picker for where the label is shown.")
+                Text("Show the label", comment: "Keyboard section → layout label: picker for where the label is shown.")
             }
             if settings.labelPlace != .off {
                 LabeledContent {
@@ -155,13 +155,13 @@ struct LayoutSettingsSections: View {
                            in: LayoutModuleSettings.labelSecondsRange, step: 0.1)
                         .frame(maxWidth: 220)
                 } label: {
-                    Text("Label time: \(settings.labelSeconds, specifier: "%.1f") s", comment: "Settings → Keyboard → layout label: how long the label stays. %.1f is a number of seconds, “s” stands for seconds.")
+                    Text("Label time: \(settings.labelSeconds, specifier: "%.1f") s", comment: "Keyboard section → layout label: how long the label stays. %.1f is a number of seconds, “s” stands for seconds.")
                 }
             }
         } header: {
-            Text("Layout label", comment: "Settings → Keyboard: heading of the section about the small label with the layout's short name.")
+            Text("Layout label", comment: "Keyboard section: heading of the section about the small label with the layout's short name.")
         } footer: {
-            Text("A short name of the layout, such as DE or UK, after every change. Where the text cursor is not known (without “\(AccessibilityPane.current.name)”, or in some apps), the label is at the text field or at the pointer.", comment: "Settings → Keyboard → layout label: what it shows and where it goes when the text cursor cannot be found. The value is the name of the pane in System Settings → Privacy & Security.")
+            Text("A short name of the layout, such as DE or UK, after every change. Where the text cursor is not known (without “\(AccessibilityPane.current.name)”, or in some apps), the label is at the text field or at the pointer.", comment: "Keyboard section → layout label: what it shows and where it goes when the text cursor cannot be found. The value is the name of the pane in System Settings → Privacy & Security.")
         }
     }
 
@@ -173,7 +173,7 @@ struct LayoutSettingsSections: View {
         Picker(selection: selection) {
             layoutOptions(selected: selection.wrappedValue)
         } label: {
-            Text("Keyboard layouts", comment: "Settings → Keyboard: heading of the section about keyboard layouts (input sources).")
+            Text("Keyboard layouts", comment: "Keyboard section: heading of the section about keyboard layouts (input sources).")
         }
     }
 
@@ -184,7 +184,7 @@ struct LayoutSettingsSections: View {
         }
         // A chosen layout that is gone stays shown as what it is, not as another one.
         if !selected.isEmpty, !model.state.layouts.contains(where: { $0.id == selected }) {
-            Text("Not switched on", comment: "Settings → Keyboard → keyboard layouts: shown in a picker for a chosen layout (input source) that is no longer switched on in System Settings.").tag(selected)
+            Text("Not switched on", comment: "Keyboard section → keyboard layouts: shown in a picker for a chosen layout (input source) that is no longer switched on in System Settings.").tag(selected)
         }
     }
 }

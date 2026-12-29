@@ -2,7 +2,7 @@ import SwiftUI
 import DexterityCore
 import DexterityEngine
 
-enum SettingsTab: Hashable { case general, rules, keyboard, gestures, system, permissions }
+enum SettingsTab: Hashable { case general, rules, gestures, system, permissions }
 
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
@@ -15,9 +15,6 @@ struct SettingsView: View {
             RulesTab()
                 .tabItem { Label("Rules", systemImage: "list.bullet") }
                 .tag(SettingsTab.rules)
-            KeyboardTab()
-                .tabItem { Label("Keyboard", systemImage: "keyboard") }
-                .tag(SettingsTab.keyboard)
             GesturesTab()
                 .tabItem { Label("Gestures", systemImage: "hand.draw") }
                 .tag(SettingsTab.gestures)

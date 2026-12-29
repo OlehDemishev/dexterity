@@ -129,10 +129,8 @@ func renderWarnings(into directory: String, dark: Bool) -> Int32 {
     app.hyperSuper.open()
     app.keyPresses.open()
     app.layers.open()
-    draw("keyboard-settings", NSSize(width: 680, height: 1900)) {
-        HyperSuperForm(model: app.hyperSuper, keyPresses: app.keyPresses, layers: app.layers, layouts: app.layoutSettings,
-                       quitProtection: app.quitProtection, cleaning: app.cleaning)
-    }
+    draw("keyboard-hyper-super", NSSize(width: 731, height: 900)) { HyperSuperPage(model: app.hyperSuper, layers: app.layers) }
+    draw("keyboard-timing-layers", NSSize(width: 731, height: 1300)) { KeyTimingPage(keyPresses: app.keyPresses, layers: app.layers) }
     let remaps = KeyRemapModel(app: app)
     draw("key-remaps", NSSize(width: 600, height: 520), prepare: { app.showForRender { $0.keyRemapProblem = remapProblem } }) {
         KeyRemapSheet(model: remaps)

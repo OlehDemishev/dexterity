@@ -2,7 +2,7 @@ import DexterityCore
 import DexterityEngine
 
 extension KeyRoleSources {
-    /// The lists a key's role is read from, as the engine has them now: for the Keyboard window and the Keyboard tile of Overview.
+    /// The lists a key's role is read from, as the engine has them now: for the Keyboard section and the Keyboard tile of Overview.
     /// Through the engine, not `AppModel.run`: that would publish them again and ask from inside. `running` is nil when the engine
     /// did not say whether the keyboard module runs.
     static func read(from engine: Engine) -> (sources: KeyRoleSources, running: Bool?) {

@@ -26,6 +26,15 @@ extension View {
         background(RoundedRectangle(cornerRadius: radius).fill(fill)).lookOutline(radius: radius, line: line)
     }
 
+    /// A grouped form of macOS's controls on the page of the main window: the form's own background gives way to the page.
+    func lookForm() -> some View {
+        formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+            .background(Look.page)
+            .tint(Look.accentFill)
+            .toggleStyle(LookFormSwitchStyle())
+    }
+
     /// The fill and edge of a warning.
     func lookWarningBox(radius: CGFloat = 9) -> some View {
         lookCard(fill: Look.warningFill, line: Look.warningLine, radius: radius)
@@ -105,6 +114,19 @@ struct LookSwitchStyle: ToggleStyle {
         .accessibilityRepresentation {
             // Its own style named: with this one it would represent itself, without end.
             Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch)
+        }
+    }
+}
+
+/// A row of a form with the app's own switch at its end: macOS draws its switch grey while the window is not in front, on or off.
+struct LookFormSwitchStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        LabeledContent {
+            Toggle(isOn: configuration.$isOn) { configuration.label }
+                .toggleStyle(LookSwitchStyle())
+        } label: {
+            // The switch says it to VoiceOver.
+            configuration.label.accessibilityHidden(true)
         }
     }
 }
@@ -230,5 +252,45 @@ struct LookWrappingRow: Layout {
             frames.append(CGRect(x: width - last.width, y: (line - last.height) / 2, width: last.width, height: last.height))
         }
         return (CGSize(width: width, height: height), frames)
+    }
+}
+
+/// Chips one after another, wrapped to the width.
+struct ChipsLayout: Layout {
+    var spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        arrange(width: proposal.width ?? .infinity, subviews: subviews).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let arranged = arrange(width: bounds.width, subviews: subviews)
+        for (index, frame) in arranged.frames.enumerated() {
+            subviews[index].place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), anchor: .topLeading,
+                                  proposal: ProposedViewSize(frame.size))
+        }
+    }
+
+    private func arrange(width: CGFloat, subviews: Subviews) -> (size: CGSize, frames: [CGRect]) {
+        var frames: [CGRect] = []
+        var x: CGFloat = 0, y: CGFloat = 0, line: CGFloat = 0, widest: CGFloat = 0
+        for view in subviews {
+            var size = view.sizeThatFits(.unspecified)
+            // Wider than a line: it gets the line, and the height it needs there.
+            if size.width > width {
+                size = view.sizeThatFits(ProposedViewSize(width: width, height: nil))
+                size.width = min(size.width, width)
+            }
+            if x > 0, x + size.width > width {
+                x = 0
+                y += line + spacing
+                line = 0
+            }
+            frames.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
+            x += size.width + spacing
+            widest = max(widest, x - spacing)
+            line = max(line, size.height)
+        }
+        return (CGSize(width: widest, height: y + line), frames)
     }
 }

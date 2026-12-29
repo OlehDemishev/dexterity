@@ -13,7 +13,7 @@ let mainWindowChecks: [Check] = [
         h.expect(window.sections.map(\.group) == [.top, .top, .input, .input, .input, .input, .mac, .dexterity, .dexterity], "groups")
         h.expect(window.section == .overview, "the window does not begin with Overview")
         let expected: [MainSection: MainSection.Destination] = [
-            .keyboard: .window(KeyboardWindow.id), .snippets: .window(SnippetsWindow.id), .shortcuts: .window(ShortcutsWindow.id),
+            .snippets: .window(SnippetsWindow.id), .shortcuts: .window(ShortcutsWindow.id),
             .trackpad: .settings(.gestures), .system: .settings(.system), .general: .settings(.general),
             .permissions: .settings(.permissions)
         ]
@@ -22,6 +22,7 @@ let mainWindowChecks: [Check] = [
             h.expect(window.choose(section) == destination, "\(section) does not open its old place")
             h.expect(window.section == .rules, "\(section) took the window")
         }
+        h.expect(window.choose(.keyboard) == nil && window.section == .keyboard, "Keyboard is not in the window")
         h.expect(window.choose(.overview) == nil && window.section == .overview, "Overview is not in the window")
         h.expect(window.choose(.rules) == nil && window.section == .rules, "Rules is not in the window")
         h.expect(MainWindow.minimumSize.width <= 960 && MainWindow.minimumSize.height <= 560, "too large for a MacBook Air")

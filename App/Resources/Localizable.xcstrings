@@ -43,7 +43,7 @@
       }
     },
     "%@ Nothing was changed." : {
-      "comment" : "Keyboard window: error when a change could not be written. The value is the reason, a sentence.",
+      "comment" : "Keyboard section: error when a change could not be written. The value is the reason, a sentence.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -83,43 +83,43 @@
         }
       }
     },
-    "%@ Part of the change could not be taken back: check the key, the Rules window and Key Remaps." : {
-      "comment" : "Keyboard window: error when the second of two writes failed and the first could not be undone. The value is the reason, a sentence.",
+    "%@ Part of the change could not be taken back: check the key, Rules and Key Remaps." : {
+      "comment" : "Keyboard section: error when the second of two writes failed and the first could not be undone. The value is the reason, a sentence.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Ein Teil der Änderung konnte nicht zurückgenommen werden: Prüfe die Taste, das Regelfenster und die Tastenzuordnungen."
+            "value" : "%@ Ein Teil der Änderung konnte nicht zurückgenommen werden: Prüfe die Taste, die Regeln und die Tastenzuordnungen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Une partie de la modification n’a pas pu être annulée : vérifiez la touche, la fenêtre Règles et la réaffectation des touches."
+            "value" : "%@ Une partie de la modification n’a pas pu être annulée : vérifiez la touche, les règles et la réaffectation des touches."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Частину зміни не вдалося скасувати: перевірте клавішу, вікно «Правила» та перепризначення клавіш."
+            "value" : "%@ Частину зміни не вдалося скасувати: перевірте клавішу, розділ «Правила» та перепризначення клавіш."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Części zmiany nie udało się cofnąć: sprawdź klawisz, okno Reguły i przypisania klawiszy."
+            "value" : "%@ Części zmiany nie udało się cofnąć: sprawdź klawisz, sekcję Reguły i przypisania klawiszy."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ No se ha podido deshacer una parte del cambio: revisa la tecla, la ventana Reglas y la reasignación de teclas."
+            "value" : "%@ No se ha podido deshacer una parte del cambio: revisa la tecla, la sección Reglas y la reasignación de teclas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Часть изменения не удалось отменить: проверьте клавишу, окно «Правила» и переназначение клавиш."
+            "value" : "%@ Часть изменения не удалось отменить: проверьте клавишу, раздел «Правила» и переназначение клавиш."
           }
         }
       }
@@ -1404,7 +1404,7 @@
       }
     },
     "%lld rules use this key with others. They cannot be reached while it works as another key." : {
-      "comment" : "Keyboard window: note when a key works as another key and rules with shortcuts or sequences use it. The value is a number. Plural.",
+      "comment" : "Keyboard section: note when a key works as another key and rules with shortcuts or sequences use it. The value is a number. Plural.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -2503,43 +2503,43 @@
         }
       }
     },
-    "A key that switches the language or runs an action is set up in the Keyboard window." : {
-      "comment" : "Key Remaps sheet: a line that leads to the Keyboard window.",
+    "A key that switches the language or runs an action is set up on the Keys page." : {
+      "comment" : "Key Remaps sheet: a line that leads back to the page Keys of the Keyboard section. “Keys” is the name of that page.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Taste, die die Sprache wechselt oder eine Aktion ausführt, wird im Fenster „Tastatur“ eingerichtet."
+            "value" : "Eine Taste, die die Sprache wechselt oder eine Aktion ausführt, wird auf der Seite „Tasten“ eingerichtet."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une touche qui change de langue ou exécute une action se configure dans la fenêtre Clavier."
+            "value" : "Une touche qui change de langue ou exécute une action se configure sur la page Touches."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Клавіша, яка перемикає мову або виконує дію, налаштовується у вікні «Клавіатура»."
+            "value" : "Клавіша, яка перемикає мову або виконує дію, налаштовується на сторінці «Клавіші»."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klawisz, który przełącza język lub wykonuje czynność, ustawia się w oknie Klawiatura."
+            "value" : "Klawisz, który przełącza język lub wykonuje czynność, ustawia się na stronie Klawisze."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una tecla que cambia el idioma o ejecuta una acción se configura en la ventana Teclado."
+            "value" : "Una tecla que cambia el idioma o ejecuta una acción se configura en la página Teclas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Клавиша, которая переключает язык или выполняет действие, настраивается в окне «Клавиатура»."
+            "value" : "Клавиша, которая переключает язык или выполняет действие, настраивается на странице «Клавиши»."
           }
         }
       }
@@ -2709,7 +2709,7 @@
       }
     },
     "A tap also switches the layer on and off" : {
-      "comment" : "Settings → Keyboard → Layers: switch of one layer: pressing and letting go of its key turns the layer on until the key is tapped again. Held, the key works as before.",
+      "comment" : "Keyboard section → Layers: switch of one layer: pressing and letting go of its key turns the layer on until the key is tapped again. Held, the key works as before.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2873,7 +2873,7 @@
       }
     },
     "Add an action, or choose “As usual” to remove what the key runs." : {
-      "comment" : "Keyboard window: why Save is off after the last action of a key was removed.",
+      "comment" : "Keyboard section: why Save is off after the last action of a key was removed.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3405,6 +3405,47 @@
         }
       }
     },
+    "After the leader, the next keys are not typed: a small panel lists what can follow. Escape, a key that is in no sequence, or the time set in Keyboard → Timing and Layers running out leaves it and types nothing. The leader itself is no longer typed where this rule works." : {
+      "comment" : "Rule editor: note under a leader sequence trigger. Keyboard → Timing and Layers is the section Keyboard of the main window and its page.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach dem Leader werden die nächsten Tasten nicht getippt: Ein kleines Fenster zeigt, was folgen kann. Esc, eine Taste, die in keiner Folge vorkommt, oder der Ablauf der Zeit aus „Tastatur → Zeiten und Ebenen“ beendet das und tippt nichts. Der Leader selbst wird dort, wo diese Regel gilt, nicht mehr getippt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après le leader, les touches suivantes ne sont pas tapées : un petit panneau indique ce qui peut suivre. Échap, une touche qui n’est dans aucune séquence ou la fin du délai réglé dans Clavier → Délais et couches quitte ce mode sans rien taper. Le leader lui-même n’est plus tapé là où cette règle s’applique."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Після лідера наступні клавіші не вводяться: невелика панель показує, що може йти далі. Escape, клавіша, якої немає в жодній послідовності, або завершення часу, заданого в «Клавіатура → Затримки та шари», виходять із цього режиму й нічого не вводять. Сам лідер там, де діє це правило, більше не вводиться."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po leaderze kolejne klawisze nie są wpisywane: mały panel pokazuje, co może nastąpić. Escape, klawisz, którego nie ma w żadnej sekwencji, lub upływ czasu ustawionego w Klawiatura → Czasy i warstwy kończą ten tryb i nic nie wpisują. Sam leader nie jest już wpisywany tam, gdzie działa ta reguła."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras la tecla líder, las teclas siguientes no se escriben: un panel pequeño muestra lo que puede seguir. Esc, una tecla que no está en ninguna secuencia o el fin del tiempo fijado en Teclado → Tiempos y capas salen de este modo sin escribir nada. La propia tecla líder ya no se escribe donde funciona esta regla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После лидера следующие клавиши не вводятся: небольшая панель показывает, что может идти дальше. Escape, клавиша, которой нет ни в одной последовательности, или истечение времени, заданного в «Клавиатура → Задержки и слои», выходят из этого режима и ничего не вводят. Сам лидер там, где действует это правило, больше не вводится."
+          }
+        }
+      }
+    },
     "All" : {
       "comment" : "Filter of the Shortcuts window: every shortcut.",
       "localizations" : {
@@ -3447,7 +3488,7 @@
       }
     },
     "All apps except these" : {
-      "comment" : "Settings → Keyboard → Quit and close protection: every app is protected but the listed ones.",
+      "comment" : "Keyboard section → Quit and close protection: every app is protected but the listed ones.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3611,7 +3652,7 @@
       }
     },
     "American" : {
-      "comment" : "Keyboard window: the shape of a keyboard made for the US (ANSI), with a wide Return key.",
+      "comment" : "Keyboard section: the shape of a keyboard made for the US (ANSI), with a wide Return key.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4282,7 +4323,7 @@
       }
     },
     "As usual" : {
-      "comment" : "Keyboard window: a key that does what it always does.",
+      "comment" : "Keyboard section: a key that does what it always does.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5035,7 +5076,7 @@
       }
     },
     "Cannot be changed" : {
-      "comment" : "Keyboard window: VoiceOver value of the Fn key.",
+      "comment" : "Keyboard section: VoiceOver value of the Fn key.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5117,7 +5158,7 @@
       }
     },
     "Changed keys" : {
-      "comment" : "Keyboard window: heading of the list of keys that are not as usual.",
+      "comment" : "Keyboard section: heading of the list of keys that are not as usual.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5199,7 +5240,7 @@
       }
     },
     "Changes are saved at once; an action is saved with Save." : {
-      "comment" : "Keyboard window: note at the bottom. “Save” is the name of the button.",
+      "comment" : "Keyboard section: note at the bottom. “Save” is the name of the button.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5896,7 +5937,7 @@
       }
     },
     "Click a key to choose what it does." : {
-      "comment" : "Keyboard window: shown while no key is selected.",
+      "comment" : "Keyboard section: shown while no key is selected.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5937,7 +5978,7 @@
       }
     },
     "Close (⌘W)" : {
-      "comment" : "Settings → Keyboard → Quit and close protection: picker for what ⌘W needs before it closes a window. Use macOS's own word for Close.",
+      "comment" : "Keyboard section → Quit and close protection: picker for what ⌘W needs before it closes a window. Use macOS's own word for Close.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6403,7 +6444,7 @@
       }
     },
     "Dexterity runs nothing on Caps Lock now." : {
-      "comment" : "Keyboard window: warning when Caps Lock is changed but nothing runs on it.",
+      "comment" : "Keyboard section: warning when Caps Lock is changed but nothing runs on it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6444,7 +6485,7 @@
       }
     },
     "Discard the action you have not saved?" : {
-      "comment" : "Keyboard window: title of the question before unsaved actions are dropped.",
+      "comment" : "Keyboard section: title of the question before unsaved actions are dropped.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6526,7 +6567,7 @@
       }
     },
     "Does not switch or run anything in password fields." : {
-      "comment" : "Keyboard window: note for a key that switches the language or runs an action.",
+      "comment" : "Keyboard section: note for a key that switches the language or runs an action.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6567,7 +6608,7 @@
       }
     },
     "Does nothing in password fields and while Dexterity is paused." : {
-      "comment" : "Keyboard window: note for Caps Lock that switches the language or runs an action.",
+      "comment" : "Keyboard section: note for Caps Lock that switches the language or runs an action.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6731,7 +6772,7 @@
       }
     },
     "Escape also switches it off." : {
-      "comment" : "Settings → Keyboard → Layers: under the switch for a layer turned on by a tap.",
+      "comment" : "Keyboard section → Layers: under the switch for a layer turned on by a tap.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6772,7 +6813,7 @@
       }
     },
     "European" : {
-      "comment" : "Keyboard window: the shape of a European (ISO) keyboard, with a tall Return key.",
+      "comment" : "Keyboard section: the shape of a European (ISO) keyboard, with a tall Return key.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7033,7 +7074,7 @@
       }
     },
     "Full-size keyboard" : {
-      "comment" : "Keyboard window: a checkbox; on, the drawing has the number pad and the navigation keys.",
+      "comment" : "Keyboard section: a checkbox; on, the drawing has the number pad and the navigation keys.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7115,7 +7156,7 @@
       }
     },
     "Hold" : {
-      "comment" : "Settings → Keyboard → Quit and close protection: the shortcut must be held.",
+      "comment" : "Keyboard section → Quit and close protection: the shortcut must be held.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7156,7 +7197,7 @@
       }
     },
     "Hold time: %.1f s" : {
-      "comment" : "Settings → Keyboard → Quit and close protection: how long ⌘Q or ⌘W must be held. %.1f is a number of seconds, “s” stands for seconds.",
+      "comment" : "Keyboard section → Quit and close protection: how long ⌘Q or ⌘W must be held. %.1f is a number of seconds, “s” stands for seconds.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7192,6 +7233,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Время удержания: %.1f с"
+          }
+        }
+      }
+    },
+    "Hyper and Super" : {
+      "comment" : "Keyboard section: the page of the Hyper key and the Super key. Hyper and Super are names.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper und Super"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper et Super"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper і Super"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper i Super"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper y Super"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyper и Super"
           }
         }
       }
@@ -7238,7 +7320,7 @@
       }
     },
     "In turn, as the globe key does" : {
-      "comment" : "Keyboard window: what “Switches the language” means: the next language each time, like the Globe key of a Mac keyboard.",
+      "comment" : "Keyboard section: what “Switches the language” means: the next language each time, like the Globe key of a Mac keyboard.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7279,7 +7361,7 @@
       }
     },
     "In turn, when pressed on its own. Shortcuts with it keep working" : {
-      "comment" : "Keyboard window: what “Switches the language” means for Command, Option, Control or Shift.",
+      "comment" : "Keyboard section: what “Switches the language” means for Command, Option, Control or Shift.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7607,7 +7689,7 @@
       }
     },
     "Keyboard…" : {
-      "comment" : "Opens the Keyboard window, where a key is chosen on a drawn keyboard and given something to do.",
+      "comment" : "Opens the Keyboard section, where a key is chosen on a drawn keyboard and given something to do.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7643,6 +7725,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Клавиатура…"
+          }
+        }
+      }
+    },
+    "Keys" : {
+      "comment" : "Keyboard section: the page with the drawn keyboard, where each key is given something to do. A noun, plural.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touches"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіші"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisze"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teclas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиши"
           }
         }
       }
@@ -7689,7 +7812,7 @@
       }
     },
     "Layer of Keys" : {
-      "comment" : "Settings → Keyboard → Layers: item of the Add Layer menu: a layer where keys turn into other keys.",
+      "comment" : "Keyboard section → Layers: item of the Add Layer menu: a layer where keys turn into other keys.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7725,6 +7848,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Слой из клавиш"
+          }
+        }
+      }
+    },
+    "Layouts" : {
+      "comment" : "Keyboard section: the page about keyboard layouts (input sources).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layouts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositions"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розкладки"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Układy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distribuciones"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раскладки"
           }
         }
       }
@@ -7894,7 +8058,7 @@
       }
     },
     "macOS uses this key for brightness, volume and so on: what you choose here works while Fn is held." : {
-      "comment" : "Keyboard window: note for F1 to F12.",
+      "comment" : "Keyboard section: note for F1 to F12.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8017,7 +8181,7 @@
       }
     },
     "Mouse" : {
-      "comment" : "Settings → Keyboard → Layers: heading in the menu of what a key becomes, above the mouse actions (move the pointer, scroll, click).",
+      "comment" : "Keyboard section → Layers: heading in the menu of what a key becomes, above the mouse actions (move the pointer, scroll, click).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8139,43 +8303,43 @@
         }
       }
     },
-    "No key is changed yet. In the Keyboard window you click a key and choose what it does." : {
+    "No key is changed yet. In the Keyboard section you click a key and choose what it does." : {
       "comment" : "Overview, Keyboard tile: when no key is set up.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch ist keine Taste geändert. Im Fenster „Tastatur“ klickst du auf eine Taste und wählst, was sie tut."
+            "value" : "Noch ist keine Taste geändert. Im Bereich „Tastatur“ klickst du auf eine Taste und wählst, was sie tut."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune touche n’est encore modifiée. Dans la fenêtre Clavier, cliquez sur une touche et choisissez son rôle."
+            "value" : "Aucune touche n’est encore modifiée. Dans la section Clavier, cliquez sur une touche et choisissez son rôle."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Жодну клавішу ще не змінено. У вікні «Клавіатура» клацніть клавішу й виберіть, що вона робить."
+            "value" : "Жодну клавішу ще не змінено. У розділі «Клавіатура» клацніть клавішу й виберіть, що вона робить."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Żaden klawisz nie jest jeszcze zmieniony. W oknie Klawiatura kliknij klawisz i wybierz, co ma robić."
+            "value" : "Żaden klawisz nie jest jeszcze zmieniony. W sekcji Klawiatura kliknij klawisz i wybierz, co ma robić."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún no hay ninguna tecla cambiada. En la ventana Teclado, haz clic en una tecla y elige qué hace."
+            "value" : "Aún no hay ninguna tecla cambiada. En la sección Teclado, haz clic en una tecla y elige qué hace."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пока ни одна клавиша не изменена. В окне «Клавиатура» нажмите на клавишу мышью и выберите, что она делает."
+            "value" : "Пока ни одна клавиша не изменена. В разделе «Клавиатура» нажмите на клавишу мышью и выберите, что она делает."
           }
         }
       }
@@ -8263,7 +8427,7 @@
       }
     },
     "Not saved" : {
-      "comment" : "Keyboard window: a key has actions that were not saved.",
+      "comment" : "Keyboard section: a key has actions that were not saved.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8345,7 +8509,7 @@
       }
     },
     "One Keyboard Only…" : {
-      "comment" : "Keyboard window: opens the key remaps, where a key can be changed on one keyboard only.",
+      "comment" : "Keyboard section: opens the key remaps, where a key can be changed on one keyboard only.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8386,7 +8550,7 @@
       }
     },
     "Only one language is switched on. Add another in System Settings → Keyboard → Text Input." : {
-      "comment" : "Keyboard window: note for a key that switches the language when there is nothing to switch to. Use the macOS names of System Settings.",
+      "comment" : "Keyboard section: note for a key that switches the language when there is nothing to switch to. Use the macOS names of System Settings.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8427,7 +8591,7 @@
       }
     },
     "Only these apps" : {
-      "comment" : "Settings → Keyboard → Quit and close protection: only the listed apps are protected.",
+      "comment" : "Keyboard section → Quit and close protection: only the listed apps are protected.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8509,7 +8673,7 @@
       }
     },
     "Open Key Remaps" : {
-      "comment" : "Keyboard window: button that opens the list of key remaps.",
+      "comment" : "Keyboard section: button that opens the list of key remaps.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8550,7 +8714,7 @@
       }
     },
     "Open Keyboard" : {
-      "comment" : "Button in the Key Remaps sheet: goes to the Keyboard window.",
+      "comment" : "Button in the Key Remaps sheet: goes to the Keyboard section.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8590,43 +8754,43 @@
         }
       }
     },
-    "Open Settings" : {
-      "comment" : "Keyboard window: button that opens the keyboard settings of the app.",
+    "Show Setting" : {
+      "comment" : "Keyboard section: button that goes to the page with the setting that uses the key.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einstellungen öffnen"
+            "value" : "Einstellung zeigen"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir les réglages"
+            "value" : "Afficher le réglage"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкрити параметри"
+            "value" : "Показати параметр"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz ustawienia"
+            "value" : "Pokaż ustawienie"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir Ajustes"
+            "value" : "Mostrar el ajuste"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть настройки"
+            "value" : "Показать настройку"
           }
         }
       }
@@ -8836,6 +9000,47 @@
         }
       }
     },
+    "Pages" : {
+      "comment" : "Keyboard section: VoiceOver name of the row of buttons that choose a page of the section.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seiten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pages"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сторінки"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strony"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Páginas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Страницы"
+          }
+        }
+      }
+    },
     "Password fields end the recording. A password typed where macOS does not hide it, for example in Terminal, is recorded." : {
       "comment" : "Rule editor, action Play macro: under the button Record Macro.",
       "localizations" : {
@@ -8919,7 +9124,7 @@
       }
     },
     "Pointer top speed: %lld points per second" : {
-      "comment" : "Settings → Keyboard → Layers: how fast the pointer moves at most when a key moves it. The number is in screen points.",
+      "comment" : "Keyboard section → Layers: how fast the pointer moves at most when a key moves it. The number is in screen points.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8960,7 +9165,7 @@
       }
     },
     "Press twice" : {
-      "comment" : "Settings → Keyboard → Quit and close protection: the shortcut must be pressed twice.",
+      "comment" : "Keyboard section → Quit and close protection: the shortcut must be pressed twice.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9001,7 +9206,7 @@
       }
     },
     "Pressed on its own, the key no longer does what it did before." : {
-      "comment" : "Keyboard window: note for a key that switches the language or runs an action.",
+      "comment" : "Keyboard section: note for a key that switches the language or runs an action.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9124,7 +9329,7 @@
       }
     },
     "Protected apps" : {
-      "comment" : "Settings → Keyboard → Quit and close protection: picker for which apps are protected.",
+      "comment" : "Keyboard section → Quit and close protection: picker for which apps are protected.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9206,7 +9411,7 @@
       }
     },
     "Put Caps Lock Back to Usual" : {
-      "comment" : "Keyboard window: button for a Caps Lock that does nothing; its rule stays.",
+      "comment" : "Keyboard section: button for a Caps Lock that does nothing; its rule stays.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9329,7 +9534,7 @@
       }
     },
     "Quit (⌘Q)" : {
-      "comment" : "Settings → Keyboard → Quit and close protection: picker for what ⌘Q needs before it quits an app. Use macOS's own word for Quit.",
+      "comment" : "Keyboard section → Quit and close protection: picker for what ⌘Q needs before it quits an app. Use macOS's own word for Quit.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9370,7 +9575,7 @@
       }
     },
     "Quit and close protection" : {
-      "comment" : "Settings → Keyboard: heading of the section that keeps ⌘Q and ⌘W from quitting or closing by accident.",
+      "comment" : "Keyboard section: heading of the section that keeps ⌘Q and ⌘W from quitting or closing by accident.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9493,7 +9698,7 @@
       }
     },
     "Remove Action" : {
-      "comment" : "Keyboard window: button that confirms removing what a key runs.",
+      "comment" : "Keyboard section: button that confirms removing what a key runs.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9534,7 +9739,7 @@
       }
     },
     "Remove what this key runs now, and the action you have not saved?" : {
-      "comment" : "Keyboard window: title of the one question before a key's saved action and its unsaved changes are removed.",
+      "comment" : "Keyboard section: title of the one question before a key's saved action and its unsaved changes are removed.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9575,7 +9780,7 @@
       }
     },
     "Remove what this key runs now?" : {
-      "comment" : "Keyboard window: title of the question before a key's action is removed.",
+      "comment" : "Keyboard section: title of the question before a key's action is removed.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9616,7 +9821,7 @@
       }
     },
     "Review in Rules" : {
-      "comment" : "Keyboard window: button that opens the list of rules that wait for approval.",
+      "comment" : "Keyboard section: button that opens the list of rules that wait for approval.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9698,7 +9903,7 @@
       }
     },
     "Runs an action" : {
-      "comment" : "Keyboard window: a choice for a key.",
+      "comment" : "Keyboard section: a choice for a key.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9739,7 +9944,7 @@
       }
     },
     "Runs nothing now" : {
-      "comment" : "Keyboard window: the role of Caps Lock when it is changed but nothing runs on it.",
+      "comment" : "Keyboard section: the role of Caps Lock when it is changed but nothing runs on it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9862,7 +10067,7 @@
       }
     },
     "Runs: %@" : {
-      "comment" : "Keyboard window: the key runs these actions. The value lists their names.",
+      "comment" : "Keyboard section: the key runs these actions. The value lists their names.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10108,7 +10313,7 @@
       }
     },
     "Set up elsewhere" : {
-      "comment" : "Keyboard window: the role of a key that is set up in another place of the app.",
+      "comment" : "Keyboard section: the role of a key that is set up in another place of the app.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10149,7 +10354,7 @@
       }
     },
     "Shape of the keyboard" : {
-      "comment" : "Keyboard window: picker of the shape of the drawn keyboard.",
+      "comment" : "Keyboard section: picker of the shape of the drawn keyboard.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10231,7 +10436,7 @@
       }
     },
     "Show in Rules" : {
-      "comment" : "Keyboard window: button that opens the Rules window at the rule of a key.",
+      "comment" : "Keyboard section: button that goes to the section Rules, at the rule of a key.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10395,7 +10600,7 @@
       }
     },
     "Start Again from What Is There Now" : {
-      "comment" : "Keyboard window: button that drops unsaved actions of a key changed elsewhere.",
+      "comment" : "Keyboard section: button that drops unsaved actions of a key changed elsewhere.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10477,7 +10682,7 @@
       }
     },
     "Switches off after %lld s without a key of the layer" : {
-      "comment" : "Settings → Keyboard → Layers: a switched-on layer goes off by itself after this many seconds in which none of its keys was pressed. “s” stands for seconds.",
+      "comment" : "Keyboard section → Layers: a switched-on layer goes off by itself after this many seconds in which none of its keys was pressed. “s” stands for seconds.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10518,7 +10723,7 @@
       }
     },
     "Switches the language" : {
-      "comment" : "Keyboard window: the key selects the next keyboard layout.",
+      "comment" : "Keyboard section: the key selects the next keyboard layout.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10600,7 +10805,7 @@
       }
     },
     "The Fn (Globe) key cannot be changed here. System Settings → Keyboard sets what it does." : {
-      "comment" : "Keyboard window: help tag of the Fn key, which is drawn and cannot be chosen. Use the macOS names.",
+      "comment" : "Keyboard section: help tag of the Fn key, which is drawn and cannot be chosen. Use the macOS names.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10723,7 +10928,7 @@
       }
     },
     "The recorded steps are waiting in Dexterity’s window." : {
-      "comment" : "Short note on screen when the recording of a macro ended by itself, after the sentence that says why. The list of steps is open in the Rules or Keyboard window.",
+      "comment" : "Short note on screen when the recording of a macro ended by itself, after the sentence that says why. The list of steps is open in the Rules or Keyboard section.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10805,7 +11010,7 @@
       }
     },
     "The shortcut is held back until you hold it or press it twice; with Shift, Option or Control added it is left alone. Your own rule for the same keys comes first. Quitting from a menu or a rule is not held back." : {
-      "comment" : "Settings → Keyboard → Quit and close protection: what it does.",
+      "comment" : "Keyboard section → Quit and close protection: what it does.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19635,7 +19840,7 @@
       }
     },
     "This key was changed elsewhere. Your action is kept here and is not saved over that change." : {
-      "comment" : "Keyboard window: shown above unsaved actions of a key that was changed in another place.",
+      "comment" : "Keyboard section: shown above unsaved actions of a key that was changed in another place.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19676,7 +19881,7 @@
       }
     },
     "This key was changed in another place in the meantime, so nothing was written. It is shown as it is now." : {
-      "comment" : "Keyboard window: error when a rule or a remap changed elsewhere just before a click.",
+      "comment" : "Keyboard section: error when a rule or a remap changed elsewhere just before a click.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20004,7 +20209,7 @@
       }
     },
     "Time for the second press: %.1f s" : {
-      "comment" : "Settings → Keyboard → Quit and close protection: how soon after the first press of ⌘Q or ⌘W the second must come. %.1f is a number of seconds, “s” stands for seconds.",
+      "comment" : "Keyboard section → Quit and close protection: how soon after the first press of ⌘Q or ⌘W the second must come. %.1f is a number of seconds, “s” stands for seconds.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20045,7 +20250,7 @@
       }
     },
     "Time to reach top speed: %.1f s" : {
-      "comment" : "Settings → Keyboard → Layers: how long a key that moves the pointer is held until the pointer is at its top speed. %.1f is a number of seconds, “s” stands for seconds.",
+      "comment" : "Keyboard section → Layers: how long a key that moves the pointer is held until the pointer is at its top speed. %.1f is a number of seconds, “s” stands for seconds.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20081,6 +20286,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Время до максимальной скорости: %.1f с"
+          }
+        }
+      }
+    },
+    "Timing and Layers" : {
+      "comment" : "Keyboard section: the page with the times for held keys, double presses and key sequences, and with layers.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeiten und Ebenen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Délais et couches"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Затримки та шари"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czasy i warstwy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempos y capas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задержки и слои"
           }
         }
       }
@@ -21562,7 +21808,7 @@
       }
     },
     "Works as %@" : {
-      "comment" : "Keyboard window: the key acts as another key. The value is that key, e.g. “Escape ⎋”.",
+      "comment" : "Keyboard section: the key acts as another key. The value is that key, e.g. “Escape ⎋”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21603,7 +21849,7 @@
       }
     },
     "Works as another key" : {
-      "comment" : "Keyboard window: a choice for a key.",
+      "comment" : "Keyboard section: a choice for a key.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21849,7 +22095,7 @@
       }
     },
     "You type with this key: it no longer does what it did before." : {
-      "comment" : "Keyboard window: warning for a letter, a digit, Space, Return, Delete or Escape that is given something else to do.",
+      "comment" : "Keyboard section: warning for a letter, a digit, Space, Return, Delete or Escape that is given something else to do.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21890,7 +22136,7 @@
       }
     },
     "You type with this key: with this choice it stops doing what it does now." : {
-      "comment" : "Keyboard window: note while something else is being chosen for a letter, a digit, Space, Return, Delete or Escape.",
+      "comment" : "Keyboard section: note while something else is being chosen for a letter, a digit, Space, Return, Delete or Escape.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25528,7 +25774,7 @@
       }
     },
     "Escape" : {
-      "comment" : "Settings → Keyboard → Hyper: pressed alone, the key gives Escape.",
+      "comment" : "Keyboard section → Hyper: pressed alone, the key gives Escape.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25569,7 +25815,7 @@
       }
     },
     "Nothing" : {
-      "comment" : "Settings → Keyboard: pressed alone, the key does nothing.",
+      "comment" : "Keyboard section: pressed alone, the key does nothing.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25610,7 +25856,7 @@
       }
     },
     "Key" : {
-      "comment" : "Settings → Keyboard: picker for which key is the Hyper key or the Super key.",
+      "comment" : "Keyboard section: picker for which key is the Hyper key or the Super key.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25651,7 +25897,7 @@
       }
     },
     "Hyper" : {
-      "comment" : "Settings → Keyboard: heading of the Hyper key section.",
+      "comment" : "Keyboard section: heading of the Hyper key section.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25692,7 +25938,7 @@
       }
     },
     "Hyper key" : {
-      "comment" : "Settings → Keyboard: switch for the Hyper key, a key that held acts as Control, Option, Shift and Command together.",
+      "comment" : "Keyboard section: switch for the Hyper key, a key that held acts as Control, Option, Shift and Command together.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25733,7 +25979,7 @@
       }
     },
     "Super" : {
-      "comment" : "Settings → Keyboard: heading of the Super key section.",
+      "comment" : "Keyboard section: heading of the Super key section.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25774,7 +26020,7 @@
       }
     },
     "Super key" : {
-      "comment" : "Settings → Keyboard: switch for the Super key, a key that held acts as a combination of modifiers the user chose.",
+      "comment" : "Keyboard section: switch for the Super key, a key that held acts as a combination of modifiers the user chose.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25815,7 +26061,7 @@
       }
     },
     "Pressed alone" : {
-      "comment" : "Settings → Keyboard: picker for what the Hyper key or the Super key does when it is pressed and let go with no other key.",
+      "comment" : "Keyboard section: picker for what the Hyper key or the Super key does when it is pressed and let go with no other key.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25856,7 +26102,7 @@
       }
     },
     "The key itself" : {
-      "comment" : "Settings → Keyboard → Hyper: pressed alone, the key is typed as it is.",
+      "comment" : "Keyboard section → Hyper: pressed alone, the key is typed as it is.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25897,7 +26143,7 @@
       }
     },
     "Types a key" : {
-      "comment" : "Settings → Keyboard → Super: pressed alone, the key types a key the user picks.",
+      "comment" : "Keyboard section → Super: pressed alone, the key types a key the user picks.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25938,7 +26184,7 @@
       }
     },
     "With" : {
-      "comment" : "Settings → Keyboard → Super: label of the four modifier checkboxes of the key it types when pressed alone.",
+      "comment" : "Keyboard section → Super: label of the four modifier checkboxes of the key it types when pressed alone.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25979,7 +26225,7 @@
       }
     },
     "Held, it acts as" : {
-      "comment" : "Settings → Keyboard → Super: label of the four modifier checkboxes the held key acts as.",
+      "comment" : "Keyboard section → Super: label of the four modifier checkboxes the held key acts as.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26020,7 +26266,7 @@
       }
     },
     "Stays an ordinary key in these apps" : {
-      "comment" : "Settings → Keyboard → Super: heading over the list of apps where the Super key is not used.",
+      "comment" : "Keyboard section → Super: heading over the list of apps where the Super key is not used.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26061,7 +26307,7 @@
       }
     },
     "Dexterity changes Caps Lock to a key nothing else uses while Hyper is on, and gives it back when Hyper is off or Dexterity quits." : {
-      "comment" : "Settings → Keyboard → Hyper: what happens to Caps Lock.",
+      "comment" : "Keyboard section → Hyper: what happens to Caps Lock.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26102,7 +26348,7 @@
       }
     },
     "Dexterity changes Caps Lock to a key nothing else uses while Super is on, and gives it back when Super is off or Dexterity quits. In the apps listed below that key does nothing." : {
-      "comment" : "Settings → Keyboard → Super: what happens to Caps Lock.",
+      "comment" : "Keyboard section → Super: what happens to Caps Lock.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26143,7 +26389,7 @@
       }
     },
     "Held with another key, it acts as ⌃⌥⇧⌘ together. Use it in shortcut rules as a modifier of its own." : {
-      "comment" : "Settings → Keyboard → Hyper: what the Hyper key does. The symbols are Control, Option, Shift and Command.",
+      "comment" : "Keyboard section → Hyper: what the Hyper key does. The symbols are Control, Option, Shift and Command.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26184,7 +26430,7 @@
       }
     },
     "Held with another key, it acts as the modifiers you choose. Pressed alone, it can type a key of its own." : {
-      "comment" : "Settings → Keyboard → Super: what the Super key does.",
+      "comment" : "Keyboard section → Super: what the Super key does.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26225,7 +26471,7 @@
       }
     },
     "Add Tap-Hold Key" : {
-      "comment" : "Settings → Keyboard → Tap-hold keys: button that adds a key that types itself when tapped and acts as modifiers when held.",
+      "comment" : "Keyboard section → Tap-hold keys: button that adds a key that types itself when tapped and acts as modifiers when held.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26266,7 +26512,7 @@
       }
     },
     "Hold time: %.2f s" : {
-      "comment" : "Settings → Keyboard → Tap-hold keys: how long a key must be held before it acts as its modifiers. %.2f is a number of seconds, “s” stands for seconds.",
+      "comment" : "Keyboard section → Tap-hold keys: how long a key must be held before it acts as its modifiers. %.2f is a number of seconds, “s” stands for seconds.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26307,7 +26553,7 @@
       }
     },
     "Another key is pressed and let go" : {
-      "comment" : "Settings → Keyboard → Tap-hold keys: a held key becomes its modifiers when another key is pressed and let go while it is held. The safe choice: letters typed in a quick roll stay letters.",
+      "comment" : "Keyboard section → Tap-hold keys: a held key becomes its modifiers when another key is pressed and let go while it is held. The safe choice: letters typed in a quick roll stay letters.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26348,7 +26594,7 @@
       }
     },
     "Another key is pressed" : {
-      "comment" : "Settings → Keyboard → Tap-hold keys: a held key becomes its modifiers as soon as another key is pressed while it is held. Faster, but letters typed in a quick roll can turn into shortcuts.",
+      "comment" : "Keyboard section → Tap-hold keys: a held key becomes its modifiers as soon as another key is pressed while it is held. Faster, but letters typed in a quick roll can turn into shortcuts.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26389,7 +26635,7 @@
       }
     },
     "A held key becomes a modifier when" : {
-      "comment" : "Settings → Keyboard → Tap-hold keys: picker for when a held key is taken for its modifiers before the hold time is up.",
+      "comment" : "Keyboard section → Tap-hold keys: picker for when a held key is taken for its modifiers before the hold time is up.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26430,7 +26676,7 @@
       }
     },
     "Tap-hold keys" : {
-      "comment" : "Settings → Keyboard: heading of the section of keys that type themselves when tapped and act as modifiers when held (home row mods).",
+      "comment" : "Keyboard section: heading of the section of keys that type themselves when tapped and act as modifiers when held (home row mods).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26471,7 +26717,7 @@
       }
     },
     "A tap types the key. Held with another key, or for the hold time, it acts as the modifiers you choose. A tap-hold key waits a moment before it is typed." : {
-      "comment" : "Settings → Keyboard → Tap-hold keys: what tap-hold does, and that the key is typed a moment late.",
+      "comment" : "Keyboard section → Tap-hold keys: what tap-hold does, and that the key is typed a moment late.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26512,7 +26758,7 @@
       }
     },
     "Keys together: %.2f s" : {
-      "comment" : "Settings → Keyboard: how close in time two keys must be pressed to count as pressed together. %.2f is a number of seconds, “s” stands for seconds.",
+      "comment" : "Keyboard section: how close in time two keys must be pressed to count as pressed together. %.2f is a number of seconds, “s” stands for seconds.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26553,7 +26799,7 @@
       }
     },
     "Double press: %.2f s" : {
-      "comment" : "Settings → Keyboard: how soon the second press of a key must follow the first to count as a double press. %.2f is a number of seconds, “s” stands for seconds.",
+      "comment" : "Keyboard section: how soon the second press of a key must follow the first to count as a double press. %.2f is a number of seconds, “s” stands for seconds.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26594,7 +26840,7 @@
       }
     },
     "Longest press: %.2f s" : {
-      "comment" : "Settings → Keyboard → A modifier pressed alone: how long the modifier key may be held and still count. %.2f is a number of seconds, “s” stands for seconds.",
+      "comment" : "Keyboard section → A modifier pressed alone: how long the modifier key may be held and still count. %.2f is a number of seconds, “s” stands for seconds.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26635,7 +26881,7 @@
       }
     },
     "A modifier pressed alone" : {
-      "comment" : "Settings → Keyboard: heading of the section about rules that start with Command, Option, Control or Shift pressed and let go on its own.",
+      "comment" : "Keyboard section: heading of the section about rules that start with Command, Option, Control or Shift pressed and let go on its own.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26676,7 +26922,7 @@
       }
     },
     "For rules whose trigger is Command, Option, Control or Shift pressed alone. The key works as usual; a longer press, another key, a click or a scroll in between does not count." : {
-      "comment" : "Settings → Keyboard → A modifier pressed alone: what the time is for and what cancels the rule.",
+      "comment" : "Keyboard section → A modifier pressed alone: what the time is for and what cancels the rule.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26758,7 +27004,7 @@
       }
     },
     "Double presses and keys together" : {
-      "comment" : "Settings → Keyboard: heading of the section with the times for rules that start with a key pressed twice, or two keys pressed together.",
+      "comment" : "Keyboard section: heading of the section with the times for rules that start with a key pressed twice, or two keys pressed together.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26799,7 +27045,7 @@
       }
     },
     "For rules whose trigger is a double press of a key, or two keys pressed together. A key that has such a rule waits this long before it is typed." : {
-      "comment" : "Settings → Keyboard: what the times are for, and that a key with such a rule is typed a moment late.",
+      "comment" : "Keyboard section: what the times are for, and that a key with such a rule is typed a moment late.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26840,7 +27086,7 @@
       }
     },
     "Default time" : {
-      "comment" : "Settings → Keyboard → Tap-hold keys: the key uses the hold time set for all tap-hold keys.",
+      "comment" : "Keyboard section → Tap-hold keys: the key uses the hold time set for all tap-hold keys.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26881,7 +27127,7 @@
       }
     },
     "Hold time" : {
-      "comment" : "Settings → Keyboard → Tap-hold keys: picker for the hold time of one key.",
+      "comment" : "Keyboard section → Tap-hold keys: picker for the hold time of one key.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27086,7 +27332,7 @@
       }
     },
     "Unknown key “%@”" : {
-      "comment" : "Settings → Keyboard → Tap-hold keys: the picker's entry for a key the settings file names that Dexterity does not know. %@ is the name as the file has it. Use the quotation marks of your language.",
+      "comment" : "Keyboard section → Tap-hold keys: the picker's entry for a key the settings file names that Dexterity does not know. %@ is the name as the file has it. Use the quotation marks of your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27127,7 +27373,7 @@
       }
     },
     "Add Layer" : {
-      "comment" : "Settings → Keyboard → Layers: button that adds a layer, a key that, held, turns other keys into keys of your choice.",
+      "comment" : "Keyboard section → Layers: button that adds a layer, a key that, held, turns other keys into keys of your choice.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27168,7 +27414,7 @@
       }
     },
     "Layers" : {
-      "comment" : "Settings → Keyboard: heading of the section of layers: while a key is held, other keys turn into other keys (for example H J K L into the arrow keys).",
+      "comment" : "Keyboard section: heading of the section of layers: while a key is held, other keys turn into other keys (for example H J K L into the arrow keys).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27209,7 +27455,7 @@
       }
     },
     "Layer hold time: %.2f s" : {
-      "comment" : "Settings → Keyboard → Layers: how long a layer key must be held before the layer is on. %.2f is a number of seconds, “s” stands for seconds.",
+      "comment" : "Keyboard section → Layers: how long a layer key must be held before the layer is on. %.2f is a number of seconds, “s” stands for seconds.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27250,7 +27496,7 @@
       }
     },
     "A held layer key turns the layer on when" : {
-      "comment" : "Settings → Keyboard → Layers: picker for when a held layer key turns its layer on before the hold time is up.",
+      "comment" : "Keyboard section → Layers: picker for when a held layer key turns its layer on before the hold time is up.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27291,7 +27537,7 @@
       }
     },
     "While a layer key is held, the keys below turn into the keys you choose. Tapped alone, the layer key does what you set. A layer key waits a moment before it is typed." : {
-      "comment" : "Settings → Keyboard → Layers: what a layer does, and that its key is typed a moment late.",
+      "comment" : "Keyboard section → Layers: what a layer does, and that its key is typed a moment late.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27332,7 +27578,7 @@
       }
     },
     "Layer on %@" : {
-      "comment" : "Settings → Keyboard → Layers: heading of one layer. %@ is the key that holds it, as a menu shows it (a letter, ⇪, Space).",
+      "comment" : "Keyboard section → Layers: heading of one layer. %@ is the key that holds it, as a menu shows it (a letter, ⇪, Space).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27373,7 +27619,7 @@
       }
     },
     "Does nothing" : {
-      "comment" : "Settings → Keyboard → Layers: what a layer key does when it is pressed and let go alone: nothing.",
+      "comment" : "Keyboard section → Layers: what a layer key does when it is pressed and let go alone: nothing.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27414,7 +27660,7 @@
       }
     },
     "Types the key" : {
-      "comment" : "Settings → Keyboard → Layers: what a layer key does when it is pressed and let go alone: it is typed as it is.",
+      "comment" : "Keyboard section → Layers: what a layer key does when it is pressed and let go alone: it is typed as it is.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27455,7 +27701,7 @@
       }
     },
     "Presses Escape" : {
-      "comment" : "Settings → Keyboard → Layers: what a layer key does when it is pressed and let go alone: it presses Escape.",
+      "comment" : "Keyboard section → Layers: what a layer key does when it is pressed and let go alone: it presses Escape.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27496,7 +27742,7 @@
       }
     },
     "Tapped alone" : {
-      "comment" : "Settings → Keyboard → Layers: picker for what a layer key does when it is pressed and let go alone.",
+      "comment" : "Keyboard section → Layers: picker for what a layer key does when it is pressed and let go alone.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27537,7 +27783,7 @@
       }
     },
     "Key to remap" : {
-      "comment" : "Settings → Keyboard → Layers: picker for the key that turns into another key while the layer is on.",
+      "comment" : "Keyboard section → Layers: picker for the key that turns into another key while the layer is on.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27578,7 +27824,7 @@
       }
     },
     "Leader sequences" : {
-      "comment" : "Settings → Keyboard: heading of the section about rules that start with a leader key followed by other keys.",
+      "comment" : "Keyboard section: heading of the section about rules that start with a leader key followed by other keys.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27619,7 +27865,7 @@
       }
     },
     "Time for each key: %.2f s" : {
-      "comment" : "Settings → Keyboard → Leader sequences: how long each key of a sequence may take after the one before. %.2f is a number of seconds, “s” stands for seconds.",
+      "comment" : "Keyboard section → Leader sequences: how long each key of a sequence may take after the one before. %.2f is a number of seconds, “s” stands for seconds.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27660,7 +27906,7 @@
       }
     },
     "For rules whose trigger is a leader key followed by other keys. After the leader, the next keys are not typed: a small panel lists what can follow, and each key must come within this time of the one before. Escape, a key that is in no sequence, or the time running out leaves it and types nothing." : {
-      "comment" : "Settings → Keyboard → Leader sequences: what the time is for, what the panel shows, and how the mode ends.",
+      "comment" : "Keyboard section → Leader sequences: what the time is for, what the panel shows, and how the mode ends.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -27901,47 +28147,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить клавишу"
-          }
-        }
-      }
-    },
-    "After the leader, the next keys are not typed: a small panel lists what can follow. Escape, a key that is in no sequence, or the time set in Settings → Keyboard running out leaves it and types nothing. The leader itself is no longer typed where this rule works." : {
-      "comment" : "Rule editor: note under a leader sequence trigger. Settings → Keyboard is a place in the app's settings.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nach dem Leader werden die nächsten Tasten nicht getippt: Ein kleines Fenster zeigt, was folgen kann. Esc, eine Taste, die in keiner Folge vorkommt, oder der Ablauf der Zeit aus „Einstellungen → Tastatur“ beendet das und tippt nichts. Der Leader selbst wird dort, wo diese Regel gilt, nicht mehr getippt."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Après le leader, les touches suivantes ne sont pas tapées : un petit panneau indique ce qui peut suivre. Échap, une touche qui n’est dans aucune séquence ou la fin du délai réglé dans Réglages → Clavier quitte ce mode sans rien taper. Le leader lui-même n’est plus tapé là où cette règle s’applique."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Після лідера наступні клавіші не вводяться: невелика панель показує, що може йти далі. Escape, клавіша, якої немає в жодній послідовності, або завершення часу, заданого в «Параметри → Клавіатура», виходять із цього режиму й нічого не вводять. Сам лідер там, де діє це правило, більше не вводиться."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Po leaderze kolejne klawisze nie są wpisywane: mały panel pokazuje, co może nastąpić. Escape, klawisz, którego nie ma w żadnej sekwencji, lub upływ czasu ustawionego w Ustawienia → Klawiatura kończą ten tryb i nic nie wpisują. Sam leader nie jest już wpisywany tam, gdzie działa ta reguła."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tras la tecla líder, las teclas siguientes no se escriben: un panel pequeño muestra lo que puede seguir. Esc, una tecla que no está en ninguna secuencia o el fin del tiempo fijado en Ajustes → Teclado salen de este modo sin escribir nada. La propia tecla líder ya no se escribe donde funciona esta regla."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "После лидера следующие клавиши не вводятся: небольшая панель показывает, что может идти дальше. Escape, клавиша, которой нет ни в одной последовательности, или истечение времени, заданного в «Настройки → Клавиатура», выходят из этого режима и ничего не вводят. Сам лидер там, где действует это правило, больше не вводится."
           }
         }
       }
@@ -33498,7 +33703,7 @@
       }
     },
     "Changes are saved but do not work yet: the keyboard module is switched off, or “%@” is not allowed." : {
-      "comment" : "Keyboard window: warning while the keyboard module does not run. The value is the name of the pane in System Settings → Privacy & Security.",
+      "comment" : "Keyboard section: warning while the keyboard module does not run. The value is the name of the pane in System Settings → Privacy & Security.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34195,7 +34400,7 @@
       }
     },
     "Keyboard layout per app, and a label after a change" : {
-      "comment" : "Settings → Keyboard: switch of the module “Keyboard layouts”. A keyboard layout is what macOS calls an input source.",
+      "comment" : "Keyboard section: switch of the module “Keyboard layouts”. A keyboard layout is what macOS calls an input source.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34236,7 +34441,7 @@
       }
     },
     "In System Settings → Keyboard → Text Input → Edit, turn off “Automatically switch to a document’s input source”. With it on, macOS and Dexterity switch against each other." : {
-      "comment" : "Settings → Keyboard → keyboard layouts: a macOS setting that must be off. Use the names exactly as System Settings shows them in this language.",
+      "comment" : "Keyboard section → keyboard layouts: a macOS setting that must be off. Use the names exactly as System Settings shows them in this language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34277,7 +34482,7 @@
       }
     },
     "Open Keyboard Settings" : {
-      "comment" : "Settings → Keyboard → keyboard layouts: button that opens System Settings → Keyboard.",
+      "comment" : "Keyboard section → keyboard layouts: button that opens System Settings → Keyboard.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34318,7 +34523,7 @@
       }
     },
     "Keyboard layouts" : {
-      "comment" : "Settings → Keyboard: heading of the section about keyboard layouts (input sources).",
+      "comment" : "Keyboard section: heading of the section about keyboard layouts (input sources).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34359,7 +34564,7 @@
       }
     },
     "Leave the layout as it is" : {
-      "comment" : "Settings → Keyboard → keyboard layouts: the choice for all apps that are not in the list.",
+      "comment" : "Keyboard section → keyboard layouts: the choice for all apps that are not in the list.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34400,7 +34605,7 @@
       }
     },
     "All other apps" : {
-      "comment" : "Settings → Keyboard → keyboard layouts: picker for the layout of every app that is not in the list.",
+      "comment" : "Keyboard section → keyboard layouts: picker for the layout of every app that is not in the list.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34441,7 +34646,7 @@
       }
     },
     "Remember the last layout of each app" : {
-      "comment" : "Settings → Keyboard → keyboard layouts: switch.",
+      "comment" : "Keyboard section → keyboard layouts: switch.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34482,7 +34687,7 @@
       }
     },
     "Kept in memory only, and forgotten when Dexterity quits or this module is switched off." : {
-      "comment" : "Settings → Keyboard → keyboard layouts: under “Remember the last layout of each app”.",
+      "comment" : "Keyboard section → keyboard layouts: under “Remember the last layout of each app”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34523,7 +34728,7 @@
       }
     },
     "Layout for each app" : {
-      "comment" : "Settings → Keyboard → keyboard layouts: heading of the list of apps with a layout.",
+      "comment" : "Keyboard section → keyboard layouts: heading of the list of apps with a layout.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34564,7 +34769,7 @@
       }
     },
     "An app gets its layout when it comes to the front. A layout you then choose yourself stays until the app comes to the front again. An app in the list always gets its own layout, also while the last layout of each app is remembered." : {
-      "comment" : "Settings → Keyboard → keyboard layouts: how the list works.",
+      "comment" : "Keyboard section → keyboard layouts: how the list works.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34605,7 +34810,7 @@
       }
     },
     "At the text cursor" : {
-      "comment" : "Settings → Keyboard → layout label: where the label is shown.",
+      "comment" : "Keyboard section → layout label: where the label is shown.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34646,7 +34851,7 @@
       }
     },
     "At the pointer" : {
-      "comment" : "Settings → Keyboard → layout label: where the label is shown. The pointer is the mouse pointer.",
+      "comment" : "Keyboard section → layout label: where the label is shown. The pointer is the mouse pointer.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34687,7 +34892,7 @@
       }
     },
     "In the middle of the screen" : {
-      "comment" : "Settings → Keyboard → layout label: where the label is shown.",
+      "comment" : "Keyboard section → layout label: where the label is shown.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34728,7 +34933,7 @@
       }
     },
     "Do not show" : {
-      "comment" : "Settings → Keyboard → layout label: the label is not shown at all.",
+      "comment" : "Keyboard section → layout label: the label is not shown at all.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34769,7 +34974,7 @@
       }
     },
     "Show the label" : {
-      "comment" : "Settings → Keyboard → layout label: picker for where the label is shown.",
+      "comment" : "Keyboard section → layout label: picker for where the label is shown.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34810,7 +35015,7 @@
       }
     },
     "Label time: %.1f s" : {
-      "comment" : "Settings → Keyboard → layout label: how long the label stays. %.1f is a number of seconds, “s” stands for seconds.",
+      "comment" : "Keyboard section → layout label: how long the label stays. %.1f is a number of seconds, “s” stands for seconds.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34851,7 +35056,7 @@
       }
     },
     "Layout label" : {
-      "comment" : "Settings → Keyboard: heading of the section about the small label with the layout's short name.",
+      "comment" : "Keyboard section: heading of the section about the small label with the layout's short name.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34892,7 +35097,7 @@
       }
     },
     "Not switched on" : {
-      "comment" : "Settings → Keyboard → keyboard layouts: shown in a picker for a chosen layout (input source) that is no longer switched on in System Settings.",
+      "comment" : "Keyboard section → keyboard layouts: shown in a picker for a chosen layout (input source) that is no longer switched on in System Settings.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -34933,7 +35138,7 @@
       }
     },
     "A short name of the layout, such as DE or UK, after every change. Where the text cursor is not known (without “%@”, or in some apps), the label is at the text field or at the pointer." : {
-      "comment" : "Settings → Keyboard → layout label: what it shows and where it goes when the text cursor cannot be found. The value is the name of the pane in System Settings → Privacy & Security.",
+      "comment" : "Keyboard section → layout label: what it shows and where it goes when the text cursor cannot be found. The value is the name of the pane in System Settings → Privacy & Security.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35343,7 +35548,7 @@
       }
     },
     "Ends by itself after %.1f min" : {
-      "comment" : "Settings → Keyboard → Cleaning: how long the lock lasts. %.1f is a number of minutes, “min” stands for minutes.",
+      "comment" : "Keyboard section → Cleaning: how long the lock lasts. %.1f is a number of minutes, “min” stands for minutes.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35384,7 +35589,7 @@
       }
     },
     "Lock the trackpad and mouse too" : {
-      "comment" : "Settings → Keyboard → Cleaning: switch; then clicks and scrolling do nothing while the lock lasts.",
+      "comment" : "Keyboard section → Cleaning: switch; then clicks and scrolling do nothing while the lock lasts.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35425,7 +35630,7 @@
       }
     },
     "Black screens" : {
-      "comment" : "Settings → Keyboard → Cleaning: every screen turns black, so dirt can be seen.",
+      "comment" : "Keyboard section → Cleaning: every screen turns black, so dirt can be seen.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35466,7 +35671,7 @@
       }
     },
     "A small sign" : {
-      "comment" : "Settings → Keyboard → Cleaning: only a small window says that the keyboard is locked.",
+      "comment" : "Keyboard section → Cleaning: only a small window says that the keyboard is locked.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35507,7 +35712,7 @@
       }
     },
     "While locked" : {
-      "comment" : "Settings → Keyboard → Cleaning: picker for what the screen shows while the lock lasts.",
+      "comment" : "Keyboard section → Cleaning: picker for what the screen shows while the lock lasts.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35548,7 +35753,7 @@
       }
     },
     "The keyboard module is off or has no access, so nothing can be locked." : {
-      "comment" : "Settings → Keyboard → Cleaning: why the button does nothing.",
+      "comment" : "Keyboard section → Cleaning: why the button does nothing.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35589,7 +35794,7 @@
       }
     },
     "Cleaning" : {
-      "comment" : "Settings → Keyboard: heading of the section of the lock for cleaning the keyboard.",
+      "comment" : "Keyboard section: heading of the section of the lock for cleaning the keyboard.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -35630,7 +35835,7 @@
       }
     },
     "While locked, keys do nothing and no rule runs. Holding both ⌘ keys for 3 seconds ends it early. The power button, Touch ID, volume, brightness and media keys and trackpad system gestures go on working." : {
-      "comment" : "Settings → Keyboard → Cleaning: what the lock does. Use macOS's own words for Touch ID and the power button.",
+      "comment" : "Keyboard section → Cleaning: what the lock does. Use macOS's own words for Touch ID and the power button.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -37037,7 +37242,7 @@
       }
     },
     "Give a key something to do on a drawn keyboard" : {
-      "comment" : "Menu, Keyboard section: what the Keyboard window is for.",
+      "comment" : "Menu, Keyboard section: what the Keyboard section is for.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

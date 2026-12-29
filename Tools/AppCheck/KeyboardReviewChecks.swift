@@ -3,13 +3,13 @@ import SwiftUI
 import DexterityCore
 import DexterityEngine
 
-/// Round 2 of the review of the Keyboard window (#149): each check fails without its fix. U and V click in the real dialog, in a
+/// Round 2 of the review of the Keyboard section (#149): each check fails without its fix. U and V click in the real dialog, in a
 /// window far off screen.
 private let rcmd: UInt32 = 0xE7
 private let caps: UInt32 = 0x39
 private let esc: UInt32 = 0x29
 
-private final class FreeWindow: NSWindow {
+final class FreeWindow: NSWindow {
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 }
 private func buttons(_ v: NSView) -> [NSButton] { (v as? NSButton).map { [$0] } ?? v.subviews.flatMap(buttons) }
@@ -21,7 +21,10 @@ private func buttons(_ v: NSView) -> [NSButton] { (v as? NSButton).map { [$0] } 
     let children = (element.accessibilityChildren?() ?? nil) ?? []
     return [element] + children.flatMap { elements($0 as AnyObject, depth: depth + 1) }
 }
-@MainActor private func shownButton(_ title: String, in window: NSWindow) -> AnyObject? {
+/// Every element of a window.
+@MainActor func accessibilityElements(_ window: NSWindow) -> [AnyObject] { window.contentView.map { elements($0) } ?? [] }
+
+@MainActor func shownButton(_ title: String, in window: NSWindow) -> AnyObject? {
     guard let content = window.contentView else { return nil }
     return elements(content).first { ($0.accessibilityRole?() ?? nil) == .button && ($0.accessibilityLabel?() ?? nil) == title }
 }
@@ -54,7 +57,7 @@ let keyboardReviewChecks: [Check] = [
         m.choose(.action); h.completeOpenApp(m); m.saveAction(); h.pump()
         h.add(m, .runShell, "x")
         let app = h.app
-        let view = KeyboardWindow().environmentObject(app).environmentObject(m).environmentObject(m.editor).environmentObject(m.editor.apps)
+        let view = KeyboardKeysPage().environmentObject(app).environmentObject(m).environmentObject(m.editor).environmentObject(m.editor.apps)
         let w = FreeWindow(contentRect: NSRect(x: -20000, y: -20000, width: 760, height: 760), styleMask: [.titled], backing: .buffered, defer: false)
         w.alphaValue = 0
         w.contentView = NSHostingView(rootView: view.frame(width: 760, height: 760))
@@ -77,7 +80,7 @@ let keyboardReviewChecks: [Check] = [
         m.selection = rcmd
         m.choose(.action); h.completeOpenApp(m); m.saveAction(); h.pump()
         let app = h.app
-        let view = KeyboardWindow().environmentObject(app).environmentObject(m).environmentObject(m.editor).environmentObject(m.editor.apps)
+        let view = KeyboardKeysPage().environmentObject(app).environmentObject(m).environmentObject(m.editor).environmentObject(m.editor.apps)
         let w = FreeWindow(contentRect: NSRect(x: -20000, y: -20000, width: 760, height: 760), styleMask: [.titled], backing: .buffered, defer: false)
         w.alphaValue = 0
         w.contentView = NSHostingView(rootView: view.frame(width: 760, height: 760))
@@ -192,7 +195,7 @@ let keyboardReviewChecks: [Check] = [
         m.selection = rcmd
         m.choose(.action)
         for number in 1...3 { h.add(m, .runShell, "echo \(number)") }
-        let view = KeyboardWindow().environmentObject(h.app).environmentObject(m).environmentObject(m.editor).environmentObject(m.editor.apps)
+        let view = KeyboardKeysPage().environmentObject(h.app).environmentObject(m).environmentObject(m.editor).environmentObject(m.editor.apps)
         let w = FreeWindow(contentRect: NSRect(x: -20000, y: -20000, width: 640, height: 560), styleMask: [.titled], backing: .buffered, defer: false)
         w.alphaValue = 0
         w.contentView = NSHostingView(rootView: view.frame(width: 640, height: 560))

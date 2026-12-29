@@ -1,18 +1,22 @@
 import SwiftUI
 import DexterityCore
 
-/// The windows of the keyboard, each with a line of what it is for.
+/// The places of the keyboard, each with a line of what it is for.
 struct KeyboardSection: View {
     @Environment(\.openWindow) private var openWindow
+    @EnvironmentObject var model: AppModel
 
     var body: some View {
         VStack(spacing: 0) {
             MenuHeader(title: MenuSection.keyboard.title) { EmptyView() }
             MenuScroll {
                 MenuRow(symbol: "keyboard",
-                        subtitle: Text("Give a key something to do on a drawn keyboard", comment: "Menu, Keyboard section: what the Keyboard window is for."),
-                        action: { openWindow.front(KeyboardWindow.id) }) {
-                    Text("Keyboard…", comment: "Opens the Keyboard window, where a key is chosen on a drawn keyboard and given something to do.")
+                        subtitle: Text("Give a key something to do on a drawn keyboard", comment: "Menu, Keyboard section: what the Keyboard section of the main window is for."),
+                        action: {
+                            model.mainWindow.showKeyboard(.keys)
+                            openWindow.front(MainWindow.id)
+                        }) {
+                    Text("Keyboard…", comment: "Opens the Keyboard section of the main window, where a key is chosen on a drawn keyboard and given something to do.")
                 }
                 MenuRow(symbol: "command",
                         subtitle: Text("Every shortcut of Dexterity and macOS in one list", comment: "Menu, Keyboard section: what the Keyboard Shortcuts window is for."),
