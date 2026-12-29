@@ -56,6 +56,7 @@ final class ShortcutsModel: ObservableObject {
 
     /// Selects the rule in the Rules window; the view opens the window.
     func select(rule id: UUID) {
+        app.mainWindow.showRules()
         app.editor.selection = id
     }
 

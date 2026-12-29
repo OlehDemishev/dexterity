@@ -210,8 +210,17 @@ final class RuleEditorModel: ObservableObject {
     /// The window this editor is shown in.
     var window: NSWindow? { windowTracker.window }
 
-    /// Every time the window opens, however it was opened.
+    /// The Rules screen is on screen, or about to be. The Keyboard window's editor has no other section.
+    private var isRulesScreen: Bool { !recordsShapes || app.mainWindow.section == .rules }
+
+    /// The main window went to Rules while it was open.
+    func rulesShown() {
+        if windowTracker.isOpen { windowOpened() }
+    }
+
+    /// Every time the window opens, however it was opened; in the main window only with Rules on screen.
     private func windowOpened() {
+        guard isRulesScreen else { return }
         // Apps installed meanwhile show up.
         apps.scan(extraBundleIDs: AppCatalog.bundleIDs(in: session.rules))
         // Trackpad settings may have changed since the window was last open (#7).
@@ -539,7 +548,7 @@ final class RuleEditorModel: ObservableObject {
     func windowActivityChanged(active: Bool) {
         windowActive = active
         // Back from Trackpad settings, perhaps: read the gestures again.
-        if active {
+        if active, isRulesScreen {
             refreshSystemGestures()
             refreshLayouts()
         }

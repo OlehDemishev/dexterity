@@ -97,6 +97,7 @@ func renderMainWindow(into directory: String, dark: Bool) -> Int32 {
         draw(name, size) { MainWindow(window: app.mainWindow) }
     }
 
+    app.mainWindow.showRules()
     editor.selection = close
     editor.update(close) { $0.name = "Quit the app now" }
     window("rules", full)

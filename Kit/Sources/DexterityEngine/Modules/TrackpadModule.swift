@@ -74,7 +74,7 @@ final class NoPressureTap: PressureTapping {
 /// in a session of their own, until it has triggers of its own (#63).
 final class TrackpadModule: TouchSourceModule {
     let id = "trackpad"
-    var title: String { Loc.string("Trackpad & Magic Mouse", comment: "Module name in Settings → Modules. Use the macOS word for trackpad; Magic Mouse is a product name.") }
+    var title: String { Loc.string("Trackpad & Magic Mouse", comment: "Module name, in a tile of the Overview. Use the macOS word for trackpad; Magic Mouse is a product name.") }
     let requiredPermissions: [Permission] = []
     private(set) var isRunning = false
 

@@ -734,7 +734,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: распознано, но правило «%2$@» ожидает Вашего одобрения в окне «Правила»."
+            "value" : "%1$@: распознано, но правило «%2$@» ожидает вашего одобрения в окне «Правила»."
           }
         }
       }
@@ -1390,7 +1390,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: пальці рухалися, поки трекпад був натиснутий, — це перетягування, і правило не спрацювало."
+            "value" : "%@: пальці рухалися, поки трекпед був натиснутий, — це перетягування, і правило не спрацювало."
           }
         }
       }
@@ -14299,7 +14299,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Клацання одним пальцем може замінити звичайне клацання лише в куті трекпада. Виберіть кут, більше пальців або залиште звичайне клацання."
+            "value" : "Клацання одним пальцем може замінити звичайне клацання лише в куті трекпеда. Виберіть кут, більше пальців або залиште звичайне клацання."
           }
         }
       }
@@ -21879,7 +21879,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Сильне натискання й тактильний відгук» вимкнено в параметрах трекпада, тому правило не може спрацювати."
+            "value" : "«Сильне натискання й тактильний відгук» вимкнено в параметрах трекпеда, тому правило не може спрацювати."
           }
         }
       }
@@ -22248,7 +22248,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удержания с Вашими правилами"
+            "value" : "Удержания с вашими правилами"
           }
         }
       }
@@ -25112,7 +25112,7 @@
       }
     },
     "Neither the trackpad nor the keyboard module is running" : {
-      "comment" : "Error when recording a trigger: both modules that can record are off or lack permissions. See Settings → Modules.",
+      "comment" : "Error when recording a trigger: both modules that can record are off or lack permissions. See the tiles of the Overview.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25434,7 +25434,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Жоден під’єднаний трекпад не має Force Touch, тому правило не спрацює, доки такий не буде під’єднано."
+            "value" : "Жоден під’єднаний трекпед не має Force Touch, тому правило не спрацює, доки такий не буде під’єднано."
           }
         }
       }
@@ -28070,7 +28070,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Правило «%@» ожидает Вашего одобрения в окне «Правила»."
+            "value" : "Правило «%@» ожидает вашего одобрения в окне «Правила»."
           }
         },
         "uk" : {
@@ -30130,7 +30130,7 @@
       }
     },
     "Switching apps needs the Keyboard module to be on." : {
-      "comment" : "Shown in a small panel when a gesture that switches apps with the macOS app switcher cannot begin because the Keyboard module (Settings → Modules) is off.",
+      "comment" : "Shown in a small panel when a gesture that switches apps with the macOS app switcher cannot begin because the Keyboard module (its switch is in the Overview) is off.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -32567,43 +32567,43 @@
         }
       }
     },
-    "The Trackpad & Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules." : {
-      "comment" : "Touch Visualizer: the trackpad module is switched off. Use the module's name and the Settings tab as translated.",
+    "The Trackpad & Magic Mouse module is off, so no touches are read. Turn it on in Dexterity’s Overview." : {
+      "comment" : "Touch Visualizer: the trackpad module is switched off. Use the module's name and the word for Overview as translated in the app.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Modul „Trackpad & Magic Mouse“ ist aus, daher werden keine Berührungen gelesen. Es lässt sich unter „Einstellungen → Module“ einschalten."
+            "value" : "Das Modul „Trackpad & Magic Mouse“ ist aus, daher werden keine Berührungen gelesen. Schalte es in der Übersicht von Dexterity ein."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le module « Trackpad et Magic Mouse » est désactivé : aucun contact n’est lu. Activez-le dans Réglages → Modules."
+            "value" : "Le module « Trackpad et Magic Mouse » est désactivé : aucun contact n’est lu. Activez-le dans la Vue d’ensemble de Dexterity."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Модуль «Трекпед і Magic Mouse» вимкнено, тому дотики не зчитуються. Увімкніть його в «Параметри → Модулі»."
+            "value" : "Модуль «Трекпед і Magic Mouse» вимкнено, тому дотики не зчитуються. Увімкніть його в «Огляді» Dexterity."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moduł „Gładzik i Magic Mouse” jest wyłączony, więc dotknięcia nie są odczytywane. Włącz go w Ustawienia → Moduły."
+            "value" : "Moduł „Gładzik i Magic Mouse” jest wyłączony, więc dotknięcia nie są odczytywane. Włącz go w Przeglądzie Dexterity."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El módulo «Trackpad y Magic Mouse» está desactivado, así que no se leen toques. Se puede activar en Ajustes → Módulos."
+            "value" : "El módulo «Trackpad y Magic Mouse» está desactivado, así que no se leen toques. Actívalo en el Resumen de Dexterity."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Модуль «Трекпад и Magic Mouse» выключен, поэтому касания не считываются. Включите его в «Настройки → Модули»."
+            "value" : "Модуль «Трекпад и Magic Mouse» выключен, поэтому касания не считываются. Включите его в «Обзоре» Dexterity."
           }
         }
       }
@@ -34217,7 +34217,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Трекпад було клацнуто, але Dexterity не зміг визначити, які пальці натискали, тож відбулося звичайне клацання і правило не спрацювало."
+            "value" : "Трекпед було клацнуто, але Dexterity не зміг визначити, які пальці натискали, тож відбулося звичайне клацання і правило не спрацювало."
           }
         }
       }
@@ -34660,7 +34660,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это правило выполняет код с Вашими правами. Используйте только код, которому доверяете."
+            "value" : "Это правило выполняет код с вашими правами. Используйте только код, которому доверяете."
           }
         },
         "uk" : {
@@ -35369,7 +35369,7 @@
       }
     },
     "Trackpad & Magic Mouse" : {
-      "comment" : "Module name in Settings → Modules. Use the macOS word for trackpad; Magic Mouse is a product name.",
+      "comment" : "Module name, in a tile of the Overview. Use the macOS word for trackpad; Magic Mouse is a product name.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -36880,7 +36880,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Використовувати трекпад для перетягування"
+            "value" : "Використовувати трекпед для перетягування"
           }
         }
       }
@@ -37248,7 +37248,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поки в macOS увімкнено «%@», Dexterity не затримує звичайне клацання: клацання відбувається, а це правило спрацює, коли ви відпустите трекпад."
+            "value" : "Поки в macOS увімкнено «%@», Dexterity не затримує звичайне клацання: клацання відбувається, а це правило спрацює, коли ви відпустите трекпед."
           }
         }
       }
@@ -37705,7 +37705,7 @@
       }
     },
     "Windows" : {
-      "comment" : "Section of the action list: actions on windows. Also the windows module's name in Settings → Modules.",
+      "comment" : "Section of the action list: actions on windows. Also the windows module's name in a tile of the Overview.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -44475,7 +44475,7 @@
       }
     },
     "The trackpad module is not running" : {
-      "comment" : "Error when recording a drawing for a new shape: the module that reads the trackpad is off or lacks a permission. See Settings → Modules.",
+      "comment" : "Error when recording a drawing for a new shape: the module that reads the trackpad is off or lacks a permission. See the tiles of the Overview.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -50312,7 +50312,7 @@
       }
     },
     "Keyboard layouts" : {
-      "comment" : "Module name in Settings → Modules: a keyboard layout (input source) per app, and a label that shows the layout after a change.",
+      "comment" : "Module name, in a tile of the Overview: a keyboard layout (input source) per app, and a label that shows the layout after a change.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -54629,7 +54629,7 @@
       }
     },
     "Mac load" : {
-      "comment" : "Name of the feature that shows how busy the Mac is (processor, memory, disk, network, battery): in Settings → Modules.",
+      "comment" : "Name of the feature that shows how busy the Mac is (processor, memory, disk, network, battery): in a tile of the Overview.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

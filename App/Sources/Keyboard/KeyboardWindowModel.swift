@@ -170,18 +170,9 @@ final class KeyboardWindowModel: ObservableObject {
         guard !writing else { return }
         let before = selection.map(state)
         let engine = app.engine
-        var fresh = KeyRoleSources()
-        if case .rules(let rules) = engine.execute(.listRules, from: .ui) { fresh.rules = rules }
-        if case .waitingRules(let list) = engine.execute(.listWaitingRules, from: .ui) { fresh.waiting = Set(list.map(\.rule.id)) }
-        if case .unreadableRules(let list) = engine.execute(.listUnreadableRules, from: .ui) { fresh.unreadable = list }
-        var running = moduleRunning
-        if case .keyRemaps(let state) = engine.execute(.listKeyRemaps, from: .ui) {
-            fresh.remaps = state.remaps
-            running = state.moduleRunning
-        }
-        if case .hyperSuper(let state) = engine.execute(.getHyperSuper, from: .ui) { fresh.hyperSuper = state.settings }
-        if case .keyPresses(let state) = engine.execute(.getKeyPresses, from: .ui) { fresh.keyPresses = state.settings }
-        if case .layers(let state) = engine.execute(.getLayers, from: .ui) { fresh.layers = state.settings }
+        let read = KeyRoleSources.read(from: engine)
+        let fresh = read.sources
+        let running = read.running ?? moduleRunning
         if fresh != sources { sources = fresh }
         // The key changed elsewhere: it is shown as it is now, not as the middle of a choice.
         if pickingTarget, selection.map(state) != before { pickingTarget = false }
@@ -576,6 +567,10 @@ final class KeyboardWindowModel: ObservableObject {
     /// Selects in the Rules window what a key that is set up elsewhere points at. The view opens the window.
     func showInRules(_ reading: KeyReading) {
         guard case .elsewhere(let why, let rule, let unreadable) = reading else { return }
+        switch why.place {
+        case .waiting, .unreadable, .rules: app.mainWindow.showRules()
+        case .keyRemaps, .settings: break
+        }
         switch why.place {
         case .waiting: app.editor.selectWaitingList()
         case .unreadable: app.editor.unreadableSelection = unreadable

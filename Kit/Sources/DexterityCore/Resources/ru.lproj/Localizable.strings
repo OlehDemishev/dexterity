@@ -49,7 +49,7 @@
 	<key>%1$@: recognized, but the rule “%2$@” is off.</key>
 	<string>%1$@: распознано, но правило «%2$@» выключено.</string>
 	<key>%1$@: recognized, but the rule “%2$@” waits for your approval in the Rules window.</key>
-	<string>%1$@: распознано, но правило «%2$@» ожидает Вашего одобрения в окне «Правила».</string>
+	<string>%1$@: распознано, но правило «%2$@» ожидает вашего одобрения в окне «Правила».</string>
 	<key>%1$@: recognized, but this time the rule “%2$@” did not run. Try once more.</key>
 	<string>%1$@: распознано, но в этот раз правило «%2$@» не сработало. Попробуйте ещё раз.</string>
 	<key>%1$@: the rule “%2$@” ran instead of the normal click.</key>
@@ -491,7 +491,7 @@
 	<key>Holds and taps beside resting fingers</key>
 	<string>Удержания и касания рядом с неподвижными пальцами</string>
 	<key>Holds with your rules</key>
-	<string>Удержания с Вашими правилами</string>
+	<string>Удержания с вашими правилами</string>
 	<key>Home</key>
 	<string>Home</string>
 	<key>Hyper is off: one of your key remaps already changes its key.</key>
@@ -859,7 +859,7 @@
 	<key>Rule “%@” is switched off.</key>
 	<string>Правило «%@» выключено.</string>
 	<key>Rule “%@” waits for your approval in the Rules window.</key>
-	<string>Правило «%@» ожидает Вашего одобрения в окне «Правила».</string>
+	<string>Правило «%@» ожидает вашего одобрения в окне «Правила».</string>
 	<key>Run AppleScript</key>
 	<string>Выполнить AppleScript</string>
 	<key>Run shell command</key>
@@ -1052,8 +1052,8 @@
 	<string>Файл настроек загрузки Mac изменился на диске, поэтому ничего не сохранено. Теперь настройки показывают файл таким, какой он есть. Проверьте его и повторите попытку.</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
 	<string>Модуль «Трекпад и Magic Mouse» не работает, поэтому касания не считываются.</string>
-	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
-	<string>Модуль «Трекпад и Magic Mouse» выключен, поэтому касания не считываются. Включите его в «Настройки → Модули».</string>
+	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Dexterity’s Overview.</key>
+	<string>Модуль «Трекпад и Magic Mouse» выключен, поэтому касания не считываются. Включите его в «Обзоре» Dexterity.</string>
 	<key>The Trash could not be emptied.</key>
 	<string>Не удалось очистить Корзину.</string>
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>
@@ -1413,7 +1413,7 @@
 	<key>This name mixes letters of different alphabets.</key>
 	<string>Это имя смешивает буквы разных алфавитов.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
-	<string>Это правило выполняет код с Вашими правами. Используйте только код, которому доверяете.</string>
+	<string>Это правило выполняет код с вашими правами. Используйте только код, которому доверяете.</string>
 	<key>This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.</key>
 	<string>Это правило срабатывает каждый раз, когда столько пальцев касаются вместе и лежат неподвижно %.1f с, даже если вы просто положили руку на трекпад.</string>
 	<key>This sequence has no key after the leader, so it never runs. Add a key.</key>

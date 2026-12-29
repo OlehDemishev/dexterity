@@ -1,0 +1,198 @@
+import AppKit
+import SwiftUI
+import DexterityCore
+
+/// The section Overview of the main window (#180, ADR-0064): what needs attention, then a tile for every feature.
+struct OverviewSection: View {
+    @ObservedObject var overview: OverviewModel
+    @EnvironmentObject var model: AppModel
+
+    static let spacing: CGFloat = 14
+    static let padding: CGFloat = 22
+    /// The narrowest a tile may be.
+    static let tileWidth: CGFloat = 300
+
+    var body: some View {
+        GeometryReader { geometry in
+            let width = max(0, geometry.size.width - 2 * Self.padding)
+            ScrollView {
+                VStack(alignment: .leading, spacing: Self.spacing) {
+                    OverviewHead()
+                    OverviewAttention()
+                    OverviewGrid(overview: overview, width: width, columns: Self.columns(width))
+                }
+                .padding(.horizontal, Self.padding)
+                .padding(.vertical, 20)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(alignment: .top) { Color.clear.frame(height: 20).background(WindowDragArea()) }
+        .background(WindowVisibility(sees: OverviewPresence.open) { overview.setOpen($0) })
+        .background(WindowVisibility(sees: OverviewPresence.watched(appActive: { NSApp.isActive })) { overview.setWatched($0) })
+    }
+
+    /// Three at the default size, two at the smallest, four when very wide.
+    static func columns(_ width: CGFloat) -> Int {
+        max(2, min(4, Int((width + spacing) / (tileWidth + spacing))))
+    }
+}
+
+/// When the Overview is on screen and when somebody can see it. Pure but for the window asked.
+enum OverviewPresence {
+    static func open(_ window: NSWindow) -> Bool { window.isVisible && !window.isMiniaturized }
+
+    static func watched(appActive: @escaping () -> Bool) -> (NSWindow) -> Bool {
+        { window in open(window) && window.occlusionState.contains(.visible) && appActive() }
+    }
+}
+
+/// Title, Pause and the last thing recognized. It is not in the trackpad's tile: it may be a key.
+private struct OverviewHead: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text("Overview", comment: "Section of the main window: a tile for every feature.")
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundStyle(Look.text)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                pause
+            }
+            Text("Last recognized: \(model.status.lastEvent)", comment: "Overview, under the title: the last gesture or key that Dexterity recognized.")
+                .font(.system(size: 12))
+                .foregroundStyle(Look.quiet)
+                .lineLimit(1)
+                .truncationMode(.tail)
+        }
+    }
+
+    private var pause: some View {
+        let paused = model.status.paused
+        return Button {
+            model.setPaused(!paused)
+        } label: {
+            Label {
+                if paused { AttentionContent.resumeText } else { Text("Pause") }
+            } icon: {
+                Image(systemName: paused ? "play.fill" : "pause.fill").accessibilityHidden(true)
+            }
+        }
+        .buttonStyle(LookButtonStyle(kind: paused ? .prominent : .plain))
+        // VoiceOver reads a switch with its state, as in the menu.
+        .accessibilityRepresentation {
+            Toggle("Pause", isOn: Binding(get: { model.status.paused }, set: { model.setPaused($0) }))
+        }
+    }
+}
+
+/// One row above the tiles.
+enum OverviewNotice: Hashable {
+    case paused
+    case warning(MenuWarning)
+    case update
+
+    /// Paused, then the warnings of the menu (the one list), then an update that waits. A refused Keep Awake is said in its tile.
+    static func list(paused: Bool, warnings: [MenuWarning], updateWaiting: Bool) -> [OverviewNotice] {
+        var list: [OverviewNotice] = paused ? [.paused] : []
+        list += warnings.filter { $0 != .keepAwakeRefused }.map(OverviewNotice.warning)
+        if updateWaiting { list.append(.update) }
+        return list
+    }
+}
+
+struct OverviewAttention: View {
+    @EnvironmentObject var model: AppModel
+    @EnvironmentObject var updater: UpdaterModel
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        let notices = OverviewNotice.list(paused: model.status.paused, warnings: MenuWarning.list(model: model, updater: updater),
+                                          updateWaiting: updater.updateWaiting)
+        if !notices.isEmpty {
+            VStack(spacing: 8) {
+                ForEach(notices, id: \.self) { row($0) }
+            }
+        }
+    }
+
+    @ViewBuilder private func row(_ notice: OverviewNotice) -> some View {
+        switch notice {
+        case .paused:
+            NoticeRow(symbol: "pause.circle.fill", text: AttentionContent.pausedText) {
+                Button { model.setPaused(false) } label: { AttentionContent.resumeText }
+                    .buttonStyle(LookButtonStyle())
+            }
+        case .update:
+            NoticeRow(symbol: "arrow.down.circle.fill", text: AttentionContent.updateText) {
+                Button { updater.checkForUpdates() } label: { AttentionContent.installText }
+                    .buttonStyle(LookButtonStyle())
+                    .disabled(!updater.canCheckForUpdates)
+            }
+        case .warning(let warning):
+            if let content = warning.content(model: model), let text = content.sentence ?? content.overview {
+                NoticeRow(symbol: content.symbol, text: text) {
+                    if let link = content.link {
+                        Button { link.follow { openWindow.front($0) } } label: { link.title }
+                            .buttonStyle(LookButtonStyle())
+                    } else if let dismiss = content.dismiss {
+                        Button(action: dismiss) { Image(systemName: "xmark") }
+                            .buttonStyle(LookButtonStyle(square: true))
+                            .help(Text("Dismiss"))
+                            .accessibilityLabel(Text("Dismiss"))
+                    }
+                }
+                .help(Text(verbatim: content.help ?? ""))
+            }
+        }
+    }
+}
+
+private struct NoticeRow<Trailing: View>: View {
+    let symbol: String
+    let text: Text
+    @ViewBuilder let trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: symbol).accessibilityHidden(true)
+            text
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            trailing
+        }
+        .font(.system(size: 13))
+        .foregroundStyle(Look.warningText)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 9)
+        .frame(minHeight: 46)
+        .lookWarningBox(radius: 10)
+    }
+}
+
+/// The tiles in rows; those of a row are equally high.
+private struct OverviewGrid: View {
+    @ObservedObject var overview: OverviewModel
+    let width: CGFloat
+    let columns: Int
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        let tiles = OverviewTile.list(modules: model.modules)
+        let tileWidth = ((width - CGFloat(columns - 1) * OverviewSection.spacing) / CGFloat(columns)).rounded(.down)
+        VStack(alignment: .leading, spacing: OverviewSection.spacing) {
+            ForEach(Array(stride(from: 0, to: tiles.count, by: columns)), id: \.self) { start in
+                HStack(alignment: .top, spacing: OverviewSection.spacing) {
+                    ForEach(tiles[start..<min(start + columns, tiles.count)]) { tile in
+                        OverviewTileView(tile: tile, overview: overview)
+                            .frame(width: max(0, tileWidth))
+                            .frame(maxHeight: .infinity)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}

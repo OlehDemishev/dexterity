@@ -105,6 +105,13 @@ public final class EngineForChecks {
         try? JSONEncoder().encode(settings).write(to: folder.appendingPathComponent("keyboard.json"))
     }
 
+    /// The ids and titles of the modules the real engine makes, from the modules themselves, made as ones that touch nothing.
+    public static var realModules: [(id: String, title: String)] {
+        let modules: [DexterityModule] = [TrackpadModule(), KeyboardModule(), WindowsModule(), LayoutsModule(), KeepAwakeModule(),
+                                          MacLoadModule(), QuickActionsModule()]
+        return modules.map { ($0.id, $0.title) }
+    }
+
     public init() {
         root = FileManager.default.temporaryDirectory.appendingPathComponent("DexterityAppCheck-\(UUID().uuidString)", isDirectory: true)
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

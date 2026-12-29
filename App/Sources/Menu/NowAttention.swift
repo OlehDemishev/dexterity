@@ -12,7 +12,7 @@ struct NowAttention: View {
             row(warning)
         }
         if let message = model.message, message == model.noticeMessage {
-            dismissable {
+            dismissable({ model.message = nil }) {
                 Label {
                     Text(verbatim: message)
                 } icon: {
@@ -23,83 +23,36 @@ struct NowAttention: View {
     }
 
     @ViewBuilder private func row(_ warning: MenuWarning) -> some View {
-        switch warning {
-        case .gestureCheckHoldsRules:
-            // Pause is off, yet no rule runs (#79): say why, or a check left open looks like a dead app.
-            plain(WarningLabel(symbol: "hand.raised.slash") {
-                Text("The gesture check is running: your rules are off until it ends or its window closes.",
-                     comment: "Menu: shown while the gesture check in the Touch Visualizer holds the user's rules back.")
-            })
-        case .accessMissing:
-            link(action: { model.access.allow { openWindow(id: AccessWindow.id) } }) {
-                WarningLabel(symbol: "hand.raised.fill") {
-                    Text(String(localized: "Allow Access…", comment: "Button: asks macOS for the permission Dexterity needs, and shows how to give it."))
-                }
+        if let content = warning.content(model: model) {
+            if let link = content.link {
+                linkRow(content, link)
+            } else if let dismiss = content.dismiss {
+                dismissable(dismiss) { label(content) }
+            } else {
+                plain(label(content))
             }
-        case .keyboardNeedsAccess:
-            plain(WarningLabel {
-                Text("Keyboard: needs “\(AccessibilityPane.current.name)”",
-                     comment: "In the menu: the keyboard module needs the permission. The value is the name of the pane in System Settings → Privacy & Security.")
-            })
-        case .keyRemaps(let problem):
-            // Key remaps that another app already maps, or a mapping that cannot be read (#67).
-            plain(WarningLabel(problem))
-        case .configError(let error):
-            plain(WarningLabel.failure(error))
-        case .unreadableRules(let lines):
-            // Leads to the rules that could not be read in the Rules window (#26).
-            link(action: {
-                model.editor.selectFirstUnreadable()
-                openWindow.front(MainWindow.id)
-            }) {
-                WarningLabel {
-                    Text("Could not read \(lines.count) rules; they are off and kept in the file. Show…")
-                }
-            }
-            .help(Text(verbatim: lines.joined(separator: "\n")))
-        case .waitingRules(let count):
-            // Leads to the list of rules that wait for approval (ADR-0034). Never a pop-up of its own.
-            link(action: {
-                model.editor.selectWaitingList()
-                openWindow.front(MainWindow.id)
-            }) {
-                WarningLabel(symbol: "hand.raised.fill") {
-                    Text("\(count) rules wait for your approval before they can run. Review…",
-                         comment: "Link in the menu when rules wait for the user's approval (they were added or changed outside Dexterity). Opens the list. Plural.")
-                }
-            }
-        case .waitingSnippets(let count):
-            // By number only: the texts are shown in the Snippets window (ADR-0054 point 8).
-            link(action: {
-                model.snippets.request(.waiting)
-                openWindow.front(SnippetsWindow.id)
-            }) {
-                WarningLabel(symbol: "hand.raised.fill") {
-                    Text("\(count) snippets wait for your approval. Review…",
-                         comment: "Link in the menu when snippets wait for the user's approval (they were added or changed outside Dexterity). Opens the list. Plural.")
-                }
-            }
-        case .crashReport:
-            link(action: { model.problemReport.present(byUser: true) { openWindow(id: ProblemReportWindow.id) } }) {
-                WarningLabel {
-                    Text("Dexterity quit unexpectedly last time. See the report…")
-                }
-            }
-        case .updatesFailed(let reason):
-            plain(WarningLabel(reason))
-        case .keepAwakeRefused:
-            // Said in the Keep Awake card.
-            EmptyView()
-        case .message(let message):
-            dismissable { WarningLabel(message) }
         }
+    }
+
+    private func label(_ content: AttentionContent) -> some View {
+        var label = WarningLabel(symbol: content.symbol) { content.menuText }
+        label.tint = content.tint
+        return label
+    }
+
+    private func linkRow(_ content: AttentionContent, _ link: AttentionContent.Link) -> some View {
+        linkCard(action: { link.follow { id in
+            // The permission window and the report bring the app to the front themselves.
+            if id == AccessWindow.id || id == ProblemReportWindow.id { openWindow(id: id) } else { openWindow.front(id) }
+        } }) { label(content) }
+            .help(Text(verbatim: content.help ?? ""))
     }
 
     private func plain(_ label: some View) -> some View {
         label.fixedSize(horizontal: false, vertical: true).menuCard()
     }
 
-    private func link(action: @escaping () -> Void, @ViewBuilder label: () -> some View) -> some View {
+    private func linkCard(action: @escaping () -> Void, @ViewBuilder label: () -> some View) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
                 label().multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
@@ -111,13 +64,11 @@ struct NowAttention: View {
         .buttonStyle(MenuButtonStyle(fill: MenuLook.card, radius: MenuLook.cardRadius))
     }
 
-    private func dismissable(@ViewBuilder label: () -> some View) -> some View {
+    private func dismissable(_ dismiss: @escaping () -> Void, @ViewBuilder label: () -> some View) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             label().fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            Button {
-                model.message = nil
-            } label: {
+            Button(action: dismiss) {
                 Image(systemName: "xmark").foregroundStyle(MenuLook.quiet).frame(width: 18, height: 18)
             }
             .buttonStyle(MenuButtonStyle())
