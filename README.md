@@ -130,7 +130,7 @@ window shortcuts are on; switch the two gestures on in **Rules…** if you want 
 | Middle click with a 3-finger click | 3-finger click, instead of the normal click | Middle click | off |
 
 If your rules were made by an older version, the middle click rules are not in your list: add them with
-**Add Ready-Made Rule** in the Rules window's toolbar. Dexterity never changes your rules file by itself.
+the **Ready-made** menu above the list of rules. Dexterity never changes your rules file by itself.
 
 **Edge sliders.** A slide counts only when it starts on its own: all fingers off the trackpad, then one
 finger lands on the edge and moves along it. A finger that moves to the edge from elsewhere, a tap or a
@@ -350,9 +350,17 @@ no keys, no text, no app names and nothing from your screen; open it in any text
 
 If Dexterity still shows up in **System Settings → General → Login Items**, remove it there.
 
+## Main window
+
+**Rules…** opens the main window: a sidebar, and the rules. The list has a search field (⌘F; name, what the rule says, apps)
+and the chips **All**, **Trackpad**, **Keyboard** and **Others**; drag the line beside it to make it wider. The chosen rule is
+shown as **When**, **In**, **While** and **Do**, with a drawn trackpad for a gesture, and a bar with **Save** that is always in
+sight. The sidebar entries with a small arrow (Keyboard, Snippets, Keyboard Shortcuts, Settings) still open their own windows.
+**Settings… → General → Appearance** makes Dexterity always light or always dark, or follow macOS (**Auto**).
+
 ## Keyboard window
 
-**Keyboard…** (in the menu and in the Rules window's toolbar) shows a drawn Mac keyboard. Click a key and choose what it
+**Keyboard…** (in the menu, and **Keyboard** in the sidebar of the main window) shows a drawn Mac keyboard. Click a key and choose what it
 does: **As usual**, **Switches the language** (in turn, as the globe key does; a modifier only when pressed on its own, so its
 shortcuts keep working), **Works as another key**, or **Runs an action**. The first three are saved at once, an action with
 **Save**, all as ordinary rules and key remaps. A key that is already set up in a way the window cannot show (a rule for some apps only, Hyper, a layer, and so on)
@@ -581,7 +589,7 @@ the start of a word and ignores capital letters. It needs the Keyboard module an
 
 ## All shortcuts
 
-**Keyboard Shortcuts…** (menu, or the Rules window) lists every keyboard shortcut in one place: your rules with a keyboard trigger (also
+**Keyboard Shortcuts…** (menu, or the sidebar of the main window) lists every keyboard shortcut in one place: your rules with a keyboard trigger (also
 switched-off ones and ones that wait for approval) and macOS's own shortcuts. Search by name, key or app, and filter to
 Dexterity's, macOS's or conflicts only. A shortcut is marked when macOS or another of your rules uses the same keys where both can
 apply, also when a sequence, a double press or an abbreviation gets in the way of another, when a double press or keys pressed
@@ -591,7 +599,7 @@ Settings → Keyboard. A macOS shortcut Dexterity does not know is listed as "An
 
 ## Snippets
 
-Snippets are saved texts. Make them in **Snippets…** (menu, or the Rules window): a name, the text, an abbreviation if typing it
+Snippets are saved texts. Make them in **Snippets…** (menu, or the sidebar of the main window): a name, the text, an abbreviation if typing it
 should insert the text, in which apps, and how (typed or pasted). `{date}`, `{time}`, `{clipboard}` and `{cursor}` are filled in as the
 text is inserted. The action **Show snippets** (bind it to a gesture or a shortcut) opens a search panel: type, choose with the arrows,
 press Return, and the text goes into the app you were in; Escape or a click elsewhere closes it. CSV and JSON files can be imported

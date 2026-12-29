@@ -15,24 +15,15 @@ enum MenuLook {
     static let small = Font.subheadline
 
     /// The accent as a fill, with white text, in light and dark.
-    static let accentFill = Color(nsColor: color(0x0F766E))
+    static let accentFill = Look.accentFill
     /// The accent as text or a line.
-    static let accentText = dynamic(light: color(0x0F766E), dark: color(0x5EEAD4))
+    static let accentText = Look.accentText
     /// Quiet text that still has a contrast of 4.5 to 1 on the window and the cards (`.secondary` does not in light).
     static let quiet = Color.primary.opacity(0.7)
     /// A tint, so that a card stands off whatever the window's material is.
     static let card = Color.primary.opacity(0.06)
     static let hover = Color.primary.opacity(0.08)
     static let pressed = Color.primary.opacity(0.14)
-
-    private static func color(_ hex: Int) -> NSColor {
-        NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
-                blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
-    }
-
-    private static func dynamic(light: NSColor, dark: NSColor) -> Color {
-        Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light })
-    }
 }
 
 /// A rounded card; with Increase Contrast it also has an outline.

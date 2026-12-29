@@ -50,7 +50,7 @@ struct NowAttention: View {
             // Leads to the rules that could not be read in the Rules window (#26).
             link(action: {
                 model.editor.selectFirstUnreadable()
-                openWindow.front(RulesWindow.id)
+                openWindow.front(MainWindow.id)
             }) {
                 WarningLabel {
                     Text("Could not read \(lines.count) rules; they are off and kept in the file. Show…")
@@ -61,7 +61,7 @@ struct NowAttention: View {
             // Leads to the list of rules that wait for approval (ADR-0034). Never a pop-up of its own.
             link(action: {
                 model.editor.selectWaitingList()
-                openWindow.front(RulesWindow.id)
+                openWindow.front(MainWindow.id)
             }) {
                 WarningLabel(symbol: "hand.raised.fill") {
                     Text("\(count) rules wait for your approval before they can run. Review…",

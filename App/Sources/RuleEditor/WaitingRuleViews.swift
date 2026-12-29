@@ -10,10 +10,11 @@ struct WaitingListRow: View {
     let count: Int
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            WarningSign(symbol: "hand.raised.fill")
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            WarningSign(symbol: "hand.raised.fill", tint: Look.warningText)
             Text("\(count) rules wait for your approval", comment: "Row at the top of the rule list. Plural.")
-                .font(.headline)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Look.warningText)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 4)
@@ -22,10 +23,12 @@ struct WaitingListRow: View {
 
 /// The mark on a waiting rule in the list.
 struct WaitingBadge: View {
+    var onSelection = false
+
     var body: some View {
         Image(systemName: "hand.raised.fill")
-            .font(.caption)
-            .foregroundStyle(.orange)
+            .font(.system(size: 11))
+            .foregroundStyle(onSelection ? Look.selectionText : Look.warningText)
             .accessibilityLabel(Text("Waits for your approval"))
             .help(Text("Waits for your approval. It does not run until then."))
     }
@@ -51,7 +54,9 @@ struct ApprovalStoreBanner: View {
             Spacer()
         }
         .padding(10)
-        .background(.yellow.opacity(0.12))
+        .lookWarningBox()
+        .padding(.horizontal, 14)
+        .padding(.top, 10)
     }
 }
 
@@ -80,9 +85,9 @@ struct WaitingRulesDetail: View {
                                 WaitingRuleCard(waiting: waiting, canApprove: true) { confirmDelete = waiting.rule.id }
                             }
                         }
-                        .padding(16)
+                        .padding(EdgeInsets(top: 18, leading: 22, bottom: 16, trailing: 22))
                     }
-                    Divider()
+                    Rectangle().fill(Look.line).frame(height: 1)
                     HStack {
                         Spacer()
                         Button {
@@ -90,10 +95,11 @@ struct WaitingRulesDetail: View {
                         } label: {
                             Text("Approve All (\(shown.count))", comment: "Button under the list of waiting rules. The value is how many.")
                         }
+                        .buttonStyle(LookButtonStyle(kind: .prominent))
                         .help(Text("Approve every rule in this list, as shown"))
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 12)
                 }
             }
         }
@@ -159,16 +165,17 @@ struct WaitingRuleCard: View {
             HStack {
                 Spacer()
                 Button("Delete…", role: .destructive, action: delete)
+                    .buttonStyle(LookButtonStyle())
                     .help(Text("Remove this rule from the rules file"))
                 if canApprove {
                     Button("Approve") { editor.approve([waiting]) }
+                        .buttonStyle(LookButtonStyle())
                         .help(Text("Let this rule run as shown"))
                 }
             }
         }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 8).fill(.background.secondary))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
+        .padding(14)
+        .lookCard()
     }
 }
 
@@ -259,15 +266,17 @@ struct WaitingRuleDetail: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     Button("Review…") { editor.selectWaitingList() }
+                        .buttonStyle(LookButtonStyle())
                 }
                 Toggle("Enabled", isOn: Binding(
                     get: { waiting.rule.enabled },
                     set: { editor.setEnabled(id, $0) }
                 ))
                 .toggleStyle(.switch)
+                .tint(Look.accentFill)
                 WaitingRuleCard(waiting: waiting, canApprove: false) { confirmDelete = id }
             }
-            .padding(16)
+            .padding(EdgeInsets(top: 18, leading: 22, bottom: 16, trailing: 22))
         }
         .frame(minWidth: 360)
         .navigationTitle(Text(verbatim: VisibleText.make(editor.displayName(id)).text))

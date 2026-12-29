@@ -143,7 +143,7 @@ struct ShortcutRowView: View {
 
     private func openRule(_ id: UUID) {
         shortcuts.select(rule: id)
-        openWindow(id: RulesWindow.id)
+        openWindow(id: MainWindow.id)
         NSApp.activate(ignoringOtherApps: true)
     }
 

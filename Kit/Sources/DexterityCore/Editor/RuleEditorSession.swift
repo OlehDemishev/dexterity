@@ -83,7 +83,9 @@ public struct RuleEditorSession: Sendable {
     /// Saved rules in file order, then new drafts.
     public var rows: [Row] {
         let saved = rules.map { rule in
-            Row(draft: draft(for: rule.id) ?? RuleDraft(rule: rule), state: state(of: rule.id) ?? .clean)
+            // Without an edit nothing is searched for: thousands of rules stay fast.
+            guard edits[rule.id] != nil else { return Row(draft: RuleDraft(rule: rule), state: .clean) }
+            return Row(draft: draft(for: rule.id) ?? RuleDraft(rule: rule), state: state(of: rule.id) ?? .clean)
         }
         let fresh = newIDs.compactMap { id -> Row? in
             guard let edit = edits[id], savedRule(id) == nil else { return nil }

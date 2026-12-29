@@ -27,6 +27,7 @@ func renderWarnings(into directory: String, dark: Bool) -> Int32 {
             .environmentObject(apps)
             .environmentObject(updater)
             .environmentObject(languageModel)
+            .environmentObject(AppearanceModel(defaults: UserDefaults(suiteName: "app.dexterity.appcheck.render")!) { _ in })
             .environmentObject(app.touchVisualizer)
             .environment(\.locale, Loc.locale)
         let host = NSHostingView(rootView: content.frame(width: size.width, height: size.height, alignment: .top)

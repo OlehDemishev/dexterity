@@ -50,7 +50,13 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             and the dot on Now: a new warning goes there), what the Keep Awake card offers. A module that is
                             off has no section
   SceneWindow.swift         follows a Window scene's NSWindow (open/close), not onAppear/onDisappear (#31)
-  RuleEditor/               Rules window (#6): thin views + RuleEditorModel; installed-apps scan;
+  Look/                     the one place of the look (#180, ADR-0064): Palette (every colour once, light and dark; MenuLook uses
+                            it too) and LookParts (card, buttons, chip, switch, key cap, sidebar row; Increase Contrast outlines)
+  MainWindow/               the main window (#180, ADR-0064; scene id `rules`): MainSection (the one enum of the sidebar, pure),
+                            MainWindowModel (chosen section, list width), SidebarView, RuleListColumn (search, chips; pure parts
+                            RuleSearch and RuleFilter in DexterityCore/Editor), TrackpadPictureView (draws TriggerPicture)
+  AppearanceSettings.swift  Auto / Light / Dark: a key in the app's own defaults, applied through NSApp.appearance. UI-only
+  RuleEditor/               the rule's cards and everything in them (#6): thin views + RuleEditorModel; installed-apps scan;
                             unreadable rules listed read-only, deletable (#26, ADR-0033); rules that wait
                             for approval, one list, full text, Approve / Delete (WaitingRuleViews, ADR-0034);
                             Key Remaps sheet (#103): KeyRemapModel + KeyRemapSheet, every change saved at once
@@ -441,6 +447,12 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
 - After the trackpad has been idle, the first frame of a touch can carry a stale timestamp (minutes old).
   `GestureArbiter` rule 5 starts such a session over, once, and only if the same fingers have not moved:
   a dropout while fingers rest must never become a tap. Keep `tap4-upper-01` (that real case) passing.
+- **The main window holds more than one thing (#180, ADR-0064).** What is allowed only on screen (a trigger, macro or shape
+  recording) ends through `RuleEditorModel.endRecordings()`, on closing the window and on leaving the section Rules: a new kind
+  of recording goes into that function, and a section that moves into the window goes into `MainWindowModel.ready` (its
+  `choose` is the one way to change sections). The list never hides the waiting row or an unreadable rule behind its search or
+  chips, and a new rule clears both. A new trigger kind must be given a chip (`RuleFilter.kind`) and a picture or none
+  (`TriggerPicture`): both switches are exhaustive on purpose.
 - System gestures cannot be intercepted; ours and the system's both fire. Warn the user instead:
   `SystemGestureMap` (Gestures/SystemGestures.swift) maps the trackpad preferences, read-only, to triggers.
   Never write the user's system settings.

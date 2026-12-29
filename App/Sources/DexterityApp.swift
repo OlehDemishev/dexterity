@@ -8,6 +8,8 @@ struct DexterityApp: App {
     @StateObject private var model = AppModel(notifications: UserNotificationSender())
     @StateObject private var updater = UpdaterModel()
     @StateObject private var language = LanguageModel()
+    /// Applies the chosen appearance as it is made (#180).
+    @StateObject private var appearance = AppearanceModel()
 
     init() {
         #if DEXTERITY_KEYCHAIN_PROBE
@@ -26,15 +28,18 @@ struct DexterityApp: App {
         }
         .menuBarExtraStyle(.window)
 
-        // The rule editor (#6). A SwiftUI scene, not a hand-made NSWindow (#17).
-        Window("Rules", id: RulesWindow.id) {
-            RulesWindow()
+        // The main window (#180, ADR-0064): the sidebar and the rule editor (#6). A SwiftUI scene, not a hand-made NSWindow (#17).
+        Window("Rules", id: MainWindow.id) {
+            MainWindow(window: model.mainWindow)
                 .environmentObject(model)
                 .environmentObject(model.editor)
                 .environmentObject(model.editor.apps)
                 .environment(\.locale, Loc.locale)
         }
-        .defaultSize(width: 920, height: 620)
+        .defaultSize(width: 1230, height: 720)
+        // The sidebar goes up to the top, under the traffic lights (#180).
+        .windowStyle(.hiddenTitleBar)
+        .windowResizability(.contentMinSize)
 
         // The keyboard (#149): from the menu and the Rules window.
         Window("Keyboard", id: KeyboardWindow.id) {
@@ -100,6 +105,7 @@ struct DexterityApp: App {
                 .environmentObject(model)
                 .environmentObject(updater)
                 .environmentObject(language)
+                .environmentObject(appearance)
                 .environment(\.locale, Loc.locale)
         }
     }

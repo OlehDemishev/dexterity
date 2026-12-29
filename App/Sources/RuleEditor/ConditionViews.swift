@@ -10,11 +10,15 @@ struct ConditionListEditor: View {
 
     var body: some View {
         if draft.conditions.isEmpty {
-            Text("The rule always works. Add a condition to make it work only while a variable is on, or off, or has a value.",
-                 comment: "Rule editor, under the heading “While”: no conditions yet. A variable is a named switch that rules set and test.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text("The rule always works. Add a condition to make it work only while a variable is on, or off, or has a value.",
+                     comment: "Rule editor, under the heading “While”: no conditions yet. A variable is a named switch that rules set and test.")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Look.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                addButton
+            }
         }
         ForEach(draft.conditions) { item in
             ConditionRow(
@@ -26,7 +30,13 @@ struct ConditionListEditor: View {
                 remove: { draft.removeCondition(id: item.id) }
             )
         }
+        if !draft.conditions.isEmpty { addButton }
+    }
+
+    private var addButton: some View {
         Button("Add Condition") { draft.addCondition() }
+            .buttonStyle(LookButtonStyle())
+            .fixedSize()
             .help(Text("Make the rule work only while a variable is, or is not, a value", comment: "Help tag of the Add Condition button in the rule editor."))
     }
 }
@@ -37,49 +47,62 @@ private struct ConditionRow: View {
     let remove: () -> Void
 
     var body: some View {
-        HStack(spacing: 6) {
-            TextField("Variable", text: $condition.variable, prompt: Text("Name of the variable", comment: "Prompt of a condition's variable field in the rule editor."))
-                .labelsHidden()
-                .frame(minWidth: 120, maxWidth: .infinity)
-                .layoutPriority(1)
-                .help(Text(verbatim: condition.variable))
-            if !names.isEmpty {
-                Menu {
-                    ForEach(names, id: \.self) { name in
-                        Button(name) { condition.variable = name }
-                    }
-                } label: {
-                    Label("Variables of your rules", systemImage: "list.bullet").labelStyle(.iconOnly)
-                }
-                .menuIndicator(.hidden)
-                .fixedSize()
-                .help(Text("Choose a variable your rules already use", comment: "Help tag of the menu of variable names in the rule editor."))
-            }
-            Picker("Is or is not", selection: $condition.isNegated) {
-                Text("is", comment: "Condition of a rule: the variable is this value. Between the variable's name and its value.").tag(false)
-                Text("is not", comment: "Condition of a rule: the variable is not this value. Between the variable's name and its value.").tag(true)
-            }
+        // One line where it fits; in a narrow card the variable above, what it is compared with below.
+        LookWrappingRow(spacing: 6) {
+            HStack(spacing: 6) { variable }
+            HStack(spacing: 6) { test }
+            removeButton
+        }
+    }
+
+    @ViewBuilder private var variable: some View {
+        TextField("Variable", text: $condition.variable, prompt: Text("Name of the variable", comment: "Prompt of a condition's variable field in the rule editor."))
             .labelsHidden()
-            .fixedSize()
-            TextField("Value", text: $condition.value, prompt: Text("Value", comment: "Prompt of a condition's value field in the rule editor."))
-                .labelsHidden()
-                .frame(width: 80)
-                .help(Text(verbatim: condition.value))
+            .frame(minWidth: 120, idealWidth: 140, maxWidth: .infinity)
+            .layoutPriority(1)
+            .help(Text(verbatim: condition.variable))
+        if !names.isEmpty {
             Menu {
-                // The stored values: the same words in every language.
-                Button(VariableRules.on) { condition.value = VariableRules.on }
-                Button(VariableRules.off) { condition.value = VariableRules.off }
+                ForEach(names, id: \.self) { name in
+                    Button(name) { condition.variable = name }
+                }
             } label: {
-                Label("Common values", systemImage: "chevron.down").labelStyle(.iconOnly)
+                Label("Variables of your rules", systemImage: "list.bullet").labelStyle(.iconOnly)
             }
             .menuIndicator(.hidden)
             .fixedSize()
-            Button(role: .destructive, action: remove) {
-                Label("Remove condition", systemImage: "minus.circle").labelStyle(.iconOnly)
-            }
-            .buttonStyle(.borderless)
-            .help("Remove")
+            .help(Text("Choose a variable your rules already use", comment: "Help tag of the menu of variable names in the rule editor."))
         }
+    }
+
+    @ViewBuilder private var test: some View {
+        Picker("Is or is not", selection: $condition.isNegated) {
+            Text("is", comment: "Condition of a rule: the variable is this value. Between the variable's name and its value.").tag(false)
+            Text("is not", comment: "Condition of a rule: the variable is not this value. Between the variable's name and its value.").tag(true)
+        }
+        .labelsHidden()
+        .fixedSize()
+        TextField("Value", text: $condition.value, prompt: Text("Value", comment: "Prompt of a condition's value field in the rule editor."))
+            .labelsHidden()
+            .frame(width: 80)
+            .help(Text(verbatim: condition.value))
+        Menu {
+            // The stored values: the same words in every language.
+            Button(VariableRules.on) { condition.value = VariableRules.on }
+            Button(VariableRules.off) { condition.value = VariableRules.off }
+        } label: {
+            Label("Common values", systemImage: "chevron.down").labelStyle(.iconOnly)
+        }
+        .menuIndicator(.hidden)
+        .fixedSize()
+    }
+
+    private var removeButton: some View {
+        Button(role: .destructive, action: remove) {
+            Label("Remove condition", systemImage: "minus.circle").labelStyle(.iconOnly)
+        }
+        .buttonStyle(.borderless)
+        .help("Remove")
     }
 }
 

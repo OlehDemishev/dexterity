@@ -156,7 +156,7 @@ struct LanguageSettingsSection: View {
                 Button("Show Rule") {
                     model.editor.selection = id
                     self.loss = nil
-                    openWindow(id: RulesWindow.id)
+                    openWindow(id: MainWindow.id)
                     NSApp.activate(ignoringOtherApps: true)
                 }
             }

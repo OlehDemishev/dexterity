@@ -1,7 +1,8 @@
 import SwiftUI
 import DexterityCore
 
-/// "Do": the actions in order, parameters edited in place, reorder and remove, add from a searchable list.
+/// "Do": the actions in order, parameters edited in place, reorder (buttons or drag) and remove, add from a searchable list.
+/// Each action is a box of its own, so it looks the same in the rule editor and in the Keyboard window.
 struct ActionListEditor: View {
     let ruleID: UUID
     @Binding var draft: RuleDraft
@@ -9,35 +10,48 @@ struct ActionListEditor: View {
     @State private var showPicker = false
 
     var body: some View {
-        ForEach(Array(draft.actions.enumerated()), id: \.element.id) { index, item in
-            ActionRow(
-                ruleID: ruleID,
-                item: item,
-                isFirst: index == 0,
-                isLast: index == draft.actions.count - 1,
-                action: Binding(
-                    get: { item.action },
-                    set: { newValue in draft.updateAction(id: item.id) { _ in newValue } }
-                ),
-                move: { offset in draft.moveAction(id: item.id, by: offset) },
-                remove: { draft.removeAction(id: item.id) }
-            )
-        }
-        .onMove { draft.moveActions(fromOffsets: $0, toOffset: $1) }
-
-        Button("Add Action…") { showPicker = true }
-            .popover(isPresented: $showPicker, arrowEdge: .bottom) {
-                ActionPicker(trigger: draft.trigger) { kind in
-                    draft.addAction(kind)
-                    showPicker = false
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(Array(draft.actions.enumerated()), id: \.element.id) { index, item in
+                ActionRow(
+                    ruleID: ruleID,
+                    item: item,
+                    number: index + 1,
+                    isFirst: index == 0,
+                    isLast: index == draft.actions.count - 1,
+                    action: Binding(
+                        get: { item.action },
+                        set: { newValue in draft.updateAction(id: item.id) { _ in newValue } }
+                    ),
+                    move: { offset in draft.moveAction(id: item.id, by: offset) },
+                    remove: { draft.removeAction(id: item.id) }
+                )
+                // Dropped on another action, it takes that one's place.
+                .dropDestination(for: String.self) { dropped, _ in
+                    // Both looked up now: the rule may have been read again during the drag.
+                    guard let from = draft.actions.firstIndex(where: { dropped.first == $0.id.uuidString }),
+                          let to = draft.actions.firstIndex(where: { $0.id == item.id }), from != to else { return false }
+                    draft.moveActions(fromOffsets: [from], toOffset: from < to ? to + 1 : to)
+                    return true
                 }
             }
+
+            Button("Add Action…") { showPicker = true }
+                .buttonStyle(LookButtonStyle())
+                .popover(isPresented: $showPicker, arrowEdge: .bottom) {
+                    ActionPicker(trigger: draft.trigger) { kind in
+                        draft.addAction(kind)
+                        showPicker = false
+                    }
+                }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 private struct ActionRow: View {
     let ruleID: UUID
     let item: DraftAction
+    let number: Int
     let isFirst: Bool
     let isLast: Bool
     @Binding var action: Action
@@ -47,32 +61,62 @@ private struct ActionRow: View {
     @State private var valueChoice: VariableValueChoice?
 
     var body: some View {
-        let kind = action.kind
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Label(kind.title, systemImage: kind.symbol)
-                Spacer()
-                ActionParameterInline(ruleID: ruleID, actionID: item.id, action: $action, valueChoice: $valueChoice)
-                Button { move(-1) } label: {
-                    Label("Move Up", systemImage: "chevron.up").labelStyle(.iconOnly)
-                }
-                .disabled(isFirst)
-                .help("Move up")
-                Button { move(1) } label: {
-                    Label("Move Down", systemImage: "chevron.down").labelStyle(.iconOnly)
-                }
-                .disabled(isLast)
-                .help("Move down")
-                Button(role: .destructive) { remove() } label: {
-                    Label("Remove \(kind.title)", systemImage: "minus.circle").labelStyle(.iconOnly)
-                }
-                .help("Remove")
+            // The parameter beside the title when there is room, else under it.
+            LookWrappingRow(spacing: 10) {
+                title
+                HStack(spacing: 10) { parameter }
+                buttons
             }
-            .buttonStyle(.borderless)
 
             ActionParameterBlock(ruleID: ruleID, actionID: item.id, action: $action, valueChoice: $valueChoice)
         }
-        .padding(.vertical, 2)
+        .padding(EdgeInsets(top: 7, leading: 12, bottom: 7, trailing: 8))
+        .lookOutline(radius: 9)
+    }
+
+    /// The number, symbol and name of the action: what it is dragged by.
+    private var title: some View {
+        HStack(spacing: 8) {
+            Text(verbatim: "\(number)")
+                .font(.system(size: 12))
+                .foregroundStyle(Look.quiet)
+                .monospacedDigit()
+            Image(systemName: action.kind.symbol)
+                .foregroundStyle(Look.accentText)
+                .frame(width: 18)
+                .accessibilityHidden(true)
+            Text(verbatim: action.kind.title)
+                .font(.system(size: 13))
+                .foregroundStyle(Look.text)
+        }
+        .contentShape(Rectangle())
+        .draggable(item.id.uuidString)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var parameter: some View {
+        ActionParameterInline(ruleID: ruleID, actionID: item.id, action: $action, valueChoice: $valueChoice)
+    }
+
+    private var buttons: some View {
+        HStack(spacing: 6) {
+            Button { move(-1) } label: {
+                Label("Move Up", systemImage: "chevron.up").labelStyle(.iconOnly)
+            }
+            .disabled(isFirst)
+            .help("Move up")
+            Button { move(1) } label: {
+                Label("Move Down", systemImage: "chevron.down").labelStyle(.iconOnly)
+            }
+            .disabled(isLast)
+            .help("Move down")
+            Button(role: .destructive) { remove() } label: {
+                Label("Remove \(action.kind.title)", systemImage: "minus").labelStyle(.iconOnly)
+            }
+            .help("Remove")
+        }
+        .buttonStyle(LookButtonStyle(square: true))
     }
 }
 
@@ -120,7 +164,7 @@ private struct ActionParameterInline: View {
                     AppLabel(bundleID: bundleID)
                 }
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(LookButtonStyle(kind: .field))
             .popover(isPresented: $showAppPicker, arrowEdge: .bottom) {
                 AppPicker(excluding: []) { picked in
                     action = action.withTextParameter(picked)
@@ -131,14 +175,14 @@ private struct ActionParameterInline: View {
         case .keyCombo:
             let target = RuleEditorSession.RecordingTarget.keys(ruleID: ruleID, actionID: actionID)
             let combo = action.keyCombo
-            Group {
-                if let combo, !combo.key.isEmpty { Text(combo.title) } else { Text("Not set") }
+            if let combo, !combo.key.isEmpty {
+                LookKeyCap(text: combo.title)
+            } else {
+                Text("Not set").foregroundStyle(Look.quiet)
             }
-                .font(.body.monospaced())
-                .foregroundStyle(combo?.key.isEmpty == false ? .primary : .secondary)
             if !editor.isRecording(target) {
                 Button("Record") { editor.startRecording(target) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(LookButtonStyle())
                     .help("Press the keys this action should press")
             }
 
@@ -382,7 +426,7 @@ private struct PressKeysList: View {
                         .foregroundStyle(combo.key.isEmpty ? .secondary : .primary)
                         Spacer()
                         Button("Record") { editor.startRecording(target) }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(LookButtonStyle())
                             .help("Press the keys this action should press")
                         Button(role: .destructive) {
                             // A key being recorded belongs to the list as it was: end it before the list changes.
@@ -407,6 +451,7 @@ private struct PressKeysList: View {
                     editor.cancelRecording(silently: true)
                     action = action.withKeyCombos(combos + [KeyCombo(key: "", modifiers: [])])
                 }
+                .buttonStyle(LookButtonStyle())
                 .help(Text("Add another key to press after these, up to 32", comment: "Help tag of Add Key in the action Press several keys."))
             }
         }

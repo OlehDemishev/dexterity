@@ -25,14 +25,15 @@ struct MacroEditorView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Picker(String(localized: "Clicks are placed from", comment: "Rule editor, action Play macro: a picker (front window, screen, or pointer)."), selection: Binding(
-                get: { macro.origin },
-                set: { origin in editor.editMacro(ruleID: ruleID, actionID: actionID) { $0.origin = origin } }
-            )) {
-                ForEach(MacroOrigin.allCases, id: \.self) { Text($0.title).tag($0) }
+            // The label above the choice where a narrow card has no room for both side by side.
+            ViewThatFits(in: .horizontal) {
+                originPicker(macro)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Clicks are placed from", comment: "Rule editor, action Play macro: a picker (front window, screen, or pointer).")
+                        .accessibilityHidden(true)
+                    originPicker(macro).labelsHidden()
+                }
             }
-            // The places being recorded are counted from the choice made before.
-            .disabled(editor.macroRecording?.actionID == actionID)
 
             pauses
 
@@ -57,7 +58,7 @@ struct MacroEditorView: View {
                 Label(notice, systemImage: "info.circle").foregroundStyle(.secondary)
             }
 
-            HStack {
+            ChipsLayout(spacing: 8) {
                 Button(String(localized: "Add Key Press", comment: "Rule editor, action Play macro: adds a step that presses a key combination.")) {
                     editor.addMacroStep(ruleID: ruleID, actionID: actionID, .key)
                 }
@@ -75,6 +76,17 @@ struct MacroEditorView: View {
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
         }
+    }
+
+    private func originPicker(_ macro: Macro) -> some View {
+        Picker(String(localized: "Clicks are placed from", comment: "Rule editor, action Play macro: a picker (front window, screen, or pointer)."), selection: Binding(
+            get: { macro.origin },
+            set: { origin in editor.editMacro(ruleID: ruleID, actionID: actionID) { $0.origin = origin } }
+        )) {
+            ForEach(MacroOrigin.allCases, id: \.self) { Text($0.title).tag($0) }
+        }
+        // The places being recorded are counted from the choice made before.
+        .disabled(editor.macroRecording?.actionID == actionID)
     }
 
     /// Keep, leave out, or the same everywhere.
@@ -173,8 +185,13 @@ private struct MacroStepRow: View {
             }
             .buttonStyle(.borderless)
 
-            HStack(spacing: 8) { values }
-                .controlSize(.small)
+            LookWrappingRow(lineSpacing: 4) {
+                HStack(spacing: 8) { values }
+                if step.takesApp {
+                    HStack(spacing: 8) { app }
+                }
+            }
+            .controlSize(.small)
         }
         .padding(.vertical, 4)
     }
@@ -217,8 +234,6 @@ private struct MacroStepRow: View {
                 .foregroundStyle(combo.key.isEmpty ? .secondary : .primary)
                 Button("Record") { editor.startRecording(target) }
                     .help("Press the keys this action should press")
-                Spacer()
-                app
             }
 
         case .click(let value):
@@ -235,8 +250,6 @@ private struct MacroStepRow: View {
             .fixedSize()
             place("X", value.x) { x in click { $0.x = x } }
             place("Y", value.y) { y in click { $0.y = y } }
-            Spacer()
-            app
 
         case .pause(let seconds):
             TextField("Seconds", value: Binding(
@@ -292,4 +305,9 @@ private struct MacroStepRow: View {
             .buttonStyle(.borderless)
         }
     }
+}
+
+private extension MacroStep {
+    /// A key press and a click can be for one app; a wait is for none.
+    var takesApp: Bool { !isPause }
 }

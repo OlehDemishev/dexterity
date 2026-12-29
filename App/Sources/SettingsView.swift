@@ -62,6 +62,7 @@ struct GeneralTab: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            AppearanceSettingsSection()
             LanguageSettingsSection()
             UpdatesSettingsSection()
             if let message = model.message {
@@ -100,7 +101,7 @@ private struct RulesTab: View {
                     Text("\(model.rules.filter(\.enabled).count) of \(model.rules.count) on")
                 }
                 Button("Open Rule Editor…") {
-                    openWindow(id: RulesWindow.id)
+                    openWindow(id: MainWindow.id)
                     NSApp.activate(ignoringOtherApps: true)
                 }
             }
@@ -273,7 +274,7 @@ struct EdgeSlidersSection: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Button("Open Rule Editor…") {
-                openWindow(id: RulesWindow.id)
+                openWindow(id: MainWindow.id)
                 NSApp.activate(ignoringOtherApps: true)
             }
         }
