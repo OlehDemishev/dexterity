@@ -69,6 +69,9 @@ struct KeyboardTile: View {
                 }
             }
             TileFoot(Text("\(keyboard.count) keys set up", comment: "Overview, Keyboard tile: how many keys do something else than usual. Plural."))
+        } else if overview.keyboard == nil {
+            // Not read yet: nothing is said about the keys.
+            TileFoot(nil)
         } else {
             TileLine(Text("No key is changed yet. In the Keyboard window you click a key and choose what it does.", comment: "Overview, Keyboard tile: when no key is set up."))
             TileFoot(nil)
@@ -103,9 +106,14 @@ struct LayoutsTile: View {
 
 struct SnippetsTile: View {
     @ObservedObject var overview: OverviewModel
+    @EnvironmentObject var model: AppModel
+
+    /// The keyboard module reads the abbreviations.
+    private var keyboardRuns: Bool { model.modules.first { $0.id == "keyboard" }?.running ?? true }
 
     var body: some View {
         if let snippets = overview.snippets {
+            if snippets.count > 0, !keyboardRuns { KeyboardOffWarning() }
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(snippets.lines) { line in
                     HStack(alignment: .firstTextBaseline, spacing: 6) {

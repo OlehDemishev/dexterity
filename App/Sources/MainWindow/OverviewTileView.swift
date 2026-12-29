@@ -27,6 +27,8 @@ struct OverviewTileView: View {
                     .toggleStyle(LookSwitchStyle())
                 }
             }
+            // As high as the switch, so that a title without one stands level with its neighbours.
+            .frame(minHeight: 20)
             if let module, module.enabled, !module.running {
                 ModuleWarning(module: module)
             }
@@ -145,6 +147,16 @@ struct ModuleWarning: View {
         case "screenRecording": return String(localized: "Screen Recording", comment: "macOS privacy permission, as named in System Settings → Privacy & Security.")
         default: return raw
         }
+    }
+}
+
+/// Under what the keyboard module carries out but has a tile of its own, while that module does not run.
+struct KeyboardOffWarning: View {
+    var body: some View {
+        WarningLabel(String(localized: "The keyboard module is off or has no access, so nothing here works.", comment: "Overview, tiles Protection and Snippets: why nothing of the tile works."))
+            .font(.system(size: 12))
+            .foregroundStyle(Look.text)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

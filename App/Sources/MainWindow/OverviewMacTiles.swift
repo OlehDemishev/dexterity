@@ -186,12 +186,7 @@ struct ProtectionTile: View {
         }
         .buttonStyle(LookButtonStyle())
         .disabled(!cleaning.moduleRunning)
-        if !cleaning.moduleRunning {
-            WarningLabel(String(localized: "The keyboard module is off or has no access, so nothing here works.", comment: "Overview, Protection tile: why neither the protection nor the lock for cleaning works."))
-                .font(.system(size: 12))
-                .foregroundStyle(Look.text)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        if !cleaning.moduleRunning { KeyboardOffWarning() }
         TileFoot(nil)
     }
 

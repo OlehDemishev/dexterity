@@ -46,6 +46,9 @@ final class OverviewModel: ObservableObject {
     /// The Mac's load as last seen; kept, quieter, while nobody watches.
     @Published private(set) var load: MacLoadState?
 
+    /// What is read, each time it is: for the checks.
+    var onRead: ((Set<Part>) -> Void)?
+
     private unowned let app: AppModel
     private var subscriptions: Set<AnyCancellable> = []
     private var stale: Set<Part> = []
@@ -140,6 +143,7 @@ final class OverviewModel: ObservableObject {
     }
 
     private func read(_ parts: Set<Part>) {
+        onRead?(parts)
         if parts.contains(.trackpad) { readTrackpad() }
         if parts.contains(.keyboard) { readKeyboard() }
         if parts.contains(.snippets) { readSnippets() }

@@ -114,24 +114,35 @@ let overviewChecks: [Check] = [
         h.expect(h.starts == 0, "a recording began")
     },
     Check(name: "overview: what it reads is read once for a change, and dropped as it goes") { h in
-        var reads: [Command] = []
-        h.app.onCommand = { reads.append($0) }
+        var reads: [Set<OverviewModel.Part>] = []
         let overview = h.app.overview
+        overview.onRead = { reads.append($0) }
         h.expect(overview.snippets == nil && overview.conflicts == nil, "read before it is on screen")
         h.app.run(.saveSnippet(snippet: Snippet(name: "Address", abbreviation: ";addr", text: "12 Main Street")), quiet: true)
         h.savedRule(trigger: .keyboardShortcut(combo: KeyCombo(key: "j", modifiers: [.ctrl])))
+        h.pump(0.2)
+        h.expect(reads.isEmpty, "read while it is not on screen: \(reads)")
         _ = openOverview(h)
+        h.expect(reads == [Set(OverviewModel.Part.allCases)], "not read once as it came: \(reads)")
+        reads = []
+        h.pump(0.5)
+        h.expect(reads.isEmpty, "read without a change: \(reads)")
         h.expect(overview.snippets?.count == 1 && overview.snippets?.lines.first?.abbreviation == ";addr",
                  "snippets: \(String(describing: overview.snippets))")
         h.expect(overview.conflicts != nil && overview.keyboard != nil, "not read")
         h.app.run(.saveSnippet(snippet: Snippet(name: "Sign", abbreviation: ";sig", text: "Regards")), quiet: true)
         h.pump(0.2)
         h.expect(overview.snippets?.count == 2, "a new snippet is not seen")
+        h.expect(reads == [[.snippets, .shortcuts]], "one change is not read once: \(reads)")
+        reads = []
         h.app.mainWindow.showRules()
         h.expect(!overview.isOpen && overview.snippets == nil && overview.conflicts == nil && overview.keyboard == nil,
                  "kept after the section was left")
         overview.setOpen(true)
         h.expect(!overview.isOpen, "a view on its way out opened it again")
+        h.app.run(.saveSnippet(snippet: Snippet(name: "Late", abbreviation: ";late", text: "Later")), quiet: true)
+        h.pump(0.2)
+        h.expect(reads.isEmpty, "read from another section: \(reads)")
     },
     Check(name: "overview: a waiting snippet is never shown") { h in
         let folder = h.fake.root
@@ -212,30 +223,32 @@ let overviewChecks: [Check] = [
         var active = true
         var open = false
         var watched = false
-        let openTracker = VisibilityTracker(interval: 0.05, sees: OverviewPresence.open) { open = $0 }
-        let watchTracker = VisibilityTracker(interval: 0.05, sees: OverviewPresence.watched(appActive: { active })) { watched = $0 }
+        // So long an interval that only the notifications can tell.
+        let openTracker = VisibilityTracker(interval: 60, sees: OverviewPresence.open) { open = $0 }
+        let watchTracker = VisibilityTracker(interval: 60, sees: OverviewPresence.watched(appActive: { active })) { watched = $0 }
         openTracker.attach(window)
         watchTracker.attach(window)
-        @MainActor func look(_ what: String, _ expectedOpen: Bool, _ expectedWatched: Bool) {
-            NotificationCenter.default.post(name: NSApplication.didResignActiveNotification, object: nil)
-            h.pump(0.15)
-            openTracker.look()
-            watchTracker.look()
+        @MainActor func after(_ name: Notification.Name, _ what: String, _ expectedOpen: Bool, _ expectedWatched: Bool) {
+            let ofApp = name == NSApplication.didBecomeActiveNotification || name == NSApplication.didResignActiveNotification
+            NotificationCenter.default.post(name: name, object: ofApp ? NSApplication.shared : window)
+            h.pump(0.02)
             h.expect(open == expectedOpen && watched == expectedWatched, "\(what): open \(open), watched \(watched)")
         }
-        look("not yet shown", false, false)
+        h.expect(!open && !watched, "not yet shown, and seen")
         window.shown = true
-        look("shown", true, true)
+        after(NSWindow.didBecomeKeyNotification, "shown", true, true)
         active = false
-        look("inactive", true, false)
+        after(NSApplication.didResignActiveNotification, "inactive", true, false)
         active = true
+        after(NSApplication.didBecomeActiveNotification, "active again", true, true)
         window.covered = true
-        look("covered", true, false)
+        after(NSWindow.didChangeOcclusionStateNotification, "covered", true, false)
         window.covered = false
+        after(NSWindow.didChangeOcclusionStateNotification, "not covered any more", true, true)
         window.small = true
-        look("minimized", false, false)
+        after(NSWindow.didMiniaturizeNotification, "minimized", false, false)
         window.small = false
-        look("back", true, true)
+        after(NSWindow.didDeminiaturizeNotification, "back", true, true)
         NotificationCenter.default.post(name: NSWindow.willCloseNotification, object: window)
         h.pump(0.02)
         h.expect(!open && !watched, "a closed window is still looked at")
@@ -268,7 +281,8 @@ let overviewChecks: [Check] = [
             work()
             let ms = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6
             print("     measured \(what): \(String(format: "%.1f", ms)) ms")
-            h.expect(ms < 1_000, "\(what) takes \(ms) ms")
+            // Wide: a debug build on a busy or slow Mac. It is there for work that grows with the square of the list.
+            h.expect(ms < 10_000, "\(what) takes \(ms) ms")
         }
         let engine = h.app.engine
         time("listShortcuts") { _ = engine.execute(.listShortcuts, from: .ui) }

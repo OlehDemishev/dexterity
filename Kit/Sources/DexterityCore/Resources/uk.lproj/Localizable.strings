@@ -85,11 +85,11 @@
 	<key>%@: recorded as the trigger of a rule.</key>
 	<string>%@: записано як тригер правила.</string>
 	<key>%@: the fingers moved while the trackpad was pressed, so it was a drag and no rule ran.</key>
-	<string>%@: пальці рухалися, поки трекпад був натиснутий, — це перетягування, і правило не спрацювало.</string>
+	<string>%@: пальці рухалися, поки трекпед був натиснутий, — це перетягування, і правило не спрацювало.</string>
 	<key>%@; holds a number too large to keep, so it is left out when the file is saved</key>
 	<string>%@; містить завелике число, яке не буде збережено разом із файлом</string>
 	<key>A click with one finger can replace the normal click only in a corner of the trackpad. Choose a corner, more fingers, or keep the normal click.</key>
-	<string>Клацання одним пальцем може замінити звичайне клацання лише в куті трекпада. Виберіть кут, більше пальців або залиште звичайне клацання.</string>
+	<string>Клацання одним пальцем може замінити звичайне клацання лише в куті трекпеда. Виберіть кут, більше пальців або залиште звичайне клацання.</string>
 	<key>A contact that looks like a palm was left out; the fingers beside it count as if it were not there.</key>
 	<string>Контакт, схожий на долоню, було відкинуто; пальці поруч враховуються так, ніби його немає.</string>
 	<key>A finger became a palm, so the gesture was ended. Nothing fires until the other fingers lift; the palm then counts as not there.</key>
@@ -465,7 +465,7 @@
 	<key>For 2 hours</key>
 	<string>На 2 години</string>
 	<key>Force Click and haptic feedback is off in Trackpad settings, so this rule cannot run.</key>
-	<string>«Сильне натискання й тактильний відгук» вимкнено в параметрах трекпада, тому правило не може спрацювати.</string>
+	<string>«Сильне натискання й тактильний відгук» вимкнено в параметрах трекпеда, тому правило не може спрацювати.</string>
 	<key>Force quit app</key>
 	<string>Примусово завершити програму</string>
 	<key>Forward Delete</key>
@@ -701,7 +701,7 @@
 	<key>No such snippet</key>
 	<string>Такого фрагмента немає</string>
 	<key>No trackpad connected now has Force Touch, so this rule cannot run until one is connected.</key>
-	<string>Жоден під’єднаний трекпад не має Force Touch, тому правило не спрацює, доки такий не буде під’єднано.</string>
+	<string>Жоден під’єднаний трекпед не має Force Touch, тому правило не спрацює, доки такий не буде під’єднано.</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
 	<string>Не під’єднано ні трекпеда, ні Magic Mouse.</string>
 	<key>No windows to switch to</key>
@@ -1337,7 +1337,7 @@
 	<key>The trackpad module is not running</key>
 	<string>Модуль трекпеда не працює</string>
 	<key>The trackpad was clicked, but Dexterity could not tell which fingers pressed, so the normal click happened and no rule ran.</key>
-	<string>Трекпад було клацнуто, але Dexterity не зміг визначити, які пальці натискали, тож відбулося звичайне клацання і правило не спрацювало.</string>
+	<string>Трекпед було клацнуто, але Dexterity не зміг визначити, які пальці натискали, тож відбулося звичайне клацання і правило не спрацювало.</string>
 	<key>The trackpad was clicked, so it was not a drawn shape.</key>
 	<string>Трекпед було натиснуто, тож це не намальована фігура.</string>
 	<key>The trackpad was clicked, so it was not a hold.</key>
@@ -1535,7 +1535,7 @@
 	<key>Updates could not start: %@</key>
 	<string>Не вдалося запустити оновлення: %@</string>
 	<key>Use trackpad for dragging</key>
-	<string>Використовувати трекпад для перетягування</string>
+	<string>Використовувати трекпед для перетягування</string>
 	<key>Volume</key>
 	<string>Гучність</string>
 	<key>Wait</key>
@@ -1573,7 +1573,7 @@
 	<key>Where this rule works, the swipe rule “%@” never runs: the slide takes the same fingers.</key>
 	<string>Там, де діє це правило, правило проведення «%@» ніколи не спрацьовує: ковзання займає ті самі пальці.</string>
 	<key>While “%@” is on in macOS, Dexterity does not keep the normal click back: the click happens, and this rule runs when you let go.</key>
-	<string>Поки в macOS увімкнено «%@», Dexterity не затримує звичайне клацання: клацання відбувається, а це правило спрацює, коли ви відпустите трекпад.</string>
+	<string>Поки в macOS увімкнено «%@», Dexterity не затримує звичайне клацання: клацання відбувається, а це правило спрацює, коли ви відпустите трекпед.</string>
 	<key>Whole trackpad</key>
 	<string>Увесь трекпед</string>
 	<key>Window %1$lld of %2$lld: %3$@</key>
