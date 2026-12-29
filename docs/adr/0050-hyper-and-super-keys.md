@@ -53,3 +53,25 @@ engine (ADR-0048) that hold keys down which the user never pressed. Four things 
 - `KeyDecision` has a fourth case; every consumer of it handles it (the tap, `KeyEngine.handle`'s ends, the tests' worlds).
 - #106 (tap-hold as a modifier) and #107 (layers) can use `carriesHeldModifiers` and `timedOut` as they are.
 - Not done, by choice: a modifier key as the Hyper key, a clock in the recognizers, the modifiers on mouse clicks, per-keyboard Hyper.
+
+## Proposed change to point 7 (#127), 2026-12-29: waits for the owner's approval
+
+**The fault.** Point 7 counts a second press of a key that already holds, because it may come from another keyboard, and the last up lets
+go. If one up never arrives (a Bluetooth keyboard goes away while Hyper is held), every later press is counted and its own up only takes
+the count back: the modifiers stay down, and pressing the key again does not help. Only Pause, the lock screen or quitting does.
+Found by reading the code, not seen on a real Mac. Whether macOS makes up the missing up by itself is not known.
+
+**The proposal: a new press closes the old hold**, the rule layers and mapped keys already follow (ADR-0052 point 3). The old hold is let
+go exactly as its up would have done it, without its tap action (no Escape), and the new press is decided like any other. Nothing is
+counted any more. It covers Hyper, Super and tap-hold keys.
+
+**What it costs.** Only for somebody who holds the same Hyper key on two keyboards at once: the first of the two ups lets go of the
+modifiers although the other key is still down. The next press puts it right. Nothing can stay down because of it, and an up without a
+press is harmless.
+
+**Not proposed: ending everything when a keyboard disconnects.** It would need an observer of all keyboards for one rare case, and an up
+lost for another reason would still stay.
+
+**How it is proved.** `KeyModelTests` loses ups of holder keys at random, and a test per holder: the next press and its up leave nothing
+down. The tests that pin the counting are changed with this decision, not before it. By hand: switch a Bluetooth keyboard off while Hyper
+is held, then press the key again.
