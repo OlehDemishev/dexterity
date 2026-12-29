@@ -8508,6 +8508,47 @@
         }
       }
     },
+    "Not used yet. A later version may need it." : {
+      "comment" : "Section Permissions, under Input Monitoring: Dexterity works without this permission of macOS.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird noch nicht verwendet. Eine spätere Version benötigt dies möglicherweise."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no se usa. Es posible que una versión posterior lo necesite."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore utilisé. Une version ultérieure pourrait en avoir besoin."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze nieużywane. Może być potrzebne w późniejszej wersji."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока не используется. Может понадобиться в одной из следующих версий."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки не використовується. Може знадобитися в одній із наступних версій."
+          }
+        }
+      }
+    },
     "Nothing is set up yet." : {
       "comment" : "Overview: a feature that is on but has nothing to do.",
       "localizations" : {
@@ -14859,47 +14900,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Потрібно для скорочень клавіатури, натискання клавіш, замикання екрана, а також для закриття, згортання й переміщення вікон. Жести трекпеда працюють і без цього."
-          }
-        }
-      }
-    },
-    "Needed later for mouse buttons and trackpad clicks." : {
-      "comment" : "Under Input Monitoring in the section Permissions.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Später erforderlich für Maustasten und Trackpad-Klicks."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se necesitará más adelante para los botones del ratón y los clics del trackpad."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nécessaire plus tard pour les boutons de souris et les clics du trackpad."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Później potrzebne do przycisków myszy i kliknięć gładzika."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Понадобится позже для кнопок мыши и нажатий на трекпад."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Згодом знадобиться для кнопок миші й клацань трекпеда."
           }
         }
       }

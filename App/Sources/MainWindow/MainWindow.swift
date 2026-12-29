@@ -116,3 +116,17 @@ private struct FailureBanner: View {
         .padding(.top, 10)
     }
 }
+
+/// "Settings…" of the app's menu, with ⌘,.
+struct SettingsCommandButton: View {
+    let model: AppModel
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("Settings…") {
+            model.mainWindow.showGeneral()
+            openWindow.front(MainWindow.id)
+        }
+        .keyboardShortcut(",", modifiers: .command)
+    }
+}

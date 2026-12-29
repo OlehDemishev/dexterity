@@ -182,8 +182,12 @@ final class MainWindowModel: ObservableObject {
     /// The menu's "Open Dexterity…".
     func showOverview() { choose(.overview) }
 
-    /// "Settings…": the menu's gear and ⌘,.
-    func showGeneral() { choose(.general) }
+    /// "Settings…": the menu's gear and ⌘,. While a sheet (an import, the key remaps) is open over the window, the section stays:
+    /// going away would end what the sheet is about.
+    func showGeneral() {
+        guard tracker.window?.attachedSheet == nil else { return }
+        choose(.general)
+    }
 
     /// The section Keyboard at one of its pages. Opening or fronting the window is the caller's.
     func showKeyboard(_ page: KeyboardPage) {
