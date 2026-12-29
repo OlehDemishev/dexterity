@@ -67,8 +67,10 @@ let keyboardSectionChecks: [Check] = [
         h.expect(changes == [true], "the window opened: \(changes)")
         window.showKeyboard(.hyper)
         window.showKeyboard(.keys)
+        h.expect(changes == [true, false, true], "to another page and back: \(changes)")
+        changes = [true]
         _ = window.choose(.keyboard)
-        h.expect(changes == [true], "a page or the same section again: \(changes)")
+        h.expect(changes == [true], "the same section again: \(changes)")
         _ = window.choose(.rules)
         _ = window.choose(.overview)
         h.expect(changes == [true, false], "left: \(changes)")
@@ -134,6 +136,26 @@ let keyboardSectionChecks: [Check] = [
             h.expect(model.actionDraft == draft.rule, "\(what): the draft is gone")
         }
     },
+    Check(name: "keyboard section: a recording ends when the app goes to the back or Key Remaps opens") { h in
+        let model = h.keyboardModel()
+        let window = h.app.mainWindow
+        window.windowOpened()
+        window.showKeyboard(.keys)
+        guard let draft = h.actionDraft(model, .sendShortcut) else { return }
+        let target = RuleEditorSession.RecordingTarget.keys(ruleID: draft.rule, actionID: draft.action)
+        model.editor.startRecording(target)
+        h.expect(h.engineRecording, "nothing records")
+        window.windowActivityChanged(active: false)
+        h.pump(0.8)
+        h.expect(!h.engineRecording && model.editor.recording == nil, "it goes on in another app")
+        window.windowActivityChanged(active: true)
+        model.editor.startRecording(target)
+        h.expect(h.engineRecording, "nothing records the second time")
+        model.showingRemaps = true
+        h.expect(!h.engineRecording && model.editor.recording == nil, "it goes on under Key Remaps")
+        model.showingRemaps = false
+        h.expect(model.actionDraft == draft.rule, "the draft is gone")
+    },
     Check(name: "keyboard section: the question and the Key Remaps sheet go with the page") { h in
         let model = h.keyboardModel()
         h.app.mainWindow.windowOpened()
@@ -162,12 +184,16 @@ let keyboardSectionChecks: [Check] = [
         guard let draft = h.actionDraft(model, .sendShortcut) else { return }
         model.editor.startRecording(.keys(ruleID: draft.rule, actionID: draft.action))
         h.expect(h.engineRecording && model.editor.recording != nil, "not recording")
-        // The window loses the keyboard and gets it back: both editors hear it, the recording is the keyboard's.
+        // The window comes to the front: both editors hear it, the recording is the keyboard's.
         window.windowActivityChanged(active: true)
         h.expect(model.editor.recording != nil && h.editor.recording == nil, "the recording moved")
         h.press(KeyCombo(key: "k", modifiers: [.cmd]))
         h.pump(0.2)
-        h.expect(h.editor.draft(rule)?.actions.first?.action == .hideFrontApp, "the Rules draft got the key")
+        h.expect(h.editor.draft(rule)?.trigger == h.app.rules.first { $0.id == rule }?.trigger
+                     && h.editor.draft(rule)?.actions.first?.action == .hideFrontApp, "the Rules draft got the key")
+        h.expect(model.isUnsaved(rightCommand) && model.editor.draft(draft.rule)?.actions.first?.action
+                     == .sendShortcut(combo: KeyCombo(key: "k", modifiers: [.cmd])), "the key did not arrive")
+        model.editor.startRecording(.keys(ruleID: draft.rule, actionID: draft.action))
         h.resetCommands()
         h.section.choose(.hyper)
         _ = window.choose(.overview)
@@ -204,6 +230,21 @@ let keyboardSectionChecks: [Check] = [
         h.app.run(.saveKeyRemaps(remaps: []), quiet: true)
         h.pump(0.2)
         h.expect(reads.isEmpty, "read from another section: \(reads)")
+        // The model of the page Keys follows the lists only with its page on screen.
+        for away in [{ _ = window.choose(.overview) }, { window.showKeyboard(.hyper) }, { window.windowClosed() }] {
+            window.windowOpened()
+            window.showKeyboard(.keys)
+            h.app.run(.saveKeyRemaps(remaps: []), quiet: true)
+            h.pump(0.1)
+            h.expect(h.app.keyboard.listedKeys.isEmpty, "a key is changed: \(h.app.keyboard.listedKeys)")
+            away()
+            h.app.run(.saveKeyRemaps(remaps: [KeyRemap(fromUsage: 0x04, toUsage: 0x29)]), quiet: true)
+            h.pump(0.1)
+            h.expect(h.app.keyboard.listedKeys.isEmpty, "the page Keys read while it was away")
+            window.windowOpened()
+            window.showKeyboard(.keys)
+            h.expect(h.app.keyboard.listedKeys == [0x04], "not read on return: \(h.app.keyboard.listedKeys)")
+        }
     },
     Check(name: "keyboard section: each way in lands on its section and page") { h in
         _ = h.keyboardModel()
@@ -226,7 +267,7 @@ let keyboardSectionChecks: [Check] = [
         for (why, page) in [(KeyElsewhere.hyperSuper, KeyboardPage.hyper), (.tapHold, .timing), (.layer, .timing)] {
             window.showKeyboard(.keys)
             h.app.keyboard.showSetting(why)
-            h.expect(window.section == .keyboard && h.section.page == page, "Open Settings for \(why): \(h.section.page)")
+            h.expect(window.section == .keyboard && h.section.page == page, "Show Setting for \(why): \(h.section.page)")
         }
         h.app.keyboard.showInRules(.elsewhere(.severalRules, rule: UUID()))
         h.expect(window.section == .rules, "Show in Rules")
@@ -273,8 +314,10 @@ let keyboardSectionChecks: [Check] = [
         NSApplication.shared.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
         h.pump(0.8)
         let all = accessibilityElements(window)
-        @MainActor func inSight(_ what: String, _ matches: (String) -> Bool) {
+        @MainActor func inSight(_ what: String, text: Bool = false, _ matches: (String) -> Bool) {
             let found = all.first { element in
+                // The drawing has a button with the key's name too.
+                if text, (element.accessibilityRole?() ?? nil) == .button { return false }
                 let label = (element.accessibilityLabel?() ?? nil) ?? ""
                 let object = element as? NSObject
                 let value = object?.responds(to: NSSelectorFromString("accessibilityValue")) == true
@@ -286,7 +329,7 @@ let keyboardSectionChecks: [Check] = [
         }
         inSight("Save") { $0 == "Save" }
         inSight("Discard") { $0 == "Discard" }
-        inSight("the name of the key") { $0 == KeyNames.name(of: rightCommand) && !$0.isEmpty }
+        inSight("the name of the key", text: true) { $0 == KeyNames.name(of: rightCommand) && !$0.isEmpty }
         inSight("the first choice") { $0.hasPrefix("As usual") }
         inSight("the second choice") { $0.hasPrefix("Switches the language") }
         h.app.mainWindow.windowClosed()

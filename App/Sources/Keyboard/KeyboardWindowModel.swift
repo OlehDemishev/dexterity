@@ -93,8 +93,7 @@ final class KeyboardWindowModel: ObservableObject {
     @Published var selection: UInt32? {
         didSet {
             guard selection != oldValue else { return }
-            editor.cancelRecording(silently: true)
-            editor.discardMacroRecording()
+            endRecordings()
             // A draft with nothing to lose goes; one with something in it stays with its key.
             if let oldValue, !isUnsaved(oldValue) { dropDraft(oldValue) }
             pickingTarget = false
@@ -113,10 +112,12 @@ final class KeyboardWindowModel: ObservableObject {
     @Published var fullSize: Bool { didSet { preferences.fullSize = fullSize } }
     @Published var form: KeyboardForm { didSet { preferences.form = form } }
     /// The Key Remaps sheet (one keyboard only) is open.
-    @Published var showingRemaps = false
+    @Published var showingRemaps = false {
+        didSet { if showingRemaps { endRecordings() } }
+    }
 
     /// The rule editor of this window: the drafts of actions and the recording of keys. Its drafts are its own, so nothing
-    /// unsaved in the Rules window is touched.
+    /// unsaved in the section Rules is touched.
     let editor: RuleEditorModel
 
     private unowned let app: AppModel
@@ -162,6 +163,10 @@ final class KeyboardWindowModel: ObservableObject {
     func endEditing() {
         confirmation = nil
         showingRemaps = false
+        endRecordings()
+    }
+
+    private func endRecordings() {
         editor.cancelRecording(silently: true)
         editor.discardMacroRecording()
     }
@@ -538,7 +543,7 @@ final class KeyboardWindowModel: ObservableObject {
                 var left = false
                 for earlier in done.reversed() where send(earlier.undo) != nil { left = true }
                 if left {
-                    return String(localized: "\(reason) Part of the change could not be taken back: check the key, the Rules window and Key Remaps.",
+                    return String(localized: "\(reason) Part of the change could not be taken back: check the key, Rules and Key Remaps.",
                                   comment: "Keyboard section: error when the second of two writes failed and the first could not be undone. The value is the reason, a sentence.")
                 }
                 return String(localized: "\(reason) Nothing was changed.",
@@ -565,7 +570,7 @@ final class KeyboardWindowModel: ObservableObject {
 
     // MARK: - Other places
 
-    /// Selects in the Rules window what a key that is set up elsewhere points at. The view opens the window.
+    /// Selects in the section Rules what a key that is set up elsewhere points at.
     func showInRules(_ reading: KeyReading) {
         guard case .elsewhere(let why, let rule, let unreadable) = reading else { return }
         switch why.place {

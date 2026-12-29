@@ -36,11 +36,10 @@
 ## 2026-12-29 — The section Keyboard (branch `feat/keyboard-section`)
 
 Done: the Keyboard window and the tab Settings → Keyboard are one section of the main window with five pages: Keys, Hyper and Super, Timing
-and Layers, Layouts, Protection. The menu, the tiles of Overview and "Open Settings" lead to the right page. Save stays in sight; in a low
+and Layers, Layouts, Protection. The menu, the tiles of Overview and "Show Setting" lead to the right page. Save stays in sight; in a low
 window the drawing gets smaller, and a choice brings what it opens into sight. Leaving the page, the section or the window ends a recording;
 unsaved actions stay with their key. The engine did not change.
-Checked: full check.sh on d4f54b0 (1,810 Kit tests, 180 app checks, 118 panels, 872 catalog keys); after the later changes AppCheck
-(181 checks). Pictures in German and Russian, two sizes, light and dark. Read by Gemini.
+Checked: CI, and check.sh here. Pictures in German and Russian, two sizes, light and dark. Read by Gemini.
 Left: a hand check in the running app (the list is in the pull request).
 
 ## 2026-12-29 — The section Overview (branch `feat/overview`)

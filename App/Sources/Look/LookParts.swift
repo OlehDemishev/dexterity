@@ -32,6 +32,7 @@ extension View {
             .scrollContentBackground(.hidden)
             .background(Look.page)
             .tint(Look.accentFill)
+            .toggleStyle(LookFormSwitchStyle())
     }
 
     /// The fill and edge of a warning.
@@ -113,6 +114,19 @@ struct LookSwitchStyle: ToggleStyle {
         .accessibilityRepresentation {
             // Its own style named: with this one it would represent itself, without end.
             Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch)
+        }
+    }
+}
+
+/// A row of a form with the app's own switch at its end: macOS draws its switch grey while the window is not in front, on or off.
+struct LookFormSwitchStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        LabeledContent {
+            Toggle(isOn: configuration.$isOn) { configuration.label }
+                .toggleStyle(LookSwitchStyle())
+        } label: {
+            // The switch says it to VoiceOver.
+            configuration.label.accessibilityHidden(true)
         }
     }
 }

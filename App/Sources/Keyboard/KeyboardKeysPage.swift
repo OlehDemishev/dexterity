@@ -403,6 +403,7 @@ private struct KeyPanel: View {
                 Image(systemName: on ? "largecircle.fill.circle" : "circle")
                     .foregroundStyle(on ? Look.accentText : Look.quiet)
                     .frame(width: 18)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: title)
                     if let detail = refused ?? detail {
@@ -424,10 +425,10 @@ private struct KeyPanel: View {
 
     private func buttonTitle(_ place: KeyElsewhere.Place) -> String {
         switch place {
-        case .rules, .unreadable: return String(localized: "Show in Rules", comment: "Keyboard section: button that opens the Rules window at the rule of a key.")
+        case .rules, .unreadable: return String(localized: "Show in Rules", comment: "Keyboard section: button that goes to the section Rules, at the rule of a key.")
         case .waiting: return String(localized: "Review in Rules", comment: "Keyboard section: button that opens the list of rules that wait for approval.")
         case .keyRemaps: return String(localized: "Open Key Remaps", comment: "Keyboard section: button that opens the list of key remaps.")
-        case .settings: return String(localized: "Open Settings", comment: "Keyboard section: button that opens the keyboard settings of the app.")
+        case .settings: return String(localized: "Show Setting", comment: "Keyboard section: button that goes to the page with the setting that uses the key.")
         }
     }
 

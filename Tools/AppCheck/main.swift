@@ -32,6 +32,11 @@ func runAll() -> Int32 {
         return 1
     }
     if arguments.first == "--render", arguments.count > 1 {
+        // `--render DIR keyboard` draws the section Keyboard alone.
+        if arguments.dropFirst(2).first == "keyboard" {
+            for dark in [false, true] { _ = renderKeyboardViews(into: arguments[1], dark: dark) }
+            return 0
+        }
         // `--render DIR window` draws the main window's pictures alone (#180).
         if arguments.dropFirst(2).first == "window" {
             for dark in [false, true] {

@@ -188,7 +188,7 @@ private struct TapHoldRow: View {
                     Text("Hold time", comment: "Keyboard section → Tap-hold keys: picker for the hold time of one key.")
                 }
                 .labelsHidden()
-                .frame(maxWidth: 120)
+                .fixedSize()
                 Button {
                     model.change { $0.tapHold.removeAll { $0.key == entry.key } }
                 } label: {

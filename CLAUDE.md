@@ -62,7 +62,7 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             shared with the menu. Whoever opens the window to show rules calls `MainWindowModel.showRules()`.
                             Keyboard (the section, all of the keyboard): KeyboardPage (pure: five pages, which one holds a
                             setting, where the remap warning shows), KeyboardSectionModel (remembers the page; keeps
-                            `KeyboardWindowModel` open exactly while the section is on screen and reads a settings page only
+                            `KeyboardWindowModel` open exactly while the page Keys is on screen and reads a settings page only
                             when it comes there), KeyboardSectionView. The settings pages are the views of HyperSuperViews,
                             KeyPressViews, LayerViews, LayoutSettingsViews, QuitProtectionViews and Cleaning/, grouped forms
                             with `lookForm()`

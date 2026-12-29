@@ -83,43 +83,43 @@
         }
       }
     },
-    "%@ Part of the change could not be taken back: check the key, the Rules window and Key Remaps." : {
+    "%@ Part of the change could not be taken back: check the key, Rules and Key Remaps." : {
       "comment" : "Keyboard section: error when the second of two writes failed and the first could not be undone. The value is the reason, a sentence.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Ein Teil der Änderung konnte nicht zurückgenommen werden: Prüfe die Taste, das Regelfenster und die Tastenzuordnungen."
+            "value" : "%@ Ein Teil der Änderung konnte nicht zurückgenommen werden: Prüfe die Taste, die Regeln und die Tastenzuordnungen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Une partie de la modification n’a pas pu être annulée : vérifiez la touche, la fenêtre Règles et la réaffectation des touches."
+            "value" : "%@ Une partie de la modification n’a pas pu être annulée : vérifiez la touche, les règles et la réaffectation des touches."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Частину зміни не вдалося скасувати: перевірте клавішу, вікно «Правила» та перепризначення клавіш."
+            "value" : "%@ Частину зміни не вдалося скасувати: перевірте клавішу, розділ «Правила» та перепризначення клавіш."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Części zmiany nie udało się cofnąć: sprawdź klawisz, okno Reguły i przypisania klawiszy."
+            "value" : "%@ Części zmiany nie udało się cofnąć: sprawdź klawisz, sekcję Reguły i przypisania klawiszy."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ No se ha podido deshacer una parte del cambio: revisa la tecla, la ventana Reglas y la reasignación de teclas."
+            "value" : "%@ No se ha podido deshacer una parte del cambio: revisa la tecla, la sección Reglas y la reasignación de teclas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Часть изменения не удалось отменить: проверьте клавишу, окно «Правила» и переназначение клавиш."
+            "value" : "%@ Часть изменения не удалось отменить: проверьте клавишу, раздел «Правила» и переназначение клавиш."
           }
         }
       }
@@ -8754,43 +8754,43 @@
         }
       }
     },
-    "Open Settings" : {
-      "comment" : "Keyboard section: button that opens the keyboard settings of the app.",
+    "Show Setting" : {
+      "comment" : "Keyboard section: button that goes to the page with the setting that uses the key.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einstellungen öffnen"
+            "value" : "Einstellung zeigen"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir les réglages"
+            "value" : "Afficher le réglage"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкрити параметри"
+            "value" : "Показати параметр"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz ustawienia"
+            "value" : "Pokaż ustawienie"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir Ajustes"
+            "value" : "Mostrar el ajuste"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть настройки"
+            "value" : "Показать настройку"
           }
         }
       }
@@ -10436,7 +10436,7 @@
       }
     },
     "Show in Rules" : {
-      "comment" : "Keyboard section: button that opens the Rules window at the rule of a key.",
+      "comment" : "Keyboard section: button that goes to the section Rules, at the rule of a key.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
