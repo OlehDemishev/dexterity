@@ -319,7 +319,7 @@ func run() -> Int32 {
                     let fit = MenuShortcutsPanel.fit(content, area: area)
                     add("menus-\(name)-\(screenName)", fit, blank: MenuShortcutsPanel.fit(emptied(content), area: area), minInk: 150,
                         min: NSSize(width: 300, height: 80), max: NSSize(width: area.width, height: area.height), dark: dark,
-                        arrange: { MenuShortcutsPanel.arrange(MenuShortcutsPanel.fit(content, area: area), on: $0, area: area) })
+                        arrange: { MenuShortcutsPanel.arrange(fit, on: $0, area: area) })
                 }
             }
             for (name, indicator) in levels {
