@@ -46,7 +46,8 @@ private struct EdgePictureSection: View {
         let left = level(.left), right = level(.right)
         let off = String(localized: "Off", comment: "Trackpad section → Edge sliders: no rule for this edge is on.")
         Section {
-            SmallTrackpad(summary: OverviewModel.Trackpad(rules: 0, leftEdge: left != nil, rightEdge: right != nil), scale: 1.6)
+            SmallTrackpad(summary: OverviewModel.Trackpad(rules: 0, leftEdge: left != nil, rightEdge: right != nil), scale: 1.6,
+                          outlinesEmptyEdges: true)
                 .frame(maxWidth: 280)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 4)

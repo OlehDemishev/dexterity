@@ -37,12 +37,18 @@ func runAll() -> Int32 {
             for dark in [false, true] { _ = renderKeyboardViews(into: arguments[1], dark: dark) }
             return 0
         }
+        // `--render DIR trackpad` draws the section Trackpad alone.
+        if arguments.dropFirst(2).first == "trackpad" {
+            for dark in [false, true] { _ = renderTrackpadViews(into: arguments[1], dark: dark) }
+            return 0
+        }
         // `--render DIR window` draws the main window's pictures alone (#180).
         if arguments.dropFirst(2).first == "window" {
             for dark in [false, true] {
                 _ = renderMainWindow(into: arguments[1], dark: dark)
                 _ = renderOverview(into: arguments[1], dark: dark)
                 _ = renderKeyboardViews(into: arguments[1], dark: dark)
+                _ = renderTrackpadViews(into: arguments[1], dark: dark)
             }
             return 0
         }
@@ -63,6 +69,7 @@ func runAll() -> Int32 {
             _ = renderMenu(into: arguments[1], dark: dark)
             _ = renderMainWindow(into: arguments[1], dark: dark)
             _ = renderOverview(into: arguments[1], dark: dark)
+            _ = renderTrackpadViews(into: arguments[1], dark: dark)
         }
         return 0
     }

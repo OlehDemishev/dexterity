@@ -24,6 +24,8 @@ struct SmallTrackpad: View {
     let summary: OverviewModel.Trackpad
     /// Larger in the section Trackpad than in the tile.
     var scale: CGFloat = 1
+    /// An edge without a rule is outlined: the section's drawing shows where both edges are.
+    var outlinesEmptyEdges = false
 
     var body: some View {
         ZStack {
@@ -48,7 +50,14 @@ struct SmallTrackpad: View {
     }
 
     private func strip(_ lit: Bool) -> some View {
-        RoundedRectangle(cornerRadius: 5 * scale).fill(lit ? Look.accentFill : Color.clear).frame(width: 12 * scale)
+        RoundedRectangle(cornerRadius: 5 * scale)
+            .fill(lit ? Look.accentFill : Color.clear)
+            .overlay {
+                if outlinesEmptyEdges, !lit {
+                    RoundedRectangle(cornerRadius: 5 * scale).strokeBorder(Look.quiet, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                }
+            }
+            .frame(width: 12 * scale)
     }
 
     private func dot(_ offset: CGFloat) -> some View {
