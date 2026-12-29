@@ -301,6 +301,8 @@ final class EngineHarness {
         quickActionsModule: DexterityModule? = nil,
         /// What the quick actions do to the Mac (#172): never a real script or eject.
         quickActions: QuickActionSystem = NoQuickActionSystem(),
+        /// The module "Menu shortcuts" (#113), with fakes: never a real app's menus.
+        menuShortcutsModule: DexterityModule? = nil,
         /// The listen-only tap of a macro recording (#114): never a real one.
         macroPointer: MacroPointerTapping = NoMacroPointerTap(),
         recordingWatchInterval: TimeInterval = 0.005
@@ -312,7 +314,7 @@ final class EngineHarness {
         let keyboardModule = keyboardModule ?? keyboard
         let modules: [DexterityModule] = withTouchModule ? [touchModule ?? trackpad, keyboardModule, windows] : [keyboardModule, windows]
         // One type for all, or CI's older compiler gives up on the expression.
-        let optional: [DexterityModule?] = [layoutsModule, keepAwakeModule, macLoadModule, quickActionsModule]
+        let optional: [DexterityModule?] = [layoutsModule, keepAwakeModule, macLoadModule, quickActionsModule, menuShortcutsModule]
         let allModules: [DexterityModule] = modules + optional.compactMap { $0 }
         let handler = self.handler
         let permissions = self.permissions

@@ -40,6 +40,9 @@ struct KeyboardSectionView: View {
         case .layouts:
             LayoutsPage(model: app.layoutSettings)
                 .environmentObject(section.apps)
+        case .menus:
+            MenuShortcutsPage(model: app.menuShortcuts)
+                .environmentObject(section.apps)
         case .protection:
             ProtectionPage(quitProtection: app.quitProtection, cleaning: app.cleaning)
                 .environmentObject(section.apps)

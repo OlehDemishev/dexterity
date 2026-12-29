@@ -38,6 +38,9 @@ protocol KeyTapping: AnyObject {
     var recording: MacroKeySink? { get set }
     /// While set, the tap also sees modifier changes, so `onUserPress` hears of a modifier. Input thread only.
     var watchesModifiers: Bool { get set }
+    /// Told of each of the user's key events as it arrives and never asked for a decision (#113). nil (the default): nobody.
+    /// Set: the tap also sees key-ups and modifier changes. Input thread only.
+    var observer: KeyObserving? { get set }
     /// The abbreviations (ADR-0054). nil (the default): no character is looked at and the tap does what it always did.
     /// Set: it also sees key-ups and modifier changes, so that what must wait while a text is inserted keeps its order.
     /// Input thread only.
@@ -70,6 +73,12 @@ extension KeyTapping {
     }
     var watchesModifiers: Bool {
         get { false }
+        set {}
+    }
+
+    /// A tap nobody can look at.
+    var observer: KeyObserving? {
+        get { nil }
         set {}
     }
 
@@ -115,6 +124,9 @@ final class KeyEventTap: KeyTapping {
     var watchesModifiers = false {
         didSet { reinstallIfMaskChanged() }
     }
+    var observer: KeyObserving? {
+        didSet { reinstallIfMaskChanged() }
+    }
     var typing: TypedKeySink? {
         didSet { reinstallIfMaskChanged() }
     }
@@ -146,7 +158,7 @@ final class KeyEventTap: KeyTapping {
     var onCleaningIdle: (() -> Void)?
 
     private var listensToAll: Bool {
-        onKeyEvent != nil || typing != nil || protection != nil || cleaning != nil || watchesModifiers
+        onKeyEvent != nil || typing != nil || protection != nil || cleaning != nil || watchesModifiers || observer != nil
     }
     /// Whether the installed tap listens to everything.
     private var installedAll = false
@@ -246,6 +258,7 @@ final class KeyEventTap: KeyTapping {
         // keys were missed meanwhile.
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             onDisabled?()
+            observer?.tapFailed()
             typing?.tapFailed()
             cleaning?.tapFailed()
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
@@ -265,6 +278,10 @@ final class KeyEventTap: KeyTapping {
         }
         if event.getIntegerValueField(.eventSourceUserData) == syntheticEventMarker {
             return Unmanaged.passUnretained(event)
+        }
+        // Looked at before anything can take it, and only looked at. Not what an insertion gives back: it was seen as typed.
+        if let observer, event.getIntegerValueField(.eventSourceUserData) != typingGivenBackMarker {
+            observer.saw(KeyEvent(type: type, event: event, time: clock()))
         }
         // A macro is recorded: the key only goes on (ADR-0061). Not while Command is held for the app switcher: the key
         // would become a shortcut.

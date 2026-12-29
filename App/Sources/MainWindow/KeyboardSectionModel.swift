@@ -42,6 +42,7 @@ final class KeyboardSectionModel: SectionPages<KeyboardPage> {
         switch page {
         case .hyper: listed = app.hyperSuper.settings.super.ordinaryApps
         case .layouts: listed = app.layoutSettings.settings.apps.map(\.app)
+        case .menus: listed = app.menuShortcuts.settings.exceptions
         case .protection: listed = app.quitProtection.settings.apps
         case .keys, .timing: return
         }
@@ -61,6 +62,8 @@ final class KeyboardSectionModel: SectionPages<KeyboardPage> {
             app.layers.open()
         case .layouts:
             app.layoutSettings.load()
+        case .menus:
+            app.menuShortcuts.load()
         case .protection:
             app.quitProtection.open()
             app.cleaning.open()

@@ -57,6 +57,7 @@ struct OverviewTileView: View {
         case .trackpad: TrackpadTile(overview: overview)
         case .keyboard: KeyboardTile(overview: overview)
         case .layouts: LayoutsTile(model: model.layoutSettings)
+        case .menuShortcuts: MenuShortcutsTile(model: model.menuShortcuts)
         case .snippets: SnippetsTile(overview: overview)
         case .keepAwake: KeepAwakeTile(model: model.keepAwake, apps: model.editor.apps, overview: overview)
         case .macLoad: MacLoadTile(overview: overview)

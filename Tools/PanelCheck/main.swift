@@ -3,7 +3,8 @@ import DexterityCore
 import SwiftUI
 
 // PanelCheck (#130): builds every kind of content of the app's floating panels (the HUD, the leader hint, the window switcher,
-// the snippets panel, the keyboard layout label, the quit hint)
+// the snippets panel, the keyboard layout label, the quit hint,
+// the panel of menu shortcuts)
 // through the very functions the app uses, measures it, and fails on an empty or implausible size. It shows no window, posts no key
 // and needs no permission: the views are laid out and, with --render, drawn into an image of their own, off screen.
 //
@@ -26,6 +27,38 @@ struct Case {
     var idealSize: NSSize?
     /// Runs the real `arrange` of the panel on a panel that is never ordered in; returns what is wrong with the result.
     var arrange: (NSPanel) -> [String]
+}
+
+/// Made-up menus of a made-up app (#113).
+func menuContents() -> [(String, MenuPanelContent)] {
+    func menu(_ title: String, _ count: Int, off: Bool = false) -> MenuShortcutSection {
+        MenuShortcutSection(title: title, rows: (0..<count).map { index in
+            MenuShortcutRow(path: index % 4 == 3 ? ["Export"] : [], title: index == 0 ? "Paste and Match the Style of the Destination Document" : "Menu item \(index + 1)",
+                            keys: index % 3 == 0 ? "⌃⌥⇧⌘F12" : "⌘S", enabled: !(off && index % 2 == 1))
+        })
+    }
+    func content(_ menus: [MenuShortcutSection], complete: Bool = true) -> MenuPanelContent {
+        MenuPanelContent(appName: "Made-up Editor", list: MenuShortcutList(menus: menus, complete: complete))
+    }
+    let few = [menu("File", 3), menu("Edit", 2)]
+    let many = (0..<20).map { menu("Menu \($0 + 1)", 15) }
+    return [("few", content(few)), ("one", content([menu("File", 1)])), ("many", content(many)),
+            ("too-long", content([menu("Everything", 300), menu("Edit", 4)])), ("nothing-fits", content([menu("Everything", 300)])),
+            ("incomplete", content(few, complete: false)), ("off", content([menu("Format", 8, off: true)]))]
+}
+
+func emptied(_ content: MenuPanelContent) -> MenuPanelContent {
+    var result = content
+    result.appName = ""
+    for menu in result.list.menus.indices {
+        result.list.menus[menu].title = ""
+        for row in result.list.menus[menu].rows.indices {
+            result.list.menus[menu].rows[row].path = []
+            result.list.menus[menu].rows[row].title = ""
+            result.list.menus[menu].rows[row].keys = ""
+        }
+    }
+    return result
 }
 
 /// How many pixels two renders of the same size differ in (a channel differing by more than a little).
@@ -278,6 +311,16 @@ func run() -> Int32 {
                 let fit = LayoutLabelPanel.fit(text)
                 add(name, fit, blank: LayoutLabelPanel.fit(" "), minInk: 30, min: NSSize(width: 40, height: 24),
                     max: NSSize(width: 90, height: 40), dark: dark, arrange: { LayoutLabelPanel.arrange(fit, on: $0, at: .zero) })
+            }
+            // The panel of menu shortcuts (#113): few, five items, three hundred, one menu too long, an incomplete reading,
+            // items that are off; on a large and on a small screen.
+            for (screenName, area) in screens {
+                for (name, content) in menuContents() {
+                    let fit = MenuShortcutsPanel.fit(content, area: area)
+                    add("menus-\(name)-\(screenName)", fit, blank: MenuShortcutsPanel.fit(emptied(content), area: area), minInk: 150,
+                        min: NSSize(width: 300, height: 80), max: NSSize(width: area.width, height: area.height), dark: dark,
+                        arrange: { MenuShortcutsPanel.arrange(MenuShortcutsPanel.fit(content, area: area), on: $0, area: area) })
+                }
             }
             for (name, indicator) in levels {
                 let fit = HUD.fitLevel(indicator)

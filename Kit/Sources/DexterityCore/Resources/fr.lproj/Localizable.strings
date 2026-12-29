@@ -334,6 +334,8 @@
 	<string>Impossible d’enregistrer les réglages des dispositions de clavier.</string>
 	<key>Could not save the layer settings.</key>
 	<string>Impossible d’enregistrer les réglages des couches.</string>
+	<key>Could not save the menu shortcut settings.</key>
+	<string>Impossible d’enregistrer les réglages des raccourcis des menus.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Impossible d’enregistrer les réglages du module, rien n’a donc été modifié.</string>
 	<key>Could not save the quick actions settings.</key>
@@ -620,6 +622,10 @@
 	<string>Agrandir</string>
 	<key>Maximize window</key>
 	<string>Agrandir la fenêtre</string>
+	<key>Menu shortcuts</key>
+	<string>Raccourcis des menus</string>
+	<key>Menu shortcuts are switched off. Switch them on in the Keyboard section.</key>
+	<string>Les raccourcis des menus sont désactivés. Activez-les dans la section Clavier.</string>
 	<key>Middle Click</key>
 	<string>Clic central</string>
 	<key>Middle click</key>
@@ -928,6 +934,8 @@
 	<string>Afficher la recherche Spotlight</string>
 	<key>Show contextual menu</key>
 	<string>Afficher le menu contextuel</string>
+	<key>Show menu shortcuts</key>
+	<string>Afficher les raccourcis des menus</string>
 	<key>Show snippets</key>
 	<string>Afficher les extraits</string>
 	<key>Show text</key>
@@ -1240,6 +1248,8 @@
 	<string>La macro s’est arrêtée : il n’y a aucune fenêtre où placer un clic.</string>
 	<key>The macro stopped: you pressed a key or clicked.</key>
 	<string>La macro s’est arrêtée : vous avez appuyé sur une touche ou cliqué.</string>
+	<key>The menu shortcut settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Le fichier des réglages des raccourcis des menus a changé sur le disque, rien n’a donc été enregistré. Les réglages montrent maintenant le fichier tel qu’il est. Vérifiez-le et réessayez.</string>
 	<key>The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.</key>
 	<string>Le module est désactivé, mais ce choix n’a pas pu être enregistré : il sera de nouveau activé au redémarrage de Dexterity.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -1350,6 +1360,8 @@
 	<string>Le trackpad a été cliqué : ce n’était donc pas un toucher.</string>
 	<key>There are no disks to eject.</key>
 	<string>Aucun disque à éjecter.</string>
+	<key>There are no menu shortcuts to show here.</key>
+	<string>Aucun raccourci de menu à afficher ici.</string>
 	<key>There is no previous keyboard layout yet.</key>
 	<string>Il n’y a pas encore de disposition de clavier précédente.</string>
 	<key>There is no shape “%@”, so this rule never runs.</key>
@@ -1716,6 +1728,8 @@
 	<string>macOS utilise ce geste pour « %1$@ ». Les deux se produisent : %2$@, et cette règle s’exécute.</string>
 	<key>macro record replay automate steps clicks</key>
 	<string>macro enregistrer rejouer automatiser étapes clics</string>
+	<key>menu shortcuts keys cheat sheet list commands help</key>
+	<string>menu raccourcis touches clavier antisèche liste commandes aide</string>
 	<key>missing</key>
 	<string>manquant</string>
 	<key>missing value</key>

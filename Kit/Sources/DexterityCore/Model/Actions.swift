@@ -95,6 +95,9 @@ public enum Action: Hashable, Sendable {
     /// Starts, ends or switches the hold by hand of the module "Keep Awake" (#172, ADR-0062). `{"keepAwake":{"mode":"hour"}}`;
     /// an unknown mode or anything else inside makes the rule unreadable.
     case keepAwake(request: KeepAwakeRequest)
+    /// Shows the shortcuts of the front app's menus (#113, ADR-0057): `{"showMenuShortcuts":{}}`. It reads titles to the screen,
+    /// runs no code and presses no key. Older versions keep a rule with it as unreadable.
+    case showMenuShortcuts
 
     /// Whether the action can be written to a rules file and read back: Press several keys has 1 to 32 keys, a variable's name and a
     /// value have 1 to 40 characters. A file that breaks this is unreadable (ADR-0053), so a rule that does is never saved.
@@ -145,7 +148,7 @@ public enum Action: Hashable, Sendable {
     public var title: String {
         switch self {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-             .runShell, .runAppleScript, .middleClick, .showSnippets, .lockForCleaning:
+             .runShell, .runAppleScript, .middleClick, .showSnippets, .lockForCleaning, .showMenuShortcuts:
             return kind.title
         case .switchLayout(let target):
             // No layout's name or id: rule names, summaries and logs are made of titles (ADR-0055 point 9).
@@ -208,7 +211,7 @@ public enum Action: Hashable, Sendable {
         case .openURL(let url): return !Self.opensOnlyAPage(url)
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
              .sendShortcut, .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .middleClick, .switchWindows,
-             .pressKeys, .setVariable, .toggleVariable, .showSnippets, .switchLayout, .lockForCleaning, .playMacro, .keepAwake:
+             .pressKeys, .setVariable, .toggleVariable, .showSnippets, .switchLayout, .lockForCleaning, .playMacro, .keepAwake, .showMenuShortcuts:
             return false
         }
     }
@@ -236,6 +239,7 @@ extension Action: Codable {
         case quitFrontApp, forceQuitFrontApp, hideFrontApp, closeFrontWindow, minimizeFrontWindow, sendShortcut
         case openApp, openURL, runShell, runAppleScript, snapWindow, system, showHUD, delay, adjustLevel, middleClick
         case switchWindows, pressKeys, setVariable, toggleVariable, showSnippets, switchLayout, lockForCleaning, playMacro, keepAwake
+        case showMenuShortcuts
     }
 
     private enum Parameters: String, CodingKey {
@@ -273,6 +277,7 @@ extension Action: Codable {
         case .switchLayout: self = .switchLayout(target: .next)  // never: read above
         case .playMacro: self = .playMacro(macro: Macro())  // never: read above
         case .keepAwake: self = .keepAwake(request: .off)  // never: read above
+        case .showMenuShortcuts: self = .showMenuShortcuts
         case .sendShortcut: self = .sendShortcut(combo: try inner.decode(KeyCombo.self, forKey: .combo))
         case .openApp: self = .openApp(bundleID: try inner.decode(String.self, forKey: .bundleID))
         case .openURL: self = .openURL(url: try inner.decode(String.self, forKey: .url))
@@ -325,6 +330,7 @@ extension Action: Codable {
         case .middleClick: _ = parameters(.middleClick)
         case .showSnippets: _ = parameters(.showSnippets)
         case .lockForCleaning: _ = parameters(.lockForCleaning)
+        case .showMenuShortcuts: _ = parameters(.showMenuShortcuts)
         case .switchLayout(let target): try outer.encode(target, forKey: .switchLayout)
         case .playMacro(let macro): try outer.encode(macro, forKey: .playMacro)
         case .keepAwake(let request): try outer.encode(request, forKey: .keepAwake)

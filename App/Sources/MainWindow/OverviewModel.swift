@@ -70,6 +70,7 @@ final class OverviewModel: ObservableObject {
             subscribe()
             read(Set(Part.allCases))
             app.layoutSettings.load()
+            app.menuShortcuts.load()
         } else {
             drop()
         }
@@ -220,6 +221,7 @@ final class OverviewModel: ObservableObject {
     func setEnabled(_ tile: OverviewTile, _ enabled: Bool) {
         switch tile {
         case .layouts: app.layoutSettings.setEnabled(enabled)
+        case .menuShortcuts: app.menuShortcuts.setEnabled(enabled)
         case .keepAwake: app.keepAwake.setEnabled(enabled)
         case .macLoad: app.macLoad.setEnabled(enabled)
         case .quickActions: app.quickActions.setEnabled(enabled)

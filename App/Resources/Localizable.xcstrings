@@ -40438,6 +40438,1102 @@
           }
         }
       }
+    },
+    "Keyboard shortcuts of %@" : {
+      "comment" : "Said by VoiceOver when the panel of an app's menu shortcuts appears. %@ is the name of the app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastaturkurzbefehle von %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raccourcis clavier de %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіатурні скорочення програми %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skróty klawiszowe aplikacji %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atajos de teclado de %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сочетания клавиш приложения %@"
+          }
+        }
+      }
+    },
+    "%lld menus do not fit on this screen" : {
+      "comment" : "Panel of menu shortcuts: at its foot. The number is how many whole menus are not shown. Plural.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Menü passt nicht auf diesen Bildschirm"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Menüs passen nicht auf diesen Bildschirm"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld menu does not fit on this screen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld menus do not fit on this screen"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld menú no cabe en esta pantalla"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld menús no caben en esta pantalla"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld menús no caben en esta pantalla"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld menu ne tient pas sur cet écran"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld menus ne tiennent pas sur cet écran"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld menus ne tiennent pas sur cet écran"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld menu nie mieści się na tym ekranie"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld menu nie mieści się na tym ekranie"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld menu nie mieszczą się na tym ekranie"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld menu nie mieści się na tym ekranie"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld меню не помещается на этом экране"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld меню не помещается на этом экране"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld меню не помещаются на этом экране"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld меню не помещаются на этом экране"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld меню не вміщується на цьому екрані"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld меню не вміщується на цьому екрані"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld меню не вміщуються на цьому екрані"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld меню не вміщуються на цьому екрані"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Not complete: the app did not give all its menus in time" : {
+      "comment" : "Panel of menu shortcuts: at its foot, when reading the menus of the app was stopped.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht vollständig: Die App hat nicht alle Menüs rechtzeitig geliefert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste incomplète : l’app n’a pas fourni tous ses menus à temps"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список неповний: програма не встигла віддати всі меню"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista niepełna: aplikacja nie podała na czas wszystkich menu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incompleto: la app no ha entregado todos sus menús a tiempo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список неполный: приложение не успело отдать все меню"
+          }
+        }
+      }
+    },
+    "Menus" : {
+      "comment" : "Keyboard section: the page about showing the shortcuts of an app's menus.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menüs"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menus"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меню"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menús"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меню"
+          }
+        }
+      }
+    },
+    "Show an app’s shortcuts while you hold Command" : {
+      "comment" : "Keyboard section → Menu Shortcuts: switch of the module. Command is the ⌘ key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurzbefehle einer App anzeigen, während du die Befehlstaste hältst"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les raccourcis d’une app tant que la touche Commande est maintenue"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показувати скорочення програми, поки ви утримуєте Command"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuj skróty aplikacji, gdy trzymasz Command"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar los atajos de una app mientras mantienes pulsada la tecla Comando"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать сочетания клавиш приложения, пока вы удерживаете Command"
+          }
+        }
+      }
+    },
+    "A panel lists the keyboard shortcuts that are in the menus of the app in front. It only shows them: it takes no click and keeps no key." : {
+      "comment" : "Keyboard section → Menu Shortcuts: what the module does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Fenster listet die Tastaturkurzbefehle auf, die in den Menüs der vordersten App stehen. Es zeigt sie nur an: Es nimmt keinen Klick an und hält keine Taste zurück."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un panneau liste les raccourcis clavier des menus de l’app au premier plan. Il ne fait que les montrer : il ne reçoit aucun clic et ne retient aucune touche."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Панель перелічує клавіатурні скорочення з меню програми на передньому плані. Вона лише показує їх: не приймає клацань і не затримує клавіш."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panel wymienia skróty klawiszowe z menu aplikacji na pierwszym planie. Tylko je pokazuje: nie przyjmuje kliknięć i nie zatrzymuje żadnych klawiszy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un panel enumera los atajos de teclado que hay en los menús de la app en primer plano. Solo los muestra: no recibe clics ni retiene ninguna tecla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Панель перечисляет сочетания клавиш из меню приложения на переднем плане. Она только показывает их: не принимает нажатий мыши и не задерживает клавиши."
+          }
+        }
+      }
+    },
+    "The keyboard module is off or has no access, so holding Command shows nothing." : {
+      "comment" : "Keyboard section → Menu Shortcuts: warning.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Tastaturmodul ist aus oder hat keinen Zugriff, daher zeigt das Halten der Befehlstaste nichts an."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le module Clavier est désactivé ou n’a pas accès : maintenir Commande n’affiche rien."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль клавіатури вимкнено або він не має доступу, тому утримування Command нічого не показує."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moduł klawiatury jest wyłączony lub nie ma dostępu, więc trzymanie Command nic nie pokazuje."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El módulo de teclado está desactivado o no tiene acceso, así que mantener pulsada Comando no muestra nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модуль клавиатуры выключен или не имеет доступа, поэтому удерживание Command ничего не показывает."
+          }
+        }
+      }
+    },
+    "Menu shortcuts" : {
+      "comment" : "Keyboard section: heading of the settings of the panel with an app's menu shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü-Kurzbefehle"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raccourcis des menus"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорочення меню"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skróty z menu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atajos de los menús"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сочетания клавиш из меню"
+          }
+        }
+      }
+    },
+    "The action “Show menu shortcuts” of a rule shows the same panel from any gesture or key. It then stays until Escape, a click, any key or the same trigger again." : {
+      "comment" : "Keyboard section → Menu Shortcuts: the other way to open the panel. “Show menu shortcuts” is the name of the action.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aktion „Menü-Kurzbefehle anzeigen“ einer Regel zeigt dasselbe Fenster über eine beliebige Geste oder Taste. Es bleibt dann bis zur Esc-Taste, einem Klick, einem Tastendruck oder demselben Auslöser."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’action « Afficher les raccourcis des menus » d’une règle montre le même panneau depuis n’importe quel geste ou touche. Il reste alors jusqu’à Échap, un clic, une touche ou le même déclencheur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дія «Показати скорочення меню» в правилі показує ту саму панель з будь-якого жесту чи клавіші. Тоді вона лишається до Esc, клацання, натискання будь-якої клавіші або того самого тригера."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czynność „Pokaż skróty z menu” w regule pokazuje ten sam panel z dowolnego gestu lub klawisza. Pozostaje on wtedy do naciśnięcia Esc, kliknięcia, dowolnego klawisza lub tego samego wyzwalacza."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La acción “Mostrar los atajos de los menús” de una regla muestra el mismo panel desde cualquier gesto o tecla. Entonces permanece hasta Esc, un clic, cualquier tecla o el mismo activador."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Действие «Показать сочетания клавиш из меню» в правиле открывает ту же панель любым жестом или клавишей. Тогда она остаётся до Esc, щелчка, нажатия любой клавиши или того же триггера."
+          }
+        }
+      }
+    },
+    "Hold for %.2f s" : {
+      "comment" : "Keyboard section → Menu Shortcuts: how long the Command key is held before the panel appears. %.2f is a number of seconds, “s” stands for seconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten: %.2f s"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintien : %.2f s"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримувати: %.2f с"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymanie: %.2f s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener: %.2f s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживать: %.2f с"
+          }
+        }
+      }
+    },
+    "Either one" : {
+      "comment" : "Keyboard section → Menu Shortcuts: either of the two Command keys opens the panel.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beide"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’une ou l’autre"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будь-яка"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dowolny"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquiera"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Любая"
+          }
+        }
+      }
+    },
+    "The left one" : {
+      "comment" : "Keyboard section → Menu Shortcuts: only the left Command key opens the panel.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die linke"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celle de gauche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ліва"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lewy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La izquierda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Левая"
+          }
+        }
+      }
+    },
+    "The right one" : {
+      "comment" : "Keyboard section → Menu Shortcuts: only the right Command key opens the panel.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die rechte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celle de droite"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Права"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prawy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La derecha"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правая"
+          }
+        }
+      }
+    },
+    "Include the Apple menu" : {
+      "comment" : "Keyboard section → Menu Shortcuts: switch. The Apple menu is the menu with the Apple sign at the left of the menu bar.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple-Menü einbeziehen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclure le menu Pomme"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включати меню Apple"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uwzględniaj menu Apple"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir el menú Apple"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включать меню Apple"
+          }
+        }
+      }
+    },
+    "Holding Command" : {
+      "comment" : "Keyboard section → Menu Shortcuts: heading of the settings of the hold.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehlstaste halten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintien de Commande"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримування Command"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trzymanie Command"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener pulsada Comando"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживание Command"
+          }
+        }
+      }
+    },
+    "Apps where holding does nothing" : {
+      "comment" : "Keyboard section → Menu Shortcuts: heading of the list of excluded apps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps, in denen das Halten nichts bewirkt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps où le maintien ne fait rien"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Програми, де утримування нічого не робить"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacje, w których przytrzymanie nic nie robi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps en las que mantener pulsada no hace nada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложения, где удерживание ничего не делает"
+          }
+        }
+      }
+    },
+    "For games and apps in which you hold Command for something else. The action still works there." : {
+      "comment" : "Keyboard section → Menu Shortcuts: under the list of excluded apps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Spiele und Apps, in denen du die Befehlstaste für etwas anderes hältst. Die Aktion funktioniert dort trotzdem."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les jeux et les apps où vous maintenez Commande pour autre chose. L’action y fonctionne toujours."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для ігор і програм, де ви утримуєте Command для іншого. Дія там усе одно працює."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla gier i aplikacji, w których trzymasz Command w innym celu. Czynność nadal tam działa."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para juegos y apps en los que mantienes pulsada Comando para otra cosa. La acción sigue funcionando en ellos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для игр и приложений, где вы удерживаете Command для другого. Действие там всё равно работает."
+          }
+        }
+      }
+    },
+    "Shows the shortcuts of an app’s menus while you hold Command." : {
+      "comment" : "Overview: what the feature does, shown in its tile while it is switched off. Command is the ⌘ key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt die Kurzbefehle aus den Menüs einer App, während du die Befehlstaste hältst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montre les raccourcis des menus d’une app tant que la touche Commande est maintenue."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показує скорочення з меню програми, поки ви утримуєте Command."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje skróty z menu aplikacji, gdy trzymasz Command."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra los atajos de los menús de una app mientras mantienes pulsada Comando."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает сочетания клавиш из меню приложения, пока вы удерживаете Command."
+          }
+        }
+      }
+    },
+    "Hold Command to see the shortcuts of the app in front." : {
+      "comment" : "Overview, Menu shortcuts tile. Command is the ⌘ key.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte die Befehlstaste, um die Kurzbefehle der vordersten App zu sehen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez Commande pour voir les raccourcis de l’app au premier plan."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримуйте Command, щоб побачити скорочення програми на передньому плані."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj Command, aby zobaczyć skróty aplikacji na pierwszym planie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsada Comando para ver los atajos de la app en primer plano."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте Command, чтобы увидеть сочетания клавиш приложения на переднем плане."
+          }
+        }
+      }
+    },
+    "Not by holding in %lld apps" : {
+      "comment" : "Overview, Menu shortcuts tile: in how many apps holding Command does nothing. Plural.",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nicht durch Halten in %lld App"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nicht durch Halten in %lld Apps"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Not by holding in %lld app"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Not by holding in %lld apps"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sin mantener pulsada en %lld app"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sin mantener pulsada en %lld apps"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sin mantener pulsada en %lld apps"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pas par maintien dans %lld app"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pas par maintien dans %lld apps"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pas par maintien dans %lld apps"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bez przytrzymania w %lld aplikacji"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bez przytrzymania w %lld aplikacji"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bez przytrzymania w %lld aplikacjach"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bez przytrzymania w %lld aplikacjach"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не по удерживанию в %lld приложении"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не по удерживанию в %lld приложения"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не по удерживанию в %lld приложениях"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не по удерживанию в %lld приложениях"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не за утримуванням у %lld програмі"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не за утримуванням у %lld програми"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не за утримуванням у %lld програмах"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не за утримуванням у %lld програмах"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

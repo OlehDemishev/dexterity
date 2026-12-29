@@ -71,6 +71,8 @@ public final class Engine {
     /// The label with the layout's short name (ADR-0055 point 6): show it, or take it away. Main thread. Only for the app's own
     /// panel; never stored or logged.
     public var onLayoutLabel: ((LayoutLabelState) -> Void)?
+    /// The panel of menu shortcuts (#113, ADR-0057): what to draw. Main thread. Titles go to the panel only.
+    public var onMenuShortcuts: ((MenuPanelState) -> Void)?
 
     /// The windows of the cleaning lock (#112, ADR-0060): show them, or close them. Main thread. Return whether they are
     /// shown: the lock takes hold only after that, and without a handler it never starts.
@@ -244,6 +246,9 @@ public final class Engine {
     private var trackpad: TouchSourceModule? { modules.lazy.compactMap { $0 as? TouchSourceModule }.first }
     private var keyboard: KeyTapModule? { modules.lazy.compactMap { $0 as? KeyTapModule }.first }
     private var layoutsModule: LayoutsModule? { modules.lazy.compactMap { $0 as? LayoutsModule }.first }
+    private var menuModule: MenuShortcutsModule? { modules.lazy.compactMap { $0 as? MenuShortcutsModule }.first }
+    /// Who looks at the keyboard's events (#113): handed to the keyboard module, again each time it starts. Main thread.
+    private var keyObserver: KeyObserving?
     private var keepAwakeModule: KeepAwakeModule? { modules.lazy.compactMap { $0 as? KeepAwakeModule }.first }
     /// Counts up whenever anything of "Keep Awake" changes (#172). Main thread.
     private var keepAwakeRevision = 0
@@ -375,6 +380,7 @@ public final class Engine {
             guard new != old else { return }
             // The panel inserts into the app it was opened over: another app ends it (ADR-0054 point 9).
             self?.closeSnippetMenu()
+            self?.closeMenuShortcuts()
             self?.layoutsModule?.appCameToFront(new)
             self?.keyboard?.frontAppChanged()
             guard old == Self.systemSettingsBundleID else { return }
@@ -425,6 +431,7 @@ public final class Engine {
                 // tap begins to wait, and the drop, queued after it, takes the one that may just have begun.
                 self.asleep.set(true)
                 self.closeSnippetMenu()
+                self.closeMenuShortcuts()
                 self.trackpad?.dropWaitingTaps()
                 // Keys held back or held down by the key engine do not outlive sleep either (ADR-0048).
                 self.keyboard?.endKeys()
@@ -458,6 +465,7 @@ public final class Engine {
         endCleaning(.quit)
         quickActions.close()
         closeSnippetMenu()
+        closeMenuShortcuts()
         // End a recording in progress. One the input thread has just finished is still waiting in
         // the slot and is reported below with its own outcome.
         triggerRecording.claim(outcome: .cancelled)
@@ -698,6 +706,12 @@ public final class Engine {
 
         case .saveLayoutSettings(let settings):
             return saveLayoutSettings(settings)
+
+        case .getMenuShortcutsSettings:
+            return .menuShortcutsSettings(menuShortcutsState())
+
+        case .saveMenuShortcutsSettings(let settings):
+            return saveMenuShortcutsSettings(settings)
 
         case .runRule(let name):
             if recordingMacro.value { return .failed(message: Self.recordingMessage) }
@@ -1016,6 +1030,7 @@ public final class Engine {
             quickActions.closeQuestion()
             macros.stop(.paused)
             closeSnippetMenu()
+            closeMenuShortcuts()
             slider.endAll()
             trackpad?.dropWaitingTaps()
             keyboard?.endKeys()
@@ -1173,7 +1188,7 @@ public final class Engine {
         switch command {
         case .upsertRule, .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings, .reloadConfig,
              .deleteUnreadableRule, .approveRules, .saveShape, .deleteShape, .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses,
-             .saveLayers, .saveQuitProtection, .saveLayoutSettings, .saveCleaningLock, .saveKeepAwake, .saveMacLoad, .saveQuickActions, .saveSnippet, .deleteSnippet,
+             .saveLayers, .saveQuitProtection, .saveLayoutSettings, .saveMenuShortcutsSettings, .saveCleaningLock, .saveKeepAwake, .saveMacLoad, .saveQuickActions, .saveSnippet, .deleteSnippet,
              .setSnippetEnabled, .approveSnippets, .importSnippets:
             return true
         default:
@@ -1347,6 +1362,7 @@ public final class Engine {
         if let reason = macroBlocker() { return macroStopped(reason) }
         guard let keyboard, keyboard.isRunning, keyboard.tapActive else { return macroStopped(.keyboardStopped) }
         guard !slider.isBusy else { return macroStopped(.slide) }
+        closeMenuShortcuts()
         switch macros.begin(macro, ticket: ticket) {
         case .busy:
             status.lastEvent = Loc.string("A macro is already playing, so nothing was started.", comment: "Menu status line: a rule wanted to play a macro while another one was still playing.")
@@ -1456,6 +1472,7 @@ public final class Engine {
         finishTriggerRecording(.cancelled)
         endShapeRecording()
         closeSnippetMenu()
+        closeMenuShortcuts()
         if cleaning.isLocked { return .failed(message: Self.pausedMessage) }
         // The report's callback may itself have started a recording. That one stands: beginning
         // another here would drop it without a report.
@@ -2363,6 +2380,69 @@ public final class Engine {
         }
     }
 
+    // MARK: - Menu shortcuts (#113, ADR-0057)
+
+    /// What the module "Menu shortcuts" may use. Main thread.
+    private func menuShortcutsHost() -> MenuShortcutsHost {
+        var host = MenuShortcutsHost()
+        host.observe = { [weak self] observer in
+            self?.keyObserver = observer
+            self?.keyboard?.observeKeys(observer)
+        }
+        host.mayShow = { [weak self] app, byHold in
+            guard let self, !self.quitting.value, !self.paused.value, !self.asleep.value, self.triggerRecording.state == .idle,
+                  self.snippetMenu == nil, !self.dependencies.secureInputIsOn() else { return false }
+            guard let app else { return true }
+            return app != self.ownBundleID && !(byHold && self.excludedApps.value.contains(app))
+        }
+        host.panel = { [weak self] state in self?.onMenuShortcuts?(state) }
+        host.nothingToShow = { [weak self] in
+            self?.onShowHUD?(Loc.string("There are no menu shortcuts to show here.", comment: "Short on-screen notice: the action Show menu shortcuts found nothing, because the app in front has no menus that can be read or is Dexterity itself."))
+        }
+        return host
+    }
+
+    /// The only way anything outside the module takes the panel away. Safe at any time.
+    private func closeMenuShortcuts() {
+        menuModule?.controller.end()
+    }
+
+    /// The action "Show menu shortcuts". Main thread.
+    private func showMenuShortcuts() {
+        guard !quitting.value, !paused.value, !asleep.value else { return }
+        guard let module = menuModule, module.isRunning else {
+            onShowHUD?(Loc.string("Menu shortcuts are switched off. Switch them on in the Keyboard section.", comment: "Short on-screen notice: a rule wanted to show the menu shortcuts, but that feature is off."))
+            return
+        }
+        module.controller.action()
+    }
+
+    private func menuShortcutsState() -> MenuShortcutsSettingsState {
+        let module = moduleSettings[MenuShortcutsModule.moduleID]
+        return MenuShortcutsSettingsState(settings: MenuShortcutsSettings(settings: module ?? ModuleSettings()),
+                                          enabled: menuModule.map(isEnabled) ?? false, keyboardRunning: keyboard?.isRunning == true)
+    }
+
+    /// Writes the settings into the module's own file. A running module takes them as they are.
+    private func saveMenuShortcutsSettings(_ asked: MenuShortcutsSettings) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the menu shortcut settings.", comment: "Error when saving the settings of the feature Menu shortcuts."))
+        guard let module = menuModule else {
+            return .failed(message: Loc.format("No module “%@”", MenuShortcutsModule.moduleID, comment: "Error: there is no module with this id. %@ is an id such as “trackpad”."))
+        }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return .failed(message: Loc.string("The menu shortcut settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.", comment: "Error when saving the settings of the feature Menu shortcuts."))
+        }
+        // Saving never switches the module on.
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        asked.write(into: &settings)
+        guard MenuShortcutsSettings(settings: settings) == asked, store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        module.update(settings)
+        return .ok
+    }
+
     // MARK: - Key remaps (#103)
 
     private static let keyboardModuleID = "keyboard"
@@ -2902,6 +2982,7 @@ public final class Engine {
         rebuildIndex()
         // A running module reads its settings again.
         layoutsModule?.update(moduleSettings[LayoutsModule.moduleID] ?? ModuleSettings(enabled: false))
+        menuModule?.update(moduleSettings[MenuShortcutsModule.moduleID] ?? ModuleSettings(enabled: false))
         keepAwakeModule?.update(moduleSettings[KeepAwakeModule.moduleID] ?? ModuleSettings(enabled: false))
         macLoadModule?.update(moduleSettings[MacLoadModule.moduleID] ?? ModuleSettings(enabled: false))
         updateTouchVisualizer()
@@ -3389,6 +3470,7 @@ public final class Engine {
         context.quitHint = { [weak self] hint in self?.quitHintFeed.post(hint) }
         context.frontBundleID = { [weak self] in self?.frontApp.bundleID.value }
         context.layouts = layoutsHost()
+        context.menuShortcuts = menuShortcutsHost()
         context.keepAwake = KeepAwakeHost(holdURL: store.keepAwakeHoldURL, changed: { [weak self] in
             self?.keepAwakeRevision += 1
             self?.refreshStatus()
@@ -3402,6 +3484,8 @@ public final class Engine {
         if !module.start(context: context) {
             dexLog("Dexterity: module \(module.id) did not start; missing: \(module.missingPermissions.map(\.rawValue))")
         }
+        // The keyboard module has a new tap to hand the events on.
+        (module as? KeyTapModule)?.observeKeys(keyObserver)
     }
 
     /// Stops a running module. One that follows a slide ends it first. The keyboard module's key tap is what stops a typed
@@ -3413,6 +3497,7 @@ public final class Engine {
             macros.stop(.keyboardStopped)
             endCleaning(.stopped)
             closeSnippetMenu()
+            closeMenuShortcuts()
             keyTapStopping.set(true)
             slider.endAll()
             slider.waitForKeys()
@@ -3428,6 +3513,9 @@ public final class Engine {
         var handlers: [ActionHandler] = [SnippetMenuActionHandler { [weak self] in
             DispatchQueue.main.async { self?.showSnippetMenu() }
         }]
+        handlers.append(MenuShortcutsActionHandler { [weak self] in
+            DispatchQueue.main.async { self?.showMenuShortcuts() }
+        })
         handlers.append(CleaningActionHandler { [weak self] in
             // Waited for, so the actions that follow in the same rule come after the lock has begun.
             onMain { _ = self?.startCleaningLock() }

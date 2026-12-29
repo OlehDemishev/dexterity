@@ -107,6 +107,7 @@ keys.
 - Scripts: run a shell command (in the background, the next action does not wait for it) or an AppleScript.
 - Mouse: a middle click where the pointer is (opens a link in a new tab, closes a tab).
 - Macros: play up to 200 steps of key presses, clicks and pauses (see [Macros](#macros)).
+- Menus: show the keyboard shortcuts of the front app's menus (see [Menu shortcuts](#menu-shortcuts)).
 - Other: show a short text on screen, wait up to 30 seconds before the next action (other rules wait too).
 
 One rule can run several actions in a row. When a rule runs, its name appears briefly on screen.
@@ -377,7 +378,7 @@ Haptics** has palm rejection, haptic feedback and macOS's three-finger drag (sho
 ## Keyboard section
 
 **Keyboard** in the sidebar of the main window (also **Keyboard…** in the menu, and the keyboard tiles of the Overview) holds
-everything about the keyboard on five pages: **Keys**, **Hyper and Super**, **Timing and Layers**, **Layouts** and **Protection**.
+everything about the keyboard on six pages: **Keys**, **Hyper and Super**, **Timing and Layers**, **Layouts**, **Menus** and **Protection**.
 
 **Keys** shows a drawn Mac keyboard. Click a key and choose what it does: **As usual**, **Switches the language** (in turn, as the
 globe key does; a modifier only when pressed on its own, so its shortcuts keep working), **Works as another key**, or **Runs an
@@ -492,6 +493,22 @@ in front, on pause, sleep, in password fields, when rules or settings change, wh
 when a Dexterity window is in front and at quit; a small text says why, and the rule's later actions do not run. One macro plays at
 a time. A macro always needs your approval, which shows every step. It is written in the rules file as plain text: put no password
 into it.
+
+## Menu shortcuts
+
+**Menu shortcuts** is a module of its own, off until you switch it on (its tile in the Overview, or Keyboard → Menus). Hold ⌘ alone
+for a second and a panel lists the keyboard shortcuts that are in the menus of the app in front, menu by menu; items that are off now
+are paler. Let ⌘ go and it is gone. A key, another modifier, a click or scrolling before the panel appears stops it until you press ⌘
+again. You choose the time (0.5 to 3 seconds), which ⌘ key counts, whether the Apple menu is listed (it is not at first) and apps
+where holding does nothing.
+
+The action **Show menu shortcuts** shows the same panel from any gesture or key. It then stays until Escape, a click, any key or the
+same trigger again. The key you press still goes to the app as usual, so Escape may also close a dialog there.
+
+The panel only shows: it takes no click or focus, and Dexterity holds back no key and presses nothing. What it reads of the menus is
+forgotten when the panel closes. It cannot show shortcuts that are not in a menu, or menus that an app fills only when you open them.
+An app that answers slowly gives a list that says it is not complete; whole menus that do not fit on the screen are counted at the foot.
+It needs the keyboard module and the Accessibility permission.
 
 ## Quit and close protection
 

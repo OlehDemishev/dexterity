@@ -44,7 +44,7 @@ private extension Harness {
 
 let keyboardSectionChecks: [Check] = [
     Check(name: "keyboard section: the pages, their order, and which page has a setting or a remap problem") { h in
-        h.expect(KeyboardPage.allCases == [.keys, .hyper, .timing, .layouts, .protection], "pages: \(KeyboardPage.allCases)")
+        h.expect(KeyboardPage.allCases == [.keys, .hyper, .timing, .layouts, .menus, .protection], "pages: \(KeyboardPage.allCases)")
         h.expect(Set(KeyboardPage.allCases.map(\.title)).count == KeyboardPage.allCases.count, "two pages with one name")
         h.expect(h.section.page == .keys, "the section does not begin with Keys")
         h.expect(KeyboardPage.holding(.hyperSuper) == .hyper && KeyboardPage.holding(.tapHold) == .timing

@@ -3,7 +3,7 @@ import DexterityCore
 
 /// The tiles of the section Overview (#180, ADR-0064). Pure: AppCheck tests the list.
 enum OverviewTile: Hashable, Identifiable {
-    case trackpad, keyboard, layouts, snippets, keepAwake, macLoad, quickActions, protection, shortcuts, windows
+    case trackpad, keyboard, layouts, menuShortcuts, snippets, keepAwake, macLoad, quickActions, protection, shortcuts, windows
     /// A module this version has no tile for: title and switch, so that no feature can get lost.
     case other(String)
 
@@ -15,6 +15,7 @@ enum OverviewTile: Hashable, Identifiable {
         case .trackpad: return "trackpad"
         case .keyboard: return "keyboard"
         case .layouts: return "layouts"
+        case .menuShortcuts: return "menushortcuts"
         case .keepAwake: return "keepawake"
         case .macLoad: return "macload"
         case .quickActions: return "quickactions"
@@ -26,7 +27,7 @@ enum OverviewTile: Hashable, Identifiable {
 
     /// In the order of the grid. A tile of a module is there only if the engine has the module.
     static func list(modules: [ModuleInfo]) -> [OverviewTile] {
-        let known: [OverviewTile] = [.trackpad, .keyboard, .layouts, .snippets, .keepAwake, .macLoad, .quickActions, .protection,
+        let known: [OverviewTile] = [.trackpad, .keyboard, .layouts, .menuShortcuts, .snippets, .keepAwake, .macLoad, .quickActions, .protection,
                                      .shortcuts, .windows]
         let ids = modules.map(\.id)
         let knownIDs = Set(known.compactMap(\.moduleID))
@@ -40,6 +41,7 @@ enum OverviewTile: Hashable, Identifiable {
         case .trackpad: return .trackpad(.edges)
         case .keyboard: return .keyboard(.keys)
         case .layouts: return .keyboard(.layouts)
+        case .menuShortcuts: return .keyboard(.menus)
         case .protection: return .keyboard(.protection)
         case .snippets: return .here(.snippets)
         case .keepAwake: return .system(.keepAwake)
@@ -65,6 +67,7 @@ enum OverviewTile: Hashable, Identifiable {
         case .trackpad: return MainSection.trackpad.symbol
         case .keyboard: return MainSection.keyboard.symbol
         case .layouts: return "globe"
+        case .menuShortcuts: return "command.square"
         case .snippets: return MainSection.snippets.symbol
         case .keepAwake: return "cup.and.saucer"
         case .macLoad: return "gauge.with.dots.needle.33percent"
@@ -82,6 +85,7 @@ enum OverviewTile: Hashable, Identifiable {
         case .trackpad: return Text("Runs your rules when you tap, swipe or click on a trackpad or Magic Mouse.", comment: "Overview: what the feature does, shown in its tile while it is switched off.")
         case .keyboard: return Text("Runs your rules from keys, and changes what keys do.", comment: "Overview: what the feature does, shown in its tile while it is switched off.")
         case .layouts: return Text("Gives each app its own keyboard layout, and shows the layout after a change.", comment: "Overview: what the feature does, shown in its tile while it is switched off.")
+        case .menuShortcuts: return Text("Shows the shortcuts of an app’s menus while you hold Command.", comment: "Overview: what the feature does, shown in its tile while it is switched off. Command is the ⌘ key.")
         case .keepAwake: return Text("Stops the Mac from going to sleep by itself.", comment: "Overview: what the feature does, shown in its tile while it is switched off.")
         case .macLoad: return Text("Shows how busy the processor, memory and disk are.", comment: "Overview: what the feature does, shown in its tile while it is switched off.")
         case .quickActions: return Text("Buttons for Dark Mode, locking the screen, the display, ejecting disks and the Trash.", comment: "Overview: what the feature does, shown in its tile while it is switched off. Use macOS's names for Dark Mode and the Trash.")

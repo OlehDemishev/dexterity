@@ -54750,6 +54750,293 @@
           }
         }
       }
+    },
+    "Menu shortcuts" : {
+      "comment" : "Module name: a panel with the keyboard shortcuts that are in the menus of the app in front.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü-Kurzbefehle"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raccourcis des menus"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорочення меню"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skróty z menu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atajos de los menús"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сочетания клавиш из меню"
+          }
+        }
+      }
+    },
+    "Show menu shortcuts" : {
+      "comment" : "Action: show a panel with the keyboard shortcuts that are in the menus of the app in front. Also the action's title in rules.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü-Kurzbefehle anzeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les raccourcis des menus"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати скорочення меню"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż skróty z menu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar los atajos de los menús"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать сочетания клавиш из меню"
+          }
+        }
+      }
+    },
+    "menu shortcuts keys cheat sheet list commands help" : {
+      "comment" : "Search words for the Show menu shortcuts action, separated by spaces. Not shown. Add the words people use for a list of keyboard shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "menü kurzbefehle tasten tastenkürzel spickzettel liste befehle hilfe"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "menu raccourcis touches clavier antisèche liste commandes aide"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "меню скорочення клавіші шпаргалка список команди довідка"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "menu skróty klawisze ściąga lista polecenia pomoc"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "menú atajos teclas chuleta lista comandos ayuda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "меню сочетания клавиш горячие шпаргалка список команды справка"
+          }
+        }
+      }
+    },
+    "There are no menu shortcuts to show here." : {
+      "comment" : "Short on-screen notice: the action Show menu shortcuts found nothing, because the app in front has no menus that can be read or is Dexterity itself.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier gibt es keine Menü-Kurzbefehle anzuzeigen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun raccourci de menu à afficher ici."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тут немає скорочень меню, які можна показати."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ma tu skrótów z menu do pokazania."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí no hay atajos de menús que mostrar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь нет сочетаний клавиш из меню."
+          }
+        }
+      }
+    },
+    "Menu shortcuts are switched off. Switch them on in the Keyboard section." : {
+      "comment" : "Short on-screen notice: a rule wanted to show the menu shortcuts, but that feature is off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü-Kurzbefehle sind ausgeschaltet. Schalte sie im Bereich „Tastatur“ ein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les raccourcis des menus sont désactivés. Activez-les dans la section Clavier."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорочення меню вимкнено. Увімкніть їх у розділі «Клавіатура»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skróty z menu są wyłączone. Włącz je w sekcji Klawiatura."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los atajos de los menús están desactivados. Actívalos en la sección Teclado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сочетания клавиш из меню выключены. Включите их в разделе «Клавиатура»."
+          }
+        }
+      }
+    },
+    "Could not save the menu shortcut settings." : {
+      "comment" : "Error when saving the settings of the feature Menu shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen für die Menü-Kurzbefehle konnten nicht gesichert werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer les réglages des raccourcis des menus."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти параметри скорочень меню."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zachować ustawień skrótów z menu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido guardar los ajustes de los atajos de los menús."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить настройки сочетаний клавиш из меню."
+          }
+        }
+      }
+    },
+    "The menu shortcut settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again." : {
+      "comment" : "Error when saving the settings of the feature Menu shortcuts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei mit den Einstellungen für die Menü-Kurzbefehle wurde auf dem Volume geändert, deshalb wurde nichts gesichert. Die Einstellungen zeigen jetzt die Datei, wie sie ist. Prüfe sie und versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier des réglages des raccourcis des menus a changé sur le disque, rien n’a donc été enregistré. Les réglages montrent maintenant le fichier tel qu’il est. Vérifiez-le et réessayez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл параметрів скорочень меню змінився на диску, тому нічого не збережено. Параметри тепер показують файл таким, яким він є. Перевірте його та спробуйте ще раз."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik ustawień skrótów z menu zmienił się na dysku, więc nic nie zostało zachowane. Ustawienia pokazują teraz plik taki, jaki jest. Sprawdź go i spróbuj ponownie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo de ajustes de los atajos de los menús ha cambiado en el disco, así que no se ha guardado nada. Los ajustes muestran ahora el archivo tal como está. Revísalo e inténtalo de nuevo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл настроек сочетаний клавиш из меню изменился на диске, поэтому ничего не сохранено. Настройки теперь показывают файл как есть. Проверьте его и повторите попытку."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -334,6 +334,8 @@
 	<string>No se han podido guardar los ajustes de las distribuciones de teclado.</string>
 	<key>Could not save the layer settings.</key>
 	<string>No se pudieron guardar los ajustes de las capas.</string>
+	<key>Could not save the menu shortcut settings.</key>
+	<string>No se han podido guardar los ajustes de los atajos de los menús.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>No se han podido guardar los ajustes del módulo, así que no se ha cambiado nada.</string>
 	<key>Could not save the quick actions settings.</key>
@@ -620,6 +622,10 @@
 	<string>Maximizar</string>
 	<key>Maximize window</key>
 	<string>Maximizar la ventana</string>
+	<key>Menu shortcuts</key>
+	<string>Atajos de los menús</string>
+	<key>Menu shortcuts are switched off. Switch them on in the Keyboard section.</key>
+	<string>Los atajos de los menús están desactivados. Actívalos en la sección Teclado.</string>
 	<key>Middle Click</key>
 	<string>Clic central</string>
 	<key>Middle click</key>
@@ -928,6 +934,8 @@
 	<string>Mostrar búsqueda Spotlight</string>
 	<key>Show contextual menu</key>
 	<string>Mostrar menú contextual</string>
+	<key>Show menu shortcuts</key>
+	<string>Mostrar los atajos de los menús</string>
 	<key>Show snippets</key>
 	<string>Mostrar fragmentos</string>
 	<key>Show text</key>
@@ -1240,6 +1248,8 @@
 	<string>La macro se detuvo: no hay ninguna ventana donde hacer clic.</string>
 	<key>The macro stopped: you pressed a key or clicked.</key>
 	<string>La macro se detuvo: pulsaste una tecla o hiciste clic.</string>
+	<key>The menu shortcut settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>El archivo de ajustes de los atajos de los menús ha cambiado en el disco, así que no se ha guardado nada. Los ajustes muestran ahora el archivo tal como está. Revísalo e inténtalo de nuevo.</string>
 	<key>The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.</key>
 	<string>El módulo está desactivado, pero no se ha podido guardar la elección: volverá a estar activado al reiniciar Dexterity.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -1350,6 +1360,8 @@
 	<string>Se hizo clic en el trackpad, así que no fue un toque.</string>
 	<key>There are no disks to eject.</key>
 	<string>No hay discos que expulsar.</string>
+	<key>There are no menu shortcuts to show here.</key>
+	<string>Aquí no hay atajos de menús que mostrar.</string>
 	<key>There is no previous keyboard layout yet.</key>
 	<string>Todavía no hay una distribución de teclado anterior.</string>
 	<key>There is no shape “%@”, so this rule never runs.</key>
@@ -1716,6 +1728,8 @@
 	<string>macOS usa este gesto para «%1$@». Ocurren ambas cosas: %2$@, y se ejecuta esta regla.</string>
 	<key>macro record replay automate steps clicks</key>
 	<string>macro grabar repetir automatizar pasos clics</string>
+	<key>menu shortcuts keys cheat sheet list commands help</key>
+	<string>menú atajos teclas chuleta lista comandos ayuda</string>
 	<key>missing</key>
 	<string>falta</string>
 	<key>missing value</key>

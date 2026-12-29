@@ -334,6 +334,8 @@
 	<string>Не удалось сохранить настройки раскладок клавиатуры.</string>
 	<key>Could not save the layer settings.</key>
 	<string>Не удалось сохранить настройки слоёв.</string>
+	<key>Could not save the menu shortcut settings.</key>
+	<string>Не удалось сохранить настройки сочетаний клавиш из меню.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Не удалось сохранить настройки модуля, поэтому ничего не изменено.</string>
 	<key>Could not save the quick actions settings.</key>
@@ -620,6 +622,10 @@
 	<string>Развернуть</string>
 	<key>Maximize window</key>
 	<string>Развернуть окно</string>
+	<key>Menu shortcuts</key>
+	<string>Сочетания клавиш из меню</string>
+	<key>Menu shortcuts are switched off. Switch them on in the Keyboard section.</key>
+	<string>Сочетания клавиш из меню выключены. Включите их в разделе «Клавиатура».</string>
 	<key>Middle Click</key>
 	<string>Нажатие средней кнопкой</string>
 	<key>Middle click</key>
@@ -928,6 +934,8 @@
 	<string>Показать поиск Spotlight</string>
 	<key>Show contextual menu</key>
 	<string>Показать контекстное меню</string>
+	<key>Show menu shortcuts</key>
+	<string>Показать сочетания клавиш из меню</string>
 	<key>Show snippets</key>
 	<string>Показать фрагменты</string>
 	<key>Show text</key>
@@ -1240,6 +1248,8 @@
 	<string>Макрос остановлен: нет окна, в котором можно нажать.</string>
 	<key>The macro stopped: you pressed a key or clicked.</key>
 	<string>Макрос остановлен: вы нажали клавишу или кнопку мыши.</string>
+	<key>The menu shortcut settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Файл настроек сочетаний клавиш из меню изменился на диске, поэтому ничего не сохранено. Настройки теперь показывают файл как есть. Проверьте его и повторите попытку.</string>
 	<key>The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.</key>
 	<string>Модуль сейчас выключен, но выбор не удалось сохранить: после перезапуска Dexterity он снова будет включён.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -1350,6 +1360,8 @@
 	<string>Трекпад был нажат, поэтому это не касание.</string>
 	<key>There are no disks to eject.</key>
 	<string>Нет дисков, которые можно извлечь.</string>
+	<key>There are no menu shortcuts to show here.</key>
+	<string>Здесь нет сочетаний клавиш из меню.</string>
 	<key>There is no previous keyboard layout yet.</key>
 	<string>Предыдущей раскладки клавиатуры пока нет.</string>
 	<key>There is no shape “%@”, so this rule never runs.</key>
@@ -1716,6 +1728,8 @@
 	<string>Этот жест уже использует macOS: «%1$@». Произойдет и то, и другое: %2$@, и сработает это правило.</string>
 	<key>macro record replay automate steps clicks</key>
 	<string>макрос записать повторить автоматизировать шаги нажатия</string>
+	<key>menu shortcuts keys cheat sheet list commands help</key>
+	<string>меню сочетания клавиш горячие шпаргалка список команды справка</string>
 	<key>missing</key>
 	<string>отсутствует</string>
 	<key>missing value</key>

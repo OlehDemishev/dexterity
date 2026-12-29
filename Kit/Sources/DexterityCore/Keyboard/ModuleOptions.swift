@@ -10,6 +10,7 @@ public enum ModuleOptions {
         KeyPressSettings.optionKey: reads(KeyPressSettings.self),
         LayerSettings.optionKey: reads(LayerSettings.self),
         LayoutModuleSettings.optionKey: reads(LayoutModuleSettings.self),
+        MenuShortcutsSettings.optionKey: reads(MenuShortcutsSettings.self),
         QuitProtectionSettings.optionKey: reads(QuitProtectionSettings.self),
         CleaningLockSettings.optionKey: reads(CleaningLockSettings.self),
         KeepAwakeSettings.optionKey: reads(KeepAwakeSettings.self),
