@@ -361,21 +361,23 @@ the Mac's load is read only while you can see it.
 **Rules…** opens the same window at its section **Rules**. The list has a search field (⌘F; name, what the rule says, apps)
 and the chips **All**, **Trackpad**, **Keyboard** and **Others**; drag the line beside it to make it wider. The chosen rule is
 shown as **When**, **In**, **While** and **Do**, with a drawn trackpad for a gesture, and a bar with **Save** that is always in
-sight. The sidebar entries with a small arrow (Keyboard, Snippets, Keyboard Shortcuts, Settings) still open their own windows.
+sight. The sidebar entries with a small arrow (Snippets, Keyboard Shortcuts, Settings) still open their own windows.
 **Settings… → General → Appearance** makes Dexterity always light or always dark, or follow macOS (**Auto**).
 
-## Keyboard window
+## Keyboard section
 
-**Keyboard…** (in the menu, and **Keyboard** in the sidebar of the main window) shows a drawn Mac keyboard. Click a key and choose what it
-does: **As usual**, **Switches the language** (in turn, as the globe key does; a modifier only when pressed on its own, so its
-shortcuts keep working), **Works as another key**, or **Runs an action**. The first three are saved at once, an action with
-**Save**, all as ordinary rules and key remaps. A key that is already set up in a way the window cannot show (a rule for some apps only, Hyper, a layer, and so on)
-says where it is set up. The Fn (Globe) key cannot be changed, and F1 to F12 work while Fn is held if macOS uses them for
-brightness and volume.
+**Keyboard** in the sidebar of the main window (also **Keyboard…** in the menu, and the keyboard tiles of the Overview) holds
+everything about the keyboard on five pages: **Keys**, **Hyper and Super**, **Timing and Layers**, **Layouts** and **Protection**.
+
+**Keys** shows a drawn Mac keyboard. Click a key and choose what it does: **As usual**, **Switches the language** (in turn, as the
+globe key does; a modifier only when pressed on its own, so its shortcuts keep working), **Works as another key**, or **Runs an
+action**. The first three are saved at once, an action with **Save**, all as ordinary rules and key remaps. A key that is already
+set up in a way the drawing cannot show (a rule for some apps only, Hyper, a layer, and so on) says where it is set up. The Fn
+(Globe) key cannot be changed, and F1 to F12 work while Fn is held if macOS uses them for brightness and volume.
 
 ## Key remaps
 
-**One Keyboard Only…** in the Keyboard window makes one key act as another (Caps Lock becomes Escape), with ready-made
+**One Keyboard Only…** on the page Keys makes one key act as another (Caps Lock becomes Escape), with ready-made
 choices such as swapping Command and Option on a PC keyboard. A remap can be for every keyboard, the built-in one, or one
 external keyboard; the list shows a USB keyboard's own product name ("MX Keys (USB)"), read only to draw the list and never kept,
 logged or saved. Bluetooth and built-in keyboards show their kind and numbers only, because over Bluetooth macOS gives the
@@ -387,7 +389,7 @@ reads, as remaps for every keyboard.
 
 ## Hyper and Super keys
 
-**Settings → Keyboard** has two keys that, held with another key, act as a set of modifiers. **Hyper** acts as ⌃⌥⇧⌘ together:
+**Keyboard → Hyper and Super** has two keys that, held with another key, act as a set of modifiers. **Hyper** acts as ⌃⌥⇧⌘ together:
 use it as the modifier of a shortcut rule (Hyper + W). Its key is Caps Lock by default, which Dexterity changes to a key nothing
 else uses while Hyper is on (the same way as a key remap, so it never replaces a key another app maps, and the change is cleared when
 Hyper is switched off or Dexterity quits). Pressed and let go alone, it gives Escape, nothing, or (for another key) itself. **Super**
@@ -399,7 +401,7 @@ or Super: the setting says so and stays off.
 
 ## Tap-hold, double presses and keys pressed together
 
-**Tap-hold keys** (Settings → Keyboard → Tap-hold keys, "home row mods"): a key types itself when you tap it, and acts as the
+**Tap-hold keys** (Keyboard → Timing and Layers, "home row mods"): a key types itself when you tap it, and acts as the
 modifiers you choose (any of ⌃⌥⇧⌘) when you hold it. By default a held key becomes its modifiers when another key is pressed **and
 let go** while it is held, or when its hold time (0.2 s, one time for all keys or one per key) runs out; letters typed in a quick roll
 stay letters. You can choose to decide as soon as another key is pressed instead (faster, but a fast roll can become a shortcut). Two
@@ -409,7 +411,7 @@ tap-hold keys held together combine. A tap-hold key is typed a moment late (when
 another key runs the rule; a modifier is never held back, so Command still works as Command, and the rule runs on the second let-go. A
 double press of an ordinary key waits for the double-press time (0.3 s) before the single press is typed. **Two keys together** (for
 example J and K) run the rule when both go down within the keys-together time (0.05 s); typed one after the other they stay letters,
-in order. Both times are set in Settings → Keyboard. A key does not wait at all in an app where no rule would run, nor in Dexterity's
+in order. Both times are set in Keyboard → Timing and Layers. A key does not wait at all in an app where no rule would run, nor in Dexterity's
 own windows, while paused or asleep, or while a password field has Secure Input on. The tap-hold settings are saved in the keyboard
 module's settings (option `keyPresses`). A key you have remapped yourself, or that is Hyper or Super, cannot also be a tap-hold key.
 
@@ -417,7 +419,7 @@ module's settings (option `keyPresses`). A key you have remapped yourself, or th
 
 A rule can start with ⌘, ⌥, ⌃ or ⇧ pressed and let go on its own, the left and the right key told apart: for example Right Command
 switches to one keyboard layout and Left Command to another. The key works as usual, nothing is delayed. It counts when the key comes
-up within 0.3 s (Settings → Keyboard, 0.15 to 0.6 s) with no other key, modifier, click or scroll in between. A rule with a double
+up within 0.3 s (Keyboard → Timing and Layers, 0.15 to 0.6 s) with no other key, modifier, click or scroll in between. A rule with a double
 press of the same modifier runs too: the single one after the first press, the double one after the second.
 
 **Switch keyboard layout** uses only the layouts switched on in System Settings and never adds or removes one. Input methods that
@@ -426,7 +428,7 @@ paused, during Secure Input or while a Dexterity window is in front.
 
 ## A keyboard layout per app, and a label
 
-**Keyboard layouts** is a module of its own, off until you switch it on (its tile in the Overview, or Settings → Keyboard). First turn
+**Keyboard layouts** is a module of its own, off until you switch it on (its tile in the Overview, or Keyboard → Layouts). First turn
 off macOS's own “Automatically switch to a document’s input source” (System Settings → Keyboard → Text Input → Edit).
 
 - Give apps a layout in a list, choose one for all other apps (or leave the layout as it is), and, if you like, have Dexterity
@@ -438,7 +440,7 @@ off macOS's own “Automatically switch to a document’s input source” (Syste
 
 ## Layers
 
-**Layers** (Settings → Keyboard → Layers): while a key is held, other keys turn into keys of your choice. For example, hold Caps Lock or
+**Layers** (Keyboard → Timing and Layers): while a key is held, other keys turn into keys of your choice. For example, hold Caps Lock or
 Space and H J K L become the arrow keys, or the number row becomes F1 to F12. Each remap can add modifiers (⇧ for selecting, ⌘…).
 Held, the layer key is on once another key is pressed **and let go** (or after the hold time, 0.2 s, or at once on the next press if
 you choose that); typed in a quick roll, a key like Space stays a letter. Tapped alone, the layer key does what you choose: nothing,
@@ -483,7 +485,7 @@ into it.
 
 ## Quit and close protection
 
-**Quit and close protection** (Settings → Keyboard) keeps ⌘Q and ⌘W from quitting an app or closing a window by accident. It is off
+**Quit and close protection** (Keyboard → Protection) keeps ⌘Q and ⌘W from quitting an app or closing a window by accident. It is off
 until you switch it on, for each of the two on its own:
 
 - **Hold:** the shortcut must be held for 0.6 s (0.3 to 1.5); it is then sent once. Letting go earlier does nothing.
@@ -496,9 +498,9 @@ windows, in apps Dexterity is switched off for, or while paused. Saved in the ke
 
 ## Lock for cleaning
 
-**Lock Keyboard for Cleaning** (the menu bar menu, Settings → Keyboard, or a rule with the action "Lock for cleaning") makes keys
-do nothing, so you can wipe the keyboard. No rule runs meanwhile, from the keyboard, the trackpad or the mouse. In Settings →
-Keyboard → Cleaning you choose how long it lasts (2 minutes; 0.5 to 10), whether clicks and scrolling are blocked too (off), and
+**Lock Keyboard for Cleaning** (the menu bar menu, Keyboard → Protection, or a rule with the action "Lock for cleaning") makes keys
+do nothing, so you can wipe the keyboard. No rule runs meanwhile, from the keyboard, the trackpad or the mouse. In Keyboard →
+Protection you choose how long it lasts (2 minutes; 0.5 to 10), whether clicks and scrolling are blocked too (off), and
 whether every screen turns black or a small sign shows.
 
 It ends by itself after that time, earlier when you hold **both ⌘ keys** for 3 seconds, or with the Finish button (not there while
@@ -556,7 +558,7 @@ The logic is adapted from AI Hub Bar.
 A **leader sequence** (rule trigger "Key sequence") is a leader key followed by one to four more keys, for example Hyper+Space, then L.
 The leader is a key with modifiers (Hyper is ⌃⌥⇧⌘, one button in the editor) or a key that types nothing, such as F13. After it the
 next keys are not typed: a small panel shows what can follow with the name of each rule, and each key must come within 2 s of the
-one before (0.5 to 5 s, Settings → Keyboard → Leader sequences). Escape, a key that is in no sequence, or the time running out
+one before (0.5 to 5 s, Keyboard → Timing and Layers). Escape, a key that is in no sequence, or the time running out
 leaves it and types nothing. The editor warns about a leader you type with, a leader that is also a shortcut, and a sequence that
 hides a longer one. Keys are picked from lists, never recorded.
 

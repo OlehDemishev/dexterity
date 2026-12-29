@@ -59,7 +59,13 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             drops when it goes; `OverviewTile.list` is the pure list, one tile per module, an unknown one too),
                             OverviewView (head, notices, grid), OverviewTileView and Overview*Tiles. The tiles are where modules are
                             switched (no Settings → Modules). What a warning says and where it leads is `Menu/AttentionContent.swift`,
-                            shared with the menu. Whoever opens the window to show rules calls `MainWindowModel.showRules()`
+                            shared with the menu. Whoever opens the window to show rules calls `MainWindowModel.showRules()`.
+                            Keyboard (the section, all of the keyboard): KeyboardPage (pure: five pages, which one holds a
+                            setting, where the remap warning shows), KeyboardSectionModel (remembers the page; keeps
+                            `KeyboardWindowModel` open exactly while the section is on screen and reads a settings page only
+                            when it comes there), KeyboardSectionView. The settings pages are the views of HyperSuperViews,
+                            KeyPressViews, LayerViews, LayoutSettingsViews, QuitProtectionViews and Cleaning/, grouped forms
+                            with `lookForm()`
   AppearanceSettings.swift  Auto / Light / Dark: a key in the app's own defaults, applied through NSApp.appearance. UI-only
   RuleEditor/               the rule's cards and everything in them (#6): thin views + RuleEditorModel; installed-apps scan;
                             unreadable rules listed read-only, deletable (#26, ADR-0033); rules that wait
@@ -72,8 +78,8 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             GestureCheckModel/Panel: the guided gesture check (#79, ADR-0045) in its side
                             column; ends (saves, gives rules back) on Stop, the last step, close, Quit, restart
   RuleEditor/ConditionViews.swift  "While" (#108): conditions of a rule; the menu (NowSection) lists the variables that are on with Turn All Off
-  Keyboard/                 Keyboard window (#149, ADR-0058): a drawn keyboard (KeyboardBoardView), one role per key; the
-                            thin views + KeyboardWindowModel, which reads `KeyRoles` and writes only with existing commands. Its
+  Keyboard/                 the page Keys (#149, ADR-0058): a drawn keyboard (KeyboardBoardView), one role per key; the
+                            thin views (KeyboardKeysPage) + KeyboardWindowModel, which reads `KeyRoles` and writes only with existing commands. Its
                             action drafts are a second `RuleEditorModel` (`AppModel.recorder` = the one that records)
   Access/                   the permission window of macOS 27.3 (#156): AccessModel + AccessWindow; "Allow Access…" sends
                             `requestAccessibility`; the state comes with the status (the engine's permission poll, no timer)
@@ -271,7 +277,7 @@ A layout per app and the label (#110, ADR-0055 points 5 to 9): `Modules/LayoutsM
 `DexterityModule.enabledByDefault`; what it uses from the engine is `LayoutsHost` in `ModuleContext.layouts`), pure parts
 `Keyboard/LayoutSettings.swift` (option `layouts` of modules/layouts.json, which layout, problems) and `LayoutLabelPlacement.swift`
 (where the label goes), `Input/CaretReader.swift` (AX on its own queue, one question at a time, newest only; positions only; the
-default asks nothing), `App/Sources/LayoutLabel.swift` (the panel) and `LayoutSettingsViews.swift` (Settings → Keyboard).
+default asks nothing), `App/Sources/LayoutLabel.swift` (the panel) and `LayoutSettingsViews.swift` (Keyboard → Layouts).
 `frontApp.onChange` → `appCameToFront`; `engine.onLayoutLabel` → the panel. Commands `getLayoutSettings` / `saveLayoutSettings`
 (app only).
 Quit and close protection (#112, ADR-0060 point 1): `Keyboard/QuitProtection.swift` (option `quitProtection`, `ProtectedKeys` = which
@@ -459,6 +465,9 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   chips, and a new rule clears both. A new trigger kind must be given a chip (`RuleFilter.kind`) and a picture or none
   (`TriggerPicture`): both switches are exhaustive on purpose. The window may be open on Overview: what Rules does "when the
   window opens" asks whether Rules is on screen (`RuleEditorModel`), and approving or recording stays possible only there.
+  The window holds TWO rule editors, the Rules section's and the Keys page's (`RuleEditorModel.home`): each asks
+  `isOnScreen` for itself and neither acts for the other. What the section Keyboard reads or ends on coming and going is
+  in `KeyboardSectionModel` (`setOpen`, `choose`), never in `onAppear`/`onDisappear`.
 - System gestures cannot be intercepted; ours and the system's both fire. Warn the user instead:
   `SystemGestureMap` (Gestures/SystemGestures.swift) maps the trackpad preferences, read-only, to triggers.
   Never write the user's system settings.
@@ -486,9 +495,9 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   Tests use a fake reader; the default `EngineDependencies.keyboardProductNames` reads nothing. A keyboard connected after the apply gets no remaps
   until the next save or start. Tests use `FakeHIDUtil` (it holds the mapping); the default
   `EngineDependencies.hidutil` never runs it.
-- **The Keyboard window (#149, ADR-0058) stores nothing.** A key's role is read by `KeyRoles.reading` from what exists, and
+- **The page Keys (#149, ADR-0058) stores nothing.** A key's role is read by `KeyRoles.reading` from what exists, and
   anything it cannot show exactly is "set up elsewhere" and never written. A new feature that uses a key (a setting or a
-  trigger) must be added to that reading, or the window will write over it. Before a write the model reloads the config and
+  trigger) must be added to that reading, or the page will write over it. Before a write the model reloads the config and
   writes only if the key still reads as shown. Two writes are one change: the second failing takes the first back. A rule
   with an action (or a name, or run from outside) is removed only after a yes. One dialog at a time: a button of the confirmation
   never sets another one (the closing dialog cancels it), so one question covers everything it removes. Actions are written only with Save (in the footer,
