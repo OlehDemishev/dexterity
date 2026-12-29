@@ -1,5 +1,5 @@
 #!/bin/bash
-# Draws the Snippets window, the import sheet, the Shortcuts window, every place that warns (#146), the views of keyboard layouts, the Keyboard window, the permission window, the cleaning lock, the mouse layers, the rule editor with a macro, Keep Awake, Mac load and Quick actions into PNGs, off screen, in the given languages (default: en de ru), for a
+# Draws the Snippets window, the import sheet, the Shortcuts window, every place that warns (#146), the views of keyboard layouts, the Keyboard section, the permission window, the cleaning lock, the mouse layers, the rule editor with a macro, Keep Awake, Mac load and Quick actions into PNGs, off screen, in the given languages (default: en de ru), for a
 # look at cut-off text. After the app and AppCheck were built (scripts/check.sh does).
 #
 #   scripts/render-snippets.sh OUTPUT_DIR [language...]

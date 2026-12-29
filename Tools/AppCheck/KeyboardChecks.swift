@@ -14,7 +14,7 @@ private let capsLock: UInt32 = 0x39
 private let escape: UInt32 = 0x29
 
 extension Harness {
-    /// The Keyboard window's model, as with its window open. Without the first-run rules.
+    /// The Keyboard section's model, as with its window open. Without the first-run rules.
     func openKeyboard() -> KeyboardWindowModel {
         for rule in app.rules { app.run(.deleteRule(id: rule.id), quiet: true) }
         app.keyboardPreferences = MemoryKeyboardPreferences()
