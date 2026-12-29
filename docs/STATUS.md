@@ -5,26 +5,27 @@
 **Updated:** 2026-12-29
 
 **Now:**
-- v0.1.0-beta.542 waits for its hand check, with what 495, 451, 425 and 409 brought
-- #180 (ADR-0064): one window with sections; Overview, Rules, Keyboard and Trackpad are in main; Snippets is being built (branch `feat/snippets-section`)
+- v0.1.0-beta.542 is on the owner's Mac mini and works (2026-12-29); the detailed hand checks below are open
+- #180 (ADR-0064): one window with sections; Overview, Rules, Keyboard and Trackpad are in main; Snippets waits for the owner's look (branch `feat/snippets-section`)
 - in main for the next beta: the section Trackpad (#180)
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
-- #113: the front app's menu shortcuts while Command is held: proposed (ADR-0057, PR 147); the list of all shortcuts is in main
+- #113: the front app's menu shortcuts while Command is held: approved (ADR-0057, PR 147), built after #180; the list of all shortcuts is in main
 
 **Next:**
 - #180: the sections Keyboard Shortcuts, System, General and Permissions, one by one
+- a module "Fans", like MacFanOverride (roadmap step 6): an ADR first; its helper with root rights needs the owner's yes
+- #113: menu shortcuts while Command is held (ADR-0057)
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
 - #112: repeated letters and the built-in keyboard off (both need the trial's answer about the keyboard's number)
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
 - #111: run the F1 to F12 trial on the MacBook Air (the command is in PR 162) and send the result
-- v0.1.0-beta.542: update through Check for Updates…; the new window (#180): the lists in PRs 183, 184 and 185; the Mac's load: close the menu on its section and see that Dexterity goes quiet, numbers against Activity Monitor, a notification (#172); quick actions, the Trash question above all (#172)
+- v0.1.0-beta.542: the new window (#180): the lists in PRs 183, 184 and 185; the Mac's load: close the menu on its section and see that Dexterity goes quiet, numbers against Activity Monitor, a notification (#172); quick actions, the Trash question above all (#172)
 - 495: the menu in sections: every icon, ⌘Q, More (#175); Keep Awake: switch it on in Settings → System (#172)
 - 495: mouse keys: speed, a drag, a double click, two displays, the sign (#114)
 - 495: a macro: keys and clicks in the right place, stopped by a key and by a click (#114, the list is in PR 171); recording one and playing it back
 - since 451: ⌘Q and ⌘W held in a few apps, the cleaning lock with both ⌘ keys and with its clock (#112); since 425: the layout per app and its label (#110), the permission window on the MacBook Air (#156)
-- decide on ADR-0057 (menu shortcuts while Command is held, PR 147)
 - since v0.1.0-beta.409: hand check on a real Mac: snippets (PR 142), layers (PR 126), sequences (PR 128), conditions (PR 131), tap-hold (PR 125), Caps Lock beside BetterDisplay (PR 154)
 - #65: try brightness on the MacBook Air (its own display)
 - v0.1.0-beta.195: update the MacBook Air with Check for Updates… (the first in-app update)
@@ -32,6 +33,16 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-29 — The section Snippets (branch `feat/snippets-section`)
+
+Done: the Snippets window is a section of the main window, laid out like Rules: the list with search, waiting snippets, import and export; the
+editor in three cards (When, Text, Insert) with Save always in sight. The texts are in memory only while the section is on screen, an unsaved
+draft stays. The main window is never restored by the system, so no text gets into window restoration. With 5,000 snippets a key in the
+text costs 14 to 16 ms (24 before) and a search 33 to 39 ms (84 before), debug build. Russian texts are spelled with ё, "вы" is lower case.
+Checked: check.sh here; pictures in two sizes, light and dark, looked at in German and Russian. Read by Gemini. The owner's Mac mini runs 542
+since today: update from 451 went over 495, which had been downloaded before; keys, rules and settings are as before.
+Left: a hand check in the running app (the list is in the pull request).
 
 ## 2026-12-29 — v0.1.0-beta.542 (branch `chore/release-542`)
 
