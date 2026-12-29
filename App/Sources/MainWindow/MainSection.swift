@@ -73,8 +73,7 @@ enum MainSection: String, CaseIterable, Identifiable, Hashable {
 
     var destination: Destination {
         switch self {
-        case .overview, .rules, .trackpad, .keyboard: return .here(self)
-        case .snippets: return .window(SnippetsWindow.id)
+        case .overview, .rules, .trackpad, .keyboard, .snippets: return .here(self)
         case .shortcuts: return .window(ShortcutsWindow.id)
         case .system: return .settings(.system)
         case .general: return .settings(.general)
@@ -106,8 +105,10 @@ final class MainWindowModel: ObservableObject {
     /// The main window is on screen or minimized: not closed. Read from the NSWindow (#31).
     private(set) var isWindowOpen = false
     private let tracker = SceneWindowTracker()
+    /// The section Snippets is chosen and the window is open: its model holds the texts only then.
+    private var snippetsOpen = false
 
-    init(app: AppModel, ready: Set<MainSection> = [.overview, .rules, .trackpad, .keyboard]) {
+    init(app: AppModel, ready: Set<MainSection> = [.overview, .rules, .trackpad, .keyboard, .snippets]) {
         self.app = app
         self.ready = ready
         tracker.onOpen = { [weak self] in self?.windowOpened() }
@@ -118,6 +119,8 @@ final class MainWindowModel: ObservableObject {
 
     /// The main window's NSWindow, once it has one. The section first, then the two editors: each follows the window itself.
     func attachWindow(_ window: NSWindow) {
+        // Never restored by the system: the section Snippets shows texts that are kept nowhere but in snippets.json.
+        window.isRestorable = false
         tracker.attach(window)
         app.editor.attachWindow(window)
         app.keyboard.editor.attachWindow(window)
@@ -148,6 +151,22 @@ final class MainWindowModel: ObservableObject {
     private func followSections() {
         app.trackpadSection.setOpen(isWindowOpen && section == .trackpad)
         app.keyboardSection.setOpen(isWindowOpen && section == .keyboard)
+        followSnippets()
+    }
+
+    /// Opening reads the snippets and the installed apps; leaving drops the texts and an import under way. A draft with
+    /// changes stays.
+    private func followSnippets() {
+        let open = isWindowOpen && section == .snippets
+        guard open != snippetsOpen else { return }
+        snippetsOpen = open
+        if open {
+            app.snippets.open()
+            app.editor.apps.scan(extraBundleIDs: [])
+        } else {
+            app.snippetImport.cancel()
+            app.snippets.close()
+        }
     }
 
     var sections: [MainSection] { MainSection.allCases.filter { $0 != .overview || ready.contains($0) } }
@@ -169,6 +188,12 @@ final class MainWindowModel: ObservableObject {
     func showTrackpad(_ page: TrackpadPage) {
         app.trackpadSection.choose(page)
         _ = choose(.trackpad)
+    }
+
+    /// The section Snippets. `review`: at the snippets that wait for approval, asking first if a draft has changes.
+    func showSnippets(review: Bool = false) {
+        _ = choose(.snippets)
+        if review { app.snippets.request(.waiting) }
     }
 
     /// The section Trackpad's "Show Rules": the section Rules with the chip of trackpad rules, nothing searched for.

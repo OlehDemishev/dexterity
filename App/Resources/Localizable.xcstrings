@@ -29382,7 +29382,7 @@
       }
     },
     "Export…" : {
-      "comment" : "Menu item of the Snippets window: save the snippets to a file.",
+      "comment" : "Menu item of the section Snippets: save the snippets to a file.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -29505,7 +29505,7 @@
       }
     },
     "Import or Export" : {
-      "comment" : "Toolbar menu of the Snippets window.",
+      "comment" : "Button above the list of snippets: a menu to import or export snippets.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -29587,7 +29587,7 @@
       }
     },
     "Import…" : {
-      "comment" : "Menu item of the Snippets window: read snippets from a file.",
+      "comment" : "Menu item of the section Snippets: read snippets from a file.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -30079,7 +30079,7 @@
       }
     },
     "No Snippet Selected" : {
-      "comment" : "Snippets window: nothing is selected.",
+      "comment" : "Section Snippets: nothing is selected.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -30489,7 +30489,7 @@
       }
     },
     "Search snippets" : {
-      "comment" : "Placeholder of the search field of the snippets panel and of the Snippets window.",
+      "comment" : "Placeholder of the search field of the snippets panel and of the section Snippets.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -30530,7 +30530,7 @@
       }
     },
     "Select a snippet, or add one with the + button." : {
-      "comment" : "Snippets window: nothing is selected.",
+      "comment" : "Section Snippets: nothing is selected.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -30653,7 +30653,7 @@
       }
     },
     "Snippets" : {
-      "comment" : "Title of the Snippets window.",
+      "comment" : "Title of the section Snippets of the main window.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -30735,7 +30735,7 @@
       }
     },
     "Snippets…" : {
-      "comment" : "Opens the Snippets window: saved texts that typing an abbreviation inserts.",
+      "comment" : "Opens the section Snippets of the main window: saved texts that typing an abbreviation inserts.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -37447,7 +37447,7 @@
       }
     },
     "Saved texts, inserted by an abbreviation" : {
-      "comment" : "Menu, Keyboard section: what the Snippets window is for.",
+      "comment" : "Menu, Keyboard section: what the section Snippets of the main window is for.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -40148,6 +40148,170 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "от сети"
+          }
+        }
+      }
+    },
+    "Width of the snippet list" : {
+      "comment" : "Read by VoiceOver for the line that is dragged to make the list of snippets wider.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite der Textbausteinliste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largeur de la liste des extraits"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ширина списку фрагментів"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szerokość listy fragmentów"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancho de la lista de fragmentos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ширина списка фрагментов"
+          }
+        }
+      }
+    },
+    "No snippets found" : {
+      "comment" : "In the list of snippets when the search leaves none.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Textbausteine gefunden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun extrait trouvé"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагментів не знайдено"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie znaleziono fragmentów"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontraron fragmentos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагменты не найдены"
+          }
+        }
+      }
+    },
+    "Show All Snippets" : {
+      "comment" : "Button under “No snippets found”: empties the search field.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Textbausteine anzeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher tous les extraits"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати всі фрагменти"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż wszystkie fragmenty"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar todos los fragmentos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать все фрагменты"
+          }
+        }
+      }
+    },
+    "Insert" : {
+      "comment" : "Snippet editor, heading of the card with how and in which apps the text is inserted. A verb or a noun, short.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einfügen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insertion"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставка"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstawianie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserción"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставка"
           }
         }
       }

@@ -25,7 +25,8 @@ struct PlainTextEditor: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSScrollView {
         let scroll = NSTextView.scrollableTextView()
-        scroll.borderType = .bezelBorder
+        // The edge is drawn by the card that holds it.
+        scroll.borderType = .noBorder
         guard let view = scroll.documentView as? NSTextView else { return scroll }
         view.isRichText = false
         view.importsGraphics = false
