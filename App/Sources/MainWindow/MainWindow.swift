@@ -18,6 +18,7 @@ struct MainWindow: View {
             Rectangle().fill(Look.line).frame(width: 1)
             switch window.section {
             case .overview: OverviewSection(overview: window.app.overview)
+            case .trackpad: TrackpadSectionView(section: window.app.trackpadSection)
             case .keyboard: KeyboardSectionView(section: window.app.keyboardSection, keys: window.app.keyboard, app: window.app)
             default: RulesSection(window: window)
             }

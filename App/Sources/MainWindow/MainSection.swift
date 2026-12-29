@@ -25,8 +25,11 @@ enum MainSection: String, CaseIterable, Identifiable, Hashable {
 
     /// Where a section, or what a tile of Overview is about, is.
     enum Destination: Equatable {
-        /// In this window; a page only for the section Keyboard.
-        case here(MainSection, KeyboardPage? = nil)
+        /// In this window: the section, at the page it was left at.
+        case here(MainSection)
+        /// In this window: a page of the section Keyboard or Trackpad.
+        case keyboard(KeyboardPage)
+        case trackpad(TrackpadPage)
         case window(String)
         case settings(SettingsTab)
     }
@@ -70,10 +73,9 @@ enum MainSection: String, CaseIterable, Identifiable, Hashable {
 
     var destination: Destination {
         switch self {
-        case .overview, .rules, .keyboard: return .here(self)
+        case .overview, .rules, .trackpad, .keyboard: return .here(self)
         case .snippets: return .window(SnippetsWindow.id)
         case .shortcuts: return .window(ShortcutsWindow.id)
-        case .trackpad: return .settings(.gestures)
         case .system: return .settings(.system)
         case .general: return .settings(.general)
         case .permissions: return .settings(.permissions)
@@ -105,7 +107,7 @@ final class MainWindowModel: ObservableObject {
     private(set) var isWindowOpen = false
     private let tracker = SceneWindowTracker()
 
-    init(app: AppModel, ready: Set<MainSection> = [.overview, .rules, .keyboard]) {
+    init(app: AppModel, ready: Set<MainSection> = [.overview, .rules, .trackpad, .keyboard]) {
         self.app = app
         self.ready = ready
         tracker.onOpen = { [weak self] in self?.windowOpened() }
@@ -123,12 +125,12 @@ final class MainWindowModel: ObservableObject {
 
     func windowOpened() {
         isWindowOpen = true
-        followKeyboard()
+        followSections()
     }
 
     func windowClosed() {
         isWindowOpen = false
-        followKeyboard()
+        followSections()
     }
 
     /// The window became key or stopped being key (app inactive, window minimized, another window in front). Both editors hear
@@ -136,11 +138,15 @@ final class MainWindowModel: ObservableObject {
     func windowActivityChanged(active: Bool) {
         app.editor.windowActivityChanged(active: active)
         app.keyboard.editor.windowActivityChanged(active: active)
-        if active { app.keyboardSection.cameToFront() }
+        if active {
+            app.trackpadSection.cameToFront()
+            app.keyboardSection.cameToFront()
+        }
     }
 
-    /// The section Keyboard is open exactly while it is chosen and the window is open.
-    private func followKeyboard() {
+    /// A section with pages is open exactly while it is chosen and the window is open.
+    private func followSections() {
+        app.trackpadSection.setOpen(isWindowOpen && section == .trackpad)
         app.keyboardSection.setOpen(isWindowOpen && section == .keyboard)
     }
 
@@ -159,11 +165,27 @@ final class MainWindowModel: ObservableObject {
         _ = choose(.keyboard)
     }
 
+    /// The section Trackpad at one of its pages.
+    func showTrackpad(_ page: TrackpadPage) {
+        app.trackpadSection.choose(page)
+        _ = choose(.trackpad)
+    }
+
+    /// The section Trackpad's "Show Rules": the section Rules with the chip of trackpad rules, nothing searched for.
+    func showTrackpadRules() {
+        app.editor.clearFilter()
+        app.editor.filter = .trackpad
+        showRules()
+    }
+
     /// Goes where a tile of Overview leads, if that is in this window. Otherwise the view opens what is returned.
     func follow(_ destination: MainSection.Destination) -> MainSection.Destination? {
-        guard case .here(let section, let page) = destination else { return destination }
-        guard let page else { return choose(section) }
-        showKeyboard(page)
+        switch destination {
+        case .here(let section): return choose(section)
+        case .keyboard(let page): showKeyboard(page)
+        case .trackpad(let page): showTrackpad(page)
+        case .window, .settings: return destination
+        }
         return nil
     }
 
@@ -178,7 +200,7 @@ final class MainWindowModel: ObservableObject {
         section = next
         // What the Rules screen reads as it appears, also when the window was already open.
         if next == .rules { app.editor.screenShown() }
-        followKeyboard()
+        followSections()
         return nil
     }
 }

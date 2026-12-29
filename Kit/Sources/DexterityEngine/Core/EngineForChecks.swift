@@ -15,8 +15,19 @@ public final class EngineForChecks {
     private let layoutList = CheckKeyboardLayouts()
     private let awake = CheckKeepAwakeSystem()
     private let secure = Atomic(false)
+    private let levels = CheckSystemLevels()
+    private let touches: CheckTrackpadModule?
     private let load = CheckMacLoadSystem()
     private let quick = CheckQuickActionSystem()
+
+    /// How often the made-up Mac was asked which levels it can change (`listSystemLevels`), counted as it reads them.
+    public var levelReads: Int { levels.reads }
+
+    /// What the made-up Mac says of a level; without an answer it cannot be changed. None is ever written.
+    public func setLevelReading(_ level: SystemLevel, _ reading: LevelReading) { levels.readings[level] = reading }
+
+    /// Whether the made-up trackpad module records touches. False without one (`init(trackpad:)`).
+    public var recordsTouches: Bool { touches?.recording ?? false }
 
     /// The scripts the made-up Mac was asked to run (#172), oldest first. None of them ever runs.
     public var quickScripts: [QuickScript] { quick.waiting.map(\.script) }
@@ -112,17 +123,21 @@ public final class EngineForChecks {
         return modules.map { ($0.id, $0.title) }
     }
 
-    public init() {
+    /// `trackpad`: also a trackpad module, with no device and no tap, that only remembers whether it records.
+    public init(trackpad: Bool = false) {
+        let touches = trackpad ? CheckTrackpadModule() : nil
+        self.touches = touches
         root = FileManager.default.temporaryDirectory.appendingPathComponent("DexterityAppCheck-\(UUID().uuidString)", isDirectory: true)
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let module = CheckKeyboardModule()
         self.module = module
         let secure = self.secure
         engine = Engine(store: ConfigFolderStore(root: root), dependencies: EngineDependencies(
-            makeModules: { [module, awake, load] in
+            makeModules: { [module, awake, load, touches] in
                 let macLoad = MacLoadModule(system: load)
                 load.queue = macLoad.worker.queue
-                return [module, LayoutsModule(), KeepAwakeModule(system: awake), macLoad, QuickActionsModule()] },
+                let made: [DexterityModule] = [module, LayoutsModule(), KeepAwakeModule(system: awake), macLoad, QuickActionsModule()]
+                return made + (touches.map { [$0] } ?? []) },
             makeActionHandlers: { showHUD in [HUDActionHandler(show: showHUD)] },
             isAccessibilityTrusted: { true },
             requestAccessibility: {},
@@ -130,6 +145,7 @@ public final class EngineForChecks {
             triggerRecordingTimeout: 60,
             systemPreferences: preferences,
             ruleApprovals: InMemoryRuleApprovalStore(),
+            levels: levels,
             macroPointer: pointer,
             secureInputIsOn: { secure.value },
             keyboardLayouts: layoutList,
@@ -230,6 +246,46 @@ private final class CheckQuickActionSystem: QuickActionSystem {
         mounted.removeAll { $0.path == path }
         return true
     }
+}
+
+/// Reads what a check gives it and writes nothing of this Mac.
+private final class CheckSystemLevels: SystemLevelAccess {
+    var readings: [SystemLevel: LevelReading] = [:]
+    /// Of the brightness: every question about the levels asks for each of them once.
+    private(set) var reads = 0
+
+    func read(_ level: SystemLevel) -> LevelReading {
+        if level == .brightness { reads += 1 }
+        return readings[level] ?? .unavailable(level == .brightness ? .noAdjustableDisplay : .noOutput)
+    }
+    func target(of level: SystemLevel) -> UInt32? { nil }
+    func write(_ level: SystemLevel, value: Double, target: UInt32, unmute: Bool) -> Bool { false }
+}
+
+/// A trackpad module with no devices: it records nothing, so nothing is ever saved.
+private final class CheckTrackpadModule: TouchSourceModule {
+    let id = "trackpad"
+    let title = "Trackpad"
+    let requiredPermissions: [Permission] = []
+    private(set) var isRunning = false
+    private(set) var recording = false
+    let deviceCount = 0
+
+    func start(context: ModuleContext) -> Bool {
+        isRunning = true
+        return true
+    }
+    func stop() { isRunning = false }
+    func rulesDidChange(_ index: RuleIndex, settings: AppSettings) {}
+    func startRecording(label: String?) { recording = true }
+    func stopRecording() -> TouchRecording? {
+        recording = false
+        return nil
+    }
+    func restartDevices() {}
+    func dropWaitingTaps() {}
+    func setTriggerRecording(_ active: Bool) {}
+    func setTouchObserver(_ feed: TouchObserving?) {}
 }
 
 /// Lists what a check gives it and switches nothing.

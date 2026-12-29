@@ -37,10 +37,10 @@ enum OverviewTile: Hashable, Identifiable {
     /// Where the title leads. nil: nowhere.
     var destination: MainSection.Destination? {
         switch self {
-        case .trackpad: return MainSection.trackpad.destination
-        case .keyboard: return .here(.keyboard, .keys)
-        case .layouts: return .here(.keyboard, .layouts)
-        case .protection: return .here(.keyboard, .protection)
+        case .trackpad: return .trackpad(.edges)
+        case .keyboard: return .keyboard(.keys)
+        case .layouts: return .keyboard(.layouts)
+        case .protection: return .keyboard(.protection)
         case .snippets: return MainSection.snippets.destination
         case .keepAwake, .macLoad, .quickActions: return MainSection.system.destination
         case .shortcuts: return MainSection.shortcuts.destination

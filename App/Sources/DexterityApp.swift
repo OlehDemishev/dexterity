@@ -80,7 +80,7 @@ struct DexterityApp: App {
         }
         .windowResizability(.contentSize)
 
-        // The Touch Visualizer (#54): from the menu and Settings → Gestures. Reads touches only while open.
+        // The Touch Visualizer (#54): from the menu and the section Trackpad. Reads touches only while open.
         Window("Touch Visualizer", id: TouchVisualizerWindow.id) {
             TouchVisualizerWindow()
                 .environmentObject(model)

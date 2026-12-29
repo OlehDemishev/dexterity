@@ -4,7 +4,7 @@ import DexterityCore
 /// The Touch Visualizer (#54, ADR-0037): the fingers live on a drawing of the trackpad, the zones its
 /// gestures use, and in plain words what Dexterity recognized and what came of it, or why nothing was
 /// recognized. Touches can be recorded here, with a name, for bug reports and test fixtures. Opened from the
-/// menu and from Settings → Gestures; reads the trackpad only while it is open, and keeps nothing.
+/// menu and from the section Trackpad; reads the trackpad only while it is open, and keeps nothing.
 struct TouchVisualizerWindow: View {
     static let id = "touch-visualizer"
 

@@ -144,7 +144,10 @@ func renderWarnings(into directory: String, dark: Bool) -> Int32 {
     draw("settings-general", NSSize(width: 680, height: 620), prepare: { app.showForRender { $0.launchAtLogin = .requiresApproval } }) {
         GeneralTab()
     }
-    draw("settings-edge-sliders", NSSize(width: 680, height: 320)) { Form { EdgeSlidersSection() }.formStyle(.grouped) }
+    app.trackpadSection.setOpen(true)
+    draw("trackpad-edge-sliders", NSSize(width: 680, height: 320)) {
+        Form { EdgeSlidersSection(section: app.trackpadSection) }.formStyle(.grouped)
+    }
 
     // MARK: Menu
 

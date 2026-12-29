@@ -65,7 +65,13 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             `KeyboardWindowModel` open exactly while the page Keys is on screen and reads a settings page only
                             when it comes there), KeyboardSectionView. The settings pages are the views of HyperSuperViews,
                             KeyPressViews, LayerViews, LayoutSettingsViews, QuitProtectionViews and Cleaning/, grouped forms
-                            with `lookForm()`
+                            with `lookForm()`.
+                            Trackpad (the section, was Settings → Gestures): TrackpadPage (pure: three pages),
+                            TrackpadSectionModel (reads which levels work only while the page with the edges is on screen, on
+                            coming there, to the front, and when an app starts or quits), TrackpadSectionView,
+                            EdgeSlidersSection; the pages' forms are GestureFineSettings. `SectionPages` is the shared part of
+                            both section models (page, open with the window; `MainWindowModel` says when), `SectionHead` of
+                            both heads
   AppearanceSettings.swift  Auto / Light / Dark: a key in the app's own defaults, applied through NSApp.appearance. UI-only
   RuleEditor/               the rule's cards and everything in them (#6): thin views + RuleEditorModel; installed-apps scan;
                             unreadable rules listed read-only, deletable (#26, ADR-0033); rules that wait

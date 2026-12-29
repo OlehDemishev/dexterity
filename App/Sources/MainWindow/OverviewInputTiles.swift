@@ -20,37 +20,61 @@ struct TrackpadTile: View {
 }
 
 /// A strip at an edge only if a rule slides there, fingers only if a gesture rule is on. Decoration: the foot says the number.
-private struct SmallTrackpad: View {
+struct SmallTrackpad: View {
     let summary: OverviewModel.Trackpad
+    /// Larger in the section Trackpad than in the tile.
+    var scale: CGFloat = 1
+    /// An edge without a rule is outlined: the section's drawing shows where both edges are.
+    var outlinesEmptyEdges = false
+    /// The level each edge changes, shown by its sign beside the strip.
+    var leftLevel: SystemLevel?
+    var rightLevel: SystemLevel?
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 11).fill(Look.field)
-            HStack {
+            RoundedRectangle(cornerRadius: 11 * scale).fill(Look.field)
+            HStack(spacing: 6 * scale) {
                 strip(summary.leftEdge)
+                sign(leftLevel)
                 Spacer()
+                sign(rightLevel)
                 strip(summary.rightEdge)
             }
-            .padding(5)
+            .padding(5 * scale)
             if summary.rules > 0 {
-                HStack(alignment: .top, spacing: 16) {
+                HStack(alignment: .top, spacing: 16 * scale) {
                     dot(10)
                     dot(0)
                     dot(6)
                 }
             }
         }
-        .frame(height: 92)
-        .lookOutline(radius: 11, line: Look.strongLine)
+        .frame(height: 92 * scale)
+        .lookOutline(radius: 11 * scale, line: Look.strongLine)
         .accessibilityHidden(true)
     }
 
     private func strip(_ lit: Bool) -> some View {
-        RoundedRectangle(cornerRadius: 5).fill(lit ? Look.accentFill : Color.clear).frame(width: 12)
+        RoundedRectangle(cornerRadius: 5 * scale)
+            .fill(lit ? Look.accentFill : Color.clear)
+            .overlay {
+                if outlinesEmptyEdges, !lit {
+                    RoundedRectangle(cornerRadius: 5 * scale).strokeBorder(Look.quiet, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                }
+            }
+            .frame(width: 12 * scale)
+    }
+
+    @ViewBuilder private func sign(_ level: SystemLevel?) -> some View {
+        if let level {
+            Image(systemName: level == .volume ? "speaker.wave.2.fill" : "sun.max.fill")
+                .font(.system(size: 11 * scale))
+                .foregroundStyle(Look.text)
+        }
     }
 
     private func dot(_ offset: CGFloat) -> some View {
-        Circle().fill(Look.dot).frame(width: 16, height: 16).padding(.top, offset)
+        Circle().fill(Look.dot).frame(width: 16 * scale, height: 16 * scale).padding(.top, offset * scale)
     }
 }
 

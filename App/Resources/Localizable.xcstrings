@@ -166,7 +166,7 @@
       }
     },
     "%@ changes the brightness of this display; the slide presses the brightness keys for it." : {
-      "comment" : "Settings → Gestures → Edge sliders: macOS cannot change the display's brightness, but another app does when the brightness keys are pressed, so the edge slide presses those keys. The value is the app's name, e.g. BetterDisplay.",
+      "comment" : "Trackpad section → Edge sliders: macOS cannot change the display's brightness, but another app does when the brightness keys are pressed, so the edge slide presses those keys. The value is the app's name, e.g. BetterDisplay.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5322,7 +5322,7 @@
       }
     },
     "Check" : {
-      "comment" : "Section in Settings → Gestures: try a gesture and see what was recognized. A noun or verb.",
+      "comment" : "Trackpad section: heading of the group where a gesture is tried and what was recognized is shown. A noun or verb.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6685,6 +6685,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Каждое приложение сохраняет свою последнюю раскладку"
+          }
+        }
+      }
+    },
+    "Edges and Check" : {
+      "comment" : "Trackpad section: the page with the trackpad's edges (sliding along one changes the volume or the brightness) and with the ways to check gestures.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ränder und Prüfung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bords et vérification"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Краї та перевірка"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krawędzie i sprawdzanie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bordes y comprobación"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Края и проверка"
           }
         }
       }
@@ -8754,6 +8795,129 @@
         }
       }
     },
+    "Palm and Haptics" : {
+      "comment" : "Trackpad section: the page with palm rejection, haptic feedback and three-finger drag.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handballen und Haptik"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paume et retour haptique"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Долоня й тактильний відгук"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dłoń i haptyka"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palma y háptica"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ладонь и отклик"
+          }
+        }
+      }
+    },
+    "Put one finger on the very edge of the trackpad and slide it up or down. Turn the edges on, or choose what they change, in the section Rules." : {
+      "comment" : "Trackpad section → Edge sliders: how to use them. Rules is the name of a section in the window's sidebar.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Finger direkt auf den Rand des Trackpads legen und nach oben oder unten streichen. Die Ränder im Bereich „Regeln“ einschalten oder wählen, was sie ändern."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posez un doigt tout au bord du trackpad et faites-le glisser vers le haut ou le bas. Activez les bords, ou choisissez ce qu’ils règlent, dans la section Règles."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покладіть палець на самий край трекпеда й проведіть угору чи вниз. Увімкнути краї й вибрати, що вони змінюють, можна в розділі «Правила»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połóż palec na samej krawędzi gładzika i przesuń go w górę lub w dół. Krawędzie włączysz i wybierzesz, co zmieniają, w sekcji Reguły."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner un dedo justo en el borde del trackpad y deslizarlo hacia arriba o hacia abajo. Activar los bordes, o elegir qué cambian, en la sección Reglas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Положите палец на самый край трекпада и проведите вверх или вниз. Включить края и выбрать, что они меняют, можно в разделе «Правила»."
+          }
+        }
+      }
+    },
+    "Show Rules" : {
+      "comment" : "Trackpad section: button that shows the rules for trackpad gestures in the section Rules of the same window.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regeln anzeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les règles"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати правила"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż reguły"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar reglas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать правила"
+          }
+        }
+      }
+    },
     "Show Setting" : {
       "comment" : "Keyboard section: button that goes to the page with the setting that uses the key.",
       "localizations" : {
@@ -9001,7 +9165,7 @@
       }
     },
     "Pages" : {
-      "comment" : "Keyboard section: VoiceOver name of the row of buttons that choose a page of the section.",
+      "comment" : "Main window, sections Trackpad and Keyboard: VoiceOver name of the row of buttons that choose a page of the section.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12527,7 +12691,7 @@
       }
     },
     "Edge sliders" : {
-      "comment" : "Section in Settings → Gestures: one finger slides along the left or right edge of the trackpad to change brightness or volume.",
+      "comment" : "Trackpad section: heading of the group about one finger sliding along the left or right edge of the trackpad to change brightness or volume.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12854,47 +13018,6 @@
         }
       }
     },
-    "Gestures" : {
-      "comment" : "Settings tab: gesture thresholds.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gesten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestes"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gesty"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Жесты"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Жести"
-          }
-        }
-      }
-    },
     "GitHub can’t take files through a link. After the issue opens, drag this file into it. A recording holds finger positions on the trackpad only, never keys." : {
       "comment" : "Under the touch recording file name in the report window.",
       "localizations" : {
@@ -13183,7 +13306,7 @@
       }
     },
     "Invert Y axis (if up and down are swapped)" : {
-      "comment" : "Switch in Settings → Gestures.",
+      "comment" : "Switch in the section Trackpad.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13839,7 +13962,7 @@
       }
     },
     "Last gesture: %@" : {
-      "comment" : "In Settings → Gestures. The value is the last gesture recognized.",
+      "comment" : "Trackpad section. The value is the last gesture recognized.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13880,7 +14003,7 @@
       }
     },
     "Left edge" : {
-      "comment" : "Settings → Gestures → Edge sliders: the row of the trackpad's left edge.",
+      "comment" : "Trackpad section → Edge sliders: the row of the trackpad's left edge.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15397,7 +15520,7 @@
       }
     },
     "Off" : {
-      "comment" : "Settings → Gestures → Edge sliders: no rule for this edge is on.",
+      "comment" : "A rule in the list is switched off, or no rule for an edge of the trackpad is on.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15930,7 +16053,7 @@
       }
     },
     "Open Touch Visualizer…" : {
-      "comment" : "Settings → Gestures → Check: button that opens the Touch Visualizer window.",
+      "comment" : "Trackpad section → Check: button that opens the Touch Visualizer window.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -16622,47 +16745,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проблема"
-          }
-        }
-      }
-    },
-    "Put one finger on the very edge of the trackpad and slide it up or down. Turn the edges on, or choose what they change, in the Rules window." : {
-      "comment" : "Settings → Gestures → Edge sliders: how to use them. “Rules” is the window's name.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einen Finger direkt auf den Rand des Trackpads legen und nach oben oder unten streichen. Die Ränder im Fenster „Regeln“ einschalten oder wählen, was sie ändern."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poner un dedo justo en el borde del trackpad y deslizarlo hacia arriba o hacia abajo. Activar los bordes, o elegir qué cambian, en la ventana Reglas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Posez un doigt tout au bord du trackpad et faites-le glisser vers le haut ou le bas. Activez les bords, ou choisissez ce qu’ils règlent, dans la fenêtre Règles."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Połóż palec na samej krawędzi gładzika i przesuń go w górę lub w dół. Krawędzie włączysz i wybierzesz, co zmieniają, w oknie Reguły."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Положите палец на самый край трекпада и проведите вверх или вниз. Включить края и выбрать, что они меняют, можно в окне «Правила»."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Покладіть палець на самий край трекпеда й проведіть угору чи вниз. Увімкнути краї й вибрати, що вони змінюють, можна у вікні «Правила»."
           }
         }
       }
@@ -17667,7 +17749,7 @@
       }
     },
     "Right edge" : {
-      "comment" : "Settings → Gestures → Edge sliders: the row of the trackpad's right edge.",
+      "comment" : "Trackpad section → Edge sliders: the row of the trackpad's right edge.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19512,7 +19594,7 @@
       }
     },
     "The Touch Visualizer shows your fingers live and says what Dexterity recognized, or why a gesture did not work. It can also record touches." : {
-      "comment" : "Settings → Gestures → Check: what the Touch Visualizer is for.",
+      "comment" : "Trackpad section → Check: what the Touch Visualizer is for.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20491,6 +20573,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Трекпад"
+          }
+        }
+      }
+    },
+    "Trackpad. Left edge: %@. Right edge: %@." : {
+      "comment" : "Trackpad section: what VoiceOver says for the drawing of the trackpad. Each value is what sliding along that edge changes (volume, brightness), or Off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad. Linker Rand: %1$@. Rechter Rand: %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad. Bord gauche : %1$@. Bord droit : %2$@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпед. Лівий край: %1$@. Правий край: %2$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gładzik. Lewa krawędź: %1$@. Prawa krawędź: %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad. Borde izquierdo: %1$@. Borde derecho: %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпад. Левый край: %1$@. Правый край: %2$@."
           }
         }
       }
@@ -21931,7 +22054,7 @@
       }
     },
     "Works on this Mac." : {
-      "comment" : "Settings → Gestures → Edge sliders: macOS can change this level here.",
+      "comment" : "Trackpad section → Edge sliders: macOS can change this level here.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24216,7 +24339,7 @@
       }
     },
     "A contact much bigger than a fingertip, such as a resting palm, is left out of gestures, so it does not count as another finger. Strong leaves out smaller ones too. Clicks still see every contact. The Touch Visualizer shows what was left out." : {
-      "comment" : "Settings → Gestures → Palm rejection: what it does and does not do.",
+      "comment" : "Trackpad section → Palm rejection: what it does and does not do.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24257,7 +24380,7 @@
       }
     },
     "Drawn shapes" : {
-      "comment" : "Settings → Gestures → Sensitivity: the row for shapes drawn on the trackpad.",
+      "comment" : "Trackpad section → Sensitivity: the row for shapes drawn on the trackpad.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24298,7 +24421,7 @@
       }
     },
     "Exact Values" : {
-      "comment" : "Settings → Gestures: collapsed group with the raw sliders (tap time and movement, swipe distance, pinch threshold).",
+      "comment" : "Trackpad section: collapsed group with the raw sliders (tap time and movement, swipe distance, pinch threshold).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24339,7 +24462,7 @@
       }
     },
     "Haptic feedback" : {
-      "comment" : "Settings → Gestures: picker for the trackpad tapping back.",
+      "comment" : "Trackpad section: picker for the trackpad tapping back.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24380,7 +24503,7 @@
       }
     },
     "Holds" : {
-      "comment" : "Settings → Gestures → Sensitivity: the row for resting fingers.",
+      "comment" : "Trackpad section → Sensitivity: the row for resting fingers.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24421,7 +24544,7 @@
       }
     },
     "Less" : {
-      "comment" : "Settings → Gestures → Sensitivity: the left end of a slider, the gesture is harder to make.",
+      "comment" : "Trackpad section → Sensitivity: the left end of a slider, the gesture is harder to make.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24462,7 +24585,7 @@
       }
     },
     "Longest pause between the two taps: %.2f s" : {
-      "comment" : "Settings → Gestures: slider label for how long a double tap may pause between its taps. The value is in seconds.",
+      "comment" : "Trackpad section: slider label for how long a double tap may pause between its taps. The value is in seconds.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24503,7 +24626,7 @@
       }
     },
     "More" : {
-      "comment" : "Settings → Gestures → Sensitivity: the right end of a slider, the gesture is easier to make.",
+      "comment" : "Trackpad section → Sensitivity: the right end of a slider, the gesture is easier to make.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24544,7 +24667,7 @@
       }
     },
     "More accepts rougher drawings." : {
-      "comment" : "Settings → Gestures → Sensitivity: what More does for drawn shapes.",
+      "comment" : "Trackpad section → Sensitivity: what More does for drawn shapes.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24585,7 +24708,7 @@
       }
     },
     "More changes a level or the selected window with less movement." : {
-      "comment" : "Settings → Gestures → Sensitivity: what More does for slides that follow the fingers.",
+      "comment" : "Trackpad section → Sensitivity: what More does for slides that follow the fingers.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24626,7 +24749,7 @@
       }
     },
     "More fires after a shorter rest." : {
-      "comment" : "Settings → Gestures → Sensitivity: what More does for holds.",
+      "comment" : "Trackpad section → Sensitivity: what More does for holds.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24667,7 +24790,7 @@
       }
     },
     "More lets a slower or looser tap count." : {
-      "comment" : "Settings → Gestures → Sensitivity: what More does for taps.",
+      "comment" : "Trackpad section → Sensitivity: what More does for taps.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24708,7 +24831,7 @@
       }
     },
     "More makes a gesture easier to make; Less makes it harder. Normal is how Dexterity worked before these steps existed." : {
-      "comment" : "Settings → Gestures → Sensitivity: what the steps mean.",
+      "comment" : "Trackpad section → Sensitivity: what the steps mean.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24749,7 +24872,7 @@
       }
     },
     "More recognizes shorter swipes." : {
-      "comment" : "Settings → Gestures → Sensitivity: what More does for swipes.",
+      "comment" : "Trackpad section → Sensitivity: what More does for swipes.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24790,7 +24913,7 @@
       }
     },
     "More recognizes smaller pinches and spreads." : {
-      "comment" : "Settings → Gestures → Sensitivity: what More does for pinches.",
+      "comment" : "Trackpad section → Sensitivity: what More does for pinches.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24831,7 +24954,7 @@
       }
     },
     "More recognizes smaller rotations and turns." : {
-      "comment" : "Settings → Gestures → Sensitivity: what More does for rotations.",
+      "comment" : "Trackpad section → Sensitivity: what More does for rotations.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24872,7 +24995,7 @@
       }
     },
     "Much less" : {
-      "comment" : "Settings → Gestures → Sensitivity: VoiceOver value of the lowest step.",
+      "comment" : "Trackpad section → Sensitivity: VoiceOver value of the lowest step.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24913,7 +25036,7 @@
       }
     },
     "Much more" : {
-      "comment" : "Settings → Gestures → Sensitivity: VoiceOver value of the highest step.",
+      "comment" : "Trackpad section → Sensitivity: VoiceOver value of the highest step.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24954,7 +25077,7 @@
       }
     },
     "Normal" : {
-      "comment" : "Settings → Gestures → Palm rejection and Sensitivity: the middle step, how it worked before.",
+      "comment" : "Trackpad section → Palm rejection and Sensitivity: the middle step, how it worked before.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -24995,7 +25118,7 @@
       }
     },
     "On" : {
-      "comment" : "Settings → Gestures: a macOS setting is on.",
+      "comment" : "Trackpad section: a macOS setting is on.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25036,7 +25159,7 @@
       }
     },
     "Palm rejection" : {
-      "comment" : "Settings → Gestures: picker for leaving large contacts out of gestures.",
+      "comment" : "Trackpad section: picker for leaving large contacts out of gestures.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25077,7 +25200,7 @@
       }
     },
     "Pinches and spreads" : {
-      "comment" : "Settings → Gestures → Sensitivity: the row for pinches and spreads.",
+      "comment" : "Trackpad section → Sensitivity: the row for pinches and spreads.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25118,7 +25241,7 @@
       }
     },
     "Reset to Normal" : {
-      "comment" : "Settings → Gestures: button that puts every sensitivity step back to the middle one.",
+      "comment" : "Trackpad section: button that puts every sensitivity step back to the middle one.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25159,7 +25282,7 @@
       }
     },
     "Rotations and turns" : {
-      "comment" : "Settings → Gestures → Sensitivity: the row for rotations and turns.",
+      "comment" : "Trackpad section → Sensitivity: the row for rotations and turns.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25200,7 +25323,7 @@
       }
     },
     "Rules and steps" : {
-      "comment" : "Settings → Gestures → Haptic feedback: a tap when a rule ran, and for each window and at the end of a level.",
+      "comment" : "Trackpad section → Haptic feedback: a tap when a rule ran, and for each window and at the end of a level.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25241,7 +25364,7 @@
       }
     },
     "Sensitivity" : {
-      "comment" : "Settings → Gestures: heading over one row per kind of gesture, each with five steps.",
+      "comment" : "Trackpad section: the page with how easy each kind of gesture is to make; also the heading over those rows.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25282,7 +25405,7 @@
       }
     },
     "Slides that follow your fingers" : {
-      "comment" : "Settings → Gestures → Sensitivity: the row for slides, turns and spreads that change a level or the windows list as the fingers move.",
+      "comment" : "Trackpad section → Sensitivity: the row for slides, turns and spreads that change a level or the windows list as the fingers move.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25323,7 +25446,7 @@
       }
     },
     "Strong" : {
-      "comment" : "Settings → Gestures → Palm rejection: a smaller contact is left out too.",
+      "comment" : "Trackpad section → Palm rejection: a smaller contact is left out too.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25364,7 +25487,7 @@
       }
     },
     "Swipes" : {
-      "comment" : "Settings → Gestures → Sensitivity: the row for swipes.",
+      "comment" : "Trackpad section → Sensitivity: the row for swipes.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25405,7 +25528,7 @@
       }
     },
     "Taps" : {
-      "comment" : "Settings → Gestures → Sensitivity: the row for taps.",
+      "comment" : "Trackpad section → Sensitivity: the row for taps.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25446,7 +25569,7 @@
       }
     },
     "The sensitivity steps above move these numbers a little for each kind of gesture; change them here only for an exact value." : {
-      "comment" : "Settings → Gestures → Exact Values: how the numbers relate to the sensitivity steps.",
+      "comment" : "Trackpad section → Exact Values: how the numbers relate to the sensitivity steps.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25487,7 +25610,7 @@
       }
     },
     "The trackpad taps back when a rule ran, and with Rules and steps also for each window while switching windows and when a volume or brightness slide reaches its end. macOS plays it only while a finger rests on a Force Touch trackpad, so a gesture that fires as you lift your fingers may stay silent." : {
-      "comment" : "Settings → Gestures → Haptic feedback: what it does, and the limit macOS sets.",
+      "comment" : "Trackpad section → Haptic feedback: what it does, and the limit macOS sets.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25528,7 +25651,7 @@
       }
     },
     "This is a macOS setting, and Dexterity never changes it. While it is on, three fingers moving are a drag in macOS, and Dexterity does not keep clicks back." : {
-      "comment" : "Settings → Gestures: why the three-finger drag row is read-only and what it does to Dexterity.",
+      "comment" : "Trackpad section: why the three-finger drag row is read-only and what it does to Dexterity.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25569,7 +25692,7 @@
       }
     },
     "Three-finger drag" : {
-      "comment" : "Settings → Gestures: the macOS setting of this name, shown read-only. Use the macOS name.",
+      "comment" : "Trackpad section: the macOS setting of this name, shown read-only. Use the macOS name.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25610,7 +25733,7 @@
       }
     },
     "With two fingers the steps change only a little, because a two-finger scroll would be taken for it; with three to five fingers they go further." : {
-      "comment" : "Settings → Gestures → Sensitivity: under the rows for pinches and for rotations. Two-finger scrolling looks like a small pinch or rotation, so the recordings allow easier two-finger gestures only a little.",
+      "comment" : "Trackpad section → Sensitivity: under the rows for pinches and for rotations. Two-finger scrolling looks like a small pinch or rotation, so the recordings allow easier two-finger gestures only a little.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

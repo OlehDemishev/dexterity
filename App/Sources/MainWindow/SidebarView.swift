@@ -77,7 +77,7 @@ struct SidebarView: View {
 
     private func choose(_ section: MainSection) {
         switch window.choose(section) {
-        case nil, .here?:
+        case nil, .here?, .keyboard?, .trackpad?:
             break
         case .window(let id)?:
             openWindow.front(id)

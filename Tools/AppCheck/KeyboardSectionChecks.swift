@@ -250,9 +250,9 @@ let keyboardSectionChecks: [Check] = [
         _ = h.keyboardModel()
         let window = h.app.mainWindow
         h.expect(MainSection.keyboard.destination == .here(.keyboard), "the sidebar's entry leads elsewhere")
-        h.expect(OverviewTile.keyboard.destination == .here(.keyboard, .keys)
-                     && OverviewTile.layouts.destination == .here(.keyboard, .layouts)
-                     && OverviewTile.protection.destination == .here(.keyboard, .protection)
+        h.expect(OverviewTile.keyboard.destination == .keyboard(.keys)
+                     && OverviewTile.layouts.destination == .keyboard(.layouts)
+                     && OverviewTile.protection.destination == .keyboard(.protection)
                      && OverviewTile.windows.destination == .here(.rules), "a tile leads elsewhere")
         for tile in [OverviewTile.protection, .keyboard, .layouts] {
             window.showOverview()
