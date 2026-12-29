@@ -38,9 +38,8 @@ let outsideRunChecks: [Check] = [
             window.orderFrontRegardless()
             defer { window.close() }
             h.pump(0.3)
-            return accessibilityElements(window).contains {
-                ($0.accessibilityLabel?() ?? nil) == text || (($0.accessibilityValue?() ?? nil) as? String) == text
-            }
+            // The switch: its name is the sentence.
+            return accessibilityElements(window).contains { ($0.accessibilityLabel?() ?? nil) == text }
         }
         h.expect(says(rule.id), "the card is not there")
         h.expect(!says(plain), "the card is there for a rule links may not run")
