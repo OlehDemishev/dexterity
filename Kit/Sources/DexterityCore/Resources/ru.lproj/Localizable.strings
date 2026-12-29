@@ -1052,8 +1052,8 @@
 	<string>Файл настроек загрузки Mac изменился на диске, поэтому ничего не сохранено. Теперь настройки показывают файл таким, какой он есть. Проверьте его и повторите попытку.</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
 	<string>Модуль «Трекпад и Magic Mouse» не работает, поэтому касания не считываются.</string>
-	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
-	<string>Модуль «Трекпад и Magic Mouse» выключен, поэтому касания не считываются. Включите его в «Настройки → Модули».</string>
+	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Dexterity’s Overview.</key>
+	<string>Модуль «Трекпад и Magic Mouse» выключен, поэтому касания не считываются. Включите его в «Обзоре» Dexterity.</string>
 	<key>The Trash could not be emptied.</key>
 	<string>Не удалось очистить Корзину.</string>
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>

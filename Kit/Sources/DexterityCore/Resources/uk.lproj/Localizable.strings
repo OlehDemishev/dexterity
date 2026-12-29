@@ -1052,8 +1052,8 @@
 	<string>Файл параметрів навантаження Mac змінився на диску, тому нічого не збережено. Тепер параметри показують файл таким, який він є. Перевірте його і спробуйте ще раз.</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
 	<string>Модуль «Трекпед і Magic Mouse» не працює, тому дотики не зчитуються.</string>
-	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
-	<string>Модуль «Трекпед і Magic Mouse» вимкнено, тому дотики не зчитуються. Увімкніть його в «Параметри → Модулі».</string>
+	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Dexterity’s Overview.</key>
+	<string>Модуль «Трекпед і Magic Mouse» вимкнено, тому дотики не зчитуються. Увімкніть його в «Огляді» Dexterity.</string>
 	<key>The Trash could not be emptied.</key>
 	<string>Не вдалося очистити Смітник.</string>
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>

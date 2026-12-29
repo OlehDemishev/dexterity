@@ -1461,7 +1461,7 @@ public final class Engine {
         // another here would drop it without a report.
         if case .recording = triggerRecording.state { return .ok }
         guard trackpad?.isRunning == true || keyboard?.isRunning == true else {
-            return .failed(message: Loc.string("Neither the trackpad nor the keyboard module is running", comment: "Error when recording a trigger: both modules that can record are off or lack permissions. See Settings → Modules."))
+            return .failed(message: Loc.string("Neither the trackpad nor the keyboard module is running", comment: "Error when recording a trigger: both modules that can record are off or lack permissions. See the tiles of the Overview."))
         }
         let id = triggerRecording.begin()
         trackpad?.setTriggerRecording(true)
@@ -1846,7 +1846,7 @@ public final class Engine {
         finishTriggerRecording(.cancelled)
         if cleaning.isLocked { return .failed(message: Self.pausedMessage) }
         guard let trackpad, trackpad.isRunning else {
-            return .failed(message: Loc.string("The trackpad module is not running", comment: "Error when recording a drawing for a new shape: the module that reads the trackpad is off or lacks a permission. See Settings → Modules."))
+            return .failed(message: Loc.string("The trackpad module is not running", comment: "Error when recording a drawing for a new shape: the module that reads the trackpad is off or lacks a permission. See the tiles of the Overview."))
         }
         endMacroRecording(.otherRecording)
         macros.stop(.recording)

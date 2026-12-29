@@ -155,7 +155,7 @@ final class MacLoadModule: DexterityModule {
     static let moduleID = "macload"
 
     let id = MacLoadModule.moduleID
-    var title: String { Loc.string("Mac load", comment: "Name of the feature that shows how busy the Mac is (processor, memory, disk, network, battery): in Settings → Modules.") }
+    var title: String { Loc.string("Mac load", comment: "Name of the feature that shows how busy the Mac is (processor, memory, disk, network, battery): in a tile of the Overview.") }
     let requiredPermissions: [Permission] = []
     var enabledByDefault: Bool { false }
     private(set) var isRunning = false

@@ -1052,8 +1052,8 @@
 	<string>Plik z ustawieniami obciążenia Maca zmienił się na dysku, więc nic nie zachowano. Ustawienia pokazują teraz plik w obecnym stanie. Sprawdź go i spróbuj ponownie.</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
 	<string>Moduł „Gładzik i Magic Mouse” nie działa, więc dotknięcia nie są odczytywane.</string>
-	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Settings → Modules.</key>
-	<string>Moduł „Gładzik i Magic Mouse” jest wyłączony, więc dotknięcia nie są odczytywane. Włącz go w Ustawienia → Moduły.</string>
+	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Dexterity’s Overview.</key>
+	<string>Moduł „Gładzik i Magic Mouse” jest wyłączony, więc dotknięcia nie są odczytywane. Włącz go w Przeglądzie Dexterity.</string>
 	<key>The Trash could not be emptied.</key>
 	<string>Nie udało się opróżnić Kosza.</string>
 	<key>The abbreviation must have %1$lld to %2$lld characters without spaces, or be empty.</key>

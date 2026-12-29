@@ -28,7 +28,7 @@ final class LayoutsModule: DexterityModule {
     static let moduleID = "layouts"
 
     let id = LayoutsModule.moduleID
-    var title: String { Loc.string("Keyboard layouts", comment: "Module name in Settings → Modules: a keyboard layout (input source) per app, and a label that shows the layout after a change.") }
+    var title: String { Loc.string("Keyboard layouts", comment: "Module name, in a tile of the Overview: a keyboard layout (input source) per app, and a label that shows the layout after a change.") }
     let requiredPermissions: [Permission] = []
     var enabledByDefault: Bool { false }
     private(set) var isRunning = false
