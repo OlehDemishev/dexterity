@@ -86,7 +86,7 @@ everywhere except some apps.
   modifier or Secure Input is on (a small panel says why). A key you type meanwhile cancels the switch and is
   swallowed. If Dexterity is killed by force in the middle of the gesture, Command can stay pressed until you press
   it or start Dexterity again (the next start lets go of it).
-- Fine settings (Settings → Gestures): five steps per kind of gesture (taps, swipes, pinches, rotations, holds, slides that
+- Fine settings (the section **Trackpad** of the main window): five steps per kind of gesture (taps, swipes, pinches, rotations, holds, slides that
   follow your fingers, drawn shapes) from Less to More, with "Normal" as it always was; the longest pause of a double
   tap; palm rejection (off at first): a contact much bigger than a fingertip is left out of gestures, and the Touch
   Visualizer says so; haptic feedback (off at first): the trackpad taps back when a rule ran, and with "Rules and
@@ -141,8 +141,8 @@ On a Mac mini with a monitor over DisplayPort or HDMI, macOS has no brightness f
 BetterDisplay runs, the slide presses the brightness keys for it (16 steps over the slide's full length;
 Dexterity needs Accessibility for that, and BetterDisplay shows the level); otherwise the slider says so
 instead of pretending. Volume works for
-the sound output that macOS can set (not for some HDMI and DisplayPort outputs). **Settings… → Gestures →
-Edge sliders** shows which edge works on your Mac.
+the sound output that macOS can set (not for some HDMI and DisplayPort outputs). **Trackpad → Edges and Check**
+in the main window shows which edge works on your Mac.
 
 **Slides with 3-5 fingers.** The slide begins where a swipe of those fingers would be recognized, then follows
 the fingers' distance along its axis: up or right raises the level, down or left lowers it, and turning back
@@ -263,7 +263,7 @@ You can also [open an issue](https://github.com/OlehDemishev/dexterity/issues) d
 
 ### Why didn't my gesture work? The Touch Visualizer
 
-Choose **Touch Visualizer…** in the Dexterity menu (or **Open Touch Visualizer…** in Settings → Gestures).
+Choose **Touch Visualizer…** in the Dexterity menu (or **Open Touch Visualizer…** under Trackpad → Edges and Check in the main window).
 The window draws your trackpad at its real proportions with your fingers on it, the lines of the tap zones
 (upper and lower part, quarters; edges and corners when a rule uses them) and the strips along the edges where an edge slide starts. After each
 touch it says in plain words what Dexterity recognized and what came of it: the rule ran, no rule uses the
@@ -317,8 +317,8 @@ no keys, no text, no app names and nothing from your screen; open it in any text
 - **Connecting a Magic Trackpad.** A trackpad or Magic Mouse that connects, sleeps or reconnects while
   Dexterity runs is picked up within a second or two; the menu's **Touches** section shows how many
   are read. Each device has its own touches: two trackpads used at once never mix their fingers.
-- **Gesture tuning.** If taps, swipes or pinches are missed or fire too easily, adjust the thresholds in
-  **Settings… → Gestures**. There is also an **Invert Y axis** switch in case up and down are swapped.
+- **Gesture tuning.** If taps, swipes or pinches are missed or fire too easily, adjust them in the
+  section **Trackpad** of the main window: **Sensitivity** and, under it, **Exact Values**. There is also an **Invert Y axis** switch in case up and down are swapped.
   The menu's **Last recognized** card shows what Dexterity recognized.
 - **Languages.** Dexterity speaks English, German, French, Ukrainian, Polish, Spanish and Russian,
   following the Mac's language. To use another language for Dexterity only, choose it in
@@ -361,8 +361,16 @@ the Mac's load is read only while you can see it.
 **Rules…** opens the same window at its section **Rules**. The list has a search field (⌘F; name, what the rule says, apps)
 and the chips **All**, **Trackpad**, **Keyboard** and **Others**; drag the line beside it to make it wider. The chosen rule is
 shown as **When**, **In**, **While** and **Do**, with a drawn trackpad for a gesture, and a bar with **Save** that is always in
-sight. The sidebar entries with a small arrow (Snippets, Keyboard Shortcuts, Settings) still open their own windows.
+sight. The sidebar entries with a small arrow (Snippets, Keyboard Shortcuts, System, General, Permissions) still open their own windows.
 **Settings… → General → Appearance** makes Dexterity always light or always dark, or follow macOS (**Auto**).
+
+## Trackpad section
+
+**Trackpad** in the sidebar of the main window (also the Overview's trackpad tile) has three pages. **Edges and Check** draws the
+trackpad's two edges and says what each one changes and whether that works on this Mac, how many multitouch devices are connected
+and what the last gesture was; from there you open the Touch Visualizer, record touches, or go to the trackpad rules
+(**Show Rules**). **Sensitivity** has the steps for each kind of gesture, the double tap pause and the exact values. **Palm and
+Haptics** has palm rejection, haptic feedback and macOS's three-finger drag (shown, never changed).
 
 ## Keyboard section
 
@@ -429,7 +437,7 @@ paused, during Secure Input or while a Dexterity window is in front.
 ## A keyboard layout per app, and a label
 
 **Keyboard layouts** is a module of its own, off until you switch it on (its tile in the Overview, or Keyboard → Layouts). First turn
-off macOS's own “Automatically switch to a document’s input source” (System Settings → Keyboard → Text Input → Edit).
+off macOS's own “Automatically switch to a document’s input source” (System the Keyboard section → Text Input → Edit).
 
 - Give apps a layout in a list, choose one for all other apps (or leave the layout as it is), and, if you like, have Dexterity
   remember the last layout of each app. An app in the list always gets its own layout. It is set when the app comes to the front; a
@@ -603,7 +611,7 @@ Dexterity's, macOS's or conflicts only. A shortcut is marked when macOS or anoth
 apply, also when a sequence, a double press or an abbreviation gets in the way of another, when a double press or keys pressed
 together hold back the key of a one-key shortcut, or an abbreviation clashes with one
 of your snippets (snippets themselves are not listed). A row shows five reasons at most and says how many more there are. A click on a rule opens it in the Rules window. macOS's settings are only read; its shortcuts are changed in System
-Settings → Keyboard. A macOS shortcut Dexterity does not know is listed as "Another macOS shortcut".
+the Keyboard section. A macOS shortcut Dexterity does not know is listed as "Another macOS shortcut".
 
 ## Snippets
 

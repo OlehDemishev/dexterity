@@ -379,7 +379,7 @@ private struct RuleRow: View {
         if let conflict = conflictText { texts.append(conflict) }
         if editor.isWaiting(row.id) { texts.append(String(localized: "Waits for your approval")) }
         if row.state.hasUnsavedChanges { texts.append(String(localized: "Unsaved changes")) }
-        if !row.draft.enabled { texts.append(String(localized: "Off", comment: "Settings → Gestures → Edge sliders: no rule for this edge is on.")) }
+        if !row.draft.enabled { texts.append(String(localized: "Off", comment: "A rule in the list is switched off, or no rule for an edge of the trackpad is on.")) }
         return texts
     }
 

@@ -228,7 +228,7 @@ extension GestureSettings {
         return s
     }
 
-    /// What the sliders of Settings → Gestures allow; the shape score has none.
+    /// What the sliders of the section Trackpad allow; the shape score has none.
     static let tapDurationRange = 0.1...0.6
     static let tapMovementRange = 0.01...0.1
     static let swipeDistanceRange = 0.05...0.4
