@@ -153,7 +153,7 @@ went and how it ended. Slides are picked from the list, never recorded with **Re
 without any permission. It is a normal quit, like ⌘Q: most apps ask about unsaved
 changes, some just close. The quit actions never quit Finder or Dexterity itself.
 
-Rules are also plain JSON files (**Settings… → Rules → Open Config Folder**); changes you make there show
+Rules are also plain JSON files (**General → Open Config Folder** in the main window); changes you make there show
 up in the app right away. The rule editor warns you when a rule clashes with another rule, with a macOS
 trackpad gesture, or runs code.
 
@@ -169,7 +169,7 @@ permissions you gave Dexterity, and a file put into the folder works at once, wi
 3. Open it. A hand icon appears in the menu bar; there is no Dock icon.
    Its window has a strip of sections on the left: **Now** (pause, anything that needs you, the last thing
    recognized, Keep Awake, quick actions), **Keyboard**, **Touches** and, if you switch it on, **Mac**, with Settings
-   at the foot of the strip.
+   (the section **General** of the main window, also **⌘,**) at the foot of the strip.
 4. Allow Dexterity to see and press keys (see [Permissions](#permissions)).
 
 Requirements: macOS 14 Sonoma or newer. The app is a universal build for Apple silicon and Intel Macs;
@@ -178,7 +178,7 @@ it is developed and tested on Apple silicon, and Intel has not been tested yet.
 ### Updates
 
 Dexterity updates itself with [Sparkle](https://sparkle-project.org). Use **More → Check for Updates…** in the
-menu, or **Settings… → General → Updates**, where you can also turn automatic checks on or off and pick a
+menu, or **General → Updates** in the main window, where you can also turn automatic checks on or off and pick a
 channel:
 
 - **Stable**: finished releases only.
@@ -193,7 +193,7 @@ is checked before it is unpacked. Dexterity asks on its second launch whether to
 | Permission | Why | Without it |
 | --- | --- | --- |
 | **Accessibility** | To see keyboard shortcuts and trackpad clicks, to press keys and click for you (also to close windows and lock the screen), and to move and minimize windows. | Keyboard shortcuts and click rules do nothing (every click happens as usual); "Press keys", "Middle click", "Close window", "Lock screen" and the window actions do not work. Trackpad gestures and the other actions still work. |
-| **Input Monitoring** | Not used yet. It is listed in Settings because later versions need it for mouse buttons and trackpad clicks. | Nothing changes today. |
+| **Input Monitoring** | Not used yet. It is listed in the section **Permissions** of the main window because later versions need it for mouse buttons and trackpad clicks. | Nothing changes today. |
 | **Automation** (per app) | Only if one of your rules runs an AppleScript, or a command, that controls another app, or to switch Dark Mode (System Events) and empty the Trash (Finder). macOS asks the first time. | That script or action fails, and Dexterity says so. |
 
 macOS 27 renamed this permission twice. In **System Settings → Privacy & Security** it is called
@@ -322,7 +322,7 @@ no keys, no text, no app names and nothing from your screen; open it in any text
   The menu's **Last recognized** card shows what Dexterity recognized.
 - **Languages.** Dexterity speaks English, German, French, Ukrainian, Polish, Spanish and Russian,
   following the Mac's language. To use another language for Dexterity only, choose it in
-  **Settings… → General → Language** and click **Restart Dexterity**; your rules and permissions stay as
+  **General → Language** in the main window and click **Restart Dexterity**; your rules and permissions stay as
   they are. It is the same setting as **System Settings → General → Language & Region → Applications**: a
   choice in either place shows in the other. A problem report stays in English (see
   [Report a problem](#report-a-problem)); what you write in it can be in any language.
@@ -340,7 +340,7 @@ no keys, no text, no app names and nothing from your screen; open it in any text
 
 ### Uninstall
 
-1. Turn off **Open Dexterity at login** in **Settings… → General**, then choose **More → Quit Dexterity** in the menu.
+1. Turn off **Open Dexterity at login** in the section **General** of the main window, then choose **More → Quit Dexterity** in the menu.
 2. Move **Dexterity** from Applications to the Trash.
 3. Remove it from the **System Settings → Privacy & Security** list named under [Permissions](#permissions)
    (select it, press **–**), and from **Input Monitoring** and **Automation** if it is listed there.
@@ -361,8 +361,10 @@ the Mac's load is read only while you can see it.
 **Rules…** opens the same window at its section **Rules**. The list has a search field (⌘F; name, what the rule says, apps)
 and the chips **All**, **Trackpad**, **Keyboard** and **Others**; drag the line beside it to make it wider. The chosen rule is
 shown as **When**, **In**, **While** and **Do**, with a drawn trackpad for a gesture, and a bar with **Save** that is always in
-sight. The sidebar entries with a small arrow (System, General, Permissions) still open their own windows.
-**Settings… → General → Appearance** makes Dexterity always light or always dark, or follow macOS (**Auto**).
+sight. **⌘,** (or the gear in the menu) opens it at **General**: startup, appearance,
+language, updates and the rules files. **Permissions** shows what macOS allows. **System** has a page each for Keep Awake, Mac load
+and quick actions.
+**General → Appearance** makes Dexterity always light or always dark, or follow macOS (**Auto**).
 
 ## Trackpad section
 
@@ -519,10 +521,10 @@ pointer still moves. It does not start while a password field is active or Dexte
 
 ## Keep Awake
 
-**Keep Awake** (Settings → System) stops the Mac from going to sleep by itself. It is off until you switch it on. The menu then has
+**Keep Awake** (main window → **System → Keep Awake**) stops the Mac from going to sleep by itself. It is off until you switch it on. The menu then has
 a card with 15 minutes, 1 hour, 2 hours and Always (until you switch it off) and a Turn Off button, and says what holds the Mac awake and how long still; the menu
 bar icon gets a small dot. It can also keep awake by itself: while the Mac is on power (a Mac without a battery always is), while an
-external display is connected, or while apps you choose are running. **Keep the display on too** is a separate choice, in Settings. A rule can do
+external display is connected, or while apps you choose are running. **Keep the display on too** is a separate choice, on the same page. A rule can do
 it with the action "Keep awake".
 
 A hold you set by hand survives a restart of Dexterity, but not its time. Dexterity's Pause does not end it. Closing the lid still
@@ -531,7 +533,7 @@ switching the module off ends it. The logic is adapted from AI Hub Bar.
 
 ## Mac load
 
-**Show how busy the Mac is** (Settings → System) adds a **Mac** section to the menu. It is off until you switch it on, and needs no
+**Show how busy the Mac is** (**System → Mac load** in the main window) adds a **Mac** section to the menu. It is off until you switch it on, and needs no
 permission. It shows the processor, memory (used and, if raised, its pressure), graphics (if macOS says), the free space on the
 startup disk, network speed, the battery (if there is one) and the five busiest processes. By choice, the processor and memory
 numbers stand beside the menu bar icon, and notifications tell you once when the processor has been over 90 % for 5 minutes,
@@ -547,7 +549,7 @@ logic is adapted from AI Hub Bar.
 ## Quick actions
 
 Five things as buttons in the menu and as actions for any gesture or key: **Dark Mode** on or off, **Lock screen**, **Display
-off**, **Eject disks** and **Empty Trash** (in a rule: System command). **Quick actions in the menu** (Settings → System) adds the
+off**, **Eject disks** and **Empty Trash** (in a rule: System command). **Quick actions in the menu** (**System → Quick actions** in the main window) adds the
 buttons to the menu's Now section; it is off until you switch it on, and you choose which buttons it shows. The actions work in
 rules whether it is on or not. The buttons work also while Dexterity is paused; rules do not.
 
@@ -703,7 +705,7 @@ change to the Kit's catalog and commit both (`./scripts/check.sh` tells you when
   to `CFBundleLocalizations` in `App/Resources/Info.plist` and to the language loops in
   `scripts/check.sh`, its plural categories to `LocalizationTests`, its own name to `AppLanguageTests`, and
   a translation for every key in all three catalogs, then `make strings`. The tests list every key that is
-  missing. The language picker in Settings lists it by itself.
+  missing. The language picker in the section General lists it by itself.
 - **Add a text in code:** in the Kit, `Loc.string("English text", comment: "…")` or `Loc.format` with
   positional placeholders for whole sentences; in the app, SwiftUI's `Text("…")` or
   `String(localized: "…", comment: "…")`. Then add it to the catalog in every language. Text that must not
