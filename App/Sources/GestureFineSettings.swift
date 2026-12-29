@@ -160,8 +160,10 @@ private struct SensitivityRow: View {
                 title
             } minimumValueLabel: {
                 Text("Less", comment: "Trackpad section → Sensitivity: the left end of a slider, the gesture is harder to make.")
+                    .foregroundStyle(Look.quiet)
             } maximumValueLabel: {
                 Text("More", comment: "Trackpad section → Sensitivity: the right end of a slider, the gesture is easier to make.")
+                    .foregroundStyle(Look.quiet)
             }
             .accessibilityValue(stepName)
             explanation

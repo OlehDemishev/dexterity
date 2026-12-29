@@ -26,13 +26,18 @@ struct SmallTrackpad: View {
     var scale: CGFloat = 1
     /// An edge without a rule is outlined: the section's drawing shows where both edges are.
     var outlinesEmptyEdges = false
+    /// The level each edge changes, shown by its sign beside the strip.
+    var leftLevel: SystemLevel?
+    var rightLevel: SystemLevel?
 
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 11 * scale).fill(Look.field)
-            HStack {
+            HStack(spacing: 6 * scale) {
                 strip(summary.leftEdge)
+                sign(leftLevel)
                 Spacer()
+                sign(rightLevel)
                 strip(summary.rightEdge)
             }
             .padding(5 * scale)
@@ -58,6 +63,14 @@ struct SmallTrackpad: View {
                 }
             }
             .frame(width: 12 * scale)
+    }
+
+    @ViewBuilder private func sign(_ level: SystemLevel?) -> some View {
+        if let level {
+            Image(systemName: level == .volume ? "speaker.wave.2.fill" : "sun.max.fill")
+                .font(.system(size: 11 * scale))
+                .foregroundStyle(Look.text)
+        }
     }
 
     private func dot(_ offset: CGFloat) -> some View {
