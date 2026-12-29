@@ -1,7 +1,7 @@
 import XCTest
 @testable import DexterityCore
 
-/// The rows of the Shortcuts window (#113): formatting, conflicts, search and filter.
+/// The rows of the section Keyboard Shortcuts (#113): formatting, conflicts, search and filter.
 final class ShortcutSheetTests: XCTestCase {
     private func rule(_ name: String, _ trigger: Trigger, enabled: Bool = true, only: [String]? = nil, except: [String]? = nil,
                       conditions: [RuleCondition] = []) -> Rule {

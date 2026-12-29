@@ -89,8 +89,10 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             action drafts are a second `RuleEditorModel` (`AppModel.recorder` = the one that records)
   Access/                   the permission window of macOS 27.3 (#156): AccessModel + AccessWindow; "Allow Access…" sends
                             `requestAccessibility`; the state comes with the status (the engine's permission poll, no timer)
-  Shortcuts/                Shortcuts window (#113): ShortcutsModel + view; reads `listShortcuts` when the window opens or comes
-                            to the front and when the rules change (no polling), holds nothing once closed
+  Shortcuts/                the section Keyboard Shortcuts (#113, #180): ShortcutsModel + view; reads `listShortcuts` on coming to the
+                            section, when the window comes to the front and when rules, waiting rules or snippets change (no
+                            polling). Open exactly while it is chosen and the window is open (`MainWindowModel`); closed it holds no
+                            rows, search or filter. A rule leads to Rules (`select(rule:)` clears a search or chip that would hide it)
   Tools/AppCheck            command-line check of the app's models (see Commands); `AppModel.run` stops a command nested over 16 deep
   PanelSizing.swift         the ONE way the HUD, the leader hint and the window switcher measure themselves (#130): measure
                             `fittingSize` FIRST, then clear `sizingOptions` (the other order gives 0 x 0: a panel nobody sees);
@@ -188,7 +190,7 @@ Kit/                        Swift package
                             decision, the two windows; problems; `recognizers(triggers:)`, `watchers(triggers:)`);
                             #113: SystemShortcuts (SystemShortcutMap: `AppleSymbolicHotKeys` → macOS's shortcuts, names and defaults
                             by id, sources in its header; SystemShortcutNames: macOS's own names), ShortcutSheet (the rows of the
-                            Shortcuts window, titled "Keyboard Shortcuts": keys, search, filter), ShortcutConflicts (what is marked:
+                            section Keyboard Shortcuts: keys, search, filter), ShortcutConflicts (what is marked:
                             rules grouped once, so thousands stay fast; compared with `AppScope.overlaps`, `RuleWarnings.leaderClaims` /
                             `properStarts`, `SnippetAbbreviationClash.find`; five sentences per row, then "and N more")
                             #107 (ADR-0052): Layers (option `layers`: `LayerSettings`/`Layer`/`LayerRemap`/`LayerKey`, problems, `LayerRecognizer`

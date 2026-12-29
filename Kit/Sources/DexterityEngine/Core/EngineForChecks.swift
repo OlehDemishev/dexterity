@@ -23,6 +23,9 @@ public final class EngineForChecks {
     /// How often the made-up Mac was asked which levels it can change (`listSystemLevels`), counted as it reads them.
     public var levelReads: Int { levels.reads }
 
+    /// How often the made-up Mac was asked for macOS's keyboard shortcuts (`listShortcuts`), counted as they are read.
+    public var shortcutReads: Int { preferences.shortcutReads }
+
     /// What the made-up Mac says of a level; without an answer it cannot be changed. None is ever written.
     public func setLevelReading(_ level: SystemLevel, _ reading: LevelReading) { levels.readings[level] = reading }
 
@@ -170,6 +173,7 @@ public final class EngineForChecks {
 /// The Mac's trackpad settings are not read: the checks give the same result on every machine.
 private final class CheckPreferences: SystemPreferencesReading {
     var symbolicHotKeys: PreferenceValue?
+    private(set) var shortcutReads = 0
 
     var standardFunctionKeys = false
 
@@ -177,6 +181,7 @@ private final class CheckPreferences: SystemPreferencesReading {
         if domain == SystemGestureMap.globalDomain, keys == ["com.apple.keyboard.fnState"] {
             return standardFunctionKeys ? ["com.apple.keyboard.fnState": .number(1)] : nil
         }
+        if domain == SystemShortcutMap.domain { shortcutReads += 1 }
         guard domain == SystemShortcutMap.domain, let symbolicHotKeys else { return nil }
         return [SystemShortcutMap.key: symbolicHotKeys]
     }

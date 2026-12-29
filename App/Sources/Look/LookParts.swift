@@ -144,11 +144,18 @@ struct LookFormSwitchStyle: ToggleStyle {
 struct LookChip: View {
     let title: String
     let selected: Bool
+    /// A number beside the title.
+    var count: Int?
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text(verbatim: title)
+            HStack(spacing: 6) {
+                Text(verbatim: title)
+                if let count {
+                    Text(verbatim: Loc.integer(count)).monospacedDigit()
+                }
+            }
                 .font(.system(size: 12))
                 .foregroundStyle(selected ? Look.selectionText : Look.mid)
                 .lineLimit(1)
@@ -167,11 +174,12 @@ struct LookChip: View {
 /// A key or a key combination, as printed on a key.
 struct LookKeyCap: View {
     let text: String
+    var color = Look.text
 
     var body: some View {
         Text(verbatim: text)
             .font(.system(size: 12))
-            .foregroundStyle(Look.text)
+            .foregroundStyle(color)
             .padding(.horizontal, 6)
             .padding(.vertical, 1)
             .frame(minWidth: 26)

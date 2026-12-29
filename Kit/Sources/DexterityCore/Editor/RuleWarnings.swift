@@ -187,7 +187,7 @@ public enum RuleWarning: Hashable, Sendable {
             return draftIsTheLonger
                 ? Loc.format("Where the rule “%@” works, its shorter abbreviation fires first, so this longer one is never typed to the end there.", name, comment: "Warning in the rule editor for a rule that runs when an abbreviation is typed. %@ is the name of another rule whose abbreviation is the first part of this one. Use the quotation marks of your language.")
                 : Loc.format("Where this rule works, the longer abbreviation of “%@” never fires: this one fires first.", name, comment: "Warning in the rule editor for a rule that runs when an abbreviation is typed. %@ is the name of another rule whose abbreviation begins with this one. Use the quotation marks of your language.")
-        // The sentences the list of the Shortcuts window shows for the same clash.
+        // The sentences the list of the section Keyboard Shortcuts shows for the same clash.
         case .abbreviationMeets(_, let name, let how):
             switch how {
             case .same: return ShortcutConflicts.sentence(.sameAbbreviation, name)
@@ -370,7 +370,7 @@ public enum RuleWarnings {
         }
     }
 
-    /// Whether one of the two holds back the key of the other's shortcut, as the list of the Shortcuts window has it: a double press
+    /// Whether one of the two holds back the key of the other's shortcut, as the list of the section Keyboard Shortcuts has it: a double press
     /// holds only a key with no modifier, keys pressed together also one with Shift (their recognizers).
     private static func heldKey(_ mine: Trigger, _ theirs: Trigger) -> HeldKeyMeeting? {
         func holds(_ holder: Trigger, _ shortcut: Trigger) -> SequenceNeighbour? {
@@ -405,7 +405,7 @@ public enum RuleWarnings {
     }
 
     /// The leaders a rule that is no sequence meets (#107): the key combination of a shortcut, the plain key of a double press,
-    /// each plain key of two keys pressed together. The list of the Shortcuts window (#113) asks the same.
+    /// each plain key of two keys pressed together. The list of the section Keyboard Shortcuts (#113) asks the same.
     static func leaderClaims(_ rule: Rule) -> [(leader: SequenceLeader, kind: SequenceNeighbour)] {
         switch rule.trigger.canonical {
         case .keyboardShortcut(let combo):

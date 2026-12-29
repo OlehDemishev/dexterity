@@ -186,6 +186,10 @@ struct RuleListColumn: View {
             .onChange(of: selected) {
                 if let item = self.selected { proxy.scrollTo(item) }
             }
+            // Chosen from elsewhere, before the list was there: in sight all the same.
+            .onAppear {
+                if let item = self.selected { proxy.scrollTo(item) }
+            }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text("Rules"))
         }

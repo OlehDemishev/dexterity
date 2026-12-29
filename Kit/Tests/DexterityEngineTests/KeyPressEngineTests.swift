@@ -188,7 +188,7 @@ final class KeyPressEngineTests: XCTestCase {
         wait(for: [ran], timeout: 2)
     }
 
-    /// What the Shortcuts window marks (#113): a key a double press or keys together hold back is typed late as Dexterity's
+    /// What the section Keyboard Shortcuts marks (#113): a key a double press or keys together hold back is typed late as Dexterity's
     /// own event, and the tap asks no shortcut rule about its own events. The real tap and arbiter; nothing is posted.
     func testAKeyHeldBackNeverReachesTheShortcutRules() {
         let f5: UInt16 = 96

@@ -21,6 +21,7 @@ struct MainWindow: View {
             case .trackpad: TrackpadSectionView(section: window.app.trackpadSection)
             case .keyboard: KeyboardSectionView(section: window.app.keyboardSection, keys: window.app.keyboard, app: window.app)
             case .snippets: SnippetsSectionView(window: window, snippets: window.app.snippets, importer: window.app.snippetImport)
+            case .shortcuts: ShortcutsSectionView(shortcuts: window.app.shortcuts)
             default: RulesSection(window: window)
             }
         }

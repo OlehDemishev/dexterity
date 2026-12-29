@@ -1,6 +1,6 @@
 import Foundation
 
-/// The list of the Shortcuts window (#113): Dexterity's rules with a keyboard trigger and macOS's own shortcuts, with what
+/// The list of the section Keyboard Shortcuts (#113): Dexterity's rules with a keyboard trigger and macOS's own shortcuts, with what
 /// uses the same keys marked. Pure: rules and shortcuts in, rows out. Rows hold rule names and keys, so they are for the
 /// window only: never logged, stored or reported (ADR-0015).
 public struct ShortcutRow: Codable, Hashable, Identifiable, Sendable {
@@ -64,7 +64,7 @@ public enum ShortcutSheet {
         let shown = KeyCodes.displayName(for: name)
         // A key with no name of its own comes back as its file spelling, in capitals.
         guard shown.hasPrefix("KEYCODE:") else { return shown }
-        return Loc.format("Key %lld", Int(code), comment: "A key Dexterity has no name for, in the list of the Shortcuts window. %lld is its number (the macOS key code).")
+        return Loc.format("Key %lld", Int(code), comment: "A key Dexterity has no name for, in the list of the section Keyboard Shortcuts. %lld is its number (the macOS key code).")
     }
 
     /// At most this many sentences on a row; one more then says how many are left out.
@@ -144,7 +144,7 @@ public enum ShortcutSheet {
 
     public static func title(of systemID: Int) -> String {
         SystemShortcutMap.name(of: systemID)
-            ?? Loc.string("Another macOS shortcut", comment: "In the list of the Shortcuts window: a keyboard shortcut of macOS whose meaning Dexterity does not know.")
+            ?? Loc.string("Another macOS shortcut", comment: "In the list of the section Keyboard Shortcuts: a keyboard shortcut of macOS whose meaning Dexterity does not know.")
     }
 
     static func isKeyboard(_ trigger: Trigger) -> Bool {

@@ -238,7 +238,7 @@ never turns it back on.
 
   The update channel and Sparkle's own settings are in the app's preferences (`app.dexterity`).
 - **What it reads, without changing:** your trackpad and Mission Control settings, to warn about clashing
-  gestures; your keyboard shortcut settings, for the Shortcuts window; and its own crash logs in `~/Library/Logs/DiagnosticReports`, to offer a report after a crash.
+  gestures; your keyboard shortcut settings, for the section Keyboard Shortcuts; and its own crash logs in `~/Library/Logs/DiagnosticReports`, to offer a report after a crash.
 - **What leaves your Mac:**
   - An update check downloads one small file from GitHub Pages
     (`olehdemishev.github.io/dexterity/appcast.xml`). GitHub sees your IP address and the Dexterity
@@ -361,7 +361,7 @@ the Mac's load is read only while you can see it.
 **Rules…** opens the same window at its section **Rules**. The list has a search field (⌘F; name, what the rule says, apps)
 and the chips **All**, **Trackpad**, **Keyboard** and **Others**; drag the line beside it to make it wider. The chosen rule is
 shown as **When**, **In**, **While** and **Do**, with a drawn trackpad for a gesture, and a bar with **Save** that is always in
-sight. The sidebar entries with a small arrow (Keyboard Shortcuts, System, General, Permissions) still open their own windows.
+sight. The sidebar entries with a small arrow (System, General, Permissions) still open their own windows.
 **Settings… → General → Appearance** makes Dexterity always light or always dark, or follow macOS (**Auto**).
 
 ## Trackpad section
@@ -605,12 +605,14 @@ the start of a word and ignores capital letters. It needs the Keyboard module an
 
 ## All shortcuts
 
-**Keyboard Shortcuts…** (menu, or the sidebar of the main window) lists every keyboard shortcut in one place: your rules with a keyboard trigger (also
-switched-off ones and ones that wait for approval) and macOS's own shortcuts. Search by name, key or app, and filter to
+The section **Keyboard Shortcuts** of the main window (**Keyboard Shortcuts…** in the menu, or the sidebar) lists every keyboard
+shortcut in one place: your rules with a keyboard trigger (also switched-off ones and ones that wait for approval) and macOS's own
+shortcuts. Search (⌘F) by name, key or app, and filter to
 Dexterity's, macOS's or conflicts only. A shortcut is marked when macOS or another of your rules uses the same keys where both can
 apply, also when a sequence, a double press or an abbreviation gets in the way of another, when a double press or keys pressed
 together hold back the key of a one-key shortcut, or an abbreviation clashes with one
-of your snippets (snippets themselves are not listed). A row shows five reasons at most and says how many more there are. A click on a rule opens it in the Rules window. macOS's settings are only read; its shortcuts are changed in System
+of your snippets (snippets themselves are not listed). A row shows five reasons at most and says how many more there are. A click on a rule shows it in **Rules**. The arrow keys move through the list and Return does what the
+row's button does. macOS's settings are only read; its shortcuts are changed in System
 Settings → Keyboard. A macOS shortcut Dexterity does not know is listed as "Another macOS shortcut".
 
 ## Snippets

@@ -30,7 +30,6 @@ enum MainSection: String, CaseIterable, Identifiable, Hashable {
         /// In this window: a page of the section Keyboard or Trackpad.
         case keyboard(KeyboardPage)
         case trackpad(TrackpadPage)
-        case window(String)
         case settings(SettingsTab)
     }
 
@@ -73,8 +72,7 @@ enum MainSection: String, CaseIterable, Identifiable, Hashable {
 
     var destination: Destination {
         switch self {
-        case .overview, .rules, .trackpad, .keyboard, .snippets: return .here(self)
-        case .shortcuts: return .window(ShortcutsWindow.id)
+        case .overview, .rules, .trackpad, .keyboard, .snippets, .shortcuts: return .here(self)
         case .system: return .settings(.system)
         case .general: return .settings(.general)
         case .permissions: return .settings(.permissions)
@@ -86,7 +84,7 @@ enum MainSection: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .keyboard: return String(localized: "Click a key and choose what it does.", comment: "Tooltip of the section Keyboard in the sidebar of the main window.")
         case .snippets: return String(localized: "Texts that are inserted when you type their abbreviation.", comment: "Tooltip of the Snippets button in the Rules window.")
-        case .shortcuts: return String(localized: "Every keyboard shortcut of Dexterity and macOS, with conflicts.", comment: "Tooltip of the Shortcuts button in the Rules window.")
+        case .shortcuts: return String(localized: "Every keyboard shortcut of Dexterity and macOS, with conflicts.", comment: "Tooltip of the section Keyboard Shortcuts in the sidebar of the main window.")
         default: return nil
         }
     }
@@ -108,7 +106,7 @@ final class MainWindowModel: ObservableObject {
     /// The section Snippets is chosen and the window is open: its model holds the texts only then.
     private var snippetsOpen = false
 
-    init(app: AppModel, ready: Set<MainSection> = [.overview, .rules, .trackpad, .keyboard, .snippets]) {
+    init(app: AppModel, ready: Set<MainSection> = [.overview, .rules, .trackpad, .keyboard, .snippets, .shortcuts]) {
         self.app = app
         self.ready = ready
         tracker.onOpen = { [weak self] in self?.windowOpened() }
@@ -144,6 +142,8 @@ final class MainWindowModel: ObservableObject {
         if active {
             app.trackpadSection.cameToFront()
             app.keyboardSection.cameToFront()
+            // macOS's settings may have changed meanwhile; nothing if the section is not open.
+            app.shortcuts.refresh()
         }
     }
 
@@ -152,6 +152,19 @@ final class MainWindowModel: ObservableObject {
         app.trackpadSection.setOpen(isWindowOpen && section == .trackpad)
         app.keyboardSection.setOpen(isWindowOpen && section == .keyboard)
         followSnippets()
+        followShortcuts()
+    }
+
+    /// Opening reads the list and the installed apps; leaving drops the rows, the search and the filter.
+    private func followShortcuts() {
+        let open = isWindowOpen && section == .shortcuts
+        guard open != app.shortcuts.isOpen else { return }
+        if open {
+            app.shortcuts.open()
+            app.editor.apps.scan(extraBundleIDs: app.shortcuts.namedApps)
+        } else {
+            app.shortcuts.close()
+        }
     }
 
     /// Opening reads the snippets and the installed apps; leaving drops the texts and an import under way. A draft with
@@ -196,6 +209,9 @@ final class MainWindowModel: ObservableObject {
         if review { app.snippets.request(.waiting) }
     }
 
+    /// The section Keyboard Shortcuts.
+    func showShortcuts() { _ = choose(.shortcuts) }
+
     /// The section Trackpad's "Show Rules": the section Rules with the chip of trackpad rules, nothing searched for.
     func showTrackpadRules() {
         app.editor.clearFilter()
@@ -209,7 +225,7 @@ final class MainWindowModel: ObservableObject {
         case .here(let section): return choose(section)
         case .keyboard(let page): showKeyboard(page)
         case .trackpad(let page): showTrackpad(page)
-        case .window, .settings: return destination
+        case .settings: return destination
         }
         return nil
     }
