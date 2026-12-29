@@ -79,6 +79,9 @@ struct RuleDetailView: View {
         EditorCard(title: Text("Do"), narrow: narrow) {
             ActionListEditor(ruleID: ruleID, draft: binding)
         }
+        if editor.showsOutsideRun(ruleID) {
+            OutsideRunCard(allowed: binding.allowExternalRun)
+        }
     }
 
     @ViewBuilder private func when(_ binding: Binding<RuleDraft>, narrow: Bool) -> some View {
@@ -171,6 +174,37 @@ struct RuleDetailView: View {
                 .disabled(!draft.canSave || !state.hasUnsavedChanges)
                 .help(draft.canSave ? Text("Save this rule") : Text("Fix the problems listed above to save"))
         }
+    }
+}
+
+/// Links of other apps may run this rule (`Rule.allowExternalRun`): said as long as the draft or the saved rule allows it, with the
+/// switch to end it (#153). Dexterity never switches it on, so other rules do not have this card.
+private struct OutsideRunCard: View {
+    @Binding var allowed: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "link")
+                .foregroundStyle(Look.quiet)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Links from other apps may run this rule.")
+                    .foregroundStyle(Look.text)
+                Text("Switch this off and save the rule to stop them. Afterwards it can be allowed again only in the rules file.",
+                     comment: "Under “Links from other apps may run this rule.”, beside its switch. “Them”: the links. The rules file: the file in which Dexterity stores the rules.")
+                    .font(.callout)
+                    .foregroundStyle(Look.quiet)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Toggle("Links from other apps may run this rule.", isOn: $allowed)
+                .labelsHidden()
+                .toggleStyle(LookSwitchStyle())
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .lookCard()
+        .accessibilityElement(children: .contain)
     }
 }
 

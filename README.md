@@ -194,7 +194,7 @@ is checked before it is unpacked. Dexterity asks on its second launch whether to
 | Permission | Why | Without it |
 | --- | --- | --- |
 | **Accessibility** | To see keyboard shortcuts and trackpad clicks, to press keys and click for you (also to close windows and lock the screen), and to move and minimize windows. | Keyboard shortcuts and click rules do nothing (every click happens as usual); "Press keys", "Middle click", "Close window", "Lock screen" and the window actions do not work. Trackpad gestures and the other actions still work. |
-| **Input Monitoring** | Not used yet. It is listed in the section **Permissions** of the main window because later versions need it for mouse buttons and trackpad clicks. | Nothing changes today. |
+| **Input Monitoring** | Not used yet. It is listed in the section **Permissions** of the main window because a later version may need it. | Nothing changes today. |
 | **Automation** (per app) | Only if one of your rules runs an AppleScript, or a command, that controls another app, or to switch Dark Mode (System Events) and empty the Trash (Finder). macOS asks the first time. | That script or action fails, and Dexterity says so. |
 
 macOS 27 renamed this permission twice. In **System Settings → Privacy & Security** it is called

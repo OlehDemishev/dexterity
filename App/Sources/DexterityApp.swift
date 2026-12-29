@@ -75,20 +75,6 @@ struct DexterityApp: App {
     }
 }
 
-/// "Settings…" of the app's menu.
-private struct SettingsCommandButton: View {
-    let model: AppModel
-    @Environment(\.openWindow) private var openWindow
-
-    var body: some View {
-        Button("Settings…") {
-            model.mainWindow.showGeneral()
-            openWindow.front(MainWindow.id)
-        }
-        .keyboardShortcut(",", modifiers: .command)
-    }
-}
-
 /// The menu bar icon. Always on screen, so it is also where a crash from the previous run opens the
 /// report window (#10): once, without activating the app, so it never takes the keyboard from the app
 /// the user is typing in. The menu shows the same report until it has been seen.

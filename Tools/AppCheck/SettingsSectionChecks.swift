@@ -136,8 +136,13 @@ let settingsSectionChecks: [Check] = [
         h.press("Settings…", in: menu)
         h.expect(h.window.section == .general && h.app.generalSection.isOpen, "the gear leads to \(h.window.section)")
         h.window.showOverview()
-        // What ⌘, calls.
-        h.window.showGeneral()
+        // The button of the app's menu, here in a window; that `DexterityApp` puts it in the menu is seen by hand only.
+        let command = h.placed(SettingsCommandButton(model: h.app), CGSize(width: 200, height: 60))
+        defer { h.discard(command) }
+        let comma = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0, windowNumber: command.windowNumber,
+                                     context: nil, characters: ",", charactersIgnoringModifiers: ",", isARepeat: false, keyCode: 43)
+        h.expect(comma.map { command.performKeyEquivalent(with: $0) } == true, "the button does not take ⌘,")
+        h.pump(0.3)
         h.expect(h.window.section == .general, "⌘, leads to \(h.window.section)")
         for (tile, page) in [(OverviewTile.keepAwake, SystemPage.keepAwake), (.macLoad, .macLoad), (.quickActions, .quickActions)] {
             h.window.showOverview()
@@ -302,6 +307,24 @@ let settingsSectionChecks: [Check] = [
             h.window.windowClosed()
         }
     },
+    Check(name: "settings sections: ⌘, does not take the section away from under an open sheet") { h in
+        let host = h.placed(Text(verbatim: "main window"), CGSize(width: 300, height: 200))
+        defer { h.discard(host) }
+        h.window.attachWindow(host)
+        h.window.showSnippets()
+        let sheet = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 100, height: 80), styleMask: [.titled], backing: .buffered, defer: false)
+        sheet.isReleasedWhenClosed = false
+        host.beginSheet(sheet)
+        h.pump(0.5)
+        h.expect(host.attachedSheet != nil, "no sheet")
+        h.window.showGeneral()
+        h.expect(h.window.section == .snippets, "went to \(h.window.section) with a sheet open")
+        host.endSheet(sheet)
+        h.pump(0.5)
+        h.window.showGeneral()
+        h.expect(h.window.section == .general, "does not go to General without a sheet")
+        h.window.windowClosed()
+    },
     Check(name: "restart: without unsaved work at once, with it after a question that shows the way to it") { outer in
         // (what is unsaved, the button that shows it, where that leads)
         let cases: [(String, String?, MainSection)] = [
@@ -322,6 +345,9 @@ let settingsSectionChecks: [Check] = [
                         h.app.keyboard.editor.update(id) { _ = $0.addAction(.hideFrontApp) }
                     }
                     h.expect(!h.app.keyboard.unsavedKeys.isEmpty, "no unsaved key")
+                    // Another page of the section, and another key, by the time of the restart.
+                    h.app.keyboard.selection = 0x29
+                    h.window.showKeyboard(.hyper)
                 case "snippet":
                     h.window.showSnippets()
                     h.app.snippets.newSnippet()
@@ -345,6 +371,9 @@ let settingsSectionChecks: [Check] = [
                 way?.performClick(nil)
                 h.pump(0.5)
                 h.expect(h.window.section == section && mac.restarts == 0, "\(button) leads to \(h.window.section)")
+                if what == "key" {
+                    h.expect(h.app.keyboardSection.page == .keys && h.app.keyboard.selection == 0xE7, "not at the key that is unsaved")
+                }
                 h.window.windowClosed()
             }
         }

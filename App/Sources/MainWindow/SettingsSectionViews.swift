@@ -189,8 +189,9 @@ private struct InputMonitoringSection: View {
 
     var body: some View {
         Section("Input Monitoring") {
-            PermissionState(granted: section.inputMonitoringGranted, missing: Text("not granted"))
-            Text("Needed later for mouse buttons and trackpad clicks.")
+            // No warning: nothing in Dexterity uses it today.
+            LabeledContent("Status") { section.inputMonitoringGranted ? Text("granted") : Text("not granted") }
+            Text("Not used yet. A later version may need it.", comment: "Section Permissions, under Input Monitoring: Dexterity works without this permission of macOS.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {

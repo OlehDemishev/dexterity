@@ -8508,6 +8508,47 @@
         }
       }
     },
+    "Not used yet. A later version may need it." : {
+      "comment" : "Section Permissions, under Input Monitoring: Dexterity works without this permission of macOS.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird noch nicht verwendet. Eine spätere Version benötigt dies möglicherweise."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no se usa. Es posible que una versión posterior lo necesite."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore utilisé. Une version ultérieure pourrait en avoir besoin."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze nieużywane. Może być potrzebne w późniejszej wersji."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока не используется. Может понадобиться в одной из следующих версий."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки не використовується. Може знадобитися в одній із наступних версій."
+          }
+        }
+      }
+    },
     "Nothing is set up yet." : {
       "comment" : "Overview: a feature that is on but has nothing to do.",
       "localizations" : {
@@ -9165,7 +9206,7 @@
       }
     },
     "Pages" : {
-      "comment" : "Main window, sections Trackpad and Keyboard: VoiceOver name of the row of buttons that choose a page of the section.",
+      "comment" : "Main window, sections Trackpad, Keyboard and System: VoiceOver name of the row of buttons that choose a page of the section.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10841,6 +10882,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не даёт Mac самому переходить в режим сна."
+          }
+        }
+      }
+    },
+    "Switch this off and save the rule to stop them. Afterwards it can be allowed again only in the rules file." : {
+      "comment" : "Under “Links from other apps may run this rule.”, beside its switch. “Them”: the links. The rules file: the file in which Dexterity stores the rules.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalten Sie dies aus und sichern Sie die Regel, um das zu beenden. Danach lässt es sich nur in der Regeldatei wieder erlauben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactiva esto y guarda la regla para impedirlo. Después solo se puede volver a permitir en el archivo de reglas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivez cette option et enregistrez la règle pour l’empêcher. Ensuite, seul le fichier des règles permet de l’autoriser à nouveau."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłącz to i zachowaj regułę, aby to zakończyć. Później można na to ponownie zezwolić tylko w pliku reguł."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы запретить это, выключите и сохраните правило. Снова разрешить можно будет только в файле правил."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб заборонити це, вимкніть і збережіть правило. Знову дозволити можна буде лише у файлі правил."
           }
         }
       }
@@ -14167,7 +14249,7 @@
       }
     },
     "Links from other apps may run this rule." : {
-      "comment" : "Shown for a waiting rule that may be run from dexterity:// links.",
+      "comment" : "Said of a rule that dexterity:// links may run: in the list of waiting rules, in the rule's editor (there also the name of a switch) and for a key in the section Keyboard.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14859,47 +14941,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Потрібно для скорочень клавіатури, натискання клавіш, замикання екрана, а також для закриття, згортання й переміщення вікон. Жести трекпеда працюють і без цього."
-          }
-        }
-      }
-    },
-    "Needed later for mouse buttons and trackpad clicks." : {
-      "comment" : "Under Input Monitoring in the section Permissions.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Später erforderlich für Maustasten und Trackpad-Klicks."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se necesitará más adelante para los botones del ratón y los clics del trackpad."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nécessaire plus tard pour les boutons de souris et les clics du trackpad."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Później potrzebne do przycisków myszy i kliknięć gładzika."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Понадобится позже для кнопок мыши и нажатий на трекпад."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Згодом знадобиться для кнопок миші й клацань трекпеда."
           }
         }
       }
@@ -41128,7 +41169,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включати меню Apple"
+            "value" : "Показувати меню Apple"
           }
         },
         "pl" : {
@@ -41146,7 +41187,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включать меню Apple"
+            "value" : "Показывать меню Apple"
           }
         }
       }
