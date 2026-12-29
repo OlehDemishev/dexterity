@@ -282,6 +282,18 @@ final class MenuShortcutsEngineTests: XCTestCase {
     // MARK: - Every end
 
     /// Each way the list must go, once while it is on screen and once while it is still being read.
+    private func openSnippets() {
+        var opened: Int?
+        h.engine.onSnippetMenu = { if case .open(let session, _) = $0 { opened = session } }
+        XCTAssertEqual(h.engine.execute(.runActions(actions: [.showSnippets]), from: .ui), .ok)
+        let end = Date().addingTimeInterval(5)
+        while opened == nil, Date() < end { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
+        guard let opened else { return XCTFail("the snippets panel did not open") }
+        XCTAssertEqual(panels.last ?? .closed, .closed, "two panels at once")
+        // Closed again, so that the second time opens it too.
+        _ = h.engine.execute(.closeSnippetMenu(session: opened), from: .ui)
+    }
+
     func testEveryEndClosesAndStopsTheReading() {
         let ends: [(String, (MenuShortcutsEngineTests) -> Void)] = [
             ("Command let go", { $0.command(false) }),
@@ -297,6 +309,7 @@ final class MenuShortcutsEngineTests: XCTestCase {
             ("a changed setting", { _ = $0.h.engine.execute(.saveMenuShortcutsSettings(settings: MenuShortcutsSettings(holdSeconds: 2)), from: .ui) }),
             ("trigger recording", { _ = $0.h.engine.execute(.startTriggerRecording, from: .ui) }),
             ("shape recording", { _ = $0.h.engine.execute(.startShapeRecording, from: .ui) }),
+            ("the snippets panel", { $0.openSnippets() }),
             ("Quit", { $0.h.engine.stop() })
         ]
         for (name, end) in ends {
@@ -412,13 +425,48 @@ final class MenuShortcutsEngineTests: XCTestCase {
     // MARK: - It only looks
 
     /// The real tap: with somebody looking, every event goes on exactly as it came.
-    func testTheTapShowsEveryEventAndChangesNone() {
-        final class Looker: KeyObserving {
-            var seen: [KeyEvent] = []
-            var failures = 0
-            func saw(_ event: KeyEvent) { seen.append(event) }
-            func tapFailed() { failures += 1 }
+    private final class Looker: KeyObserving {
+        var seen: [KeyEvent] = []
+        var failures = 0
+        func saw(_ event: KeyEvent) { seen.append(event) }
+        func tapFailed() { failures += 1 }
+    }
+
+    /// While the keyboard is locked for cleaning or a macro is recorded, nothing else looks at any key.
+    func testTheTapShowsNothingWhileLockedForCleaningOrRecording() {
+        final class Lock: KeyCleaning {
+            var isLocked = true
+            var watches: Bool { isLocked }
+            func judge(_ event: KeyEvent) -> CleaningVerdict { isLocked ? .swallow : .pass() }
+            func tapFailed() {}
         }
+        final class Recording: MacroKeySink {
+            var records = true
+            func heard(_ type: CGEventType, _ event: CGEvent) -> Bool { records }
+        }
+        let tap = KeyEventTap(installs: false), looker = Looker(), lock = Lock(), recording = Recording()
+        tap.observer = looker
+        func press() {
+            let event = CGEvent(keyboardEventSource: nil, virtualKey: 55, keyDown: true)!
+            event.type = .flagsChanged
+            event.flags = .maskCommand
+            _ = tap.handle(type: .flagsChanged, event: event)
+        }
+        tap.cleaning = lock
+        press()
+        XCTAssertEqual(looker.seen.count, 0, "locked for cleaning")
+        lock.isLocked = false
+        press()
+        XCTAssertEqual(looker.seen.count, 1)
+        tap.recording = recording
+        press()
+        XCTAssertEqual(looker.seen.count, 1, "a macro is recorded")
+        recording.records = false
+        press()
+        XCTAssertEqual(looker.seen.count, 2)
+    }
+
+    func testTheTapShowsEveryEventAndChangesNone() {
         let tap = KeyEventTap(installs: false)
         XCTAssertEqual(tap.mask, KeyEventTap.eventMask(armed: false))
         let looker = Looker()
