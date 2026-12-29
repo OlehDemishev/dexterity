@@ -6,14 +6,13 @@
 
 **Now:**
 - v0.1.0-beta.542 is on the owner's Mac mini and works (2026-12-29); the detailed hand checks below are open
-- #180 (ADR-0064): one window with sections; all of it but System, General and Permissions is in main; those three are being built (branch `feat/last-sections`)
-- in main for the next beta: the sections Trackpad, Snippets and Keyboard Shortcuts (#180)
+- #180 (ADR-0064): one window with sections is complete; the Settings window is gone. For the next beta: the sections Trackpad, Snippets, Keyboard
+  Shortcuts, System, General and Permissions
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
-- #113: the front app's menu shortcuts while Command is held: approved (ADR-0057, PR 147), built after #180; the list of all shortcuts is in main
+- #113: the front app's menu shortcuts while Command is held: approved (ADR-0057), being built (PR 147); merged only after a try on a real Mac; the list of all shortcuts is in main
 
 **Next:**
-- #180: the sections System, General and Permissions; the Settings window goes
-- #113: menu shortcuts while Command is held (ADR-0057)
+- #113: menu shortcuts while Command is held (ADR-0057): the try on a real Mac
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
 - #112: repeated letters and the built-in keyboard off (both need the trial's answer about the keyboard's number)
 - the few points of #93 still open; #39 remaining hardening from the security audit
@@ -33,6 +32,17 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-29 — The last three sections; the Settings window is gone (branch `feat/last-sections`)
+
+Done: #180 (ADR-0064). System (Keep Awake, Mac load, Quick actions), General and Permissions are sections of the main window. The menu's gear and ⌘,
+lead to General; under an open sheet ⌘, leaves the section alone. The question before a restart for another language also names an unsaved snippet and
+unsaved actions of a key. Input Monitoring shows no warning any more: nothing uses it yet. What these sections do to the Mac goes through `AppSystem`,
+which does nothing in the checks. Contains the branch `feat/show-external-run` (#153).
+Checked: check.sh here (1810 Kit tests, 118 panels, 223 app checks); the checks added in the review seen to fail without their code. Read by Gemini: no
+fault in the sections, two loose checks (tightened) and an old comment for translators.
+Left: not tried in the running app: ⌘, from every window, changing the language with unsaved work, the login item and the permission changed in System
+Settings while the section is open.
 
 ## 2026-12-29 — A rule that links may run says so (branch `feat/show-external-run`)
 

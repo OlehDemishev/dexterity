@@ -36,7 +36,7 @@ struct SectionHead<Page: Hashable, Trailing: View>: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("Pages", comment: "Main window, sections Trackpad and Keyboard: VoiceOver name of the row of buttons that choose a page of the section."))
+        .accessibilityLabel(Text("Pages", comment: "Main window, sections Trackpad, Keyboard and System: VoiceOver name of the row of buttons that choose a page of the section."))
     }
 }
 
