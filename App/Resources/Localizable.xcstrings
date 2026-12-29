@@ -14331,7 +14331,7 @@
       }
     },
     "Links from other apps may run this rule." : {
-      "comment" : "Shown for a waiting rule that may be run from dexterity:// links.",
+      "comment" : "Said of a rule that dexterity:// links may run: in the list of waiting rules, in the rule's editor (there also the name of a switch) and for a key in the section Keyboard.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

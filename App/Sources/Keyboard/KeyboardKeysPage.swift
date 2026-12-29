@@ -272,7 +272,7 @@ private extension KeyNote {
         case .capsIdle:
             return String(localized: "Does nothing in password fields and while Dexterity is paused.", comment: "Keyboard section: note for Caps Lock that switches the language or runs an action.")
         case .linksMayRun:
-            return String(localized: "Links from other apps may run this rule.", comment: "Shown for a waiting rule that may be run from dexterity:// links.")
+            return String(localized: "Links from other apps may run this rule.", comment: "Said of a rule that dexterity:// links may run: in the list of waiting rules, in the rule's editor (there also the name of a switch) and for a key in the section Keyboard.")
         case .unreachableRules(let count):
             return String(localized: "\(count) rules use this key with others. They cannot be reached while it works as another key.",
                           comment: "Keyboard section: note when a key works as another key and rules with shortcuts or sequences use it. The value is a number. Plural.")
