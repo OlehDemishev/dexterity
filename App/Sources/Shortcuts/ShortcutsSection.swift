@@ -95,7 +95,7 @@ private struct ShortcutHead: View {
 
     static func title(of filter: ShortcutFilter) -> String {
         switch filter {
-        case .all: return String(localized: "All", comment: "Filter chip above the list of rules: every rule.")
+        case .all: return String(localized: "All", comment: "Filter chip of the section Keyboard Shortcuts: every shortcut.")
         case .dexterity: return String(localized: "Dexterity’s", comment: "Filter of the section Keyboard Shortcuts: only the user's rules in Dexterity.")
         case .macOS: return String(localized: "macOS’s", comment: "Filter of the section Keyboard Shortcuts: only the shortcuts of macOS.")
         case .conflicts: return String(localized: "Conflicts only", comment: "Filter of the section Keyboard Shortcuts: only the shortcuts that use the same keys as another.")
@@ -134,6 +134,10 @@ private struct ShortcutList: View {
             .onKeyPress(.end) { go(proxy) { $0.last } }
             .onKeyPress(.return) { act() }
             .onKeyPress(.space) { act() }
+            // The keyboard came with Tab: something shows where it is.
+            .onChange(of: focused) {
+                if focused, !rows.contains(where: { $0.id == marked }) { marked = rows.first?.id }
+            }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text(verbatim: MainSection.shortcuts.title))
         }
@@ -141,14 +145,16 @@ private struct ShortcutList: View {
 
     private func go(_ proxy: ScrollViewProxy, to next: ([ShortcutRow.ID]) -> ShortcutRow.ID?) -> KeyPress.Result {
         guard let item = next(rows.map(\.id)) else { return .ignored }
+        // From a row's button, too: the frame is drawn only while the list has the keyboard.
+        focused = true
         marked = item
         proxy.scrollTo(item)
         return .handled
     }
 
-    /// Only what the list shows: a row that the search hides is not acted on.
+    /// Only what the list shows and marks: not a row that the search hides, nor one marked before the keyboard went to a button.
     private func act() -> KeyPress.Result {
-        guard let row = rows.first(where: { $0.id == marked }) else { return .ignored }
+        guard focused, let row = rows.first(where: { $0.id == marked }) else { return .ignored }
         open(row)
         return .handled
     }

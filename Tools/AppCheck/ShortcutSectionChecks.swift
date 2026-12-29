@@ -177,12 +177,16 @@ let shortcutSectionChecks: [Check] = [
             if case .rule(let id) = row.id { return id }
             return nil
         }
-        h.expect(own.count >= 2, "not two rules: nothing is checked")
-        guard own.count >= 2 else { return }
+        h.expect(own.count >= 3, "not three rules: nothing is checked")
+        guard own.count >= 3, let last = own.last else { return }
         for (keys, expected, what) in [([(115, "\u{F729}")], own[0], "Home"),
                                        ([(115, "\u{F729}"), (125, "\u{F701}")], own[1], "Home, down"),
-                                       ([(115, "\u{F729}"), (125, "\u{F701}"), (126, "\u{F700}")], own[0], "up")] {
+                                       ([(115, "\u{F729}"), (125, "\u{F701}"), (126, "\u{F700}")], own[0], "up"),
+                                       ([(119, "\u{F72B}")], last, "End"),
+                                       ([], own[0], "The keyboard coming to the list")] as [([(Int, String)], UUID, String)] {
             h.app.mainWindow.showShortcuts()
+            // Only rules: Return on a row of macOS would open System Settings.
+            h.shortcuts.filter = .dexterity
             // A new window: the list has the keyboard as it comes.
             let window = h.mainWindowHosted()
             for (code, characters) in keys { h.key(UInt16(code), characters, in: window) }
@@ -192,6 +196,26 @@ let shortcutSectionChecks: [Check] = [
             h.editor.selection = nil
             h.drop(window)
         }
+        h.app.mainWindow.windowClosed()
+    },
+    Check(name: "shortcuts section: End brings the last row in sight") { h in
+        h.fake.symbolicHotKeys = nil
+        for index in 0..<30 { _ = h.key("Filler \(index)", "j") }
+        h.openShortcuts()
+        guard let last = h.shortcuts.visible.last else { return h.expect(false, "no rows") }
+        let window = h.mainWindowHosted()
+        defer { h.drop(window) }
+        @MainActor func inSight() -> Bool {
+            accessibilityElements(window).contains {
+                guard ($0.accessibilityRole?() ?? nil) == .button, spokenValue($0) == last.name else { return false }
+                let frame = $0.accessibilityFrame?() ?? .zero
+                return !frame.isEmpty && window.frame.contains(frame)
+            }
+        }
+        h.expect(!inSight(), "the last row is in sight from the start: nothing is checked")
+        h.key(119, "\u{F72B}", in: window)
+        h.pump(0.6)
+        h.expect(inSight(), "the list did not go to its last row")
         h.app.mainWindow.windowClosed()
     },
     Check(name: "shortcuts section: ⌘F goes to the search of the section on screen only") { h in
