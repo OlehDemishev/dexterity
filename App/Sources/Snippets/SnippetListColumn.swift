@@ -6,11 +6,14 @@ import DexterityCore
 struct SnippetListColumn: View {
     @EnvironmentObject var snippets: SnippetsModel
     @EnvironmentObject var importer: SnippetImportModel
+    /// Counts the ways from the search to the list.
+    @State private var fromSearch = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-            LookSearchField(text: $snippets.query, prompt: Text(verbatim: searchPrompt), label: Text(verbatim: searchPrompt))
+            LookSearchField(text: $snippets.query, prompt: Text(verbatim: searchPrompt), label: Text(verbatim: searchPrompt),
+                            toList: { fromSearch += 1 })
                 .padding(.bottom, 8)
             rows(of: snippets)
                 .equatable()
@@ -31,7 +34,8 @@ struct SnippetListColumn: View {
     /// leaves it equal.
     func rows(of model: SnippetsModel) -> SnippetRows {
         SnippetRows(model: model, number: model.rowsNumber, rows: model.rows, waiting: model.list.waiting.count,
-                    selection: model.selection, hidesAll: model.rows.isEmpty && !model.list.snippets.isEmpty)
+                    selection: model.selection, hidesAll: model.rows.isEmpty && !model.list.snippets.isEmpty,
+                    fromSearch: fromSearch)
     }
 
     private var header: some View {
@@ -111,9 +115,13 @@ struct SnippetRows: View, Equatable {
     let selection: SnippetsModel.Selection?
     /// The search leaves none of the snippets there are.
     let hidesAll: Bool
+    /// Changes when the keyboard comes here from the search.
+    let fromSearch: Int
     @FocusState private var focused: Bool
 
-    static func == (a: SnippetRows, b: SnippetRows) -> Bool { a.number == b.number && a.selection == b.selection }
+    static func == (a: SnippetRows, b: SnippetRows) -> Bool {
+        a.number == b.number && a.selection == b.selection && a.fromSearch == b.fromSearch
+    }
 
     private static let waitingID = "waiting-row"
 
@@ -148,6 +156,12 @@ struct SnippetRows: View, Equatable {
                 case .waiting: proxy.scrollTo(Self.waitingID)
                 case .draft, nil: break
                 }
+            }
+            .onChange(of: fromSearch) {
+                // What is chosen stays so while the list shows it.
+                let items = items
+                guard let item = selection.flatMap({ items.contains($0) ? $0 : nil }) ?? items.first else { return }
+                select(item)
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text("Snippets"))

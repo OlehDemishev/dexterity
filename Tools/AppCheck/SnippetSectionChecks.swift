@@ -66,6 +66,20 @@ extension Harness {
 
     func deleteKey(in window: NSWindow) { key(51, "\u{7F}", in: window) }
 
+    /// The text of the field that has the keyboard, by its placeholder.
+    func searching(_ window: NSWindow) -> String? {
+        ((window.firstResponder as? NSTextView)?.delegate as? NSTextField)?.placeholderString
+    }
+
+    /// The keyboard goes to the list the way a user brings it there: ⌘F, then the down arrow. Which view has it in a new window
+    /// depends on the macOS version: in macOS 15 it is the first section in the sidebar, in macOS 27 the list.
+    func keyboardToList(in window: NSWindow) {
+        command("f", code: 3, in: window)
+        expect(searching(window) != nil, "⌘F: the keyboard is not in the search")
+        key(125, "\u{F701}", in: window)
+        expect(searching(window) == nil, "the down arrow: the keyboard is still in the search")
+    }
+
     /// Open on the section Snippets with two snippets, A and B.
     func openSnippets() -> (first: Snippet, second: Snippet) {
         app.mainWindow.windowOpened()
@@ -287,6 +301,52 @@ let snippetSectionChecks: [Check] = [
         model.query = "B"
         h.pump(0.3)
         after(119, "\u{F72B}", .snippet(second.id), "End")
+        h.app.mainWindow.windowClosed()
+    },
+    Check(name: "sections with a list: the down arrow leads from the search to the list, and to nothing when it shows none") { h in
+        let (first, second) = h.openSnippets()
+        let model = h.snippetsModel
+        model.discard()
+        // B is chosen and the search hides it.
+        model.request(.snippet(second.id))
+        model.query = "A"
+        let window = h.mainWindowHosted()
+        defer { h.drop(window) }
+        h.keyboardToList(in: window)
+        h.expect(model.selection == .snippet(first.id), "snippets: not the first row: \(String(describing: model.selection))")
+        model.query = ""
+        h.pump(0.3)
+        h.key(125, "\u{F701}", in: window)
+        h.expect(model.selection == .snippet(second.id), "snippets: the list has no keyboard")
+        h.keyboardToList(in: window)
+        h.expect(model.selection == .snippet(second.id), "snippets: the chosen one was left")
+        model.query = "nothing like this"
+        h.pump(0.3)
+        h.command("f", code: 3, in: window)
+        h.key(125, "\u{F701}", in: window)
+        h.expect(h.searching(window) != nil && model.selection == .snippet(second.id), "snippets: the keyboard went to an empty list")
+        // The same in Rules, from a rule that the search hides.
+        let editor = h.editor
+        for name in ["Alpha", "Beta"] {
+            let rule = h.savedRule().id
+            editor.update(rule) { $0.name = name }
+            editor.save(rule)
+        }
+        h.app.mainWindow.showRules()
+        editor.search = "a"
+        let rows = editor.visibleRows(editor.session.rows).map(\.id)
+        guard rows.count >= 2 else { return h.expect(false, "not two rules: nothing is checked") }
+        editor.selection = nil
+        h.pump(0.6)
+        h.keyboardToList(in: window)
+        h.expect(editor.selection == rows[0], "rules: not the first row")
+        h.key(125, "\u{F701}", in: window)
+        h.expect(editor.selection == rows[1], "rules: the list has no keyboard")
+        editor.search = "nothing like this"
+        h.pump(0.3)
+        h.command("f", code: 3, in: window)
+        h.key(125, "\u{F701}", in: window)
+        h.expect(h.searching(window) != nil && editor.selection == rows[1], "rules: the keyboard went to an empty list")
         h.app.mainWindow.windowClosed()
     },
     Check(name: "snippets section: in the smallest window Delete, Revert and Save are in sight") { h in

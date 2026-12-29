@@ -38,9 +38,11 @@
 Done: #180 (ADR-0064). System (Keep Awake, Mac load, Quick actions), General and Permissions are sections of the main window. The menu's gear and ⌘,
 lead to General; under an open sheet ⌘, leaves the section alone. The question before a restart for another language also names an unsaved snippet and
 unsaved actions of a key. Input Monitoring shows no warning any more: nothing uses it yet. What these sections do to the Mac goes through `AppSystem`,
-which does nothing in the checks. Contains the branch `feat/show-external-run` (#153).
-Checked: check.sh here (1810 Kit tests, 118 panels, 223 app checks); the checks added in the review seen to fail without their code. Read by Gemini: no
-fault in the sections, two loose checks (tightened) and an old comment for translators.
+which does nothing in the checks. Contains the branch `feat/show-external-run` (#153). In Rules, Snippets and Keyboard Shortcuts
+the down arrow now leads from the search to the list: Tab went to the sidebar.
+Checked: check.sh here (1810 Kit tests, 118 panels, 224 app checks); the checks added in the review seen to fail without their code. Read by Gemini: no
+fault in the sections, two loose checks (tightened) and an old comment for translators. CI then failed on two checks of PR 191, which had been merged
+without CI: in macOS 15 a new window gives the keyboard to the sidebar, in macOS 27 to the list. The checks now bring it to the list as a user does.
 Left: not tried in the running app: ⌘, from every window, changing the language with unsaved work, the login item and the permission changed in System
 Settings while the section is open.
 

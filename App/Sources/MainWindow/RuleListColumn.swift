@@ -31,7 +31,7 @@ struct RuleListColumn: View {
         let rows = editor.visibleRows(all)
         VStack(alignment: .leading, spacing: 0) {
             header
-            searchField
+            searchField(items(rows))
             chips
             list(rows, hidesAll: rows.isEmpty && !all.isEmpty)
         }
@@ -81,9 +81,13 @@ struct RuleListColumn: View {
         .background(WindowDragArea())
     }
 
-    private var searchField: some View {
+    private func searchField(_ items: [RuleListItem]) -> some View {
         LookSearchField(text: $editor.search, prompt: Text("Search", comment: "Prompt of the search field above the list of rules."),
-                        label: Text("Search rules", comment: "Read by VoiceOver for the search field above the list of rules."))
+                        label: Text("Search rules", comment: "Read by VoiceOver for the search field above the list of rules.")) {
+            // What is chosen stays so while the list shows it.
+            guard let item = selected.flatMap({ items.contains($0) ? $0 : nil }) ?? items.first else { return }
+            select(item)
+        }
     }
 
     private var chips: some View {

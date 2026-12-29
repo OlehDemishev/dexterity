@@ -83,12 +83,15 @@ struct ListDetailSplit<List: View, Detail: View>: View {
     }
 }
 
-/// The search field above a list, with its clear button. ⌘F goes to it.
+/// The search field above a list, with its clear button. ⌘F goes to it, the down arrow from it to the list: Tab does not lead there
+/// (it goes to the sidebar), and which view has the keyboard in a new window depends on the macOS version.
 struct LookSearchField: View {
     @Binding var text: String
     let prompt: Text
     /// What VoiceOver calls the field.
     let label: Text
+    /// Brings the keyboard to the list.
+    let toList: () -> Void
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -97,6 +100,13 @@ struct LookSearchField: View {
                 .textFieldStyle(.plain)
                 .labelsHidden()
                 .focused($focused)
+                .onKeyPress(keys: [.downArrow]) { press in
+                    // ⌘↓ and ⇧↓ move in the text, and an input method chooses with the arrows.
+                    guard press.modifiers.isDisjoint(with: [.command, .shift, .option, .control]),
+                          (NSApp.keyWindow?.firstResponder as? NSTextView)?.hasMarkedText() != true else { return .ignored }
+                    toList()
+                    return .handled
+                }
                 .accessibilityLabel(label)
             if !text.isEmpty {
                 Button {

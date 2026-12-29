@@ -17,20 +17,6 @@ private extension Harness {
         app.mainWindow.showShortcuts()
     }
 
-    /// The text of the field that has the keyboard, by its placeholder.
-    func searching(_ window: NSWindow) -> String? {
-        ((window.firstResponder as? NSTextView)?.delegate as? NSTextField)?.placeholderString
-    }
-
-    /// The keyboard goes to the list the way a user brings it there: ⌘F, then Tab. Which view has it in a new window depends on the
-    /// macOS version: in macOS 15 it is the first section in the sidebar, in macOS 27 the list.
-    func keyboardToList(in window: NSWindow) {
-        command("f", code: 3, in: window)
-        expect(searching(window) != nil, "⌘F: the keyboard is not in the search")
-        key(48, "\t", in: window)
-        expect(searching(window) == nil, "Tab: the keyboard is still in the search")
-    }
-
     /// What VoiceOver can read in the window.
     func says(_ text: String, in window: NSWindow) -> Bool {
         accessibilityElements(window).contains {
