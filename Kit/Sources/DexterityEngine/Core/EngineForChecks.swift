@@ -129,7 +129,7 @@ public final class EngineForChecks {
     /// The ids and titles of the modules the real engine makes, from the modules themselves, made as ones that touch nothing.
     public static var realModules: [(id: String, title: String)] {
         let modules: [DexterityModule] = [TrackpadModule(), KeyboardModule(), WindowsModule(), LayoutsModule(), KeepAwakeModule(),
-                                          MacLoadModule(), QuickActionsModule(), FansModule()]
+                                          MacLoadModule(), QuickActionsModule(), FansModule(), MouseModule()]
         return modules.map { ($0.id, $0.title) }
     }
 
