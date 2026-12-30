@@ -53,6 +53,7 @@ struct SystemSectionView: View {
         switch section.page {
         case .keepAwake: KeepAwakeSettingsSections(model: app.keepAwake)
         case .macLoad: MacLoadSettingsSections(model: app.macLoad)
+        case .fans: FansSettingsSections(model: app.fans)
         case .quickActions: QuickActionsSettingsSections(model: app.quickActions)
         }
     }

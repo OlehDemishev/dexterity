@@ -16,6 +16,9 @@ let package = Package(
         // C header with the private MultitouchSupport structs. Functions are loaded with dlopen/dlsym.
         .target(name: "CMultitouch", path: "Sources/CMultitouch"),
 
+        // Reading fans and temperatures through AppleSMC, copied from MacFanOverride (ADR-0065). Reads only.
+        .target(name: "CSMC", path: "Sources/CSMC"),
+
         // Pure logic, no AppKit: models, commands, gesture recognizers, touch recordings, rule index.
         // Fast tests with `swift test`.
         // Texts the user sees come from Resources/Localizable.xcstrings through `Loc` (#41). SwiftPM compiles a
@@ -31,7 +34,7 @@ let package = Package(
         // No SwiftUI here (ADR-0001): the UI talks to the engine only through commands.
         .target(
             name: "DexterityEngine",
-            dependencies: ["DexterityCore", "CMultitouch"],
+            dependencies: ["DexterityCore", "CMultitouch", "CSMC"],
             path: "Sources/DexterityEngine"
         ),
 

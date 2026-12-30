@@ -28,6 +28,7 @@ final class SystemSectionModel: SectionPages<SystemPage> {
             app.macLoad.load()
             // Back from System Settings, where notifications may have been allowed or refused.
             app.macLoad.refreshPermission()
+        case .fans: app.fans.load()
         case .quickActions: app.quickActions.load()
         }
     }

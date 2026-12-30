@@ -232,6 +232,14 @@
 	<string>Запитати Siri про активне вікно</string>
 	<key>Ask Siri about selected area</key>
 	<string>Запитати Siri про вибрану область</string>
+	<key>Battery</key>
+	<string>Акумулятор</string>
+	<key>Battery gas gauge</key>
+	<string>Контролер заряду акумулятора</string>
+	<key>Battery sensor 1</key>
+	<string>Датчик акумулятора 1</string>
+	<key>Battery sensor 2</key>
+	<string>Датчик акумулятора 2</string>
 	<key>Beta</key>
 	<string>Бета</string>
 	<key>Bluetooth keyboard %@</key>
@@ -246,6 +254,16 @@
 	<string>Яскравість</string>
 	<key>Built-in trackpad</key>
 	<string>Вбудований трекпед</string>
+	<key>CPU average</key>
+	<string>Середнє по ЦП</string>
+	<key>CPU core average</key>
+	<string>Середнє по ядрах ЦП</string>
+	<key>CPU efficiency core %lld</key>
+	<string>Енергоефективне ядро ЦП %lld</string>
+	<key>CPU performance core %lld</key>
+	<string>Продуктивне ядро ЦП %lld</string>
+	<key>CPU zone Tp0V</key>
+	<string>Зона ЦП Tp0V</string>
 	<key>Cancel speech</key>
 	<string>Скасувати мовлення</string>
 	<key>Capital letters do not matter.</key>
@@ -452,6 +470,8 @@
 	<string>Escape сам по собі не може бути лідером: Escape виходить із послідовності. Виберіть іншу клавішу або додайте модифікатор.</string>
 	<key>Every keyboard</key>
 	<string>Усі клавіатури</string>
+	<key>Fans</key>
+	<string>Вентилятори</string>
 	<key>Fill</key>
 	<string>Заповнити</string>
 	<key>Finder did not answer in time. The Trash may still be emptying.</key>
@@ -476,6 +496,12 @@
 	<string>Розмістити на весь екран зліва</string>
 	<key>Full Screen Tile Right</key>
 	<string>Розмістити на весь екран справа</string>
+	<key>GPU average</key>
+	<string>Середнє по ГП</string>
+	<key>GPU cluster %lld</key>
+	<string>Кластер ГП %lld</string>
+	<key>GPU cluster average</key>
+	<string>Середнє по кластерах ГП</string>
 	<key>Game Overlay</key>
 	<string>Шар гри</string>
 	<key>Hide app</key>
@@ -512,6 +538,8 @@
 	<string>Збільшити контрастність</string>
 	<key>Increase display brightness</key>
 	<string>Збільшити яскравість екрана</string>
+	<key>Internal drive</key>
+	<string>Вбудований накопичувач</string>
 	<key>Invert colors</key>
 	<string>Обернути кольори</string>
 	<key>It went in a direction no rule uses.</key>
@@ -766,6 +794,10 @@
 	<string>Відтворити макрос</string>
 	<key>Pointer’s place at the start</key>
 	<string>Місце вказівника на початку</string>
+	<key>Power manager average</key>
+	<string>Середнє по контролеру живлення</string>
+	<key>Power supply</key>
+	<string>Блок живлення</string>
 	<key>Press %1$@ in %2$@</key>
 	<string>Натиснути %1$@ у %2$@</string>
 	<key>Press %@</key>
@@ -1456,10 +1488,14 @@
 	<string>Верхня ліва чверть</string>
 	<key>Top right quarter</key>
 	<string>Верхня права чверть</string>
+	<key>Trackpad</key>
+	<string>Трекпад</string>
 	<key>Trackpad &amp; Magic Mouse</key>
 	<string>Трекпед і Magic Mouse</string>
 	<key>Trackpad Settings…</key>
 	<string>Параметри трекпеда…</string>
+	<key>Trackpad actuator</key>
+	<string>Привід трекпада</string>
 	<key>Triangle</key>
 	<string>Трикутник</string>
 	<key>Try new features early. You also get every newer stable release.</key>
@@ -1576,6 +1612,8 @@
 	<string>Поки в macOS увімкнено «%@», Dexterity не затримує звичайне клацання: клацання відбувається, а це правило спрацює, коли ви відпустите трекпед.</string>
 	<key>Whole trackpad</key>
 	<string>Увесь трекпед</string>
+	<key>Wi-Fi module</key>
+	<string>Модуль Wi-Fi</string>
 	<key>Window %1$lld of %2$lld: %3$@</key>
 	<string>Вікно %1$lld з %2$lld: %3$@</string>
 	<key>Window bottom half</key>

@@ -232,6 +232,14 @@
 	<string>Poser des questions à Siri concernant la fenêtre active</string>
 	<key>Ask Siri about selected area</key>
 	<string>Poser des questions à Siri concernant la zone sélectionnée</string>
+	<key>Battery</key>
+	<string>Batterie</string>
+	<key>Battery gas gauge</key>
+	<string>Jauge de batterie</string>
+	<key>Battery sensor 1</key>
+	<string>Capteur de batterie 1</string>
+	<key>Battery sensor 2</key>
+	<string>Capteur de batterie 2</string>
 	<key>Beta</key>
 	<string>Bêta</string>
 	<key>Bluetooth keyboard %@</key>
@@ -246,6 +254,16 @@
 	<string>Luminosité</string>
 	<key>Built-in trackpad</key>
 	<string>Trackpad intégré</string>
+	<key>CPU average</key>
+	<string>Moyenne du CPU</string>
+	<key>CPU core average</key>
+	<string>Moyenne des cœurs du CPU</string>
+	<key>CPU efficiency core %lld</key>
+	<string>Cœur à haute efficacité %lld</string>
+	<key>CPU performance core %lld</key>
+	<string>Cœur de performance %lld</string>
+	<key>CPU zone Tp0V</key>
+	<string>Zone CPU Tp0V</string>
 	<key>Cancel speech</key>
 	<string>Annuler l’énonciation</string>
 	<key>Capital letters do not matter.</key>
@@ -452,6 +470,8 @@
 	<string>Échap seule ne peut pas être le leader : Échap quitte une séquence. Choisissez une autre touche ou ajoutez une touche de modification.</string>
 	<key>Every keyboard</key>
 	<string>Tous les claviers</string>
+	<key>Fans</key>
+	<string>Ventilateurs</string>
 	<key>Fill</key>
 	<string>Remplir</string>
 	<key>Finder did not answer in time. The Trash may still be emptying.</key>
@@ -476,6 +496,12 @@
 	<string>Placer la vignette en plein écran à gauche</string>
 	<key>Full Screen Tile Right</key>
 	<string>Placer la vignette en plein écran à droite</string>
+	<key>GPU average</key>
+	<string>Moyenne du GPU</string>
+	<key>GPU cluster %lld</key>
+	<string>Cluster GPU %lld</string>
+	<key>GPU cluster average</key>
+	<string>Moyenne des clusters GPU</string>
 	<key>Game Overlay</key>
 	<string>Incrustation dans les jeux</string>
 	<key>Hide app</key>
@@ -512,6 +538,8 @@
 	<string>Augmenter le contraste</string>
 	<key>Increase display brightness</key>
 	<string>Augmenter la luminosité de l’écran</string>
+	<key>Internal drive</key>
+	<string>Disque interne</string>
 	<key>Invert colors</key>
 	<string>Inverser les couleurs</string>
 	<key>It went in a direction no rule uses.</key>
@@ -766,6 +794,10 @@
 	<string>Exécuter une macro</string>
 	<key>Pointer’s place at the start</key>
 	<string>Position du pointeur au départ</string>
+	<key>Power manager average</key>
+	<string>Moyenne du gestionnaire d’alimentation</string>
+	<key>Power supply</key>
+	<string>Alimentation</string>
 	<key>Press %1$@ in %2$@</key>
 	<string>Appuyer sur %1$@ dans %2$@</string>
 	<key>Press %@</key>
@@ -1456,10 +1488,14 @@
 	<string>Quart supérieur gauche</string>
 	<key>Top right quarter</key>
 	<string>Quart supérieur droit</string>
+	<key>Trackpad</key>
+	<string>Trackpad</string>
 	<key>Trackpad &amp; Magic Mouse</key>
 	<string>Trackpad et Magic Mouse</string>
 	<key>Trackpad Settings…</key>
 	<string>Réglages du trackpad…</string>
+	<key>Trackpad actuator</key>
+	<string>Actionneur du trackpad</string>
 	<key>Triangle</key>
 	<string>Triangle</string>
 	<key>Try new features early. You also get every newer stable release.</key>
@@ -1576,6 +1612,8 @@
 	<string>Tant que « %@ » est activé dans macOS, Dexterity ne retient pas le clic normal : le clic a lieu, et cette règle s’exécute quand vous relâchez.</string>
 	<key>Whole trackpad</key>
 	<string>Tout le trackpad</string>
+	<key>Wi-Fi module</key>
+	<string>Module Wi-Fi</string>
 	<key>Window %1$lld of %2$lld: %3$@</key>
 	<string>Fenêtre %1$lld sur %2$lld : %3$@</string>
 	<key>Window bottom half</key>
