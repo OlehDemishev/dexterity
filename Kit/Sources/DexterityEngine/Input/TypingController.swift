@@ -226,7 +226,7 @@ final class TypingController: TypedKeySink {
     /// Keys that were taken when an end came and may still be held: their repeats stay taken until the up or the next real
     /// press, their ups go on as typed (as `KeyArbiter.repeatGuard`, ADR-0052).
     private var repeatGuard: Set<UInt16> = []
-    private var timer: CFRunLoopTimer?
+    private var timer: InputTimer?
 
     init(system: TypingSystem, environment: TypingEnvironment) {
         self.system = system
@@ -627,18 +627,14 @@ final class TypingController: TypedKeySink {
 
     private func startWatchdog(after seconds: TimeInterval = TypingController.watchdog) {
         cancelTimer()
-        let timer = CFRunLoopTimerCreateWithHandler(nil, CFAbsoluteTimeGetCurrent() + seconds, 0, 0, 0) { [weak self] _ in
-            self?.watchdogFired()
-        }
-        CFRunLoopAddTimer(CFRunLoopGetCurrent(), timer, .defaultMode)
-        self.timer = timer
+        timer = InputTimer(after: seconds) { [weak self] in self?.watchdogFired() }
     }
 
     /// The wake event or the main thread's answer did not come in time: the keys are given back.
     func watchdogFired() { abort() }
 
     private func cancelTimer() {
-        if let timer { CFRunLoopTimerInvalidate(timer) }
+        timer?.cancel()
         timer = nil
     }
 }

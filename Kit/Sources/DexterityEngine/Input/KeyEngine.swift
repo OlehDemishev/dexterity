@@ -77,7 +77,7 @@ final class KeyEngine {
     private var arbiter = KeyArbiter()
     private let poster: KeyPosting
     private let environment: Environment
-    private var timer: CFRunLoopTimer?
+    private var timer: InputTimer?
     /// When the held keys are next looked at (Secure Input, may keys wait). Set when a key becomes held and not moved by events,
     /// so typing cannot push it out; cleared when it ran or nothing is held.
     private var nextWatch: TimeInterval?
@@ -297,18 +297,11 @@ final class KeyEngine {
         }
         cancelTimer()
         let delay = max(0, next - environment.now())
-        let loop = CFRunLoopGetCurrent()
-        let timer = CFRunLoopTimerCreateWithHandler(nil, CFAbsoluteTimeGetCurrent() + delay, 0, 0, 0) { [weak self] _ in
-            self?.timerFired()
-        }
-        CFRunLoopAddTimer(loop, timer, .defaultMode)
-        self.timer = timer
+        timer = InputTimer(after: delay) { [weak self] in self?.timerFired() }
     }
 
     private func cancelTimer() {
-        if let timer {
-            CFRunLoopTimerInvalidate(timer)
-        }
+        timer?.cancel()
         timer = nil
     }
 }

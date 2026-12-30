@@ -33,6 +33,14 @@
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
 
+## 2026-12-30 — Timers of the input thread on time (branch `fix/strict-timers`)
+
+Done: #181. Tap-hold, Hyper, keys together, double presses, waiting taps, holds, the ⌘Q protection and the watchdogs of clicks and of typing used timers
+that macOS fires late for a program in the background. They are strict now (`InputTimer`).
+Checked: check.sh here. Measured in a program under macOS's background policy: a timer of 20 ms came 100 ms late before (median of 60), 0.4 ms now;
+in an ordinary one 5 ms before, 0.1 ms now.
+Left: which of the two the running app gets was not measured. PR 194 (the last sections) is in main, on green CI.
+
 ## 2026-12-30 — Decisions no longer wait for the owner (branch `chore/decide-without-asking`)
 
 Done: rule 11 in `CLAUDE.md` and the same line in `docs/agents/ORCHESTRATOR.md`: an ADR is written, set to Accepted and built without asking Oleh.
