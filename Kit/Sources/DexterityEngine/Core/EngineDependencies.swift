@@ -99,6 +99,11 @@ struct EngineDependencies {
     /// never changes the appearance, empties the Trash or ejects a disk; `live` does.
     var quickActions: QuickActionSystem = NoQuickActionSystem()
 
+    /// Moving windows by dragging anywhere (ADR-0066): its click tap and the windows of other apps. The default taps and
+    /// finds nothing; `live` does.
+    var windowDragTap: () -> MouseTapping = { NoMouseTap() }
+    var dragWindows: DragWindows = NoDragWindows()
+
     /// How long after the snippets panel closed the text goes, so the keyboard is back at the app. Tests make it short.
     var snippetMenuDelay: TimeInterval = 0.15
 
@@ -158,7 +163,9 @@ struct EngineDependencies {
         inputMethods: SystemInputMethods(),
         secureInputIsOn: { SecureInput.isOn },
         keyboardLayouts: SystemKeyboardLayouts(),
-        quickActions: LiveQuickActionSystem()
+        quickActions: LiveQuickActionSystem(),
+        windowDragTap: { MouseEventTap() },
+        dragWindows: SystemDragWindows()
     )
 }
 

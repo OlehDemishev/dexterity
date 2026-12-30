@@ -7893,6 +7893,47 @@
         }
       }
     },
+    "Hold exactly the chosen keys and drag anywhere in a window: the left button moves it, the right button resizes it. With no key chosen this is off." : {
+      "comment" : "Section Windows: how dragging works.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genau die gewählten Tasten halten und irgendwo im Fenster ziehen: Die linke Taste bewegt es, die rechte ändert seine Größe. Ohne gewählte Taste ist das aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez exactement les touches choisies et faites glisser n’importe où dans une fenêtre : le bouton gauche la déplace, le droit la redimensionne. Sans touche choisie, c’est désactivé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримуйте саме вибрані клавіші й перетягуйте будь-де у вікні: ліва кнопка переміщує його, права змінює розмір. Без вибраних клавіш це вимкнено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj dokładnie wybrane klawisze i przeciągaj w dowolnym miejscu okna: lewy przycisk je przenosi, prawy zmienia rozmiar. Bez wybranego klawisza to jest wyłączone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén exactamente las teclas elegidas y arrastra en cualquier punto de una ventana: el botón izquierdo la mueve y el derecho cambia su tamaño. Sin ninguna tecla elegida está desactivado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте ровно выбранные клавиши и перетаскивайте в любом месте окна: левая кнопка перемещает его, правая меняет размер. Без выбранных клавиш это выключено."
+          }
+        }
+      }
+    },
     "Hold time: %.1f s" : {
       "comment" : "Keyboard section → Quit and close protection: how long ⌘Q or ⌘W must be held. %.1f is a number of seconds, “s” stands for seconds.",
       "localizations" : {
@@ -9037,6 +9078,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Мышь"
+          }
+        }
+      }
+    },
+    "Move and resize by dragging" : {
+      "comment" : "Section Windows: heading.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durch Ziehen bewegen und Größe ändern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer et redimensionner en faisant glisser"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переміщення та зміна розміру перетягуванням"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenoszenie i zmiana rozmiaru przez przeciąganie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover y redimensionar arrastrando"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемещение и изменение размера перетаскиванием"
           }
         }
       }

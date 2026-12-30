@@ -465,6 +465,8 @@ public final class Engine {
         endCleaning(.quit)
         quickActions.close()
         closeSnippetMenu()
+        windowDrag?.close()
+        windowDrag = nil
         // End a recording in progress. One the input thread has just finished is still waiting in
         // the slot and is reported below with its own outcome.
         triggerRecording.claim(outcome: .cancelled)
@@ -2717,6 +2719,7 @@ public final class Engine {
         guard store.save(settings, id: module.id) else { return failed }
         moduleSettings[module.id] = settings
         module.update(asked)
+        refreshStatus()
         return .ok
     }
 
@@ -3685,7 +3688,22 @@ public final class Engine {
         publish()
     }
 
+    private var windowDrag: WindowDragController?
+
+    /// Moving windows by dragging (ADR-0066): on while the module "Windows" runs and keys are chosen.
+    private func updateWindowDrag() {
+        let keys = windowsModule?.isRunning == true ? windowSettings().drag : []
+        if windowDrag == nil {
+            if keys.isEmpty { return }
+            let paused = self.paused, asleep = self.asleep, excluded = excludedApps, ownUI = self.ownUI
+            windowDrag = WindowDragController(tap: dependencies.windowDragTap(), windows: dependencies.dragWindows, environment: .init(
+                mayDrag: { !paused.value && !asleep.value }, excluded: { excluded.value }, ownUI: { ownUI.value }))
+        }
+        windowDrag?.configure(keys: keys)
+    }
+
     private func refreshStatus() {
+        updateWindowDrag()
         updateStatusFields()
         publish()
     }

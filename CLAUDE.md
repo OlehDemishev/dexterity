@@ -336,6 +336,9 @@ actions), then the rest go to the action queue; the executor skips them. "Press 
 Windows (ADR-0066): the action `snapToArea` (`Windows/WindowSettings.swift`: `GridArea`, and `WindowSettings` = option `windows`
 of modules/windows.json, gap and cycling); the geometry stays pure in `Actions/SnapGeometry.swift`. Commands `getWindowSettings` /
 `saveWindowSettings` (app only). App: `App/Sources/Windows` (the section Windows, `GridAreaPicker` of the rule editor).
+Dragging by chosen keys (point 2): `Input/WindowDrag.swift` (`WindowDragController`: its own click tap on its own thread, the only
+thread that waits for Accessibility, at most 0.1 s; a taken press has its release taken) over `DragWindows`; geometry in
+`Windows/WindowDragGeometry.swift`. `Engine.updateWindowDrag` follows the module and the settings. Defaults tap and find nothing.
 
 Mouse keys (#114, ADR-0061 part 1): a layer's remap whose `to` is a `MouseKeyTarget` (`Keyboard/MouseKeys.swift`, with the pure
 movement, button state, screen clamp and the sign's state). The arbiter turns it at the layer keys' place (`layerEntry`, `Fate.mouse`)

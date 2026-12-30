@@ -1,0 +1,121 @@
+import XCTest
+import DexterityCore
+@testable import DexterityEngine
+
+/// Moving and resizing by dragging anywhere (ADR-0066 point 2): a fake tap and fake windows, no real click or window.
+final class WindowDragTests: XCTestCase {
+    private final class Tap: MouseTapping {
+        var onEvent: ((MouseEvent) -> Bool)?
+        var onGap: (() -> Void)?
+        var isRunning = false
+        func start(on runLoop: CFRunLoop) -> Bool { isRunning = true; return true }
+        func stop() { isRunning = false }
+    }
+
+    private final class Window: DraggedWindow {
+        let frame = CGRect(x: 100, y: 100, width: 400, height: 300)
+        var bundleID: String? = "com.example.app"
+        var origin: CGPoint?
+        var size: CGSize?
+        func move(to origin: CGPoint) { self.origin = origin }
+        func resize(to size: CGSize) { self.size = size }
+    }
+
+    private struct Windows: DragWindows {
+        let found: Window?
+        var delay = 0.0
+        func window(at point: CGPoint) -> DraggedWindow? {
+            if delay > 0 { Thread.sleep(forTimeInterval: delay) }
+            return found
+        }
+    }
+
+    private let tap = Tap(), window = Window()
+    private var may = true
+    private var excluded: Set<String> = []
+
+    private func controller(_ windows: DragWindows? = nil) -> WindowDragController {
+        let controller = WindowDragController(tap: tap, windows: windows ?? Windows(found: window), environment: .init(
+            mayDrag: { [unowned self] in may }, excluded: { [unowned self] in excluded }), interval: 0)
+        controller.configure(keys: [.ctrl, .opt])
+        addTeardownBlock { controller.close() }
+        return controller
+    }
+
+    private func send(_ kind: MouseEvent.Kind, _ x: Double, _ y: Double, button: ClickButton = .left,
+                      keys: Set<KeyModifier> = [.ctrl, .opt]) -> Bool {
+        var event = MouseEvent(kind: kind, button: button, x: x, y: y)
+        event.modifiers = keys
+        return tap.onEvent!(event)
+    }
+
+    func testTheLeftButtonMovesAndItsReleaseIsTaken() {
+        let drag = controller()
+        XCTAssertTrue(send(.down, 200, 200))
+        XCTAssertTrue(send(.dragged, 250, 230))
+        drag.flush()
+        XCTAssertEqual(window.origin, CGPoint(x: 150, y: 130))
+        XCTAssertNil(window.size)
+        XCTAssertTrue(send(.up, 260, 240))
+        XCTAssertFalse(send(.up, 260, 240))
+    }
+
+    func testTheRightButtonResizesFromTheNearestCorner() {
+        let drag = controller()
+        XCTAssertTrue(send(.down, 120, 120, button: .right))
+        XCTAssertTrue(send(.dragged, 100, 110, button: .right))
+        drag.flush()
+        XCTAssertEqual(window.origin, CGPoint(x: 80, y: 90))
+        XCTAssertEqual(window.size, CGSize(width: 420, height: 310))
+    }
+
+    func testTheClickGoesOnWhenInDoubt() {
+        _ = controller()
+        XCTAssertFalse(send(.down, 200, 200, keys: [.ctrl]))
+        XCTAssertFalse(send(.down, 200, 200, keys: [.ctrl, .opt, .cmd]))
+        excluded = ["com.example.app"]
+        XCTAssertFalse(send(.down, 200, 200))
+        excluded = []
+        may = false
+        XCTAssertFalse(send(.down, 200, 200))
+        XCTAssertFalse(send(.dragged, 210, 200))
+        XCTAssertFalse(send(.up, 210, 200))
+    }
+
+    func testNoWindowAndALateAnswerLetTheClickGoOn() {
+        _ = controller(Windows(found: nil))
+        XCTAssertFalse(send(.down, 200, 200))
+        let late = Tap()
+        let slow = WindowDragController(tap: late, windows: Windows(found: window, delay: 0.4),
+                                        environment: .init(mayDrag: { true }), interval: 0)
+        slow.configure(keys: [.cmd])
+        var event = MouseEvent(kind: .down, button: .left, x: 200, y: 200)
+        event.modifiers = [.cmd]
+        XCTAssertFalse(late.onEvent!(event))
+        slow.close()
+    }
+
+    func testAPauseStopsTheWindowButTheReleaseStaysTaken() {
+        let drag = controller()
+        XCTAssertTrue(send(.down, 200, 200))
+        may = false
+        XCTAssertTrue(send(.dragged, 250, 230))
+        may = true
+        XCTAssertTrue(send(.dragged, 300, 300))
+        drag.flush()
+        XCTAssertNil(window.origin)
+        XCTAssertTrue(send(.up, 300, 300))
+    }
+
+    func testSwitchedOffDuringADragTheTapStaysForTheRelease() {
+        let drag = controller()
+        XCTAssertTrue(send(.down, 200, 200))
+        drag.configure(keys: [])
+        XCTAssertTrue(tap.isRunning)
+        XCTAssertTrue(send(.up, 200, 200))
+        let stopped = expectation(description: "the tap stops")
+        DispatchQueue.main.async { stopped.fulfill() }
+        wait(for: [stopped], timeout: 2)
+        XCTAssertFalse(tap.isRunning)
+    }
+}

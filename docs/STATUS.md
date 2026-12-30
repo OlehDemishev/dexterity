@@ -36,6 +36,14 @@
 - next beta: look through the main window, light and dark, and say what still looks wrong (hover, switches, the drawn pictures on Overview)
 <!-- summary:end -->
 
+## 2026-12-30 — Windows: move and resize by dragging (branch `feat/window-drag`)
+
+Done: ADR-0066 point 2. Holding exactly the chosen modifier keys (section Windows, none by default = off), a drag with the left
+button moves the window under the pointer, with the right one resizes it from the nearest corner. The click is kept from the app
+and goes on whenever in doubt.
+Checked: `./scripts/check.sh` on the head commit; `WindowDragTests` with a fake tap and fake windows.
+Left: ADR-0066 points 3–8. Not tried on a real Mac: how smoothly windows follow (Xcode, a browser, an Electron app).
+
 ## 2026-12-30 — Windows: own grid areas, gaps, cycling (branch `feat/window-grid`)
 
 Done: ADR-0066 point 1 is complete. New action "Move window to an area" (a grid up to 12×12, dragged in the rule editor); a new
