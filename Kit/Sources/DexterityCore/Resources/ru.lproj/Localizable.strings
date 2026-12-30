@@ -536,6 +536,10 @@
 	<string>Среднее по кластерам ГП</string>
 	<key>Game Overlay</key>
 	<string>Наложение для игры</string>
+	<key>Go to the Space on the left</key>
+	<string>Перейти на рабочий стол слева</string>
+	<key>Go to the Space on the right</key>
+	<string>Перейти на рабочий стол справа</string>
 	<key>Hide app</key>
 	<string>Скрыть приложение</string>
 	<key>Hide or show phrases</key>
@@ -1600,6 +1604,8 @@
 	<string>Включить или выключить параметр «Оставлять на экране»</string>
 	<key>Turn keyboard access on or off</key>
 	<string>Включить или выключить доступ с клавиатуры</string>
+	<key>Turn on “Move left or right a space” in System Settings → Keyboard → Keyboard Shortcuts → Mission Control.</key>
+	<string>Включите «Перейти на один рабочий стол влево/вправо» в Системных настройках → Клавиатура → Сочетания клавиш → Mission Control.</string>
 	<key>Turn speak item under the pointer on or off</key>
 	<string>Включить или выключить произнесение названия объекта под указателем</string>
 	<key>Turn speak selection on or off</key>

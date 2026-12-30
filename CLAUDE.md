@@ -345,6 +345,8 @@ Switcher (point 4): `Windows/SwitcherMachine.swift` (pure: what each key does), 
 (`WindowSwitcherController`: own key tap and thread, own `WindowListing`), the panel of ADR-0044 through `Engine.onWindowSwitch`.
 Layouts (point 5): `Windows/WindowLayout.swift` (pure; option `windowLayouts`, never titles), read and restored on the engine's layout
 queue through `DragWindows.all()`; action `restoreLayout`; automatic on a change of displays.
+Spaces (point 8): system commands `previousSpace` / `nextSpace` press the user's own macOS shortcut (`Engine.goToSpace`); no
+private calls, and windows are never moved between Spaces.
 
 Mouse keys (#114, ADR-0061 part 1): a layer's remap whose `to` is a `MouseKeyTarget` (`Keyboard/MouseKeys.swift`, with the pure
 movement, button state, screen clamp and the sign's state). The arbiter turns it at the layer keys' place (`layerEntry`, `Fate.mouse`)

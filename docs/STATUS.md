@@ -36,6 +36,13 @@
 - next beta: look through the main window, light and dark, and say what still looks wrong (hover, switches, the drawn pictures on Overview)
 <!-- summary:end -->
 
+## 2026-12-30 — Windows: go to the next or previous Space (branch `feat/window-spaces`)
+
+Done: ADR-0066 point 8: two system commands for rules that press macOS's own "move left or right a space" shortcut; if it is off,
+a note on screen says where to turn it on.
+Checked: `./scripts/check.sh` on the head commit; `SpaceShortcutTests` (no key is pressed).
+Left: ADR-0066 points 6 and 7. Not tried on a real Mac.
+
 ## 2026-12-30 — Windows: saved layouts (branch `feat/window-layouts`)
 
 Done: ADR-0066 point 5: save the windows as they are under a name, restore from the section Windows, by a rule (action "Restore

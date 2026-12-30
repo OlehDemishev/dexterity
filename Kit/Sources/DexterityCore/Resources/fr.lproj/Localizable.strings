@@ -536,6 +536,10 @@
 	<string>Moyenne des clusters GPU</string>
 	<key>Game Overlay</key>
 	<string>Incrustation dans les jeux</string>
+	<key>Go to the Space on the left</key>
+	<string>Aller au Space de gauche</string>
+	<key>Go to the Space on the right</key>
+	<string>Aller au Space de droite</string>
 	<key>Hide app</key>
 	<string>Masquer l’app</string>
 	<key>Hide or show phrases</key>
@@ -1600,6 +1604,8 @@
 	<string>Activer ou désactiver « Garder à l’écran »</string>
 	<key>Turn keyboard access on or off</key>
 	<string>Activer ou désactiver l’accès au clavier</string>
+	<key>Turn on “Move left or right a space” in System Settings → Keyboard → Keyboard Shortcuts → Mission Control.</key>
+	<string>Activez « Se déplacer d’un Space vers la gauche/droite » dans Réglages Système → Clavier → Raccourcis clavier → Mission Control.</string>
 	<key>Turn speak item under the pointer on or off</key>
 	<string>Activer ou désactiver l’énonciation de l’élément sous le pointeur</string>
 	<key>Turn speak selection on or off</key>

@@ -536,6 +536,10 @@
 	<string>Media de los clústeres de la GPU</string>
 	<key>Game Overlay</key>
 	<string>Superposición de juego</string>
+	<key>Go to the Space on the left</key>
+	<string>Ir al Space de la izquierda</string>
+	<key>Go to the Space on the right</key>
+	<string>Ir al Space de la derecha</string>
 	<key>Hide app</key>
 	<string>Ocultar la app</string>
 	<key>Hide or show phrases</key>
@@ -1600,6 +1604,8 @@
 	<string>Activar o desactivar “Siempre en pantalla”</string>
 	<key>Turn keyboard access on or off</key>
 	<string>Activar o desactivar el acceso al teclado</string>
+	<key>Turn on “Move left or right a space” in System Settings → Keyboard → Keyboard Shortcuts → Mission Control.</key>
+	<string>Activa «Ir un espacio a la izquierda/derecha» en Ajustes del Sistema → Teclado → Funciones rápidas de teclado → Mission Control.</string>
 	<key>Turn speak item under the pointer on or off</key>
 	<string>Activar o desactivar “Leer el elemento situado bajo el puntero”</string>
 	<key>Turn speak selection on or off</key>

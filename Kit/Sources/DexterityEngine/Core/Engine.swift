@@ -3590,7 +3590,9 @@ public final class Engine {
 
     private func updateActionHandlers() {
         // The engine's own first: the panel of snippets is the engine's, not a module's.
-        var handlers: [ActionHandler] = [WindowLayoutActionHandler { [weak self] name in
+        var handlers: [ActionHandler] = [SpaceActionHandler { [weak self] command in
+            DispatchQueue.main.async { self?.goToSpace(next: command == .nextSpace) }
+        }, WindowLayoutActionHandler { [weak self] name in
             DispatchQueue.main.async { self?.restoreWindowLayout(name) }
         }, SnippetMenuActionHandler { [weak self] in
             DispatchQueue.main.async { self?.showSnippetMenu() }
@@ -3737,6 +3739,19 @@ public final class Engine {
                 mayDrag: { !paused.value && !asleep.value }, excluded: { excluded.value }, ownUI: { ownUI.value }))
         }
         windowDrag?.configure(keys: keys)
+    }
+
+    // MARK: - Spaces (ADR-0066 point 8)
+
+    /// Main thread. Presses the user's own macOS shortcut; says so if it is switched off. Nothing is written.
+    private func goToSpace(next: Bool) {
+        let preferences = dependencies.systemPreferences.values(domain: SystemShortcutMap.domain, keys: [SystemShortcutMap.key])
+        let shortcuts = SystemShortcutMap.parse(preferences?[SystemShortcutMap.key], macOSMajor: dependencies.macOSMajorVersion())
+        guard let combo = SystemShortcutMap.spaceShortcut(next: next, in: shortcuts) else {
+            onShowHUD?(Loc.string("Turn on “Move left or right a space” in System Settings → Keyboard → Keyboard Shortcuts → Mission Control.", comment: "Shown when a rule should go to another desktop and macOS's shortcut for it is off. Use macOS's own names."))
+            return
+        }
+        _ = dependencies.keySender.press(combo)
     }
 
     // MARK: - Window layouts (ADR-0066 point 5)
