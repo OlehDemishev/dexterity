@@ -384,6 +384,8 @@
 	<string>Impossible d’enregistrer le fichier des extraits : rien n’a été modifié. Le fichier ne peut pas dépasser 10 Mo.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Impossible d’enregistrer les réglages des touches à appui court/long.</string>
+	<key>Could not switch fan control. Nothing about the fans was changed.</key>
+	<string>Impossible de changer le contrôle des ventilateurs. Rien n’a été modifié pour les ventilateurs.</string>
 	<key>Dark Mode could not be switched.</key>
 	<string>Impossible d’activer ou de désactiver le mode sombre.</string>
 	<key>Decrease contrast</key>
@@ -478,6 +480,10 @@
 	<string>Échap seule ne peut pas être le leader : Échap quitte une séquence. Choisissez une autre touche ou ajoutez une touche de modification.</string>
 	<key>Every keyboard</key>
 	<string>Tous les claviers</string>
+	<key>Fan ownership changed during control.</key>
+	<string>Autre chose a pris les ventilateurs pendant le contrôle.</string>
+	<key>Fan speeds did not reach the targets within 30 seconds.</key>
+	<string>Les ventilateurs n’ont pas atteint la vitesse voulue en 30 secondes.</string>
 	<key>Fans</key>
 	<string>Ventilateurs</string>
 	<key>Fill</key>
@@ -498,6 +504,8 @@
 	<string>Forcer l’app à quitter</string>
 	<key>Forward Delete</key>
 	<string>Suppr. avant</string>
+	<key>Fresh temperatures within the allowed range are unavailable.</key>
+	<string>Pas de températures récentes dans la plage autorisée.</string>
 	<key>Front window’s top left corner</key>
 	<string>Coin supérieur gauche de la fenêtre au premier plan</string>
 	<key>Full Screen Tile Left</key>
@@ -1100,8 +1108,12 @@
 	<string>Cette règle ne figure plus telle quelle dans le fichier des règles, rien n’a donc été supprimé. Vérifiez la liste et réessayez.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
 	<string>C’était un geste. Enregistrez une combinaison de touches.</string>
+	<key>The CPU is above 85 °C: manual control may only speed the fans up, and above 100 °C only to maximum. macOS is back in control.</key>
+	<string>Le processeur dépasse 85 °C : le contrôle manuel ne peut qu’accélérer les ventilateurs, et au-delà de 100 °C seulement au maximum. macOS a repris la main.</string>
 	<key>The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>Le fichier des réglages de « Garder éveillé » a changé sur le disque, rien n’a donc été enregistré. Les réglages affichent maintenant le fichier tel qu’il est. Vérifiez-le et réessayez.</string>
+	<key>The Mac is above 85 °C. Let it cool down, then check the fans again.</key>
+	<string>Le Mac dépasse 85 °C. Laissez-le refroidir, puis vérifiez à nouveau les ventilateurs.</string>
 	<key>The Mac load settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>Le fichier des réglages de la charge du Mac a changé sur le disque, rien n’a donc été enregistré. Les réglages affichent maintenant le fichier tel qu’il est. Vérifiez-le et réessayez.</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
@@ -1128,6 +1140,12 @@
 	<string>Le contact était plus grand qu’un doigt, comme une paume : ce n’était donc pas un maintien.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
 	<string>Le contact était plus grand qu’un doigt, comme une paume : ce n’était donc pas un toucher.</string>
+	<key>The controller did not confirm the shared mode change.</key>
+	<string>Le contrôleur n’a pas confirmé le changement de mode commun.</string>
+	<key>The controller rejected the request for shared manual mode.</key>
+	<string>Le contrôleur a refusé le mode manuel commun.</string>
+	<key>The controller rejected the requested fan speed.</key>
+	<string>Le contrôleur a refusé la vitesse demandée.</string>
 	<key>The distance between the fingers changed by %1$@, as in a pinch; a rotation allows %2$@.</key>
 	<string>L’écart entre les doigts a changé de %1$@, comme pour un pincement ; une rotation tolère %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
@@ -1154,6 +1172,10 @@
 	<string>Le dessin faisait %1$@ de la largeur du trackpad ; une forme demande au moins %2$@.</string>
 	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
 	<string>Le dessin était presque une ligne droite : c’est un balayage, pas une forme.</string>
+	<key>The fans cannot be controlled right now.</key>
+	<string>Impossible de contrôler les ventilateurs pour le moment.</string>
+	<key>The fans did not return to macOS within 30 seconds.</key>
+	<string>Les ventilateurs ne sont pas revenus à macOS en 30 secondes.</string>
 	<key>The file has more than %lld columns, the most that can be imported.</key>
 	<string>Le fichier compte plus de %lld colonnes, le maximum importable.</string>
 	<key>The file holds more than %lld snippets, the most that can be imported.</key>
@@ -1216,6 +1238,8 @@
 	<string>Les doigts ont tourné de %1$.0f° ; une rotation demande %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Les doigts étaient trop proches pour mesurer leur écart : ce n’était donc pas un écartement.</string>
+	<key>The helper lost contact with the app.</key>
+	<string>L’assistant a perdu le contact avec l’app.</string>
 	<key>The keyboard layout did not change.</key>
 	<string>La disposition de clavier n’a pas changé.</string>
 	<key>The keyboard layout is not switched while macOS protects the keyboard (Secure Input).</key>
@@ -1784,6 +1808,8 @@
 	<string>gauche tourner antihoraire</string>
 	<key>lower part</key>
 	<string>partie inférieure</string>
+	<key>macOS already runs the fans fast. Check them again when the Mac is idle.</key>
+	<string>macOS fait déjà tourner les ventilateurs vite. Vérifiez-les à nouveau quand le Mac est au repos.</string>
 	<key>macOS cannot change the volume of this sound output.</key>
 	<string>macOS ne peut pas régler le volume de cette sortie audio.</string>
 	<key>macOS clicks where the pointer is</key>

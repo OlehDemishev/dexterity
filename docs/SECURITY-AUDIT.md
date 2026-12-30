@@ -183,5 +183,10 @@ or run; no fan was written.
 
 Second reading before the merge (2026-12-30, all five files again): nothing new to fix. One weak spot of the original stays: with a
 journal it cannot decode the helper exits at start instead of handing the fans back, and only a restart of the Mac would end a manual
-mode. The write is atomic and synced and the folder is root-only, so this needs a damaged disk; it is closed before a beta has the helper.
+mode. The write is atomic and synced and the folder is root-only, so this needs a damaged disk. Closed with fan control (2026-12-30):
+a journal that cannot be read now hands every fan back before anything else, unless another fan app runs.
+
+Fan control in the app (2026-12-30): the app bundle carries the helper and registers it only after the user's switch; the commands are
+the app's windows' only; no profile is stored, so after a start macOS has the fans; any answer that is not "still held" ends the control
+and it is not taken again. Release checks verify the helper's signature.
 

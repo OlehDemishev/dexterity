@@ -121,8 +121,8 @@ struct EngineDependencies {
             // Reads the Mac's counters and runs `ps` only here; every other MacLoadModule reads nothing.
             MacLoadModule(system: LiveMacLoadSystem()),
             QuickActionsModule(),
-            // Reads AppleSMC only here; every other FansModule reads nothing.
-            FansModule(system: LiveFanReading())
+            // Reads AppleSMC and reaches the root helper only here; every other FansModule does neither.
+            FansModule(system: LiveFanReading(), control: LiveFanControl())
         ] },
         makeActionHandlers: { showHUD in
             [

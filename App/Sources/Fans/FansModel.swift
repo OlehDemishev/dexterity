@@ -20,7 +20,29 @@ final class FansModel: ObservableObject {
     }
 
     func setEnabled(_ enabled: Bool) {
+        // Switching the module off removes the helper too.
+        if !enabled && state.control.enabled { app.run(.setFanControl(enabled: false)) }
         app.run(.setModuleEnabled(moduleID: "fans", enabled: enabled))
+        load()
+    }
+
+    func setControl(_ enabled: Bool) {
+        app.run(.setFanControl(enabled: enabled))
+        load()
+    }
+
+    func choose(_ profile: FanProfile) {
+        app.run(.setFanProfile(profile))
+        load()
+    }
+
+    func check() {
+        app.run(.checkFans)
+        load()
+    }
+
+    func allowHelper() {
+        app.run(.allowFanHelper)
         load()
     }
 

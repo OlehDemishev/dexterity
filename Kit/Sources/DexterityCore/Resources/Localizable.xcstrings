@@ -15736,6 +15736,47 @@
         }
       }
     },
+    "Could not switch fan control. Nothing about the fans was changed." : {
+      "comment" : "Error when switching the control of the fans on or off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Lüftersteuerung konnte nicht umgeschaltet werden. An den Lüftern wurde nichts geändert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de changer le contrôle des ventilateurs. Rien n’a été modifié pour les ventilateurs."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося перемкнути керування вентиляторами. З вентиляторами нічого не змінено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się przełączyć sterowania wentylatorami. Nic w wentylatorach nie zmieniono."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cambiar el control de los ventiladores. No se ha cambiado nada en ellos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось переключить управление вентиляторами. С вентиляторами ничего не изменено."
+          }
+        }
+      }
+    },
     "Dark Mode could not be switched." : {
       "comment" : "Shown after “Switch Dark Mode on or off” when it did not work. Use the macOS name for Dark Mode.",
       "localizations" : {
@@ -16023,6 +16064,88 @@
         }
       }
     },
+    "Fan ownership changed during control." : {
+      "comment" : "Why the control of the Mac's fans ended. Shown under the fan profile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Während der Steuerung hat etwas anderes die Lüfter übernommen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre chose a pris les ventilateurs pendant le contrôle."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Під час керування вентиляторами почало керувати щось інше."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W trakcie sterowania wentylatory przejęło coś innego."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra cosa tomó los ventiladores durante el control."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Во время управления вентиляторами стало управлять что-то другое."
+          }
+        }
+      }
+    },
+    "Fan speeds did not reach the targets within 30 seconds." : {
+      "comment" : "Why the control of the Mac's fans ended. Shown under the fan profile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Lüfter haben die Zieldrehzahl nicht innerhalb von 30 Sekunden erreicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les ventilateurs n’ont pas atteint la vitesse voulue en 30 secondes."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентилятори не досягли заданої швидкості за 30 секунд."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wentylatory nie osiągnęły zadanej prędkości w ciągu 30 sekund."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los ventiladores no alcanzaron la velocidad objetivo en 30 segundos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторы не набрали заданную скорость за 30 секунд."
+          }
+        }
+      }
+    },
     "Finder did not answer in time. The Trash may still be emptying." : {
       "comment" : "Shown after “Empty Trash” when Finder took too long. Use macOS's names for Finder and the Trash.",
       "localizations" : {
@@ -16265,6 +16388,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удаление вперёд"
+          }
+        }
+      }
+    },
+    "Fresh temperatures within the allowed range are unavailable." : {
+      "comment" : "Why the control of the Mac's fans ended. Shown under the fan profile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keine aktuellen Temperaturen im zulässigen Bereich."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de températures récentes dans la plage autorisée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає свіжих температур у допустимих межах."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak aktualnych temperatur w dozwolonym zakresie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay temperaturas recientes dentro del margen permitido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет свежих температур в допустимых пределах."
           }
         }
       }
@@ -16962,6 +17126,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Левый Command"
+          }
+        }
+      }
+    },
+    "macOS already runs the fans fast. Check them again when the Mac is idle." : {
+      "comment" : "Why the control of the Mac's fans ended. Shown under the fan profile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS lässt die Lüfter bereits schnell laufen. Prüfen Sie sie erneut, wenn der Mac nichts zu tun hat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS fait déjà tourner les ventilateurs vite. Vérifiez-les à nouveau quand le Mac est au repos."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS уже швидко крутить вентилятори. Перевірте їх ще раз, коли Mac буде без навантаження."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS już szybko kręci wentylatorami. Sprawdź je ponownie, gdy Mac będzie bezczynny."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS ya hace girar rápido los ventiladores. Vuelve a comprobarlos cuando el Mac esté en reposo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS уже быстро крутит вентиляторы. Проверьте их ещё раз, когда Mac будет без нагрузки."
           }
         }
       }
@@ -23759,6 +23964,293 @@
         }
       }
     },
+    "The controller did not confirm the shared mode change." : {
+      "comment" : "Why the control of the Mac's fans ended. Shown under the fan profile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Controller hat den Wechsel des gemeinsamen Modus nicht bestätigt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le contrôleur n’a pas confirmé le changement de mode commun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контролер не підтвердив зміну спільного режиму."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontroler nie potwierdził zmiany wspólnego trybu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El controlador no confirmó el cambio del modo común."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контроллер не подтвердил смену общего режима."
+          }
+        }
+      }
+    },
+    "The controller rejected the request for shared manual mode." : {
+      "comment" : "Why the control of the Mac's fans ended. Shown under the fan profile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Controller hat den gemeinsamen manuellen Modus abgelehnt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le contrôleur a refusé le mode manuel commun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контролер відхилив спільний ручний режим."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontroler odrzucił wspólny tryb ręczny."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El controlador rechazó el modo manual común."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контроллер отклонил общий ручной режим."
+          }
+        }
+      }
+    },
+    "The controller rejected the requested fan speed." : {
+      "comment" : "Why the control of the Mac's fans ended. Shown under the fan profile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Controller hat die gewünschte Drehzahl abgelehnt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le contrôleur a refusé la vitesse demandée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контролер відхилив задану швидкість."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontroler odrzucił zadaną prędkość."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El controlador rechazó la velocidad pedida."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контроллер отклонил заданную скорость."
+          }
+        }
+      }
+    },
+    "The CPU is above 85 °C: manual control may only speed the fans up, and above 100 °C only to maximum. macOS is back in control." : {
+      "comment" : "Why the control of the Mac's fans ended. Shown under the fan profile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die CPU ist über 85 °C: Manuell dürfen die Lüfter nur schneller werden, über 100 °C nur auf Maximum. macOS steuert wieder."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le processeur dépasse 85 °C : le contrôle manuel ne peut qu’accélérer les ventilateurs, et au-delà de 100 °C seulement au maximum. macOS a repris la main."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Процесор гарячіший за 85 °C: вручну вентилятори можна лише прискорювати, а понад 100 °C — тільки до максимуму. Керування знову в macOS."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procesor ma ponad 85 °C: ręcznie można tylko przyspieszać wentylatory, a powyżej 100 °C tylko do maksimum. Sterowanie wróciło do macOS."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La CPU supera los 85 °C: en manual los ventiladores solo pueden acelerarse, y por encima de 100 °C solo al máximo. macOS vuelve a controlarlos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Процессор горячее 85 °C: вручную вентиляторы можно только ускорять, а выше 100 °C — только до максимума. Управление вернулось к macOS."
+          }
+        }
+      }
+    },
+    "The fans cannot be controlled right now." : {
+      "comment" : "Error when choosing a fan profile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Lüfter können gerade nicht gesteuert werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de contrôler les ventilateurs pour le moment."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зараз вентиляторами керувати не можна."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teraz nie można sterować wentylatorami."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no se pueden controlar los ventiladores."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас вентиляторами управлять нельзя."
+          }
+        }
+      }
+    },
+    "The fans did not return to macOS within 30 seconds." : {
+      "comment" : "Why the control of the Mac's fans ended. Shown under the fan profile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Lüfter sind nicht innerhalb von 30 Sekunden an macOS zurückgegangen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les ventilateurs ne sont pas revenus à macOS en 30 secondes."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентилятори не повернулися до macOS за 30 секунд."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wentylatory nie wróciły do macOS w ciągu 30 sekund."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los ventiladores no volvieron a macOS en 30 segundos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторы не вернулись к macOS за 30 секунд."
+          }
+        }
+      }
+    },
+    "The helper lost contact with the app." : {
+      "comment" : "Why the control of the Mac's fans ended. Shown under the fan profile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Hilfsprogramm hat den Kontakt zur App verloren."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’assistant a perdu le contact avec l’app."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помічник втратив зв’язок із програмою."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Program pomocniczy stracił kontakt z aplikacją."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El asistente perdió el contacto con la app."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помощник потерял связь с приложением."
+          }
+        }
+      }
+    },
     "The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again." : {
       "comment" : "Error when saving the settings of the feature Keep Awake.",
       "localizations" : {
@@ -23837,6 +24329,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Слой выключен"
+          }
+        }
+      }
+    },
+    "The Mac is above 85 °C. Let it cool down, then check the fans again." : {
+      "comment" : "Why the control of the Mac's fans ended. Shown under the fan profile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mac ist über 85 °C. Lassen Sie ihn abkühlen und prüfen Sie die Lüfter erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Mac dépasse 85 °C. Laissez-le refroidir, puis vérifiez à nouveau les ventilateurs."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac гарячіший за 85 °C. Дайте йому охолонути й перевірте вентилятори ще раз."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac ma ponad 85 °C. Poczekaj, aż ostygnie, i sprawdź wentylatory ponownie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Mac supera los 85 °C. Deja que se enfríe y vuelve a comprobar los ventiladores."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac горячее 85 °C. Дайте ему остыть и проверьте вентиляторы ещё раз."
           }
         }
       }

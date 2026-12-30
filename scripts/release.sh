@@ -178,10 +178,11 @@ verify_app_signatures() {
   local app="$1" team="$2" fw out item
   codesign --verify --deep --strict "$app" || { echo "error: codesign --verify failed for $app" >&2; return 1; }
   fw="$app/Contents/Frameworks/Sparkle.framework"
-  for item in "$app" "$fw" "$fw/Versions/Current/Autoupdate" "$fw/Versions/Current/Updater.app"; do
+  local helper="$app/Contents/MacOS/DexterityFanHelper"
+  for item in "$app" "$helper" "$fw" "$fw/Versions/Current/Autoupdate" "$fw/Versions/Current/Updater.app"; do
     [[ -e "$item" ]] || { echo "error: $item is missing" >&2; return 1; }
   done
-  for item in "$app" "$fw" "$fw/Versions/Current/Autoupdate" "$fw/Versions/Current/Updater.app" \
+  for item in "$app" "$helper" "$fw" "$fw/Versions/Current/Autoupdate" "$fw/Versions/Current/Updater.app" \
               "$fw/Versions/Current/XPCServices/Downloader.xpc" "$fw/Versions/Current/XPCServices/Installer.xpc"; do
     [[ -e "$item" ]] || continue
     out="$(codesign -dvv "$item" 2>&1)" || { echo "error: cannot read the signature of $item" >&2; return 1; }

@@ -10,7 +10,10 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "DexterityCore", targets: ["DexterityCore"]),
-        .library(name: "DexterityEngine", targets: ["DexterityEngine"])
+        .library(name: "DexterityEngine", targets: ["DexterityEngine"]),
+        // For the app's helper target (project.yml).
+        .library(name: "FanContract", targets: ["FanContract"]),
+        .library(name: "CFanActuator", targets: ["CFanActuator"])
     ],
     targets: [
         // C header with the private MultitouchSupport structs. Functions are loaded with dlopen/dlsym.
@@ -19,8 +22,8 @@ let package = Package(
         // Reading fans and temperatures through AppleSMC, copied from MacFanOverride (ADR-0065). Reads only.
         .target(name: "CSMC", path: "Sources/CSMC"),
 
-        // The root helper of the fans (ADR-0065), copied from MacFanOverride. Built and tested; nothing installs, registers or
-        // runs it, and the app does not link it.
+        // The root helper of the fans (ADR-0065), copied from MacFanOverride. The app carries it (project.yml) and registers it only
+        // when the user switches control on; it links none of its code but the contract.
         .target(name: "FanContract", path: "Sources/FanContract"),
         .target(name: "CFanActuator", dependencies: ["CSMC"], path: "Sources/CFanActuator"),
         .executableTarget(name: "DexterityFanHelper", dependencies: ["FanContract", "CFanActuator"],
@@ -33,6 +36,7 @@ let package = Package(
         // catalog only in some toolchains, so the target ships the .lproj folders `make strings` makes from it.
         .target(
             name: "DexterityCore",
+            dependencies: ["FanContract"],
             path: "Sources/DexterityCore",
             exclude: ["Resources/Localizable.xcstrings"],
             resources: [.process("Resources")]
@@ -42,7 +46,7 @@ let package = Package(
         // No SwiftUI here (ADR-0001): the UI talks to the engine only through commands.
         .target(
             name: "DexterityEngine",
-            dependencies: ["DexterityCore", "CMultitouch", "CSMC"],
+            dependencies: ["DexterityCore", "CMultitouch", "CSMC", "FanContract"],
             path: "Sources/DexterityEngine"
         ),
 
