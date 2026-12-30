@@ -19,7 +19,7 @@
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
-- fans (ADR-0065): installing and running the root helper on a Mac; decisions themselves need no yes any more (rule 11)
+- fans (ADR-0065): a yes to install the root helper on the Mac mini and try control (the next beta would carry it)
 - #111: run the F1 to F12 trial on the MacBook Air (the command is in PR 162) and send the result
 - v0.1.0-beta.542: the new window (#180): the lists in PRs 183, 184 and 185; the Mac's load: close the menu on its section and see that Dexterity goes quiet, numbers against Activity Monitor, a notification (#172); quick actions, the Trash question above all (#172)
 - 495: the menu in sections: every icon, ⌘Q, More (#175); Keep Awake: switch it on in Settings → System (#172)
@@ -34,6 +34,15 @@
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 - next beta: look through the main window, light and dark, and say what still looks wrong (hover, switches, the drawn pictures on Overview)
 <!-- summary:end -->
+
+## 2026-12-30 — Fan control: macOS, Turbo and the check (branch `feat/fans-control`)
+
+Done: ADR-0065 step 3. A second switch on the Fans page installs the helper (SMAppService), profiles macOS and Turbo, the check of a Mac
+nobody has tried, and every way back to macOS. The app bundle carries the helper; release.sh verifies its signature. A damaged journal
+now hands the fans back. Not copied: MacFanOverride's older-helper and per-fan qualification paths.
+Checked: `./scripts/check.sh` against fake fans and a fake helper only. Nothing installed, registered or run; no fan written.
+Left: Silent, Boost, menu and actions, Adaptive, presets. On a real Mac (needs Oleh's yes): allow the helper, check, Turbo, then quit,
+force quit, sleep and update at full speed. `SECURITY-CHECKLIST.md` before the first beta with the helper.
 
 ## 2026-12-30 — The app has an icon (branch `feat/app-icon`)
 

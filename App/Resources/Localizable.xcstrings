@@ -3446,6 +3446,47 @@
         }
       }
     },
+    "Allow Dexterity in System Settings → General → Login Items & Extensions." : {
+      "comment" : "Section System → Fans: macOS waits for the user's approval of the helper. Use macOS's names of the panes.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlauben Sie Dexterity unter Systemeinstellungen → Allgemein → Anmeldeobjekte & Erweiterungen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez Dexterity dans Réglages Système → Général → Ouverture et extensions."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозвольте Dexterity у Системні параметри → Загальні → Елементи входу та розширення."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól Dexterity w Ustawienia systemowe → Ogólne → Rzeczy otwierane podczas logowania i rozszerzenia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite Dexterity en Ajustes del Sistema → General → Ítems de inicio y extensiones."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите Dexterity в Системных настройках → Основные → Объекты входа и расширения."
+          }
+        }
+      }
+    },
     "Also while a chosen app runs." : {
       "comment" : "Overview, Keep Awake tile: a rule that holds the Mac awake by itself.",
       "localizations" : {
@@ -3606,6 +3647,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Американская"
+          }
+        }
+      }
+    },
+    "Another app controls the fans." : {
+      "comment" : "Fan control status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine andere App steuert die Lüfter."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une autre app contrôle les ventilateurs."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторами керує інша програма."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wentylatorami steruje inna aplikacja."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra app controla los ventiladores."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторами управляет другое приложение."
           }
         }
       }
@@ -5526,6 +5608,88 @@
         }
       }
     },
+    "Check the Fans" : {
+      "comment" : "Section System → Fans: button that starts the check.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lüfter prüfen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier les ventilateurs"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірити вентилятори"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź wentylatory"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobar los ventiladores"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить вентиляторы"
+          }
+        }
+      }
+    },
+    "Checking the fans…" : {
+      "comment" : "Fan control status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lüfter werden geprüft …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification des ventilateurs…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірка вентиляторів…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzanie wentylatorów…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando los ventiladores…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка вентиляторов…"
+          }
+        }
+      }
+    },
     "Choose a key" : {
       "comment" : "A picker of keys before one is chosen.",
       "localizations" : {
@@ -5977,6 +6141,88 @@
         }
       }
     },
+    "Connecting to the helper…" : {
+      "comment" : "Fan control status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung zum Hilfsprogramm …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion à l’assistant…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З’єднання з помічником…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Łączenie z programem pomocniczym…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectando con el asistente…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Соединение с помощником…"
+          }
+        }
+      }
+    },
+    "Control the fans" : {
+      "comment" : "Section System → Fans: the second switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lüfter steuern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrôler les ventilateurs"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Керувати вентиляторами"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steruj wentylatorami"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlar los ventiladores"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Управлять вентиляторами"
+          }
+        }
+      }
+    },
     "Could not read %lld rules; they are off and kept in the file." : {
       "comment" : "Warning when rules of the rules file cannot be read. Plural.",
       "localizations" : {
@@ -6275,6 +6521,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "У Dexterity нет нужного разрешения."
+          }
+        }
+      }
+    },
+    "Dexterity holds the fans." : {
+      "comment" : "Fan control status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity steuert die Lüfter."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity contrôle les ventilateurs."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторами керує Dexterity."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wentylatorami steruje Dexterity."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity controla los ventiladores."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторами управляет Dexterity."
           }
         }
       }
@@ -7073,6 +7360,47 @@
         }
       }
     },
+    "Handing the fans back to macOS…" : {
+      "comment" : "Fan control status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Lüfter werden an macOS zurückgegeben …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les ventilateurs sont rendus à macOS…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентилятори повертаються до macOS…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oddawanie wentylatorów do macOS…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devolviendo los ventiladores a macOS…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторы возвращаются к macOS…"
+          }
+        }
+      }
+    },
     "Hold" : {
       "comment" : "Keyboard section → Quit and close protection: the shortcut must be held.",
       "localizations" : {
@@ -7356,6 +7684,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ввод"
+          }
+        }
+      }
+    },
+    "Installs a small helper with administrator rights that does nothing but set the fans. macOS asks you to allow it. Switching off removes it." : {
+      "comment" : "Section System → Fans: under the switch “Control the fans”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installiert ein kleines Hilfsprogramm mit Administratorrechten, das nur die Lüfter einstellt. macOS fragt Sie nach der Erlaubnis. Beim Ausschalten wird es entfernt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installe un petit assistant avec les droits d’administrateur qui ne fait que régler les ventilateurs. macOS vous demande de l’autoriser. La désactivation le supprime."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Встановлює невеликого помічника з правами адміністратора, який лише налаштовує вентилятори. macOS попросить дозволити його. Вимкнення видаляє його."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instaluje mały program pomocniczy z uprawnieniami administratora, który tylko ustawia wentylatory. macOS poprosi o zgodę. Wyłączenie usuwa go."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instala un pequeño asistente con permisos de administrador que solo ajusta los ventiladores. macOS te pedirá que lo permitas. Al desactivarlo se elimina."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устанавливает небольшого помощника с правами администратора, который только настраивает вентиляторы. macOS попросит разрешить его. Выключение удаляет его."
           }
         }
       }
@@ -7893,6 +8262,88 @@
         }
       }
     },
+    "macOS" : {
+      "comment" : "Fan profile: macOS decides how fast the fans turn. A product name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS"
+          }
+        }
+      }
+    },
+    "macOS controls the fans." : {
+      "comment" : "Fan control status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS steuert die Lüfter."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS contrôle les ventilateurs."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторами керує macOS."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wentylatorami steruje macOS."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS controla los ventiladores."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторами управляет macOS."
+          }
+        }
+      }
+    },
     "macOS refused to keep the display on." : {
       "comment" : "Menu, Keep Awake: the Mac is held awake, but its display is not.",
       "localizations" : {
@@ -8385,6 +8836,47 @@
         }
       }
     },
+    "Nobody has tried Dexterity on this Mac model yet. The check turns the fans faster for about a minute, to see that they follow and that macOS gets them back." : {
+      "comment" : "Section System → Fans: before the check.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity wurde auf diesem Mac-Modell noch nicht erprobt. Die Prüfung lässt die Lüfter etwa eine Minute schneller laufen, um zu sehen, ob sie folgen und an macOS zurückgehen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personne n’a encore essayé Dexterity sur ce modèle de Mac. La vérification accélère les ventilateurs pendant environ une minute, pour voir qu’ils suivent et que macOS les récupère."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity ще не випробували на цій моделі Mac. Перевірка на хвилину прискорить вентилятори, щоб переконатися, що вони слухаються й повертаються до macOS."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nikt jeszcze nie wypróbował Dexterity na tym modelu Maca. Sprawdzenie przyspiesza wentylatory na około minutę, by zobaczyć, czy reagują i wracają do macOS."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie ha probado aún Dexterity en este modelo de Mac. La comprobación acelera los ventiladores durante un minuto para ver que responden y que macOS los recupera."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity ещё не пробовали на этой модели Mac. Проверка на минуту ускорит вентиляторы, чтобы убедиться, что они слушаются и возвращаются к macOS."
+          }
+        }
+      }
+    },
     "Not saved" : {
       "comment" : "Keyboard section: a key has actions that were not saved.",
       "localizations" : {
@@ -8795,6 +9287,47 @@
         }
       }
     },
+    "Profile" : {
+      "comment" : "Section System → Fans: which fan profile is used.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профіль"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профиль"
+          }
+        }
+      }
+    },
     "Put one finger on the very edge of the trackpad and slide it up or down. Turn the edges on, or choose what they change, in the section Rules." : {
       "comment" : "Trackpad section → Edge sliders: how to use them. Rules is the name of a section in the window's sidebar.",
       "localizations" : {
@@ -8832,6 +9365,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Положите палец на самый край трекпада и проведите вверх или вниз. Включить края и выбрать, что они меняют, можно в разделе «Правила»."
+          }
+        }
+      }
+    },
+    "Set Up the Helper…" : {
+      "comment" : "Section System → Fans: button that installs the helper.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfsprogramm einrichten …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer l’assistant…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Налаштувати помічника…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skonfiguruj program pomocniczy…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar el asistente…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроить помощника…"
           }
         }
       }
@@ -10640,6 +11214,47 @@
         }
       }
     },
+    "Shows how fast the fans turn and how warm the Mac is. Nothing changes without the second switch below." : {
+      "comment" : "Section System → Fans: under the module's switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt, wie schnell die Lüfter drehen und wie warm der Mac ist. Ohne den zweiten Schalter unten wird nichts geändert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche la vitesse des ventilateurs et la température du Mac. Rien ne change sans le second interrupteur ci-dessous."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показує, як швидко крутяться вентилятори та наскільки теплий Mac. Без другого перемикача нижче нічого не змінюється."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje prędkość wentylatorów i temperaturę Maca. Bez drugiego przełącznika poniżej nic się nie zmienia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra a qué velocidad giran los ventiladores y la temperatura del Mac. Sin el segundo interruptor de abajo no se cambia nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает, как быстро крутятся вентиляторы и насколько тёплый Mac. Без второго переключателя ниже ничего не меняется."
+          }
+        }
+      }
+    },
     "Shows the rules" : {
       "comment" : "Overview: tooltip of a tile's title that leads to the rules.",
       "localizations" : {
@@ -10968,6 +11583,211 @@
         }
       }
     },
+    "The check passed. You can now choose a profile." : {
+      "comment" : "Section System → Fans: after the check.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Prüfung war erfolgreich. Sie können jetzt ein Profil wählen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vérification a réussi. Vous pouvez maintenant choisir un profil."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірку пройдено. Тепер можна вибрати профіль."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzenie zakończone pomyślnie. Możesz teraz wybrać profil."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La comprobación ha ido bien. Ya puedes elegir un perfil."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка пройдена. Теперь можно выбрать профиль."
+          }
+        }
+      }
+    },
+    "The fans are speeding up…" : {
+      "comment" : "Fan control status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Lüfter werden schneller …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les ventilateurs accélèrent…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентилятори розганяються…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wentylatory przyspieszają…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los ventiladores están acelerando…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторы разгоняются…"
+          }
+        }
+      }
+    },
+    "The fans cannot be controlled right now." : {
+      "comment" : "Fan control status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Lüfter können gerade nicht gesteuert werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de contrôler les ventilateurs pour le moment."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зараз вентиляторами керувати не можна."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teraz nie można sterować wentylatorami."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no se pueden controlar los ventiladores."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас вентиляторами управлять нельзя."
+          }
+        }
+      }
+    },
+    "The fans did not accept control. macOS has them." : {
+      "comment" : "Section System → Fans: warning.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Lüfter haben die Steuerung nicht angenommen. macOS steuert sie."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les ventilateurs n’ont pas accepté le contrôle. macOS les contrôle."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентилятори не прийняли керування. Ними керує macOS."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wentylatory nie przyjęły sterowania. Steruje nimi macOS."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los ventiladores no aceptaron el control. Los controla macOS."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторы не приняли управление. Ими управляет macOS."
+          }
+        }
+      }
+    },
+    "The fans have to be checked first." : {
+      "comment" : "Fan control status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Lüfter müssen zuerst geprüft werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les ventilateurs doivent d’abord être vérifiés."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спочатку треба перевірити вентилятори."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw trzeba sprawdzić wentylatory."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero hay que comprobar los ventiladores."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала нужно проверить вентиляторы."
+          }
+        }
+      }
+    },
     "The Fn (Globe) key cannot be changed here. System Settings → Keyboard sets what it does." : {
       "comment" : "Keyboard section: help tag of the Fn key, which is drawn and cannot be chosen. Use the macOS names.",
       "localizations" : {
@@ -11005,6 +11825,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Клавишу Fn (глобус) здесь изменить нельзя. Что она делает, задаётся в Системных настройках → Клавиатура."
+          }
+        }
+      }
+    },
+    "The helper did not answer. macOS has the fans again." : {
+      "comment" : "Section System → Fans: warning.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Hilfsprogramm hat nicht geantwortet. macOS steuert die Lüfter wieder."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’assistant n’a pas répondu. macOS contrôle à nouveau les ventilateurs."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помічник не відповів. Вентиляторами знову керує macOS."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Program pomocniczy nie odpowiedział. Wentylatorami znów steruje macOS."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El asistente no respondió. macOS vuelve a controlar los ventiladores."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помощник не ответил. Вентиляторами снова управляет macOS."
           }
         }
       }
@@ -11210,6 +12071,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сочетание сработает, только если удержать его или нажать дважды. Сочетания с Shift, Option или Control не затрагиваются. Ваше собственное правило для тех же клавиш важнее. Завершение из меню или правилом не задерживается."
+          }
+        }
+      }
+    },
+    "This copy of Dexterity cannot control the fans: it has no signed helper." : {
+      "comment" : "Section System → Fans.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Kopie von Dexterity kann die Lüfter nicht steuern: Ihr fehlt ein signiertes Hilfsprogramm."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette copie de Dexterity ne peut pas contrôler les ventilateurs : elle n’a pas d’assistant signé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця копія Dexterity не може керувати вентиляторами: у ній немає підписаного помічника."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta kopia Dexterity nie może sterować wentylatorami: brak w niej podpisanego programu pomocniczego."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia de Dexterity no puede controlar los ventiladores: no tiene un asistente firmado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта копия Dexterity не может управлять вентиляторами: в ней нет подписанного помощника."
           }
         }
       }
@@ -20618,6 +21520,47 @@
         }
       }
     },
+    "Turbo" : {
+      "comment" : "Fan profile: the fans at full speed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbo"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Турбо"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Турбо"
+          }
+        }
+      }
+    },
     "Turn All Off" : {
       "comment" : "Button in the menu that sets every variable (mode) of the rules back to off.",
       "localizations" : {
@@ -25651,12 +26594,12 @@
       }
     },
     "Control" : {
-      "comment" : "The Control modifier key, as macOS names it.",
+      "comment" : "Section System → Fans: heading of the fan control.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Control"
+            "value" : "Steuerung"
           }
         },
         "fr" : {
@@ -25668,13 +26611,13 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Control"
+            "value" : "Керування"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Control"
+            "value" : "Sterowanie"
           }
         },
         "es" : {
@@ -25686,7 +26629,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Control"
+            "value" : "Управление"
           }
         }
       }
@@ -40476,47 +41419,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вентилятори й температури"
-          }
-        }
-      }
-    },
-    "Shows how fast the fans turn and how warm the Mac is. Dexterity only reads and changes nothing." : {
-      "comment" : "Section System → Fans: under the module's switch.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeigt, wie schnell die Lüfter drehen und wie warm der Mac ist. Dexterity liest nur und ändert nichts."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Muestra a qué velocidad giran los ventiladores y lo caliente que está el Mac. Dexterity solo lee y no cambia nada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indique la vitesse des ventilateurs et la température du Mac. Dexterity ne fait que lire et ne modifie rien."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokazuje, jak szybko obracają się wentylatory i jak ciepły jest Mac. Dexterity tylko odczytuje i niczego nie zmienia."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Показывает, как быстро крутятся вентиляторы и насколько нагрет Mac. Dexterity только читает и ничего не меняет."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Показує, як швидко обертаються вентилятори й наскільки нагрітий Mac. Dexterity лише читає й нічого не змінює."
           }
         }
       }

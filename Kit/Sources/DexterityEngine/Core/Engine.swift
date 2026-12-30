@@ -425,7 +425,7 @@ public final class Engine {
                 self.endShapeRecording()
                 condition.set(self, true)
                 self.macLoadModule?.setAsleep(self.macAsleep)
-                self.fansModule?.setAsleep(self.macAsleep)
+                self.fansModule?.setAsleep(self.macAsleep, control: self.systemAsleep || self.sessionInactive)
                 // A tap waiting for a second one never fires after sleep (#55). The flag first: from now on no
                 // tap begins to wait, and the drop, queued after it, takes the one that may just have begun.
                 self.asleep.set(true)
@@ -440,7 +440,7 @@ public final class Engine {
                 guard let self else { return }
                 condition.set(self, false)
                 self.macLoadModule?.setAsleep(self.macAsleep)
-                self.fansModule?.setAsleep(self.macAsleep)
+                self.fansModule?.setAsleep(self.macAsleep, control: self.systemAsleep || self.sessionInactive)
                 self.asleep.set(self.systemAsleep || self.screensAsleep || self.sessionInactive)
                 self.updateTouchVisualizer()
             })
@@ -669,6 +669,18 @@ public final class Engine {
             fansOnScreen = active
             fansModule?.setOnScreen(active)
             return .ok
+
+        case .setFanControl(let enabled):
+            return setFanControl(enabled)
+
+        case .setFanProfile(let profile):
+            return fansModule?.choose(profile) == true ? .ok : fanFailure
+
+        case .checkFans:
+            return fansModule?.check() == true ? .ok : fanFailure
+
+        case .allowFanHelper:
+            return fansModule?.allowHelper() == true ? .ok : fanFailure
 
         case .getMacLoad:
             return .macLoad(macLoadState())
@@ -2650,7 +2662,25 @@ public final class Engine {
 
     private func fansState() -> FansState {
         guard let module = fansModule else { return FansState() }
-        return FansState(enabled: isEnabled(module), reading: module.latest)
+        return FansState(enabled: isEnabled(module), reading: module.latest, control: module.controlState)
+    }
+
+    private var fanFailure: CommandResult {
+        .failed(message: Loc.string("The fans cannot be controlled right now.", comment: "Error when choosing a fan profile."))
+    }
+
+    private func setFanControl(_ enabled: Bool) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not switch fan control. Nothing about the fans was changed.", comment: "Error when switching the control of the fans on or off."))
+        guard let module = fansModule else { return failed }
+        // Saving never switches the module on.
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        settings.options[FansModule.controlKey] = enabled ? "true" : nil
+        // Switching off removes the helper even when the file cannot be written.
+        let saved = store.save(settings, id: module.id)
+        if saved { moduleSettings[module.id] = settings }
+        if !saved && enabled { return failed }
+        guard module.setControl(enabled), saved else { return failed }
+        return .ok
     }
 
     private func macLoadState() -> MacLoadState {
@@ -3414,7 +3444,7 @@ public final class Engine {
             self?.refreshStatus()
         })
         context.macLoad = macLoadHost()
-        context.fans = FansHost(onScreen: fansOnScreen, asleep: macAsleep, changed: { [weak self] in
+        context.fans = FansHost(onScreen: fansOnScreen, asleep: macAsleep, controlAsleep: systemAsleep || sessionInactive, changed: { [weak self] in
             guard let self else { return }
             self.onFans?(self.fansState())
         })

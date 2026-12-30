@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Adapted from MacFanOverride (commit 47c92f1), MIT License, Copyright (c) 2026 Huntly Digital. -->
+<plist version="1.0"><dict>
+    <key>Label</key><string>app.dexterity.helper.fans</string>
+    <key>BundleProgram</key><string>Contents/MacOS/DexterityFanHelper</string>
+    <key>MachServices</key><dict><key>app.dexterity.helper.fans</key><true/></dict>
+    <key>AssociatedBundleIdentifiers</key><array><string>app.dexterity</string></array>
+    <key>KeepAlive</key><true/>
+    <!-- Without it launchd throttles the helper's CPU and disk, and it stops answering under load. -->
+    <key>ProcessType</key><string>Interactive</string>
+    <key>ThrottleInterval</key><integer>3</integer>
+</dict></plist>

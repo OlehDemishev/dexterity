@@ -384,6 +384,8 @@
 	<string>Не удалось сохранить файл фрагментов, поэтому ничего не изменено. Файл вмещает не более 10 МБ.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Не удалось сохранить настройки клавиш с нажатием и удержанием.</string>
+	<key>Could not switch fan control. Nothing about the fans was changed.</key>
+	<string>Не удалось переключить управление вентиляторами. С вентиляторами ничего не изменено.</string>
 	<key>Dark Mode could not be switched.</key>
 	<string>Не удалось переключить тёмный режим.</string>
 	<key>Decrease contrast</key>
@@ -478,6 +480,10 @@
 	<string>Escape сам по себе не может быть лидером: Escape выходит из последовательности. Выберите другую клавишу или добавьте модификатор.</string>
 	<key>Every keyboard</key>
 	<string>Все клавиатуры</string>
+	<key>Fan ownership changed during control.</key>
+	<string>Во время управления вентиляторами стало управлять что-то другое.</string>
+	<key>Fan speeds did not reach the targets within 30 seconds.</key>
+	<string>Вентиляторы не набрали заданную скорость за 30 секунд.</string>
 	<key>Fans</key>
 	<string>Вентиляторы</string>
 	<key>Fill</key>
@@ -498,6 +504,8 @@
 	<string>Завершить приложение принудительно</string>
 	<key>Forward Delete</key>
 	<string>Удаление вперёд</string>
+	<key>Fresh temperatures within the allowed range are unavailable.</key>
+	<string>Нет свежих температур в допустимых пределах.</string>
 	<key>Front window’s top left corner</key>
 	<string>Левый верхний угол переднего окна</string>
 	<key>Full Screen Tile Left</key>
@@ -1100,8 +1108,12 @@
 	<string>Этого правила больше нет в файле правил в том виде, в котором оно показано, поэтому ничего не удалено. Проверьте список и попробуйте ещё раз.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
 	<string>Это был жест. Запишите сочетание клавиш, которое нужно нажать.</string>
+	<key>The CPU is above 85 °C: manual control may only speed the fans up, and above 100 °C only to maximum. macOS is back in control.</key>
+	<string>Процессор горячее 85 °C: вручную вентиляторы можно только ускорять, а выше 100 °C — только до максимума. Управление вернулось к macOS.</string>
 	<key>The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>Файл настроек «Не спать» изменился на диске, поэтому ничего не сохранено. Настройки теперь показывают файл как есть. Проверьте его и попробуйте ещё раз.</string>
+	<key>The Mac is above 85 °C. Let it cool down, then check the fans again.</key>
+	<string>Mac горячее 85 °C. Дайте ему остыть и проверьте вентиляторы ещё раз.</string>
 	<key>The Mac load settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>Файл настроек загрузки Mac изменился на диске, поэтому ничего не сохранено. Теперь настройки показывают файл таким, какой он есть. Проверьте его и повторите попытку.</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
@@ -1128,6 +1140,12 @@
 	<string>Касание было больше пальца, как от ладони, поэтому это не удержание.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
 	<string>Контакт был больше пальца (например, ладонь), поэтому это не касание.</string>
+	<key>The controller did not confirm the shared mode change.</key>
+	<string>Контроллер не подтвердил смену общего режима.</string>
+	<key>The controller rejected the request for shared manual mode.</key>
+	<string>Контроллер отклонил общий ручной режим.</string>
+	<key>The controller rejected the requested fan speed.</key>
+	<string>Контроллер отклонил заданную скорость.</string>
 	<key>The distance between the fingers changed by %1$@, as in a pinch; a rotation allows %2$@.</key>
 	<string>Расстояние между пальцами изменилось на %1$@, как при сведении или разведении; поворот допускает %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
@@ -1154,6 +1172,10 @@
 	<string>Рисунок был длиной %1$@ ширины трекпада; для фигуры нужно не меньше %2$@.</string>
 	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
 	<string>Рисунок был почти прямой линией: это смахивание, а не фигура.</string>
+	<key>The fans cannot be controlled right now.</key>
+	<string>Сейчас вентиляторами управлять нельзя.</string>
+	<key>The fans did not return to macOS within 30 seconds.</key>
+	<string>Вентиляторы не вернулись к macOS за 30 секунд.</string>
 	<key>The file has more than %lld columns, the most that can be imported.</key>
 	<string>В файле больше %lld столбцов — больше импортировать нельзя.</string>
 	<key>The file holds more than %lld snippets, the most that can be imported.</key>
@@ -1216,6 +1238,8 @@
 	<string>Пальцы повернулись на %1$.0f°; для поворота нужно %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Пальцы были слишком близко, чтобы измерить расстояние между ними, поэтому это не было разведением.</string>
+	<key>The helper lost contact with the app.</key>
+	<string>Помощник потерял связь с приложением.</string>
 	<key>The keyboard layout did not change.</key>
 	<string>Раскладка клавиатуры не изменилась.</string>
 	<key>The keyboard layout is not switched while macOS protects the keyboard (Secure Input).</key>
@@ -1784,6 +1808,8 @@
 	<string>влево повернуть крутить</string>
 	<key>lower part</key>
 	<string>нижняя часть</string>
+	<key>macOS already runs the fans fast. Check them again when the Mac is idle.</key>
+	<string>macOS уже быстро крутит вентиляторы. Проверьте их ещё раз, когда Mac будет без нагрузки.</string>
 	<key>macOS cannot change the volume of this sound output.</key>
 	<string>macOS не может менять громкость этого устройства вывода звука.</string>
 	<key>macOS clicks where the pointer is</key>

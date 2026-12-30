@@ -26,12 +26,18 @@ struct FansSettingsSections: View {
         Section {
             Toggle(isOn: Binding(get: { model.state.enabled }, set: { model.setEnabled($0) })) {
                 Text("Fans and temperatures", comment: "Section System → Fans: switch of the module “Fans”.")
-                Text("Shows how fast the fans turn and how warm the Mac is. Dexterity only reads and changes nothing.", comment: "Section System → Fans: under the module's switch.")
+                Text("Shows how fast the fans turn and how warm the Mac is. Nothing changes without the second switch below.", comment: "Section System → Fans: under the module's switch.")
             }
         }
         if model.state.enabled {
             if let reading = model.state.reading {
                 fans(reading.fans)
+                if case .values(let samples) = reading.fans, !samples.isEmpty {
+                    FanControlSection(model: model)
+                } else if model.state.control.enabled {
+                    // A helper must be removable also when the fans cannot be read.
+                    FanControlSection(model: model)
+                }
                 sensors(reading.sensors)
             } else {
                 Section {
@@ -98,6 +104,84 @@ struct FansSettingsSections: View {
         guard let celsius else { return "—" }
         return Measurement(value: celsius, unit: UnitTemperature.celsius)
             .formatted(.measurement(width: .abbreviated, usage: .weather, numberFormatStyle: .number.precision(.fractionLength(0))))
+    }
+}
+
+/// The second switch of ADR-0065 and what the helper says.
+private struct FanControlSection: View {
+    @ObservedObject var model: FansModel
+
+    private var control: FanControlState { model.state.control }
+
+    var body: some View {
+        Section {
+            Toggle(isOn: Binding(get: { control.enabled }, set: { model.setControl($0) })) {
+                Text("Control the fans", comment: "Section System → Fans: the second switch.")
+                Text("Installs a small helper with administrator rights that does nothing but set the fans. macOS asks you to allow it. Switching off removes it.", comment: "Section System → Fans: under the switch “Control the fans”.")
+            }
+            if control.enabled {
+                switch control.helper {
+                case .unavailable:
+                    Text("This copy of Dexterity cannot control the fans: it has no signed helper.", comment: "Section System → Fans.")
+                case .notRegistered:
+                    Button(String(localized: "Set Up the Helper…", comment: "Section System → Fans: button that installs the helper.")) { model.allowHelper() }
+                case .requiresApproval:
+                    Text("Allow Dexterity in System Settings → General → Login Items & Extensions.", comment: "Section System → Fans: macOS waits for the user's approval of the helper. Use macOS's names of the panes.")
+                    Button(String(localized: "Open Login Items Settings")) { model.allowHelper() }
+                case .enabled:
+                    profiles
+                }
+            }
+        } header: {
+            Text("Control", comment: "Section System → Fans: heading of the fan control.")
+        }
+    }
+
+    @ViewBuilder private var profiles: some View {
+        Picker(selection: Binding(get: { control.profile }, set: { model.choose($0) })) {
+            Text("macOS", comment: "Fan profile: macOS decides how fast the fans turn. A product name.").tag(FanProfile.system)
+            Text("Turbo", comment: "Fan profile: the fans at full speed.").tag(FanProfile.turbo)
+        } label: {
+            Text("Profile", comment: "Section System → Fans: which fan profile is used.")
+        }
+        .pickerStyle(.segmented)
+        .disabled([.connecting, .needsCheck, .checking, .unavailable].contains(control.phase))
+        Text(verbatim: Self.status(control.phase)).foregroundStyle(.secondary)
+        if control.phase == .needsCheck {
+            Text("Nobody has tried Dexterity on this Mac model yet. The check turns the fans faster for about a minute, to see that they follow and that macOS gets them back.", comment: "Section System → Fans: before the check.")
+            Button(String(localized: "Check the Fans", comment: "Section System → Fans: button that starts the check.")) { model.check() }
+        }
+        if let notice = control.notice {
+            if notice == .checkPassed {
+                Text(verbatim: Self.text(notice))
+            } else {
+                WarningLabel { Text(verbatim: Self.text(notice)) }
+            }
+        }
+    }
+
+    static func status(_ phase: FanControlPhase) -> String {
+        switch phase {
+        case .connecting: return String(localized: "Connecting to the helper…", comment: "Fan control status.")
+        case .system: return String(localized: "macOS controls the fans.", comment: "Fan control status.")
+        case .starting: return String(localized: "The fans are speeding up…", comment: "Fan control status.")
+        case .active: return String(localized: "Dexterity holds the fans.", comment: "Fan control status.")
+        case .checking: return String(localized: "Checking the fans…", comment: "Fan control status.")
+        case .needsCheck: return String(localized: "The fans have to be checked first.", comment: "Fan control status.")
+        case .conflict: return String(localized: "Another app controls the fans.", comment: "Fan control status.")
+        case .recovering: return String(localized: "Handing the fans back to macOS…", comment: "Fan control status.")
+        case .unavailable: return String(localized: "The fans cannot be controlled right now.", comment: "Fan control status.")
+        }
+    }
+
+    static func text(_ notice: FanNotice) -> String {
+        switch notice {
+        case .issue(let issue): return issue.localized
+        case .busy: return String(localized: "Another app controls the fans.", comment: "Fan control status.")
+        case .noAnswer: return String(localized: "The helper did not answer. macOS has the fans again.", comment: "Section System → Fans: warning.")
+        case .refused: return String(localized: "The fans did not accept control. macOS has them.", comment: "Section System → Fans: warning.")
+        case .checkPassed: return String(localized: "The check passed. You can now choose a profile.", comment: "Section System → Fans: after the check.")
+        }
     }
 }
 

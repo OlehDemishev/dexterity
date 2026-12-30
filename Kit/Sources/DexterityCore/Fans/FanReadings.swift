@@ -112,8 +112,11 @@ public struct FansState: Codable, Hashable, Sendable {
     /// nil: nothing is read now (off, nothing shown, asleep, or the first reading is still to come).
     public var reading: FanHardwareReading?
 
-    public init(enabled: Bool = false, reading: FanHardwareReading? = nil) {
+    public var control: FanControlState
+
+    public init(enabled: Bool = false, reading: FanHardwareReading? = nil, control: FanControlState = FanControlState()) {
         self.enabled = enabled
         self.reading = reading
+        self.control = control
     }
 }

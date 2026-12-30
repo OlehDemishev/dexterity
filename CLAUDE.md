@@ -391,7 +391,12 @@ the click check, `releaseSnippet` lets the text go `snippetMenuDelay` later; aft
 panel closing) and never started again; with none held the insertion ends by itself 1 s after the panel should be gone. Escape between
 the choice and the text takes it back and is swallowed with its up. A composing input method selected at the choice: pasted, never typed. With no abbreviation armed a controller with no patterns exists for that one insertion only.
 
-Fans (ADR-0065), reading only so far: `CSMC` (C, copied from MacFanOverride, never writes), `DexterityCore/Fans` (the reading types),
+Fan control (ADR-0065): `DexterityCore/Fans/FanController.swift` (pure: what to ask the helper next; control that ended is never
+taken again without the user), `System/FanControlSystem.swift` (XPC client and `SMAppService`; default does nothing, `LiveFanControl`
+only in `.live`), `FansModule` (second switch = option `control`; commands `setFanControl` / `setFanProfile` / `checkFans` /
+`allowFanHelper`, app only), the helper `DexterityFanHelper` in Contents/MacOS with `App/LaunchDaemons`. No test or probe may
+register the helper or write a fan.
+Fans (ADR-0065), reading: `CSMC` (C, copied from MacFanOverride, never writes), `DexterityCore/Fans` (the reading types),
 `System/FanSystem.swift` (default reads nothing; `LiveFanReading` only in `.live`), `Modules/FansModule.swift` (off by default; a 2 s timer
 on its own queue only while the page is on screen and the Mac awake). App: `App/Sources/Fans`, the rotor in `Look/FanRotor.swift`.
 The root helper (not used yet: nothing installs, registers or runs it, the app does not link it): `FanContract` (XPC),

@@ -384,6 +384,8 @@
 	<string>Nie udało się zapisać pliku fragmentów, więc nic nie zmieniono. Plik mieści najwyżej 10 MB.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Nie udało się zapisać ustawień klawiszy stuknięcia i przytrzymania.</string>
+	<key>Could not switch fan control. Nothing about the fans was changed.</key>
+	<string>Nie udało się przełączyć sterowania wentylatorami. Nic w wentylatorach nie zmieniono.</string>
 	<key>Dark Mode could not be switched.</key>
 	<string>Nie udało się przełączyć trybu ciemnego.</string>
 	<key>Decrease contrast</key>
@@ -478,6 +480,10 @@
 	<string>Sam klawisz Escape nie może być leaderem: Escape kończy sekwencję. Wybierz inny klawisz albo dodaj klawisz modyfikujący.</string>
 	<key>Every keyboard</key>
 	<string>Każda klawiatura</string>
+	<key>Fan ownership changed during control.</key>
+	<string>W trakcie sterowania wentylatory przejęło coś innego.</string>
+	<key>Fan speeds did not reach the targets within 30 seconds.</key>
+	<string>Wentylatory nie osiągnęły zadanej prędkości w ciągu 30 sekund.</string>
 	<key>Fans</key>
 	<string>Wentylatory</string>
 	<key>Fill</key>
@@ -498,6 +504,8 @@
 	<string>Wymuś zakończenie aplikacji</string>
 	<key>Forward Delete</key>
 	<string>Usuwanie w przód</string>
+	<key>Fresh temperatures within the allowed range are unavailable.</key>
+	<string>Brak aktualnych temperatur w dozwolonym zakresie.</string>
 	<key>Front window’s top left corner</key>
 	<string>Lewy górny róg okna na wierzchu</string>
 	<key>Full Screen Tile Left</key>
@@ -1100,8 +1108,12 @@
 	<string>Tej reguły nie ma już w pliku reguł w pokazanej postaci, więc nic nie usunięto. Sprawdź listę i spróbuj ponownie.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
 	<string>To był gest. Nagraj kombinację klawiszy.</string>
+	<key>The CPU is above 85 °C: manual control may only speed the fans up, and above 100 °C only to maximum. macOS is back in control.</key>
+	<string>Procesor ma ponad 85 °C: ręcznie można tylko przyspieszać wentylatory, a powyżej 100 °C tylko do maksimum. Sterowanie wróciło do macOS.</string>
 	<key>The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>Plik ustawień „Nie usypiaj” zmienił się na dysku, więc nic nie zapisano. Ustawienia pokazują teraz plik taki, jaki jest. Sprawdź go i spróbuj ponownie.</string>
+	<key>The Mac is above 85 °C. Let it cool down, then check the fans again.</key>
+	<string>Mac ma ponad 85 °C. Poczekaj, aż ostygnie, i sprawdź wentylatory ponownie.</string>
 	<key>The Mac load settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>Plik z ustawieniami obciążenia Maca zmienił się na dysku, więc nic nie zachowano. Ustawienia pokazują teraz plik w obecnym stanie. Sprawdź go i spróbuj ponownie.</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
@@ -1128,6 +1140,12 @@
 	<string>Dotyk był większy niż palec, jak dłoń, więc to nie było przytrzymanie.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
 	<string>Dotyk był większy niż palec, jak dłoń, więc to nie było stuknięcie.</string>
+	<key>The controller did not confirm the shared mode change.</key>
+	<string>Kontroler nie potwierdził zmiany wspólnego trybu.</string>
+	<key>The controller rejected the request for shared manual mode.</key>
+	<string>Kontroler odrzucił wspólny tryb ręczny.</string>
+	<key>The controller rejected the requested fan speed.</key>
+	<string>Kontroler odrzucił zadaną prędkość.</string>
 	<key>The distance between the fingers changed by %1$@, as in a pinch; a rotation allows %2$@.</key>
 	<string>Odległość między palcami zmieniła się o %1$@, jak przy zsunięciu lub rozsunięciu; obracanie dopuszcza %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
@@ -1154,6 +1172,10 @@
 	<string>Rysunek miał długość %1$@ szerokości gładzika; kształt wymaga co najmniej %2$@.</string>
 	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
 	<string>Rysunek był prawie prostą linią: to przesunięcie, a nie kształt.</string>
+	<key>The fans cannot be controlled right now.</key>
+	<string>Teraz nie można sterować wentylatorami.</string>
+	<key>The fans did not return to macOS within 30 seconds.</key>
+	<string>Wentylatory nie wróciły do macOS w ciągu 30 sekund.</string>
 	<key>The file has more than %lld columns, the most that can be imported.</key>
 	<string>Plik ma więcej niż %lld kolumn, a więcej nie można zaimportować.</string>
 	<key>The file holds more than %lld snippets, the most that can be imported.</key>
@@ -1216,6 +1238,8 @@
 	<string>Palce obróciły się o %1$.0f°; obracanie wymaga %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Palce były zbyt blisko siebie, by zmierzyć odległość między nimi, więc nie było to rozsuwanie.</string>
+	<key>The helper lost contact with the app.</key>
+	<string>Program pomocniczy stracił kontakt z aplikacją.</string>
 	<key>The keyboard layout did not change.</key>
 	<string>Układ klawiatury się nie zmienił.</string>
 	<key>The keyboard layout is not switched while macOS protects the keyboard (Secure Input).</key>
@@ -1784,6 +1808,8 @@
 	<string>lewo obrót przekręć</string>
 	<key>lower part</key>
 	<string>dolna część</string>
+	<key>macOS already runs the fans fast. Check them again when the Mac is idle.</key>
+	<string>macOS już szybko kręci wentylatorami. Sprawdź je ponownie, gdy Mac będzie bezczynny.</string>
 	<key>macOS cannot change the volume of this sound output.</key>
 	<string>macOS nie może zmienić głośności tego wyjścia dźwięku.</string>
 	<key>macOS clicks where the pointer is</key>

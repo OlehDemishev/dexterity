@@ -35,7 +35,11 @@ private final class Fake: CoolingIO, CoolingJournal, LowPowerSwitch {
     }
     func hasCompetitor() -> Bool { competitor }
     func thermalLevel() -> CoolingThermal { thermal ? level : .invalid }
-    func load() throws -> [Int: CoolingClaim] { records }
+    var failLoad = false
+    func load() throws -> [Int: CoolingClaim] {
+        if failLoad { throw CoolingFailure.reason("unreadable") }
+        return records
+    }
     func save(_ next: [Int: CoolingClaim]) throws {
         if failSave { throw CoolingFailure.reason("disk") }
         records = next
@@ -74,7 +78,8 @@ private final class Fake: CoolingIO, CoolingJournal, LowPowerSwitch {
 
     private func sent(_ write: String) {
         writes.append(write)
-        precondition(!records.isEmpty)
+        // Only the hand-back of an unreadable journal writes without a record.
+        precondition(!records.isEmpty || failLoad)
         checkpoints.append((records, fans, diagnostic))
     }
     func manual(_ i: Int, diagnostic flag: Bool) -> Bool {
@@ -97,7 +102,7 @@ private final class Fake: CoolingIO, CoolingJournal, LowPowerSwitch {
         return true
     }
     func setDiagnostic(_ enabled: Bool) -> Bool {
-        precondition(hasFlag && records.count == fans.count)
+        precondition(hasFlag && (records.count == fans.count || failLoad))
         if enabled { precondition(!diagnostic && records[0]?.global == .enabling) }
         if enabled || !failClear {
             enqueue(enabled ? enableDelay : disableDelay) { self.diagnostic = enabled }
@@ -128,6 +133,21 @@ private final class Fake: CoolingIO, CoolingJournal, LowPowerSwitch {
     fileprivate static func finishHandoff(_ e: CoolingEngine, _ f: Fake) {
         for _ in 0..<12 where !f.records.isEmpty { f.time += 1; e.tick() }
         precondition(f.records.isEmpty && !f.diagnostic && f.fans.allSatisfy { $0.mode != 1 })
+    }
+
+    @Test static func anUnreadableJournalStillHandsTheFansBack() throws {
+        let f = Fake()
+        f.failLoad = true
+        f.diagnostic = true
+        f.fans = (0...1).map { CoolingFan(index: $0, mode: 1, target: 4000, actual: 4000, minimum: 1000, maximum: 4000) }
+        _ = try f.engine()
+        precondition(!f.diagnostic && f.fans.allSatisfy { $0.mode != 1 } && f.records.isEmpty)
+        // Next to another fan app nothing is touched, and the helper does not start.
+        let g = Fake()
+        g.failLoad = true
+        g.competitor = true
+        g.fans = f.fans.map { CoolingFan(index: $0.index, mode: 1, target: 4000, actual: 4000, minimum: 1000, maximum: 4000) }
+        precondition((try? g.engine()) == nil && g.writes.isEmpty)
     }
 
     @Test static func profiles() throws {

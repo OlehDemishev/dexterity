@@ -151,7 +151,7 @@ make_fake_app() {
   fw="$app/Contents/Frameworks/Sparkle.framework"
   mkdir -p "$app/Contents/MacOS" "$fw/Versions/B/XPCServices/Downloader.xpc" "$fw/Versions/B/XPCServices/Installer.xpc" \
     "$fw/Versions/B/Updater.app"
-  touch "$fw/Versions/B/Autoupdate"
+  touch "$fw/Versions/B/Autoupdate" "$app/Contents/MacOS/DexterityFanHelper"
   ln -s B "$fw/Versions/Current"
 }
 # Signs everything as good_sig, except paths listed in FAKE_UNSIGNED (Apple Development) or
@@ -170,6 +170,8 @@ expect_ok "fully signed app" verify_app_signatures "$TMP/ok/Dexterity.app" $T
 expect_fail "wrong team" verify_app_signatures "$TMP/ok/Dexterity.app" OTHERTEAM1
 FAKE_UNSIGNED="Autoupdate"
 expect_fail "Autoupdate not signed with Developer ID" verify_app_signatures "$TMP/ok/Dexterity.app" $T
+FAKE_UNSIGNED="DexterityFanHelper"
+expect_fail "the fan helper is checked too" verify_app_signatures "$TMP/ok/Dexterity.app" $T
 FAKE_UNSIGNED="Installer.xpc"
 expect_fail "a present XPC service is checked too" verify_app_signatures "$TMP/ok/Dexterity.app" $T
 FAKE_UNSIGNED=""

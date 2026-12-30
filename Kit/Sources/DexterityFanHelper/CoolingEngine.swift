@@ -109,15 +109,35 @@ final class CoolingEngine {
         lowPowerOwned = journal.loadLowPowerOwned()
         lowPowerDeclined = journal.loadLowPowerDeclined()
         checkedMac = journal.loadCheck()
-        claims = try journal.load()
-        guard claims.allSatisfy({ i, c in
-            (0...1).contains(i) && i == c.original.index && [0, 3].contains(c.original.mode)
-                && !c.targets.isEmpty && (i == 0 || c.global == nil)
-        }), claims[0]?.global == nil || claims.keys.sorted() == Array(0..<claims.count) else {
-            throw CoolingFailure.reason("The recovery journal is damaged.")
+        do {
+            claims = try journal.load()
+            guard claims.allSatisfy({ i, c in
+                (0...1).contains(i) && i == c.original.index && [0, 3].contains(c.original.mode)
+                    && !c.targets.isEmpty && (i == 0 || c.global == nil)
+            }), claims[0]?.global == nil || claims.keys.sorted() == Array(0..<claims.count) else {
+                throw CoolingFailure.reason("The recovery journal is damaged.")
+            }
+        } catch {
+            // Dexterity: ending here would leave the fans as the lost session set them until the Mac restarts.
+            claims = [:]
+            try Self.handBackWithoutJournal(io)
+            try journal.save([:])
         }
         // No session survives a restart. With fans still claimed, the first tick's abandon() reverts after the handback.
         if claims.isEmpty { revertLowPower() }
+    }
+
+    /// The journal says nothing: every fan goes to macOS, unless another fan app runs. Throws while a fan stays manual, so the
+    /// journal is kept and the next start tries again.
+    private static func handBackWithoutJournal(_ io: CoolingIO) throws {
+        guard !io.hasCompetitor() else { throw CoolingFailure.reason("The recovery journal is damaged.") }
+        let before = try io.snapshot()
+        for fan in before.fans where fan.mode == 1 { _ = io.auto(fan.index, diagnostic: before.diagnostic) }
+        if before.diagnostic { _ = io.setDiagnostic(false) }
+        let after = try io.snapshot()
+        guard !after.diagnostic, after.fans.allSatisfy({ $0.mode != 1 }) else {
+            throw CoolingFailure.reason("The recovery journal is damaged.")
+        }
     }
 
     private var allowed: Bool { io.supportsPairedControl || (checkedMac != nil && checkedMac == io.mac) }
