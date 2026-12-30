@@ -13,7 +13,6 @@
 
 **Next:**
 - #113: menu shortcuts while Command is held (ADR-0057): the try on a real Mac
-- #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
 - #112: repeated letters and the built-in keyboard off (both need the trial's answer about the keyboard's number)
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
@@ -32,6 +31,12 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-30 — Hyper after a lost key-up (branch `feat/hyper-lost-up`)
+
+Done: a new press of Hyper, Super or a tap-hold key closes a hold whose key-up was lost (#127, ADR-0050 point 7).
+Checked: `./scripts/check.sh` green, CI. Not tried by hand: a Bluetooth keyboard switched off while Hyper is held.
+Left: the same Hyper key held on two keyboards is let go by the first up.
 
 ## 2026-12-30 — Timers of the input thread on time (branch `fix/strict-timers`)
 

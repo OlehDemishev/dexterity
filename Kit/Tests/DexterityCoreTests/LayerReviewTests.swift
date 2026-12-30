@@ -552,7 +552,7 @@ final class LayerReviewTests: XCTestCase {
         _ = r.send(.up(KeyTest.hyperKey, at: 1.14))
         _ = r.send(.up(KeyTest.hyperKey, at: 1.16))
         let posts = r.end()
-        XCTAssertFalse(posts.contains { $0.code == KeyTest.hyperKey }, "the two ups post nothing of the key itself: \(tokens(posts))")
+        XCTAssertFalse(posts.contains { $0.code == KeyTest.hyperKey && $0.isDown == true }, "the second up is an orphan, nothing goes down: \(tokens(posts))")
         XCTAssertTrue(r.world.down.isEmpty)
     }
 
