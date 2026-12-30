@@ -244,12 +244,18 @@
 	<string>Beta</string>
 	<key>Bluetooth keyboard %@</key>
 	<string>Teclado Bluetooth %@</string>
+	<key>Bottom center sixth</key>
+	<string>Sexto inferior central</string>
 	<key>Bottom half</key>
 	<string>Mitad inferior</string>
 	<key>Bottom left quarter</key>
 	<string>Cuarto inferior izquierdo</string>
+	<key>Bottom left sixth</key>
+	<string>Sexto inferior izquierdo</string>
 	<key>Bottom right quarter</key>
 	<string>Cuarto inferior derecho</string>
+	<key>Bottom right sixth</key>
+	<string>Sexto inferior derecho</string>
 	<key>Brightness</key>
 	<string>Brillo</string>
 	<key>Built-in trackpad</key>
@@ -286,6 +292,8 @@
 	<string>Centrar</string>
 	<key>Center the window</key>
 	<string>Centrar</string>
+	<key>Center third</key>
+	<string>Tercio central</string>
 	<key>Center window</key>
 	<string>Centrar la ventana</string>
 	<key>Change the way Tab moves focus</key>
@@ -620,6 +628,10 @@
 	<string>Clic izquierdo</string>
 	<key>Left half</key>
 	<string>Mitad izquierda</string>
+	<key>Left third</key>
+	<string>Tercio izquierdo</string>
+	<key>Left two thirds</key>
+	<string>Dos tercios izquierdos</string>
 	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
 	<string>Suelta Mayúsculas, Control, Opción y Comando para cambiar de app.</string>
 	<key>Letter L</key>
@@ -712,6 +724,8 @@
 	<string>No se está ejecutando ni el módulo del trackpad ni el del teclado</string>
 	<key>New rule</key>
 	<string>Nueva regla</string>
+	<key>Next display</key>
+	<string>Pantalla siguiente</string>
 	<key>No finger landed in the strip along an edge a rule uses.</key>
 	<string>Ningún dedo se apoyó en la franja junto a un borde que usa una regla.</string>
 	<key>No module “%@”</key>
@@ -818,6 +832,10 @@
 	<string>Pulsar varias teclas</string>
 	<key>Pressed first, the leader starts this sequence instead of the keys pressed together of “%@”.</key>
 	<string>Si se pulsa primero, la tecla líder inicia esta secuencia en lugar de las teclas pulsadas a la vez de «%@».</string>
+	<key>Previous display</key>
+	<string>Pantalla anterior</string>
+	<key>Previous place</key>
+	<string>Sitio anterior</string>
 	<key>Quick Note</key>
 	<string>Nota rápida</string>
 	<key>Quick actions</key>
@@ -878,6 +896,10 @@
 	<string>Clic derecho</string>
 	<key>Right half</key>
 	<string>Mitad derecha</string>
+	<key>Right third</key>
+	<string>Tercio derecho</string>
+	<key>Right two thirds</key>
+	<string>Dos tercios derechos</string>
 	<key>Rotate</key>
 	<string>Girar</string>
 	<key>Rotations</key>
@@ -1482,12 +1504,18 @@
 	<string>Cuarto superior derecho</string>
 	<key>Toggle visibility</key>
 	<string>Activar o desactivar visibilidad</string>
+	<key>Top center sixth</key>
+	<string>Sexto superior central</string>
 	<key>Top half</key>
 	<string>Mitad superior</string>
 	<key>Top left quarter</key>
 	<string>Cuarto superior izquierdo</string>
+	<key>Top left sixth</key>
+	<string>Sexto superior izquierdo</string>
 	<key>Top right quarter</key>
 	<string>Cuarto superior derecho</string>
+	<key>Top right sixth</key>
+	<string>Sexto superior derecho</string>
 	<key>Trackpad</key>
 	<string>Trackpad</string>
 	<key>Trackpad &amp; Magic Mouse</key>
@@ -1616,22 +1644,50 @@
 	<string>Módulo Wi-Fi</string>
 	<key>Window %1$lld of %2$lld: %3$@</key>
 	<string>Ventana %1$lld de %2$lld: %3$@</string>
+	<key>Window back to its place</key>
+	<string>Devolver la ventana a su sitio</string>
+	<key>Window bottom center sixth</key>
+	<string>Ventana en el sexto inferior central</string>
 	<key>Window bottom half</key>
 	<string>Ventana a la mitad inferior</string>
 	<key>Window bottom left quarter</key>
 	<string>Ventana al cuarto inferior izquierdo</string>
+	<key>Window bottom left sixth</key>
+	<string>Ventana en el sexto inferior izquierdo</string>
 	<key>Window bottom right quarter</key>
 	<string>Ventana al cuarto inferior derecho</string>
+	<key>Window bottom right sixth</key>
+	<string>Ventana en el sexto inferior derecho</string>
+	<key>Window center third</key>
+	<string>Ventana en el tercio central</string>
 	<key>Window left half</key>
 	<string>Ventana a la mitad izquierda</string>
+	<key>Window left third</key>
+	<string>Ventana en el tercio izquierdo</string>
+	<key>Window left two thirds</key>
+	<string>Ventana en los dos tercios izquierdos</string>
 	<key>Window right half</key>
 	<string>Ventana a la mitad derecha</string>
+	<key>Window right third</key>
+	<string>Ventana en el tercio derecho</string>
+	<key>Window right two thirds</key>
+	<string>Ventana en los dos tercios derechos</string>
+	<key>Window to the next display</key>
+	<string>Ventana a la pantalla siguiente</string>
+	<key>Window to the previous display</key>
+	<string>Ventana a la pantalla anterior</string>
+	<key>Window top center sixth</key>
+	<string>Ventana en el sexto superior central</string>
 	<key>Window top half</key>
 	<string>Ventana a la mitad superior</string>
 	<key>Window top left quarter</key>
 	<string>Ventana al cuarto superior izquierdo</string>
+	<key>Window top left sixth</key>
+	<string>Ventana en el sexto superior izquierdo</string>
 	<key>Window top right quarter</key>
 	<string>Ventana al cuarto superior derecho</string>
+	<key>Window top right sixth</key>
+	<string>Ventana en el sexto superior derecho</string>
 	<key>Windows</key>
 	<string>Ventanas</string>
 	<key>Windows, in Dexterity's list</key>

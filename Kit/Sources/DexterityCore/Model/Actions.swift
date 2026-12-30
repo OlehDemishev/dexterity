@@ -4,6 +4,12 @@ public enum SnapPosition: String, Codable, CaseIterable, Sendable {
     case leftHalf, rightHalf, topHalf, bottomHalf
     case topLeft, topRight, bottomLeft, bottomRight
     case maximize, center
+    /// ADR-0066 point 1. A file of this version with one of these is unreadable (kept) for an older one.
+    case leftThird, centerThird, rightThird, leftTwoThirds, rightTwoThirds
+    case topLeftSixth, topCenterSixth, topRightSixth, bottomLeftSixth, bottomCenterSixth, bottomRightSixth
+    case nextDisplay, previousDisplay
+    /// Back to where the window was before Dexterity moved it.
+    case restore
 }
 
 public enum SystemCommand: String, Codable, CaseIterable, Sendable {

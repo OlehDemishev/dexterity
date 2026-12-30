@@ -11,6 +11,10 @@ import DexterityCore
 ///
 /// The geometry is in `SnapGeometry`. Logs never contain window titles or app names (ADR-0015).
 enum WindowManager {
+    /// Windows of other apps, compared as AX elements. `memoryLock` guards it.
+    private static var memory = WindowMemory<AXUIElement>()
+    private static let memoryLock = NSLock()
+
     static func snapFocusedWindow(to position: SnapPosition) {
         var frontPID: pid_t?
         var displays = SnapGeometry.Displays(screens: [], main: nil)
@@ -48,13 +52,24 @@ enum WindowManager {
             dexLog("Dexterity: snap window: reading the window frame failed: AX error \(frameError.rawValue)")
             if AXHelpers.isFatal(frameError) { return }
         }
+        if position == .restore {
+            guard let before = memoryLock.withLock({ memory.take(window) }) else { return }
+            let result = AXHelpers.setFrame(before, of: window)
+            if result != .success { dexLog("Dexterity: snap window: setting the frame failed: AX error \(result.rawValue)") }
+            return
+        }
         guard let target = SnapGeometry.targetFrame(for: position, window: current, displays: displays) else {
-            dexLog("Dexterity: snap window: no display")
+            dexLog("Dexterity: snap window: no display for it")
             return
         }
         let result = AXHelpers.setFrame(target, of: window)
         if result != .success {
             dexLog("Dexterity: snap window: setting the frame failed: AX error \(result.rawValue)")
+        }
+        // What the window took, not what was asked: an app may keep its own smallest size.
+        if let current {
+            let placed = AXHelpers.frame(of: window).0 ?? target
+            memoryLock.withLock { memory.moved(window, from: current, to: placed) }
         }
     }
 
@@ -76,7 +91,7 @@ enum WindowManager {
         let displays = currentDisplays()
         let current = SnapGeometry.axRect(fromCocoa: window.frame, primaryHeight: displays.primaryHeight)
         guard var target = SnapGeometry.targetFrame(for: position, window: current, displays: displays) else {
-            dexLog("Dexterity: snap window: no display")
+            dexLog("Dexterity: snap window: no display for it")
             return
         }
         // A window that cannot be resized only moves, as AX would leave its size alone.

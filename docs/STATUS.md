@@ -34,6 +34,13 @@
 - next beta: look through the main window, light and dark, and say what still looks wrong (hover, switches, the drawn pictures on Overview)
 <!-- summary:end -->
 
+## 2026-12-30 — More window places (branch `feat/window-places`)
+
+Done: the Move window action has thirds, two thirds, sixths, next and previous display, and back to the previous place (ADR-0066 point 1,
+first part; set to Accepted under CLAUDE.md rule 11). No third-party code: the geometry extends Dexterity's own.
+Checked: `./scripts/check.sh`, CI. Not tried by hand on real windows.
+Left: own grid area, gaps, cycling a half through thirds; points 2 to 8.
+
 ## 2026-12-30 — The main window looks finished (branch `feat/window-look`)
 
 Done: graphite surfaces with the one teal accent (values after MacFanOverride, credited); one type scale and one grid for every section; hover and

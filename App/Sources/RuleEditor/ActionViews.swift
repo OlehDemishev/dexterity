@@ -137,7 +137,10 @@ private struct ActionParameterInline: View {
                 get: { action.snapPosition ?? .leftHalf },
                 set: { action = action.withSnapPosition($0) }
             )) {
-                ForEach(SnapPosition.allCases, id: \.self) { Text($0.title).tag($0) }
+                ForEach(SnapPosition.groups, id: \.self) { group in
+                    if group != SnapPosition.groups.first { Divider() }
+                    ForEach(group, id: \.self) { Text($0.title).tag($0) }
+                }
             }
             .labelsHidden()
             .fixedSize()

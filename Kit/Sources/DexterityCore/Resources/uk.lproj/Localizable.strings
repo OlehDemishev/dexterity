@@ -244,12 +244,18 @@
 	<string>Бета</string>
 	<key>Bluetooth keyboard %@</key>
 	<string>Bluetooth-клавіатура %@</string>
+	<key>Bottom center sixth</key>
+	<string>Нижня середня шоста</string>
 	<key>Bottom half</key>
 	<string>Нижня половина</string>
 	<key>Bottom left quarter</key>
 	<string>Нижня ліва чверть</string>
+	<key>Bottom left sixth</key>
+	<string>Ліва нижня шоста</string>
 	<key>Bottom right quarter</key>
 	<string>Нижня права чверть</string>
+	<key>Bottom right sixth</key>
+	<string>Права нижня шоста</string>
 	<key>Brightness</key>
 	<string>Яскравість</string>
 	<key>Built-in trackpad</key>
@@ -286,6 +292,8 @@
 	<string>По центру</string>
 	<key>Center the window</key>
 	<string>По центру</string>
+	<key>Center third</key>
+	<string>Середня третина</string>
 	<key>Center window</key>
 	<string>Вікно по центру</string>
 	<key>Change the way Tab moves focus</key>
@@ -620,6 +628,10 @@
 	<string>Клацання лівою кнопкою</string>
 	<key>Left half</key>
 	<string>Ліва половина</string>
+	<key>Left third</key>
+	<string>Ліва третина</string>
+	<key>Left two thirds</key>
+	<string>Ліві дві третини</string>
 	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
 	<string>Відпустіть Shift, Control, Option і Command, щоб перемикати програми.</string>
 	<key>Letter L</key>
@@ -712,6 +724,8 @@
 	<string>Не працює ні модуль трекпеда, ні модуль клавіатури</string>
 	<key>New rule</key>
 	<string>Нове правило</string>
+	<key>Next display</key>
+	<string>Наступний дисплей</string>
 	<key>No finger landed in the strip along an edge a rule uses.</key>
 	<string>Жоден палець не торкнувся смуги вздовж краю, який використовує правило.</string>
 	<key>No module “%@”</key>
@@ -818,6 +832,10 @@
 	<string>Натиснути кілька клавіш</string>
 	<key>Pressed first, the leader starts this sequence instead of the keys pressed together of “%@”.</key>
 	<string>Натиснутий першим, лідер запускає цю послідовність замість одночасного натискання «%@».</string>
+	<key>Previous display</key>
+	<string>Попередній дисплей</string>
+	<key>Previous place</key>
+	<string>Попереднє місце</string>
 	<key>Quick Note</key>
 	<string>Швидка нотатка</string>
 	<key>Quick actions</key>
@@ -878,6 +896,10 @@
 	<string>Клацання правою кнопкою</string>
 	<key>Right half</key>
 	<string>Права половина</string>
+	<key>Right third</key>
+	<string>Права третина</string>
+	<key>Right two thirds</key>
+	<string>Праві дві третини</string>
 	<key>Rotate</key>
 	<string>Обертання</string>
 	<key>Rotations</key>
@@ -1482,12 +1504,18 @@
 	<string>Закріпити у верхній правій чверті</string>
 	<key>Toggle visibility</key>
 	<string>Перемкнути видимість</string>
+	<key>Top center sixth</key>
+	<string>Верхня середня шоста</string>
 	<key>Top half</key>
 	<string>Верхня половина</string>
 	<key>Top left quarter</key>
 	<string>Верхня ліва чверть</string>
+	<key>Top left sixth</key>
+	<string>Ліва верхня шоста</string>
 	<key>Top right quarter</key>
 	<string>Верхня права чверть</string>
+	<key>Top right sixth</key>
+	<string>Права верхня шоста</string>
 	<key>Trackpad</key>
 	<string>Трекпад</string>
 	<key>Trackpad &amp; Magic Mouse</key>
@@ -1616,22 +1644,50 @@
 	<string>Модуль Wi-Fi</string>
 	<key>Window %1$lld of %2$lld: %3$@</key>
 	<string>Вікно %1$lld з %2$lld: %3$@</string>
+	<key>Window back to its place</key>
+	<string>Повернути вікно на попереднє місце</string>
+	<key>Window bottom center sixth</key>
+	<string>Вікно в нижню середню шосту частину</string>
 	<key>Window bottom half</key>
 	<string>Вікно в нижню половину</string>
 	<key>Window bottom left quarter</key>
 	<string>Вікно в нижню ліву чверть</string>
+	<key>Window bottom left sixth</key>
+	<string>Вікно в ліву нижню шосту частину</string>
 	<key>Window bottom right quarter</key>
 	<string>Вікно в нижню праву чверть</string>
+	<key>Window bottom right sixth</key>
+	<string>Вікно в праву нижню шосту частину</string>
+	<key>Window center third</key>
+	<string>Вікно в середню третину</string>
 	<key>Window left half</key>
 	<string>Вікно в ліву половину</string>
+	<key>Window left third</key>
+	<string>Вікно в ліву третину</string>
+	<key>Window left two thirds</key>
+	<string>Вікно в ліві дві третини</string>
 	<key>Window right half</key>
 	<string>Вікно в праву половину</string>
+	<key>Window right third</key>
+	<string>Вікно в праву третину</string>
+	<key>Window right two thirds</key>
+	<string>Вікно в праві дві третини</string>
+	<key>Window to the next display</key>
+	<string>Вікно на наступний дисплей</string>
+	<key>Window to the previous display</key>
+	<string>Вікно на попередній дисплей</string>
+	<key>Window top center sixth</key>
+	<string>Вікно у верхню середню шосту частину</string>
 	<key>Window top half</key>
 	<string>Вікно у верхню половину</string>
 	<key>Window top left quarter</key>
 	<string>Вікно у верхню ліву чверть</string>
+	<key>Window top left sixth</key>
+	<string>Вікно в ліву верхню шосту частину</string>
 	<key>Window top right quarter</key>
 	<string>Вікно у верхню праву чверть</string>
+	<key>Window top right sixth</key>
+	<string>Вікно в праву верхню шосту частину</string>
 	<key>Windows</key>
 	<string>Вікна</string>
 	<key>Windows, in Dexterity's list</key>

@@ -598,6 +598,14 @@ extension Action {
 }
 
 extension SnapPosition {
+    /// The picker's groups, in its order: a divider goes between them.
+    public static let groups: [[SnapPosition]] = [
+        [.leftHalf, .rightHalf, .topHalf, .bottomHalf], [.topLeft, .topRight, .bottomLeft, .bottomRight],
+        [.leftThird, .centerThird, .rightThird, .leftTwoThirds, .rightTwoThirds],
+        [.topLeftSixth, .topCenterSixth, .topRightSixth, .bottomLeftSixth, .bottomCenterSixth, .bottomRightSixth],
+        [.maximize, .center, .restore], [.nextDisplay, .previousDisplay],
+    ]
+
     /// In action titles, rule sentences and default rule names: "Window left half", "Maximize window".
     public var actionTitle: String {
         switch self {
@@ -611,6 +619,20 @@ extension SnapPosition {
         case .bottomRight: return Loc.string("Window bottom right quarter", comment: "Action title: move the front window to the bottom right quarter of the screen.")
         case .maximize: return Loc.string("Maximize window", comment: "Action title: make the front window fill the screen (not full screen). Also a default rule name.")
         case .center: return Loc.string("Center window", comment: "Action title: move the front window to the middle of the screen. Also a default rule name.")
+        case .leftThird: return Loc.string("Window left third", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .centerThird: return Loc.string("Window center third", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .rightThird: return Loc.string("Window right third", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .leftTwoThirds: return Loc.string("Window left two thirds", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .rightTwoThirds: return Loc.string("Window right two thirds", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .topLeftSixth: return Loc.string("Window top left sixth", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .topCenterSixth: return Loc.string("Window top center sixth", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .topRightSixth: return Loc.string("Window top right sixth", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .bottomLeftSixth: return Loc.string("Window bottom left sixth", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .bottomCenterSixth: return Loc.string("Window bottom center sixth", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .bottomRightSixth: return Loc.string("Window bottom right sixth", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .nextDisplay: return Loc.string("Window to the next display", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .previousDisplay: return Loc.string("Window to the previous display", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .restore: return Loc.string("Window back to its place", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
         }
     }
 
@@ -627,6 +649,20 @@ extension SnapPosition {
         case .bottomRight: return Loc.string("Bottom right quarter", comment: "Window position picker: the bottom right quarter of the screen.")
         case .maximize: return Loc.string("Maximize", comment: "Window position picker: fill the screen (not full screen).")
         case .center: return Loc.string("Center", comment: "Window position picker: the middle of the screen, size unchanged.")
+        case .leftThird: return Loc.string("Left third", comment: "Window position picker: a place or a move on the screen.")
+        case .centerThird: return Loc.string("Center third", comment: "Window position picker: a place or a move on the screen.")
+        case .rightThird: return Loc.string("Right third", comment: "Window position picker: a place or a move on the screen.")
+        case .leftTwoThirds: return Loc.string("Left two thirds", comment: "Window position picker: a place or a move on the screen.")
+        case .rightTwoThirds: return Loc.string("Right two thirds", comment: "Window position picker: a place or a move on the screen.")
+        case .topLeftSixth: return Loc.string("Top left sixth", comment: "Window position picker: a place or a move on the screen.")
+        case .topCenterSixth: return Loc.string("Top center sixth", comment: "Window position picker: a place or a move on the screen.")
+        case .topRightSixth: return Loc.string("Top right sixth", comment: "Window position picker: a place or a move on the screen.")
+        case .bottomLeftSixth: return Loc.string("Bottom left sixth", comment: "Window position picker: a place or a move on the screen.")
+        case .bottomCenterSixth: return Loc.string("Bottom center sixth", comment: "Window position picker: a place or a move on the screen.")
+        case .bottomRightSixth: return Loc.string("Bottom right sixth", comment: "Window position picker: a place or a move on the screen.")
+        case .nextDisplay: return Loc.string("Next display", comment: "Window position picker: a place or a move on the screen.")
+        case .previousDisplay: return Loc.string("Previous display", comment: "Window position picker: a place or a move on the screen.")
+        case .restore: return Loc.string("Previous place", comment: "Window position picker: a place or a move on the screen.")
         }
     }
 }
