@@ -469,10 +469,12 @@ public final class Engine {
         closeSnippetMenu()
         windowDrag?.close()
         windowDrag = nil
-        switcher?.end()
-        switcher?.configure(.off)
+        // Only a switcher that was made has a panel of its own to take away.
+        if let switcher {
+            switcher.configure(.off)
+            onWindowSwitch?(.closed)
+        }
         switcher = nil
-        onWindowSwitch?(.closed)
         edgeSnap?.configure(enabled: false)
         edgeSnap = nil
         onSnapPreview?(nil)
