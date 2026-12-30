@@ -477,7 +477,7 @@ public final class Engine {
         screenEdges = nil
         if let buttons { inputThread.performSync { buttons.stop() } }
         buttons = nil
-        if let scrollTap { inputThread.performSync { scrollTap.stop() } }
+        if let scrollTap { inputThread.performSync { scrollTap.onPress?(); scrollTap.stop() } }
         scrollTap = nil
         windowDrag?.close()
         windowDrag = nil
@@ -3797,17 +3797,36 @@ public final class Engine {
             let tap = dependencies.scrollTap()
             let paused = self.paused, asleep = self.asleep, excluded = excludedApps, ownUI = self.ownUI
             let front = frontApp.bundleID, current = scrollSettings, ownID = ownBundleID
+            let scroller = SmoothScroller(tap: tap, now: dependencies.monotonicNow, front: {
+                paused.value || asleep.value ? nil : front.value
+            })
+            tap.onPress = { scroller.end() }
             tap.onStep = { [weak self] step in
                 // Unknown, paused or Dexterity's own: the wheel is macOS's.
+                let settings = current.value
                 if paused.value || asleep.value || ownUI.value.covers(step.windows) || front.value == ownID
-                    || excluded.value.contains(front.value ?? "") { return .pass }
-                let change = current.value.change(vertical: step.vertical, held: step.held)
+                    || excluded.value.contains(front.value ?? "") || settings.excludedApps.contains(front.value ?? "") {
+                    scroller.end()
+                    return .pass
+                }
+                let change = settings.change(vertical: step.vertical, held: step.held)
                 if case .zoom(let into) = change { DispatchQueue.main.async { self?.zoom(into: into) } }
-                return change
+                guard settings.smooth, front.value != nil else { return change }
+                var factor = 1.0, sideways = false, held = step.held
+                switch change {
+                case .zoom, .taken: return change
+                case .pass: break
+                case .scroll(let times, let turned, let drop):
+                    (factor, sideways) = (times, turned)
+                    if let drop { held.remove(drop) }
+                }
+                let (x, y) = (step.pointsX * factor, step.pointsY * factor)
+                scroller.add(x: sideways ? y : x, y: sideways ? x : y, held: held)
+                return .taken
             }
             if inputThread.performSync({ tap.start(on: CFRunLoopGetCurrent()) }) { scrollTap = tap }
         } else if !wanted, let tap = scrollTap {
-            inputThread.performSync { tap.stop() }
+            inputThread.performSync { tap.onPress?(); tap.stop() }
             scrollTap = nil
         }
     }

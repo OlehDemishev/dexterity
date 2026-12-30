@@ -9533,6 +9533,47 @@
         }
       }
     },
+    "Leave the wheel alone in these apps" : {
+      "comment" : "Section Mouse: heading of a list of apps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rad in diesen Apps nicht ändern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne pas toucher à la molette dans ces apps"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не змінювати коліщатко в цих програмах"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zmieniaj kółka w tych aplikacjach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tocar la rueda en estas apps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не менять колесо в этих программах"
+          }
+        }
+      }
+    },
     "Light" : {
       "comment" : "Appearance picker. Use the word of System Settings → Appearance.",
       "localizations" : {
@@ -13346,6 +13387,47 @@
         }
       }
     },
+    "Smooth scrolling" : {
+      "comment" : "Section Mouse: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiches Scrollen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Défilement fluide"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плавне гортання"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Płynne przewijanie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desplazamiento suave"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плавная прокрутка"
+          }
+        }
+      }
+    },
     "Speeds run from 0 (the fan’s slowest) to 100 (its fastest). They never fall as it gets warmer." : {
       "comment" : "Fan profile editor: under the points.",
       "localizations" : {
@@ -14080,6 +14162,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mac засыпает как обычно."
+          }
+        }
+      }
+    },
+    "The page glides instead of jumping from step to step." : {
+      "comment" : "Section Mouse: under “Smooth scrolling”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Seite gleitet, statt von Schritt zu Schritt zu springen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La page glisse au lieu de sauter d’un cran à l’autre."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сторінка ковзає, а не стрибає від кроку до кроку."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strona płynie, zamiast skakać krok po kroku."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La página se desliza en lugar de saltar de paso en paso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Страница скользит, а не прыгает от шага к шагу."
           }
         }
       }

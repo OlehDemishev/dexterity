@@ -17,22 +17,29 @@ public struct ScrollSettings: Codable, Hashable, Sendable {
     public var slowerKey: KeyModifier?
     public var sidewaysKey: KeyModifier?
     public var zoomKey: KeyModifier?
+    /// The page glides instead of jumping (ADR-0067 point 3).
+    public var smooth: Bool
+    /// Bundle ids of apps where the wheel is left as macOS has it.
+    public var excludedApps: [String]
 
     public init(reversed: Bool = false, step: Double = 1, fasterKey: KeyModifier? = nil, slowerKey: KeyModifier? = nil,
-                sidewaysKey: KeyModifier? = nil, zoomKey: KeyModifier? = nil) {
+                sidewaysKey: KeyModifier? = nil, zoomKey: KeyModifier? = nil, smooth: Bool = false, excludedApps: [String] = []) {
+        (self.smooth, self.excludedApps) = (smooth, excludedApps)
         self.reversed = reversed
         self.step = step.isFinite ? min(5, max(0.5, step)) : 1
         (self.fasterKey, self.slowerKey, self.sidewaysKey, self.zoomKey) = (fasterKey, slowerKey, sidewaysKey, zoomKey)
     }
 
-    private enum Key: String, CodingKey { case reversed, step, fasterKey, slowerKey, sidewaysKey, zoomKey }
+    private enum Key: String, CodingKey { case reversed, step, fasterKey, slowerKey, sidewaysKey, zoomKey, smooth, excludedApps }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Key.self)
         func key(_ name: Key) -> KeyModifier? { (try? c.decodeIfPresent(KeyModifier.self, forKey: name)) ?? nil }
         self.init(reversed: (try? c.decodeIfPresent(Bool.self, forKey: .reversed)) ?? false,
                   step: (try? c.decodeIfPresent(Double.self, forKey: .step)) ?? 1,
-                  fasterKey: key(.fasterKey), slowerKey: key(.slowerKey), sidewaysKey: key(.sidewaysKey), zoomKey: key(.zoomKey))
+                  fasterKey: key(.fasterKey), slowerKey: key(.slowerKey), sidewaysKey: key(.sidewaysKey), zoomKey: key(.zoomKey),
+                  smooth: (try? c.decodeIfPresent(Bool.self, forKey: .smooth)) ?? false,
+                  excludedApps: (try? c.decodeIfPresent([String].self, forKey: .excludedApps)) ?? [])
     }
 
     public init(settings: ModuleSettings) {
@@ -50,6 +57,8 @@ public struct ScrollSettings: Codable, Hashable, Sendable {
     /// What becomes of one step of a wheel with these keys held.
     public enum Change: Equatable, Sendable {
         case pass
+        /// The step is kept: Dexterity moves the page itself.
+        case taken
         /// Zoom in (the wheel turned up) or out; the step itself is not passed on.
         case zoom(in: Bool)
         /// Both axes times `factor`, swapped if `sideways`; `drop` is the key that was meant for Dexterity, not the app.
