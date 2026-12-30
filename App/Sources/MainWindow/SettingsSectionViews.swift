@@ -41,6 +41,7 @@ struct SystemSectionView: View {
             SectionMessage()
             Form { page }
                 .lookForm()
+                .modifier(FansPresence(model: app.fans, on: section.page == .fans))
                 // Each page begins at its top.
                 .id(section.page)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

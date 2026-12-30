@@ -1,6 +1,23 @@
 import SwiftUI
 import DexterityCore
 
+/// The fans are read while the page is on screen and its window can be seen. On the whole form, not on a section of it: a section
+/// scrolled out of sight may go. The window keeps its views when it goes, so the window is watched too.
+struct FansPresence: ViewModifier {
+    let model: FansModel
+    let on: Bool
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if on {
+            content
+                .background(WindowVisibility { model.setOnScreen($0) })
+                .onDisappear { model.setOnScreen(false) }
+        } else {
+            content
+        }
+    }
+}
+
 /// Section System → Fans (ADR-0065): the switch, the fans and the temperatures.
 struct FansSettingsSections: View {
     @ObservedObject var model: FansModel
@@ -12,9 +29,6 @@ struct FansSettingsSections: View {
                 Text("Shows how fast the fans turn and how warm the Mac is. Dexterity only reads and changes nothing.", comment: "Section System → Fans: under the module's switch.")
             }
         }
-        // The page is on screen while this is and its window can be seen: the window keeps its views when it goes.
-        .background(WindowVisibility { model.setOnScreen($0) })
-        .onDisappear { model.setOnScreen(false) }
         if model.state.enabled {
             if let reading = model.state.reading {
                 fans(reading.fans)
