@@ -40,7 +40,7 @@ use it for untrusted community pull requests. No paid cloud. CI = free GitHub-ho
 1. **Pick** the next issue: current milestone, label `ready`, no open blockers. Prefer the one that unblocks most.
 2. **Prepare:** `git worktree add .claude/worktrees/<n> -b issue/<n>-<slug> origin/main` (inside the project, never a sibling folder in `~/Projects`).
 3. **Implement:** give the implementer the issue text, the acceptance criteria, the relevant ADRs and "follow CLAUDE.md;
-   run ./scripts/check.sh; open a PR with `gh pr create` that closes #<n>".
+   write the whole module on one branch with a draft PR; when it is complete run ./scripts/check.sh once and `gh pr ready`; the PR closes #<n>".
    - Label `compete` (arbitration, input thread, BTT import and similar): the implementer and Gemini each implement in their
      own worktree; you compare and keep the better one (or merge ideas), and say why in the PR.
    - If you decline to work on input interception yourself (event taps, key handling), delegate the code to

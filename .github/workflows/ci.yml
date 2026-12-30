@@ -1,10 +1,12 @@
 # CI (ADR-0023, 0028): free GitHub-hosted runner, build + tests only, no secrets.
 name: CI
 
+# Once per finished module (ADR-0023): when its draft pull request is marked ready. After a fix, and on main before
+# a beta, start it by hand: gh workflow run ci.yml --ref <branch>
 on:
   pull_request:
-  push:
-    branches: [main]
+    types: [ready_for_review]
+  workflow_dispatch:
 
 permissions:
   contents: read

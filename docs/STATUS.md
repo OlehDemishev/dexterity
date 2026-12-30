@@ -37,7 +37,9 @@
 
 Done: rule 11 in `CLAUDE.md` and the same line in `docs/agents/ORCHESTRATOR.md`: an ADR is written, set to Accepted and built without asking Oleh.
 Ordered by Oleh by voice in the orchestrator session of `~/Projects`: "Убери это правило из проекта."
-Checked: documents only, no code; not run through check.sh.
+CI no longer starts by itself on every push or on main: once per finished module, when its draft PR is marked ready (ADR-0023). Oleh:
+"Убери автоматическую проверку и делай, когда ты модуль целый закончишь."
+Checked: documents and the CI trigger only, no code; not run through check.sh.
 Left: a yes is still needed for releases, money, deleting the user's data and anything with root rights on their Macs.
 
 ## 2026-12-29 — The last three sections; the Settings window is gone (branch `feat/last-sections`)
