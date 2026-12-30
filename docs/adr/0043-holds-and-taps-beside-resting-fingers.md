@@ -66,7 +66,7 @@ ADR-0039 does the double-tap wait:
 
 - When the fingers of an armed hold have landed and rest, the arbiter emits
   `GestureEvent.holding(trigger, token:, after: 0.6)`. Nothing has fired.
-- The trackpad module keeps **one `CFRunLoopTimer` per device** on the input thread (`holdTimers`, next to
+- The trackpad module keeps **one timer (`InputTimer` since #181) per device** on the input thread (`holdTimers`, next to
   `waitTimers`). When it runs out it calls `TouchSessions.holdTimeUp(device:token:)`; the arbiter fires the
   hold only if that token's rest is still possible, the session is undecided, no continuous gesture runs and
   the arbiter does not wait for a lift. A token of a rest that ended, of a touch that lifted, or of recognizers

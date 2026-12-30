@@ -27,7 +27,7 @@ final class KeyProtection: KeyProtecting {
     private var machine: QuitProtection
     private let environment: Environment
     private let poster: KeyPosting
-    private var timer: CFRunLoopTimer?
+    private var timer: InputTimer?
     private var shown: QuitHint?
 
     init(settings: QuitProtectionSettings, poster: KeyPosting, environment: Environment) {
@@ -102,15 +102,11 @@ final class KeyProtection: KeyProtecting {
         }
         cancelTimer()
         let delay = max(0, min(deadline - environment.now(), Self.watchInterval))
-        let timer = CFRunLoopTimerCreateWithHandler(nil, CFAbsoluteTimeGetCurrent() + delay, 0, 0, 0) { [weak self] _ in
-            self?.timerFired()
-        }
-        CFRunLoopAddTimer(CFRunLoopGetCurrent(), timer, .defaultMode)
-        self.timer = timer
+        timer = InputTimer(after: delay) { [weak self] in self?.timerFired() }
     }
 
     private func cancelTimer() {
-        if let timer { CFRunLoopTimerInvalidate(timer) }
+        timer?.cancel()
         timer = nil
     }
 }
