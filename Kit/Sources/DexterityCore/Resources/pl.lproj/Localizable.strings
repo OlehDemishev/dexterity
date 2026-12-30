@@ -354,6 +354,8 @@
 	<string>Nie udało się zachować ustawień obciążenia Maca.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Nie udało się zachować ustawień blokady na czas czyszczenia.</string>
+	<key>Could not save the fan profiles.</key>
+	<string>Nie udało się zapisać profili wentylatorów.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Nie udało się zapisać przypisań klawiszy.</string>
 	<key>Could not save the keyboard layout settings.</key>

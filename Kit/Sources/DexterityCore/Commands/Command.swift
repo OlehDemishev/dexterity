@@ -200,6 +200,8 @@ public enum Command: Codable, Hashable, Sendable {
     /// The check of a Mac nobody has tried: the fans turn faster for about a minute.
     case checkFans
     case toggleFanBoost
+    /// The user's own fan profiles. The app's windows only.
+    case saveFanPresets([FanPreset])
     /// Registers the helper again or opens the System Settings page where it is allowed.
     case allowFanHelper
 
@@ -295,7 +297,7 @@ public enum Command: Codable, Hashable, Sendable {
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
              .startMacroRecording, .stopMacroRecording, .cancelMacroRecording,
              .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveQuitProtection, .saveLayoutSettings,
-             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .allowFanHelper,
+             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper,
              .saveQuickActions, .performQuickAction, .dismissQuickNotice, .confirmEmptyTrash, .cancelEmptyTrash,
              .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
             return .modify
@@ -366,9 +368,11 @@ public enum Command: Codable, Hashable, Sendable {
         case .getMacLoad: return "Read the Mac load settings and readings"
         case .getFans: return "Read the fans and temperatures"
         case .setFanControl(let enabled): return enabled ? "Switch fan control on" : "Switch fan control off"
-        case .setFanProfile(let profile): return "Set the fans to \(profile.rawValue)"
+        case .setFanProfile(let profile): if case .preset = profile { return "Set the fans to a profile of the user's own" }
+            return "Set the fans to \(profile)"
         case .checkFans: return "Check the fans"
         case .toggleFanBoost: return "Fan Boost"
+        case .saveFanPresets: return "Save the fan profiles"
         case .allowFanHelper: return "Set up the fan helper"
         case .setFansOnScreen(let active): return active ? "Read the fans while they are shown" : "Stop reading the fans"
         case .getQuickActions: return "Read the quick actions"
@@ -517,7 +521,7 @@ public enum Command: Codable, Hashable, Sendable {
     /// The Mac's fans and temperatures: for the app's windows (ADR-0065).
     public var isFansCommand: Bool {
         switch self {
-        case .getFans, .setFansOnScreen, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .allowFanHelper: return true
+        case .getFans, .setFansOnScreen, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper: return true
         default: return false
         }
     }

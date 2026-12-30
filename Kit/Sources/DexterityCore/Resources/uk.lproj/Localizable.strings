@@ -354,6 +354,8 @@
 	<string>Не вдалося зберегти параметри навантаження Mac.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Не вдалося зберегти параметри блокування для чищення.</string>
+	<key>Could not save the fan profiles.</key>
+	<string>Не вдалося зберегти профілі вентиляторів.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Не вдалося зберегти перепризначення клавіш.</string>
 	<key>Could not save the keyboard layout settings.</key>

@@ -354,6 +354,8 @@
 	<string>Die Einstellungen der Mac-Auslastung konnten nicht gesichert werden.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Die Einstellungen der Reinigungssperre konnten nicht gesichert werden.</string>
+	<key>Could not save the fan profiles.</key>
+	<string>Die Lüfterprofile konnten nicht gespeichert werden.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Die Neuzuordnungen konnten nicht gesichert werden.</string>
 	<key>Could not save the keyboard layout settings.</key>

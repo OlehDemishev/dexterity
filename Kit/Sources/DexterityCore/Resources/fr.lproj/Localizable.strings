@@ -354,6 +354,8 @@
 	<string>Impossible d’enregistrer les réglages de la charge du Mac.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Impossible d’enregistrer les réglages du verrouillage pour le nettoyage.</string>
+	<key>Could not save the fan profiles.</key>
+	<string>Impossible d’enregistrer les profils de ventilation.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Impossible d’enregistrer les réaffectations de touches.</string>
 	<key>Could not save the keyboard layout settings.</key>
