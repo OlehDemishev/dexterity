@@ -386,6 +386,8 @@
 	<string>Die Textbausteindatei konnte nicht gesichert werden, daher wurde nichts geändert. Die Datei fasst höchstens 10 MB.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Die Einstellungen für Tippen-und-Halten konnten nicht gesichert werden.</string>
+	<key>Could not save the window settings.</key>
+	<string>Die Fenstereinstellungen konnten nicht gespeichert werden.</string>
 	<key>Could not switch fan control. Nothing about the fans was changed.</key>
 	<string>Die Lüftersteuerung konnte nicht umgeschaltet werden. An den Lüftern wurde nichts geändert.</string>
 	<key>Dark Mode could not be switched.</key>
@@ -736,6 +738,10 @@
 	<string>Einen Space nach rechts bewegen</string>
 	<key>Move window</key>
 	<string>Fenster bewegen</string>
+	<key>Move window to %1$lld × %2$lld cells of a grid</key>
+	<string>Fenster auf %1$lld × %2$lld Felder eines Rasters bewegen</string>
+	<key>Move window to an area</key>
+	<string>Fenster in einen Bereich bewegen</string>
 	<key>Multitouch device</key>
 	<string>Multitouch-Gerät</string>
 	<key>Muted</key>
@@ -1794,6 +1800,8 @@
 	<string>vorne aktiv</string>
 	<key>front dock minimise</key>
 	<string>vorne aktiv dock minimieren</string>
+	<key>grid area snap resize place custom</key>
+	<string>raster bereich fenster größe platz eigene</string>
 	<key>hud message notify</key>
 	<string>hud nachricht meldung hinweis</string>
 	<key>key double twice press modifier command shift option control</key>

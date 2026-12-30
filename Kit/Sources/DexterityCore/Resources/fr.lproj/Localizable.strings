@@ -386,6 +386,8 @@
 	<string>Impossible d’enregistrer le fichier des extraits : rien n’a été modifié. Le fichier ne peut pas dépasser 10 Mo.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Impossible d’enregistrer les réglages des touches à appui court/long.</string>
+	<key>Could not save the window settings.</key>
+	<string>Impossible d’enregistrer les réglages des fenêtres.</string>
 	<key>Could not switch fan control. Nothing about the fans was changed.</key>
 	<string>Impossible de changer le contrôle des ventilateurs. Rien n’a été modifié pour les ventilateurs.</string>
 	<key>Dark Mode could not be switched.</key>
@@ -736,6 +738,10 @@
 	<string>Déplacer d’un Space vers la droite</string>
 	<key>Move window</key>
 	<string>Déplacer la fenêtre</string>
+	<key>Move window to %1$lld × %2$lld cells of a grid</key>
+	<string>Placer la fenêtre sur %1$lld × %2$lld cases d’une grille</string>
+	<key>Move window to an area</key>
+	<string>Placer la fenêtre dans une zone</string>
 	<key>Multitouch device</key>
 	<string>Appareil multitouch</string>
 	<key>Muted</key>
@@ -1794,6 +1800,8 @@
 	<string>active avant</string>
 	<key>front dock minimise</key>
 	<string>active dock minimiser réduire</string>
+	<key>grid area snap resize place custom</key>
+	<string>grille zone fenêtre taille placer perso</string>
 	<key>hud message notify</key>
 	<string>hud message notification</string>
 	<key>key double twice press modifier command shift option control</key>

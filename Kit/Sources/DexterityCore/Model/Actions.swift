@@ -74,6 +74,8 @@ public enum Action: Hashable, Sendable {
     case runShell(command: String)
     case runAppleScript(source: String)
     case snapWindow(position: SnapPosition)
+    /// Moves the front window to an area of a grid over its display (ADR-0066 point 1). `{"snapToArea":{"area":{…}}}`.
+    case snapToArea(area: GridArea)
     case system(command: SystemCommand)
     case showHUD(text: String)
     case delay(seconds: Double)
@@ -119,6 +121,7 @@ public enum Action: Hashable, Sendable {
         case .setVariable(let name, let value): return VariableRules.isValid(name) && VariableRules.isValid(value)
         case .toggleVariable(let name): return VariableRules.isValid(name)
         case .switchLayout(let target): return target.isStorable
+        case .snapToArea(let area): return area.isValid
         case .playMacro(let macro): return macro.isStorable
         default: return true
         }
@@ -192,6 +195,8 @@ public enum Action: Hashable, Sendable {
         case .openURL(let url):
             return Loc.format("Open %@", url, comment: "Action title: open an app or a link. %@ is an app name, a bundle ID or a link.")
         case .snapWindow(let position): return position.actionTitle
+        case .snapToArea(let area):
+            return Loc.format("Move window to %1$lld × %2$lld cells of a grid", area.width, area.height, comment: "Action title: move the front window to an area of a grid; %1$lld is how many cells wide, %2$lld how many high.")
         case .system(let command): return command.title
         case .showHUD(let text):
             return Loc.format("Show “%@”", text, comment: "Action title: show this text on screen. Use the quotation marks of your language.")
@@ -222,7 +227,7 @@ public enum Action: Hashable, Sendable {
         case .runShell, .runAppleScript: return true
         case .openURL(let url): return !Self.opensOnlyAPage(url)
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-             .sendShortcut, .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .middleClick, .switchWindows,
+             .sendShortcut, .openApp, .snapWindow, .snapToArea, .system, .showHUD, .delay, .adjustLevel, .middleClick, .switchWindows,
              .pressKeys, .setVariable, .toggleVariable, .showSnippets, .switchLayout, .lockForCleaning, .playMacro, .keepAwake:
             return false
         }
@@ -250,11 +255,11 @@ extension Action: Codable {
     private enum Kind: String, CodingKey {
         case quitFrontApp, forceQuitFrontApp, hideFrontApp, closeFrontWindow, minimizeFrontWindow, sendShortcut
         case openApp, openURL, runShell, runAppleScript, snapWindow, system, showHUD, delay, adjustLevel, middleClick
-        case switchWindows, pressKeys, setVariable, toggleVariable, showSnippets, switchLayout, lockForCleaning, playMacro, keepAwake
+        case switchWindows, pressKeys, setVariable, toggleVariable, showSnippets, switchLayout, lockForCleaning, playMacro, keepAwake, snapToArea
     }
 
     private enum Parameters: String, CodingKey {
-        case combo, combos, bundleID, url, command, source, position, text, seconds, level, style, pick, name, value
+        case combo, combos, bundleID, url, command, source, position, text, seconds, level, style, pick, name, value, area
     }
 
     public init(from decoder: Decoder) throws {
@@ -294,6 +299,7 @@ extension Action: Codable {
         case .runShell: self = .runShell(command: try inner.decode(String.self, forKey: .command))
         case .runAppleScript: self = .runAppleScript(source: try inner.decode(String.self, forKey: .source))
         case .snapWindow: self = .snapWindow(position: try inner.decode(SnapPosition.self, forKey: .position))
+        case .snapToArea: self = .snapToArea(area: try inner.decode(GridArea.self, forKey: .area))
         case .system: self = .system(command: try inner.decode(SystemCommand.self, forKey: .command))
         case .showHUD: self = .showHUD(text: try inner.decode(String.self, forKey: .text))
         case .delay: self = .delay(seconds: try inner.decode(Double.self, forKey: .seconds))
@@ -361,6 +367,9 @@ extension Action: Codable {
         case .snapWindow(let position):
             var c = parameters(.snapWindow)
             try c.encode(position, forKey: .position)
+        case .snapToArea(let area):
+            var c = parameters(.snapToArea)
+            try c.encode(area, forKey: .area)
         case .system(let command):
             var c = parameters(.system)
             try c.encode(command, forKey: .command)

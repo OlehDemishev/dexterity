@@ -386,6 +386,8 @@
 	<string>Не удалось сохранить файл фрагментов, поэтому ничего не изменено. Файл вмещает не более 10 МБ.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Не удалось сохранить настройки клавиш с нажатием и удержанием.</string>
+	<key>Could not save the window settings.</key>
+	<string>Не удалось сохранить настройки окон.</string>
 	<key>Could not switch fan control. Nothing about the fans was changed.</key>
 	<string>Не удалось переключить управление вентиляторами. С вентиляторами ничего не изменено.</string>
 	<key>Dark Mode could not be switched.</key>
@@ -736,6 +738,10 @@
 	<string>На одну область вправо</string>
 	<key>Move window</key>
 	<string>Переместить окно</string>
+	<key>Move window to %1$lld × %2$lld cells of a grid</key>
+	<string>Переместить окно на %1$lld × %2$lld клеток сетки</string>
+	<key>Move window to an area</key>
+	<string>Переместить окно в область</string>
 	<key>Multitouch device</key>
 	<string>Мультисенсорное устройство</string>
 	<key>Muted</key>
@@ -1794,6 +1800,8 @@
 	<string>активное переднее</string>
 	<key>front dock minimise</key>
 	<string>активное dock свернуть минимизировать</string>
+	<key>grid area snap resize place custom</key>
+	<string>сетка область окно размер место своя</string>
 	<key>hud message notify</key>
 	<string>hud сообщение уведомление</string>
 	<key>key double twice press modifier command shift option control</key>

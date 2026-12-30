@@ -333,6 +333,10 @@ applied by `Engine.runActions` on the thread that decided the rule (`VariableSto
 actions), then the rest go to the action queue; the executor skips them. "Press several keys" is run by `ActionExecutor` itself through
 `KeySequence` and `EngineDependencies.keySender` (default posts nothing).
 
+Windows (ADR-0066): the action `snapToArea` (`Windows/WindowSettings.swift`: `GridArea`, and `WindowSettings` = option `windows`
+of modules/windows.json, gap and cycling); the geometry stays pure in `Actions/SnapGeometry.swift`. Commands `getWindowSettings` /
+`saveWindowSettings` (app only). App: `App/Sources/Windows` (the section Windows, `GridAreaPicker` of the rule editor).
+
 Mouse keys (#114, ADR-0061 part 1): a layer's remap whose `to` is a `MouseKeyTarget` (`Keyboard/MouseKeys.swift`, with the pure
 movement, button state, screen clamp and the sign's state). The arbiter turns it at the layer keys' place (`layerEntry`, `Fate.mouse`)
 and gives out what began and ended (`takeMouseChanges`); a layer with `toggles` is also a `Switched` record with no key down.

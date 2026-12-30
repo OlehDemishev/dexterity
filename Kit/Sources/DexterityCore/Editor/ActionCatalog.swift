@@ -11,6 +11,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
     case closeFrontWindow
     case minimizeFrontWindow
     case snapWindow
+    case snapToArea
     case sendShortcut
     case openApp
     case openURL
@@ -40,6 +41,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case shellCommand
         case appleScript
         case snapPosition
+        case gridArea
         case systemCommand
         case text
         case seconds
@@ -86,6 +88,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .hideFrontApp: return Loc.string("Hide app", comment: "Action: hide the app in front. Like the Hide menu command.")
         case .closeFrontWindow: return Loc.string("Close window", comment: "Action: close the front window.")
         case .minimizeFrontWindow: return Loc.string("Minimize window", comment: "Action: minimize the front window into the Dock. Use the macOS term for Minimize.")
+        case .snapToArea: return Loc.string("Move window to an area", comment: "Action: move and resize the front window to an area picked on a grid.")
         case .snapWindow: return Loc.string("Move window", comment: "Action: move and resize the front window to a half, a quarter, maximize or center.")
         case .sendShortcut: return Loc.string("Press keys", comment: "Action: press a key combination, as if typed.")
         case .openApp: return Loc.string("Open app", comment: "Action: open (launch) an app.")
@@ -124,6 +127,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .forceQuitFrontApp: words = Loc.string("kill terminate front", comment: "Search words for the Force quit app action, separated by spaces. Not shown.")
         case .hideFrontApp, .closeFrontWindow: words = Loc.string("front", comment: "Search word for actions on the front app or window. Not shown.")
         case .minimizeFrontWindow: words = Loc.string("front dock minimise", comment: "Search words for the Minimize window action, separated by spaces. Not shown.")
+        case .snapToArea: words = Loc.string("grid area snap resize place custom", comment: "Search words for the action Move window to an area, separated by spaces. Not shown.")
         case .snapWindow: words = Loc.string("snap half maximize center left right resize", comment: "Search words for the Move window action, separated by spaces. Not shown.")
         case .sendShortcut: words = Loc.string("shortcut send keyboard combo", comment: "Search words for the Press keys action, separated by spaces. Not shown.")
         case .openApp: words = Loc.string("launch start application", comment: "Search words for the Open app action, separated by spaces. Not shown.")
@@ -157,6 +161,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .closeFrontWindow: return "xmark.square"
         case .minimizeFrontWindow: return "minus.square"
         case .snapWindow: return "rectangle.split.2x1"
+        case .snapToArea: return "rectangle.split.3x3"
         case .sendShortcut: return "command"
         case .openApp: return "app"
         case .openURL: return "link"
@@ -182,7 +187,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
     public var category: Category {
         switch self {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .openApp: return .apps
-        case .closeFrontWindow, .minimizeFrontWindow, .snapWindow, .switchWindows: return .windows
+        case .closeFrontWindow, .minimizeFrontWindow, .snapWindow, .snapToArea, .switchWindows: return .windows
         case .sendShortcut, .pressKeys, .playMacro, .showSnippets, .switchLayout, .lockForCleaning: return .keyboard
         case .middleClick: return .mouse
         case .setVariable, .toggleVariable: return .modes
@@ -197,6 +202,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow, .middleClick, .showSnippets, .lockForCleaning:
             return .none
         case .snapWindow: return .snapPosition
+        case .snapToArea: return .gridArea
         case .sendShortcut: return .keyCombo
         case .openApp: return .app
         case .openURL: return .url
@@ -232,6 +238,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .closeFrontWindow: return .closeFrontWindow
         case .minimizeFrontWindow: return .minimizeFrontWindow
         case .snapWindow: return .snapWindow(position: .leftHalf)
+        case .snapToArea: return .snapToArea(area: GridArea())
         case .sendShortcut: return .sendShortcut(combo: KeyCombo(key: "", modifiers: []))
         case .openApp: return .openApp(bundleID: "")
         case .openURL: return .openURL(url: "")
@@ -399,6 +406,7 @@ extension Action {
         case .runShell: return .runShell
         case .runAppleScript: return .runAppleScript
         case .snapWindow: return .snapWindow
+        case .snapToArea: return .snapToArea
         case .system: return .system
         case .showHUD: return .showHUD
         case .delay: return .delay
@@ -529,6 +537,16 @@ extension Action {
 
     public func withSnapPosition(_ position: SnapPosition) -> Action {
         if case .snapWindow = self { return .snapWindow(position: position) }
+        return self
+    }
+
+    public var gridArea: GridArea? {
+        if case .snapToArea(let value) = self { return value }
+        return nil
+    }
+
+    public func withGridArea(_ area: GridArea) -> Action {
+        if case .snapToArea = self { return .snapToArea(area: area) }
         return self
     }
 

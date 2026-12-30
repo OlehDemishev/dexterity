@@ -1,0 +1,80 @@
+import Foundation
+
+/// An area picked on a grid over the display (ADR-0066 point 1). Kept with the rule.
+public struct GridArea: Codable, Hashable, Sendable {
+    public var columns, rows: Int
+    /// The top left cell and the size, in cells.
+    public var x, y, width, height: Int
+
+    public static let sides = 1...12
+
+    public init(columns: Int = 6, rows: Int = 4, x: Int = 0, y: Int = 0, width: Int = 3, height: Int = 4) {
+        (self.columns, self.rows, self.x, self.y, self.width, self.height) = (columns, rows, x, y, width, height)
+    }
+
+    public var isValid: Bool {
+        Self.sides.contains(columns) && Self.sides.contains(rows) && x >= 0 && y >= 0 && width >= 1 && height >= 1
+            && x <= columns - width && y <= rows - height
+    }
+
+    /// The cells from one to the other, in any order, on a grid of this size.
+    public func spanning(_ a: (column: Int, row: Int), _ b: (column: Int, row: Int)) -> GridArea {
+        func clamp(_ value: Int, _ count: Int) -> Int { min(count - 1, max(0, value)) }
+        let columnA = clamp(a.column, columns), columnB = clamp(b.column, columns)
+        let rowA = clamp(a.row, rows), rowB = clamp(b.row, rows)
+        return GridArea(columns: columns, rows: rows, x: min(columnA, columnB), y: min(rowA, rowB),
+                        width: abs(columnA - columnB) + 1, height: abs(rowA - rowB) + 1)
+    }
+
+    private enum Key: String, CodingKey { case columns, rows, x, y, width, height }
+
+    /// An area that does not fit its grid makes the rule unreadable, never a guess.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Key.self)
+        self.init(columns: try c.decode(Int.self, forKey: .columns), rows: try c.decode(Int.self, forKey: .rows),
+                  x: try c.decode(Int.self, forKey: .x), y: try c.decode(Int.self, forKey: .y),
+                  width: try c.decode(Int.self, forKey: .width), height: try c.decode(Int.self, forKey: .height))
+        guard isValid else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "An area outside its grid"))
+        }
+    }
+}
+
+/// How the module "Windows" places windows: its option `windows` in modules/windows.json.
+public struct WindowSettings: Codable, Hashable, Sendable {
+    public static let optionKey = "windows"
+    public static let gaps = 0...32
+
+    /// Points between windows and at the edges.
+    public var gap: Int
+    /// The same half again goes on to a third and to two thirds.
+    public var cycle: Bool
+
+    public init(gap: Int = 0, cycle: Bool = false) {
+        self.gap = min(Self.gaps.upperBound, max(Self.gaps.lowerBound, gap))
+        self.cycle = cycle
+    }
+
+    private enum Key: String, CodingKey { case gap, cycle }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Key.self)
+        self.init(gap: (try? c.decodeIfPresent(Int.self, forKey: .gap)) ?? 0,
+                  cycle: (try? c.decodeIfPresent(Bool.self, forKey: .cycle)) ?? false)
+    }
+
+    public init(settings: ModuleSettings) {
+        self = settings.options[Self.optionKey].flatMap { try? JSONDecoder().decode(WindowSettings.self, from: Data($0.utf8)) }
+            ?? WindowSettings()
+    }
+
+    public func write(into settings: inout ModuleSettings) {
+        if self == WindowSettings() {
+            settings.options[Self.optionKey] = nil
+            return
+        }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        settings.options[Self.optionKey] = (try? encoder.encode(self)).map { String(decoding: $0, as: UTF8.self) }
+    }
+}
