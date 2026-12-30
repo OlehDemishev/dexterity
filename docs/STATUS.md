@@ -18,7 +18,7 @@
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
-- decisions to approve: ADR-0065 fans with a root helper (PR 190), ADR-0066 windows and ADR-0067 mouse (PR 192)
+- fans (ADR-0065): installing and running the root helper on a Mac; decisions themselves need no yes any more (rule 11)
 - #111: run the F1 to F12 trial on the MacBook Air (the command is in PR 162) and send the result
 - v0.1.0-beta.542: the new window (#180): the lists in PRs 183, 184 and 185; the Mac's load: close the menu on its section and see that Dexterity goes quiet, numbers against Activity Monitor, a notification (#172); quick actions, the Trash question above all (#172)
 - 495: the menu in sections: every icon, ⌘Q, More (#175); Keep Awake: switch it on in Settings → System (#172)
@@ -40,6 +40,15 @@ that macOS fires late for a program in the background. They are strict now (`Inp
 Checked: check.sh here. Measured in a program under macOS's background policy: a timer of 20 ms came 100 ms late before (median of 60), 0.4 ms now;
 in an ordinary one 5 ms before, 0.1 ms now.
 Left: which of the two the running app gets was not measured. PR 194 (the last sections) is in main, on green CI.
+
+## 2026-12-30 — Decisions no longer wait for the owner (branch `chore/decide-without-asking`)
+
+Done: rule 11 in `CLAUDE.md` and the same line in `docs/agents/ORCHESTRATOR.md`: an ADR is written, set to Accepted and built without asking Oleh.
+Ordered by Oleh by voice in the orchestrator session of `~/Projects`: "Убери это правило из проекта."
+CI no longer starts by itself on every push or on main: once per finished module, when its draft PR is marked ready (ADR-0023). Oleh:
+"Убери автоматическую проверку и делай, когда ты модуль целый закончишь."
+Checked: documents and the CI trigger only, no code; not run through check.sh.
+Left: a yes is still needed for releases, money, deleting the user's data and anything with root rights on their Macs.
 
 ## 2026-12-29 — The last three sections; the Settings window is gone (branch `feat/last-sections`)
 

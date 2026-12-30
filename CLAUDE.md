@@ -17,7 +17,7 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
   `Tools/PanelCheck` (builds the real HUD, leader hint and window switcher views, measures every kind of content in English and
   German, fails on an empty or implausible size, #130; `--render DIR` draws them into PNGs off screen), `Tools/AppCheck` (the app's real `RuleEditorModel` on an `AppModel` with `EngineForChecks`: fakes, a temp folder, no window or key; a recursion shows as a failure; add a case in a file of that folder and its list to `allChecks`, #134), the app's string catalog
   against the texts the compiler extracted (`scripts/tests/app_catalog_test.py`).
-  Must be green before a PR is opened and before it is merged.
+  Run it once, when the module is complete, before its PR is marked ready; not after every step.
 - `./scripts/render-snippets.sh DIR [en de ru]` — after check.sh: draws the section Snippets of the main window, the import
   sheet and the other views into PNGs off screen (AppCheck `--render`, made-up data), to look for cut-off text.
 - `make run` — build and launch the app locally (signed with the team's Apple Development certificate,
@@ -460,7 +460,9 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
    sentences with positional placeholders, counts as plural variations; never glue translated words.
    Not translated: file formats, command summaries, logs (`dexLog`), the problem report text, rule names.
    Tests run in English or in a language they set with `Loc.$override`; never on the Mac's language.
-11. **Decisions.** Do not silently contradict an ADR. Propose a new ADR in the PR and ask the owner.
+11. **Decisions.** Do not silently contradict an ADR: write a new or changed ADR in the PR, set it to Accepted and go on.
+   No yes from the owner is needed for an ADR (Oleh, 2026-12-30). It is still needed for releases, money, deleting
+   the user's data, and installing or running anything with root rights on their Macs.
 
 ## Pitfalls
 
@@ -906,7 +908,9 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
 
 ## Definition of done
 
-- Acceptance criteria of the issue met; `./scripts/check.sh` green; CI green.
+- Acceptance criteria of the issue met; `./scripts/check.sh` green; CI green. Both once per finished module, not per step: the PR
+  stays a draft while the module is being written, and `gh pr ready <n>` starts CI. After a fix: `gh workflow run ci.yml --ref <branch>`.
+  Documents only: neither is needed.
 - New logic in DexterityCore has tests; new gestures have fixtures.
 - Every feature and update ends with translations: each new or changed user-visible text is in the
   catalogs in all supported languages (de, fr, uk, pl, es, ru), with macOS's own terms, in the same PR.
