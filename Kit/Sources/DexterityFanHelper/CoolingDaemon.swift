@@ -1,6 +1,6 @@
 // Copied from MacFanOverride (github.com/huntly-digital/MacFanOverride, commit 47c92f1,
 // Sources/MacFanOverrideHelper/CoolingDaemon.swift), MIT License, Copyright (c) 2026 Huntly Digital.
-// See THIRD-PARTY-NOTICES.md. Changed: identifiers and names; the caller must run with the hardened runtime; os_log, not NSLog.
+// See THIRD-PARTY-NOTICES.md. Changed: identifiers and names; the caller must run with the hardened runtime; logs with os_log.
 import Darwin
 import Foundation
 import os
