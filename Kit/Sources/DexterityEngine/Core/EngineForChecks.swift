@@ -332,7 +332,7 @@ private final class CheckLoginItem: LoginItemControlling {
 /// A keyboard module with no tap: running, and a way to report a key the way a tap does.
 private final class CheckKeyboardModule: KeyTapModule {
     let id = "keyboard"
-    let title = "Keyboard"
+    var title: String { Loc.string("Keyboard", comment: "Section of the action and trigger lists; also the keyboard module's name.") }
     let requiredPermissions: [Permission] = []
     private(set) var isRunning = false
     private var context: ModuleContext?

@@ -23,8 +23,10 @@ struct SectionMessage: View {
             }
             .padding(10)
             .lookCard(radius: 9)
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Look.pageMargin)
             .padding(.bottom, 4)
+            .frame(maxWidth: Look.formWidth)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
@@ -96,11 +98,11 @@ private struct StartupSection: View {
                 WarningLabel {
                     Text("macOS needs your approval: turn Dexterity on in System Settings → General → Login Items.")
                 }
-                .font(.caption)
+                .font(Look.noteFont)
                 Button("Open Login Items Settings") { model.openLoginItemsSettings() }
             case .enabled, .disabled, .unavailable:
                 Text("You can also change this in System Settings → General → Login Items.")
-                    .font(.caption)
+                    .font(Look.noteFont)
                     .foregroundStyle(.secondary)
             }
         }
@@ -113,7 +115,7 @@ private struct FilesSection: View {
     var body: some View {
         Section("Files") {
             Text("Rules are also plain JSON files. Changes made there show up in the editor automatically.")
-                .font(.caption)
+                .font(Look.noteFont)
                 .foregroundStyle(.secondary)
             HStack {
                 Button("Open Rules File") { model.openRulesFile() }
@@ -171,7 +173,7 @@ private struct AccessibilitySection: View {
                 missing: single ? Text("only single apps", comment: "Section Permissions: macOS allows Dexterity for single apps only, which is not enough.")
                     : Text("not granted"))
             Text("Needed for keyboard shortcuts, pressing keys, locking the screen, and closing, minimizing or moving windows. Trackpad gestures work without it.")
-                .font(.caption)
+                .font(Look.noteFont)
                 .foregroundStyle(.secondary)
             HStack {
                 Button(String(localized: "Allow Access…", comment: "Button: asks macOS for the permission Dexterity needs, and shows how to give it.")) {
@@ -192,7 +194,7 @@ private struct InputMonitoringSection: View {
             // No warning: nothing in Dexterity uses it today.
             LabeledContent("Status") { section.inputMonitoringGranted ? Text("granted") : Text("not granted") }
             Text("Not used yet. A later version may need it.", comment: "Section Permissions, under Input Monitoring: Dexterity works without this permission of macOS.")
-                .font(.caption)
+                .font(Look.noteFont)
                 .foregroundStyle(.secondary)
             HStack {
                 Button("Request") { section.requestInputMonitoring() }

@@ -66,7 +66,7 @@ struct PalmAndHapticsSections: View {
                 Text("Palm rejection", comment: "Trackpad section: picker for leaving large contacts out of gestures.")
             }
             Text("A contact much bigger than a fingertip, such as a resting palm, is left out of gestures, so it does not count as another finger. Strong leaves out smaller ones too. Clicks still see every contact. The Touch Visualizer shows what was left out.", comment: "Trackpad section → Palm rejection: what it does and does not do.")
-                .font(.caption)
+                .font(Look.noteFont)
                 .foregroundStyle(.secondary)
         }
 
@@ -80,7 +80,7 @@ struct PalmAndHapticsSections: View {
                 Text("Haptic feedback", comment: "Trackpad section: picker for the trackpad tapping back.")
             }
             Text("The trackpad taps back when a rule ran, and with Rules and steps also for each window while switching windows and when a volume or brightness slide reaches its end. macOS plays it only while a finger rests on a Force Touch trackpad, so a gesture that fires as you lift your fingers may stay silent.", comment: "Trackpad section → Haptic feedback: what it does, and the limit macOS sets.")
-                .font(.caption)
+                .font(Look.noteFont)
                 .foregroundStyle(.secondary)
         }
 
@@ -93,7 +93,7 @@ struct PalmAndHapticsSections: View {
                 Text("Three-finger drag", comment: "Trackpad section: the macOS setting of this name, shown read-only. Use the macOS name.")
             }
             Text("This is a macOS setting, and Dexterity never changes it. While it is on, three fingers moving are a drag in macOS, and Dexterity does not keep clicks back.", comment: "Trackpad section: why the three-finger drag row is read-only and what it does to Dexterity.")
-                .font(.caption)
+                .font(Look.noteFont)
                 .foregroundStyle(.secondary)
             Button {
                 if let url = URL(string: SystemSettingsPane.accessibility.urlString) { NSWorkspace.shared.open(url) }
@@ -139,7 +139,7 @@ struct ExactValuesSection: View {
                     set: { value in model.changeGestures { $0.invertY = value } }
                 ))
                 Text("The sensitivity steps above move these numbers a little for each kind of gesture; change them here only for an exact value.", comment: "Trackpad section → Exact Values: how the numbers relate to the sensitivity steps.")
-                    .font(.caption)
+                    .font(Look.noteFont)
                     .foregroundStyle(.secondary)
             } label: {
                 Text("Exact Values", comment: "Trackpad section: collapsed group with the raw sliders (tap time and movement, swipe distance, pinch threshold).")
@@ -167,11 +167,11 @@ private struct SensitivityRow: View {
             }
             .accessibilityValue(stepName)
             explanation
-                .font(.caption)
+                .font(Look.noteFont)
                 .foregroundStyle(.secondary)
             if kind == .pinches || kind == .rotations {
                 Text("With two fingers the steps change only a little, because a two-finger scroll would be taken for it; with three to five fingers they go further.", comment: "Trackpad section → Sensitivity: under the rows for pinches and for rotations. Two-finger scrolling looks like a small pinch or rotation, so the recordings allow easier two-finger gestures only a little.")
-                    .font(.caption)
+                    .font(Look.noteFont)
                     .foregroundStyle(.secondary)
             }
         }

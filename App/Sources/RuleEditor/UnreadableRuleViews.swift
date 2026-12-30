@@ -21,7 +21,7 @@ struct UnreadableSectionHeader: View {
             (count == 1
                  ? Text("This rule is off. It stays in the rules file as it is.")
                  : Text("These rules are off. They stay in the rules file as they are."))
-                .font(.caption)
+                .font(Look.noteFont)
                 .foregroundStyle(.secondary)
                 .textCase(nil)
                 .fixedSize(horizontal: false, vertical: true)
@@ -108,14 +108,14 @@ struct UnreadableRuleDetail: View {
 
     @ViewBuilder private var json: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("JSON in the rules file").font(.subheadline.weight(.semibold))
+            Text("JSON in the rules file").font(Look.noteFont.weight(.semibold))
             if let shown = editor.json(rule) {
                 ReadOnlyTextView(text: shown.text)
                     .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
                     .accessibilityLabel("JSON of the rule")
                 if shown.isCut {
                     Text("Only the first \(Loc.integer(shown.text.count)) of \(Loc.integer(shown.totalCharacters)) characters are shown. The whole rule is kept in the file.")
-                        .font(.caption)
+                        .font(Look.noteFont)
                         .foregroundStyle(.secondary)
                 }
             } else {

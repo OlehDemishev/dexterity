@@ -69,7 +69,7 @@ struct LayoutSettingsSections: View {
             WarningLabel(symbol: "info.circle") {
                 Text("In System Settings → Keyboard → Text Input → Edit, turn off “Automatically switch to a document’s input source”. With it on, macOS and Dexterity switch against each other.", comment: "Keyboard section → keyboard layouts: a macOS setting that must be off. Use the names exactly as System Settings shows them in this language.")
             }
-            .font(.caption)
+            .font(Look.noteFont)
             Button {
                 LayoutSettingsModel.openKeyboardSettings()
             } label: {
@@ -127,13 +127,13 @@ struct LayoutSettingsSections: View {
             ForEach(rows(model.state.problems, "problem"), id: \.id) { row in
                 let problem = row.value
                 WarningLabel(problem.message(appName: problem.app.map { apps.catalog.displayName(for: $0) } ?? ""))
-                    .font(.caption)
+                    .font(Look.noteFont)
             }
             if model.choosesComposing {
                 WarningLabel(symbol: "info.circle") {
                     Text("This input method composes text: macOS may finish the switch only after a click in the text.", comment: "Note under the action Switch keyboard layout, for an input method such as Chinese, Japanese or Korean.")
                 }
-                .font(.caption)
+                .font(Look.noteFont)
             }
         } header: {
             Text("Layout for each app", comment: "Keyboard section → keyboard layouts: heading of the list of apps with a layout.")

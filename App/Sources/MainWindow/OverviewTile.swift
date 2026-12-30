@@ -34,6 +34,17 @@ enum OverviewTile: Hashable, Identifiable {
         return shown + ids.filter { !knownIDs.contains($0) }.map(OverviewTile.other)
     }
 
+    /// How large the tile is: the trackpad's leads the page; the strips at its end have their picture beside their line.
+    var size: Size {
+        switch self {
+        case .trackpad: return .large
+        case .shortcuts, .windows, .other: return .strip
+        default: return .ordinary
+        }
+    }
+
+    enum Size { case large, ordinary, strip }
+
     /// Where the title leads. nil: nowhere.
     var destination: MainSection.Destination? {
         switch self {

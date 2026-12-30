@@ -1,8 +1,8 @@
 import SwiftUI
 import DexterityCore
 
-/// The shared parts of the app's windows (#180): card, key cap, chip, buttons, switch, sidebar row. No animations. With Increase
-/// Contrast every surface gets an outline.
+/// The shared parts of the app's windows (#180): card, key cap, chip, buttons, switch, sidebar row. Switches and chips move for
+/// a moment, none with Reduce Motion. With Increase Contrast every surface gets an outline.
 private struct LookOutline<Outline: InsettableShape>: ViewModifier {
     var shape: Outline
     var line: Color
@@ -22,7 +22,7 @@ extension View {
     func lookCapsuleOutline(_ line: Color) -> some View { modifier(LookOutline(shape: Capsule(style: .circular), line: line)) }
 
     /// A card: its fill and edge.
-    func lookCard(fill: Color = Look.card, line: Color = Look.line, radius: CGFloat = 12) -> some View {
+    func lookCard(fill: Color = Look.card, line: Color = Look.line, radius: CGFloat = Look.cardRadius) -> some View {
         background(RoundedRectangle(cornerRadius: radius).fill(fill)).lookOutline(radius: radius, line: line)
     }
 
@@ -30,9 +30,17 @@ extension View {
     func lookForm() -> some View {
         formStyle(.grouped)
             .scrollContentBackground(.hidden)
-            .background(Look.page)
             .tint(Look.accentFill)
             .toggleStyle(LookFormSwitchStyle())
+            .font(Look.textFont)
+            .frame(maxWidth: Look.formWidth)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Look.page)
+    }
+
+    /// A note under a control: quiet, and never smaller than 12.
+    func lookNote() -> some View {
+        font(Look.noteFont).foregroundStyle(Look.quiet)
     }
 
     /// A one-line text field as drawn: plain, with its own fill and edge.
@@ -105,7 +113,16 @@ struct LookSwitchStyle: ToggleStyle {
     /// On a selected row the colours change over.
     var onSelection = false
 
-    func makeBody(configuration: Configuration) -> some View {
+    func makeBody(configuration: Configuration) -> some View { Face(configuration: configuration, onSelection: onSelection) }
+
+    private struct Face: View {
+        let configuration: Configuration
+        let onSelection: Bool
+        @State private var hovering = false
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.isEnabled) private var enabled
+
+        var body: some View {
         let track = configuration.isOn ? (onSelection ? Look.knob : Look.accentFill) : Look.switchOff
         let knob = configuration.isOn && onSelection ? Look.accentFill : Look.knob
         return Button {
@@ -116,13 +133,17 @@ struct LookSwitchStyle: ToggleStyle {
                 Circle().fill(knob).frame(width: 16, height: 16).padding(2)
             }
             .frame(width: 34, height: 20)
+            .overlay(Capsule(style: .circular).fill(Color.primary.opacity(hovering && enabled ? 0.08 : 0)))
             .lookCapsuleOutline(.clear)
             .contentShape(Capsule())
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: configuration.isOn)
         }
         .buttonStyle(.plain)
         .accessibilityRepresentation {
             // Its own style named: with this one it would represent itself, without end.
             Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch)
+        }
+        .onHover { hovering = $0 }
         }
     }
 }
@@ -147,6 +168,8 @@ struct LookChip: View {
     /// A number beside the title.
     var count: Int?
     let action: () -> Void
+    @State private var hovering = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: action) {
@@ -162,11 +185,14 @@ struct LookChip: View {
                 .fixedSize()
                 .padding(.horizontal, 11)
                 .frame(height: 26)
-                .background(Capsule(style: .circular).fill(selected ? Look.selection : Color.clear))
+                .background(Capsule(style: .circular)
+                    .fill(selected ? Look.selection : Color.primary.opacity(hovering ? 0.07 : 0)))
                 .lookCapsuleOutline(selected ? Look.selection : Look.strongLine)
                 .contentShape(Capsule(style: .circular))
         }
         .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: selected)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }
@@ -202,7 +228,7 @@ struct LookSidebarRow: View {
             Text(verbatim: title).lineLimit(1).minimumScaleFactor(0.85)
             Spacer(minLength: 0)
             if let count {
-                Text(verbatim: Loc.integer(count)).font(.system(size: 11)).monospacedDigit()
+                Text(verbatim: Loc.integer(count)).font(Look.noteFont).monospacedDigit()
             }
         }
         .font(.system(size: 13))

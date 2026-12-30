@@ -27,7 +27,7 @@ struct WaitingBadge: View {
 
     var body: some View {
         Image(systemName: "hand.raised.fill")
-            .font(.system(size: 11))
+            .font(Look.noteFont)
             .foregroundStyle(onSelection ? Look.selectionText : Look.warningText)
             .accessibilityLabel(Text("Waits for your approval"))
             .help(Text("Waits for your approval. It does not run until then."))
@@ -47,7 +47,7 @@ struct ApprovalStoreBanner: View {
                 Text("Approvals cannot be saved on this Mac right now. Rules you approve work until Dexterity quits; after that they wait again.")
                     .fixedSize(horizontal: false, vertical: true)
                 Text(reason)
-                    .font(.caption)
+                    .font(Look.noteFont)
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
             }
@@ -191,7 +191,7 @@ private struct ApprovalItemView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text(kind).font(.subheadline.weight(.semibold))
+                Text(kind).font(Look.noteFont.weight(.semibold))
                 Spacer()
                 Group {
                     // The sentences about when it counts are Dexterity's own: their size says nothing.
@@ -202,7 +202,7 @@ private struct ApprovalItemView: View {
                         Text("\(item.characters) characters", comment: "Size of a command shown for approval. Plural.")
                     }
                 }
-                .font(.caption)
+                .font(Look.noteFont)
                 .foregroundStyle(.secondary)
             }
             // Lines wrap: nothing can hide to the right. Very long texts scroll down; the size is above.
@@ -213,20 +213,20 @@ private struct ApprovalItemView: View {
             // Not yet measured counts as more: the line never claims that everything is in view.
             if (needed ?? .infinity) > Self.maxHeight + 1 {
                 WarningLabel(symbol: "arrow.down.to.line") { Text("There is more below. Scroll in the box to read all of it.") }
-                    .font(.caption.weight(.semibold))
+                    .font(Look.noteFont.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
             }
             if item.mixesAlphabets {
                 WarningLabel(item.kind == .abbreviation ? ApprovalDisplay.abbreviationMixesAlphabetsNote : ApprovalDisplay.mixesAlphabetsNote,
                              symbol: "textformat.abc")
-                    .font(.caption)
+                    .font(Look.noteFont)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if item.hasHiddenCharacters {
                 WarningLabel(symbol: "eye.trianglebadge.exclamationmark") {
                     Text("It contains invisible characters, stacked marks, right-to-left text, or long runs of spaces, tabs or empty lines. They are shown as ⟨…⟩.")
                 }
-                .font(.caption)
+                .font(Look.noteFont)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

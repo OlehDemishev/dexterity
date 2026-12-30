@@ -10,6 +10,9 @@ final class OverviewModel: ObservableObject {
         var rules = 0
         var leftEdge = false
         var rightEdge = false
+        /// What the slide along each edge changes, for the sign beside it.
+        var leftLevel: SystemLevel?
+        var rightLevel: SystemLevel?
     }
 
     struct Keyboard: Equatable {
@@ -20,6 +23,8 @@ final class OverviewModel: ObservableObject {
         }
         var lines: [Line] = []
         var count = 0
+        /// The HID usages of the changed keys, for the drawn keyboard.
+        var changed: Set<UInt32> = []
     }
 
     struct Snippets: Equatable {
@@ -158,7 +163,13 @@ final class OverviewModel: ObservableObject {
         for rule in app.rules where rule.enabled && !waiting.contains(rule.id) && RuleFilter.kind(of: rule.trigger) == .trackpad {
             next.rules += 1
             if case .trackpadEdgeSlide(let edge) = rule.trigger {
-                if edge == .left { next.leftEdge = true } else { next.rightEdge = true }
+                if edge == .left {
+                    next.leftEdge = true
+                    next.leftLevel = rule.followedLevel
+                } else {
+                    next.rightEdge = true
+                    next.rightLevel = rule.followedLevel
+                }
             }
         }
         if next != trackpad { trackpad = next }
@@ -178,7 +189,7 @@ final class OverviewModel: ObservableObject {
             Keyboard.Line(id: entry.usage, key: KeyNames.name(of: entry.usage),
                           role: Self.roleText(entry.usage, entry.reading, sources, running: read.running ?? true))
         }
-        let next = Keyboard(lines: Array(lines), count: changed.count)
+        let next = Keyboard(lines: Array(lines), count: changed.count, changed: Set(changed.map(\.usage)))
         if next != keyboard { keyboard = next }
     }
 
