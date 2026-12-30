@@ -541,7 +541,7 @@ final class LayerReviewTests: XCTestCase {
     // MARK: An end decides the ups that wait before it forgets any count
 
     func testAnEndWithTheUpsOfAKeyPressedOnTwoKeyboardsWaitingBehindAnotherKeyPostsNothingStray() {
-        // Hyper is held on two keyboards (counted, ADR-0050 point 7); Tab (a layer key) waits; both Hyper ups queue behind it; an end.
+        // Hyper is pressed on two keyboards (the second press closes the first, ADR-0050 point 7); Tab (a layer key) waits; both Hyper ups queue behind it; an end.
         let b = Layer(key: "tab", tap: .nothing, remaps: [LayerRemap(from: "j", to: "down")])
         var r = Run(arbiter: KeyArbiter(recognizers: [KeyTest.hyper(tap: .nothing)] + recognizers([b])))
         _ = r.send(.down(KeyTest.hyperKey, at: 1.00))
@@ -552,7 +552,7 @@ final class LayerReviewTests: XCTestCase {
         _ = r.send(.up(KeyTest.hyperKey, at: 1.14))
         _ = r.send(.up(KeyTest.hyperKey, at: 1.16))
         let posts = r.end()
-        XCTAssertFalse(posts.contains { $0.code == KeyTest.hyperKey }, "the two ups are decided with the count still there: \(tokens(posts))")
+        XCTAssertFalse(posts.contains { $0.code == KeyTest.hyperKey }, "the two ups post nothing of the key itself: \(tokens(posts))")
         XCTAssertTrue(r.world.down.isEmpty)
     }
 
