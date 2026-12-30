@@ -50,6 +50,34 @@ final class HyperSuperTests: XCTestCase {
         XCTAssertTrue(world.log.first { $0.code == 4 && $0.kind == .down }!.flags.contains(allFour))
     }
 
+    /// Shrunk from `KeyModelTests` seed 14568892244071287940, round 361. The user's Shift is down when Hyper takes over, the
+    /// user lets it go, and Hyper's own up never arrives: Hyper still wants Shift and nothing can know better. The next press of
+    /// Hyper's key heals it (ADR-0050 point 7). With the up, nothing is left.
+    func testAHoldWhoseUpNeverCameKeepsItsShiftUntilTheKeyIsPressedAgain() {
+        for upArrives in [true, false] {
+            var a = arbiter(.nothing)
+            let physicalShift: KeyFlags = [.shift, KeyFlags(rawValue: 0x2)]
+            _ = a.handle(KeyEvent(code: shift, kind: .flagsChanged, flags: physicalShift, time: 1.0))
+            _ = a.handle(.down(hyper, at: 1.1, flags: physicalShift))
+            _ = a.handle(.down(4, at: 1.2, flags: physicalShift))
+            _ = a.handle(.up(4, at: 1.3, flags: physicalShift))
+            _ = a.handle(KeyEvent(code: shift, kind: .flagsChanged, flags: [], time: 1.4))
+            if upArrives { _ = a.handle(.up(hyper, at: 1.5)) }
+            let after = a.handle(.down(18, at: 2.0))
+            if upArrives {
+                XCTAssertEqual(after, .pass)
+                continue
+            }
+            guard case .passAfter(_, let flags) = after else { return XCTFail("\(after)") }
+            XCTAssertTrue(flags.contains(.shift))
+            _ = a.handle(.up(18, at: 2.1))
+            _ = a.handle(.down(hyper, at: 3.0))
+            _ = a.handle(.up(hyper, at: 3.1))
+            XCTAssertEqual(a.handle(.down(18, at: 4.0)), .pass, "healed")
+            XCTAssertTrue(a.heldModifierFlags.isEmpty)
+        }
+    }
+
     func testModifierEventsShowTheFlagsAKeyboardWould() {
         var a = arbiter()
         _ = a.handle(.down(hyper, at: 1))

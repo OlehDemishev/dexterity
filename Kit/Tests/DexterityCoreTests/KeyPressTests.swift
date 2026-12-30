@@ -58,6 +58,22 @@ final class KeyPressTests: XCTestCase {
 
     // MARK: - Tap-hold
 
+    /// Found by the key model (seed 14568892244071287940, round 34513). The key's up never came and an end forgot the press the
+    /// key typed: a hold types nothing, so it leaves the app's key down; a tap of the key lets it go.
+    func testATapLetsGoAPressThatAnEndForgot() {
+        var r = Rig([tapHold(a)])
+        r.down(a, 1.00)
+        r.send(.down(s, at: 1.05), canWait: false)
+        r.world.receive(r.arbiter.endAll(flags: []))
+        r.up(s, 1.10)
+        r.down(a, 2.00)
+        r.up(a, 2.50)
+        XCTAssertEqual(r.world.down, [a], "still down, as without Dexterity after a lost up")
+        r.down(a, 3.00)
+        r.up(a, 3.05)
+        XCTAssertTrue(r.world.down.isEmpty)
+    }
+
     func testATapTypesTheKey() {
         var rig = Rig([tapHold(a)])
         rig.down(a, 1.00)

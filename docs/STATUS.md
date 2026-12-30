@@ -2,18 +2,44 @@
 
 <!-- summary:start -->
 **Stage:** finishing the roadmap: fans, windows, the mouse's wheel and buttons and dexterity:// links are merged
-**Updated:** 2026-12-30
+**Updated:** 2026-12-31
 
 **Now:**
-- Mouse (ADR-0067): smooth and per-app scrolling, pointer speed, screen corners
+- the key model failure of seed 14568892244071287940 is settled (the test model, not the engine)
 
 **Next:**
-- Trackpad page's look; Dock previews (ADR-0066 point 7)
+- mouse pointer speed (ADR-0067 point 5); Dock previews (ADR-0066 point 7)
 - #112, #114, PR 147; automation (CLI, App Intents, MCP, HTTP); utilities; step 7
 
 **Needs Oleh:**
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
+
+## 2026-12-30 — The key model's Shift failure (branch `fix/key-model-shift`)
+
+Done: seed 14568892244071287940 (round 361) was the test model's mistake, not the engine's. The user's Shift was down when
+a modifier-holding key took over, the user let Shift go, and that key's up was dropped on purpose by the model. The engine
+cannot know about an up that never arrives, so it goes on applying the key's modifiers until the key is pressed again
+(ADR-0050 point 7). The model forgot such a key and said nobody held Shift. It now allows exactly the flags the arbiter held
+for a holder whose up it dropped, until that key is pressed again or an end. The short sequence is
+`HyperSuperTests.testAHoldWhoseUpNeverCameKeepsItsShiftUntilTheKeyIsPressedAgain`, with and without the up.
+`MODEL_ONE=<round>` now runs one round and prints the events up to its first failure.
+Longer runs (60,000 rounds) then found four more mistakes of the model, none of the engine:
+- it went on stamping a Control it had posted on later events after a blind release (seed 265595749793278138);
+- it did not expect a leader sequence that takes a layer's target key to let go an older typed press of it first, whose up
+  was lost (ADR-0052, seed 9783185005083998699);
+- it expected a tap's output to carry a Shift the user had already let go, whose release was only queued behind the tap
+  (seed 18135475757359632733; `LayerTests.testATapDecidedAfterShiftWasLetGoDoesNotCarryIt`).
+- its last step, pressing every key once more, held a tap-hold key too long to type anything, so a letter that an end had
+  forgotten and whose up never came stayed down; it now taps those keys as well (seed 14568892244071287940, round 34513;
+  `KeyPressTests.testATapLetsGoAPressThatAnEndForgot`). On a Mac this is: after such a loss, tap the key once.
+Still failing after the last ten long runs (8 green, 2 red), recorded in an issue and not chased further:
+`MODEL_SEED=4272212921566968224` round 47941 (model: the healing step again, for another holder key) and
+`MODEL_SEED=14712953060732556961` round 44224 (a tap's Escape carries a Shift let go just before it, in a nine-key roll
+over Hyper; not settled whether macOS would show that Shift, so whether it is the model or the engine).
+Releases: in both v0.1.0-beta.542 and build 615 (39780d3) a lost up leaves the modifiers on, as above. beta.542 is worse: it
+counts the next press of that key as a second keyboard, so pressing it again does not heal; Pause or sleep does. That was
+fixed by #127, which build 615 has.
 
 ## 2026-12-30 — Click on the Dock icon minimizes (branch `feat/dock-minimize`)
 
