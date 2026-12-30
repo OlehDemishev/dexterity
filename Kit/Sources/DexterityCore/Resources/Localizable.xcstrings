@@ -14550,6 +14550,47 @@
         }
       }
     },
+    "A mouse button" : {
+      "comment" : "Entry of the list of triggers: a button of a mouse beyond left and right. A noun phrase, like the other entries.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Maustaste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un bouton de souris"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка миші"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przycisk myszy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un botón del ratón"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка мыши"
+          }
+        }
+      }
+    },
     "A resting finger lifted before the tapping finger did." : {
       "comment" : "Touch Visualizer: why a touch was not a tap beside resting fingers.",
       "localizations" : {
@@ -15490,6 +15531,47 @@
         }
       }
     },
+    "Click of mouse button %lld" : {
+      "comment" : "Trigger: a button of a mouse is clicked. The number counts from 1 (3 is the wheel). A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klick der Maustaste %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clic du bouton %lld de la souris"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клацання кнопкою миші %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknięcie przycisku myszy %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clic del botón %lld del ratón"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щелчок кнопкой мыши %lld"
+          }
+        }
+      }
+    },
     "Command" : {
       "comment" : "Name of a modifier key, as macOS writes it. Used to search shortcuts.",
       "localizations" : {
@@ -16019,6 +16101,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete"
+          }
+        }
+      }
+    },
+    "Double click of mouse button %lld" : {
+      "comment" : "Trigger. The number is the mouse button. A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppelklick der Maustaste %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-clic du bouton %lld de la souris"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подвійне клацання кнопкою миші %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwukrotne kliknięcie przycisku myszy %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doble clic del botón %lld del ratón"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Двойной щелчок кнопкой мыши %lld"
           }
         }
       }
@@ -17007,6 +17130,47 @@
         }
       }
     },
+    "Holding mouse button %lld" : {
+      "comment" : "Trigger: a mouse button is held down for a moment. A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maustaste %lld halten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintien du bouton %lld de la souris"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримання кнопки миші %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymanie przycisku myszy %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener el botón %lld del ratón"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержание кнопки мыши %lld"
+          }
+        }
+      }
+    },
     "Home" : {
       "comment" : "The Home key of a keyboard, as macOS names it.",
       "localizations" : {
@@ -17946,6 +18110,211 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mission control замкнути сон дисплей екран темний режим вигляд вийняти диск смітник очистити"
+          }
+        }
+      }
+    },
+    "Mouse button %lld and move down" : {
+      "comment" : "Trigger: a mouse button is held, the mouse moved down, then let go. A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maustaste %lld und nach unten bewegen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bouton %lld de la souris et mouvement vers le bas"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка миші %lld і рух униз"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przycisk myszy %lld i ruch w dół"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botón %lld del ratón y mover abajo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка мыши %lld и движение вниз"
+          }
+        }
+      }
+    },
+    "Mouse button %lld and move left" : {
+      "comment" : "Trigger: a mouse button is held, the mouse moved left, then let go. A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maustaste %lld und nach links bewegen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bouton %lld de la souris et mouvement vers la gauche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка миші %lld і рух ліворуч"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przycisk myszy %lld i ruch w lewo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botón %lld del ratón y mover a la izquierda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка мыши %lld и движение влево"
+          }
+        }
+      }
+    },
+    "Mouse button %lld and move right" : {
+      "comment" : "Trigger: a mouse button is held, the mouse moved right, then let go. A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maustaste %lld und nach rechts bewegen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bouton %lld de la souris et mouvement vers la droite"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка миші %lld і рух праворуч"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przycisk myszy %lld i ruch w prawo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botón %lld del ratón y mover a la derecha"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка мыши %lld и движение вправо"
+          }
+        }
+      }
+    },
+    "Mouse button %lld and move up" : {
+      "comment" : "Trigger: a mouse button is held, the mouse moved up, then let go. A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maustaste %lld und nach oben bewegen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bouton %lld de la souris et mouvement vers le haut"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка миші %lld і рух угору"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przycisk myszy %lld i ruch w górę"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botón %lld del ratón y mover arriba"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка мыши %lld и движение вверх"
+          }
+        }
+      }
+    },
+    "mouse button click hold middle back forward side" : {
+      "comment" : "Search words for the buttons of a mouse, separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "maus taste klick halten mitte zurück vor seite"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "souris bouton clic maintenir milieu précédent suivant côté"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "миша кнопка клацання утримання середня назад вперед бічна"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mysz przycisk kliknięcie przytrzymanie środkowy wstecz dalej boczny"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ratón botón clic mantener central atrás adelante lateral"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "мышь кнопка щелчок удержание средняя назад вперед боковая"
           }
         }
       }

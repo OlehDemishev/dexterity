@@ -249,6 +249,11 @@ private struct CanonicalWriter {
             }
         case .modifierTap(let key):
             atom("modifierTap"); atom(key.rawValue)
+        case .mouseButton(let button, let press, let modifiers):
+            atom("mouseButton"); number(button); atom(press.rawValue)
+            let held = (modifiers ?? []).modifiers
+            number(held.count)
+            for key in held { atom(key.rawValue) }
         case .typedText:
             // The canonical spelling: composed characters, and the options as they act.
             guard let typed = trigger.typedParts else { return }

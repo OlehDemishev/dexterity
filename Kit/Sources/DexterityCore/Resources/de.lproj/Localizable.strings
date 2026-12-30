@@ -120,6 +120,8 @@
 	<string>Ein Makro wird nur aus einer gesicherten Regel abgespielt.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Sondertaste allein gedrückt</string>
+	<key>A mouse button</key>
+	<string>Eine Maustaste</string>
 	<key>A password field has the keyboard, so nothing was locked.</key>
 	<string>Ein Passwortfeld hat die Tastatur, daher wurde nichts gesperrt.</string>
 	<key>A password field has the keyboard, so nothing was recorded.</key>
@@ -318,6 +320,8 @@
 	<string>Kreis</string>
 	<key>Click</key>
 	<string>Klicken</string>
+	<key>Click of mouse button %lld</key>
+	<string>Klick der Maustaste %lld</string>
 	<key>Clicks</key>
 	<string>Klicks</string>
 	<key>Clicks are placed from: %@</key>
@@ -430,6 +434,8 @@
 	<string>Dexterity wurde angehalten oder der Mac hat in den Ruhezustand gewechselt, während die Finger ruhten.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the shape was being drawn.</key>
 	<string>Dexterity wurde angehalten oder der Mac hat in den Ruhezustand gewechselt, während die Form gezeichnet wurde.</string>
+	<key>Double click of mouse button %lld</key>
+	<string>Doppelklick der Maustaste %lld</string>
 	<key>Double press of %@</key>
 	<string>Doppeltes Drücken von %@</string>
 	<key>Double press of a key</key>
@@ -552,6 +558,8 @@
 	<string>Zum Schließen %@ gedrückt halten</string>
 	<key>Hold %@ to quit</key>
 	<string>Zum Beenden %@ gedrückt halten</string>
+	<key>Holding mouse button %lld</key>
+	<string>Maustaste %lld halten</string>
 	<key>Holds and taps beside resting fingers</key>
 	<string>Halten und Tippen neben ruhenden Fingern</string>
 	<key>Holds with your rules</key>
@@ -710,6 +718,14 @@
 	<string>Modi</string>
 	<key>Mouse</key>
 	<string>Maus</string>
+	<key>Mouse button %lld and move down</key>
+	<string>Maustaste %lld und nach unten bewegen</string>
+	<key>Mouse button %lld and move left</key>
+	<string>Maustaste %lld und nach links bewegen</string>
+	<key>Mouse button %lld and move right</key>
+	<string>Maustaste %lld und nach rechts bewegen</string>
+	<key>Mouse button %lld and move up</key>
+	<string>Maustaste %lld und nach oben bewegen</string>
 	<key>Mouse on I J K L</key>
 	<string>Maus auf I J K L</string>
 	<key>Mouse on the Arrow Keys</key>
@@ -1878,6 +1894,8 @@
 	<string>mission control sperren ruhezustand display bildschirm dunkelmodus erscheinungsbild auswerfen festplatte papierkorb entleeren</string>
 	<key>modifier alone single tap left right command option control shift</key>
 	<string>sondertaste allein einzeln antippen links rechts befehlstaste wahltaste control umschalttaste</string>
+	<key>mouse button click hold middle back forward side</key>
+	<string>maus taste klick halten mitte zurück vor seite</string>
 	<key>mouse button wheel third tab</key>
 	<string>maus taste rad dritte tab</string>
 	<key>press button force middle</key>
