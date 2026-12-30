@@ -252,6 +252,7 @@ public final class Engine {
     private var macLoadRevision = 0
     private var fansModule: FansModule? { modules.lazy.compactMap { $0 as? FansModule }.first }
     private var fansOnScreen = false
+    private var lastFanStatus: FanStatus?
     /// A new reading of the fans, or none any more (`FansModule`). Main thread.
     public var onFans: ((FansState) -> Void)?
     private var quickActionsModule: QuickActionsModule? { modules.lazy.compactMap { $0 as? QuickActionsModule }.first }
@@ -675,6 +676,9 @@ public final class Engine {
 
         case .setFanProfile(let profile):
             return fansModule?.choose(profile) == true ? .ok : fanFailure
+
+        case .toggleFanBoost:
+            return fansModule?.toggleBoost() == true ? .ok : fanFailure
 
         case .checkFans:
             return fansModule?.check() == true ? .ok : fanFailure
@@ -2662,7 +2666,20 @@ public final class Engine {
 
     private func fansState() -> FansState {
         guard let module = fansModule else { return FansState() }
-        return FansState(enabled: isEnabled(module), reading: module.latest, control: module.controlState)
+        return FansState(enabled: isEnabled(module), reading: module.shown, control: module.controlState)
+    }
+
+    /// An action of a rule. Without control of the fans it does nothing.
+    private func performFanCommand(_ command: SystemCommand) {
+        guard !quitting.value, !paused.value, !asleep.value, let module = fansModule else { return }
+        switch command {
+        case .fanBoost: _ = module.toggleBoost()
+        case .fansMacOS: _ = module.choose(.system)
+        case .fansSilent: _ = module.choose(.silent)
+        case .fansAdaptive: _ = module.choose(.adaptive)
+        case .fansTurbo: _ = module.choose(.turbo)
+        default: break
+        }
     }
 
     private var fanFailure: CommandResult {
@@ -3446,6 +3463,11 @@ public final class Engine {
         context.macLoad = macLoadHost()
         context.fans = FansHost(onScreen: fansOnScreen, asleep: macAsleep, controlAsleep: systemAsleep || sessionInactive, changed: { [weak self] in
             guard let self else { return }
+            // The menu's card shows the profile and Boost.
+            if self.lastFanStatus != self.fansModule?.status {
+                self.lastFanStatus = self.fansModule?.status
+                self.refreshStatus()
+            }
             self.onFans?(self.fansState())
         })
         context.typingEnvironment = { [weak self] in self?.typingEnvironment() ?? TypingEnvironment() }
@@ -3495,6 +3517,9 @@ public final class Engine {
             onMain { self?.switchLayout(target) }
         })
         // Before the built-in system commands: these three are done here.
+        handlers.append(FanActionHandler { [weak self] command in
+            onMain { self?.performFanCommand(command) }
+        })
         handlers.append(QuickActionHandler { [weak self] command in
             // Waited for, so the actions that follow in the same rule come after it has begun.
             onMain { self?.performQuickRule(command) }
@@ -3624,6 +3649,7 @@ public final class Engine {
         status.snippetsRevision = snippetsRevision
         status.keepAwake = keepAwakeModule.flatMap { $0.isRunning ? $0.status : nil }
         status.keepAwakeRevision = keepAwakeRevision
+        status.fans = fansModule?.status
         status.macLoadRevision = macLoadRevision
         status.quickActionsRevision = quickActionsRevision
         let access = dependencies.readAccessibility()

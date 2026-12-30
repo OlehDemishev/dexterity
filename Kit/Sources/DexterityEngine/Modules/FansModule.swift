@@ -64,8 +64,19 @@ final class FansModule: DexterityModule {
 
     var controlState: FanControlState {
         FanControlState(enabled: controlEnabled, helper: helper, profile: controller.profile, phase: controller.phase,
-                        notice: controller.notice)
+                        notice: controller.notice, boost: controller.boosting)
     }
+
+    /// nil: the fans cannot be controlled, and the menu has no card.
+    var status: FanStatus? {
+        guard isRunning, controlEnabled, helper == .enabled, controller.phase != .needsCheck else { return nil }
+        return FanStatus(profile: controller.profile, boost: controller.boosting)
+    }
+
+    /// The reading for the window: none while the page is not on screen, also if a curve reads temperatures.
+    var shown: FanHardwareReading? { onScreen ? latest : nil }
+
+    private var celsius: Double? { latest?.sensors.first { $0.id == "cpu.average" }?.celsius }
 
     func start(context: ModuleContext) -> Bool {
         guard let host = context.fans else { return false }
@@ -166,6 +177,14 @@ final class FansModule: DexterityModule {
         return controller.profile == profile
     }
 
+    func toggleBoost() -> Bool {
+        guard controlEnabled, helper == .enabled, !controlAsleep else { return false }
+        let was = controller.boosting
+        controller.toggleBoost(now: now())
+        pump()
+        return controller.boosting != was
+    }
+
     func check() -> Bool {
         guard controlEnabled, helper == .enabled, !controlAsleep else { return false }
         controller.startCheck(now: now())
@@ -186,7 +205,7 @@ final class FansModule: DexterityModule {
             return
         }
         // While nothing is held, the helper is asked only for the window.
-        if controller.holding || onScreen, let request = controller.next(now: now()) {
+        if controller.holding || onScreen, let request = controller.next(now: now(), celsius: celsius) {
             control.send(request) { [weak self] reply in self?.received(reply) }
         }
         if controller.takeDisconnect() { control.disconnect() }
@@ -224,7 +243,8 @@ final class FansModule: DexterityModule {
     }
 
     private func update() {
-        let reads = isRunning && onScreen && !asleep
+        let needed = isRunning && controller.profile.needsTemperature
+        let reads = isRunning && (onScreen && !asleep || needed)
         let holds = isRunning && controller.holding
         if holds, activity == nil {
             activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep,

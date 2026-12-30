@@ -480,12 +480,22 @@
 	<string>Esc sola no puede ser la tecla líder: Esc sale de una secuencia. Elige otra tecla o añade una tecla de modificación.</string>
 	<key>Every keyboard</key>
 	<string>Todos los teclados</string>
+	<key>Fan Boost for 5 minutes</key>
+	<string>Boost de ventiladores durante 5 minutos</string>
 	<key>Fan ownership changed during control.</key>
 	<string>Otra cosa tomó los ventiladores durante el control.</string>
 	<key>Fan speeds did not reach the targets within 30 seconds.</key>
 	<string>Los ventiladores no alcanzaron la velocidad objetivo en 30 segundos.</string>
 	<key>Fans</key>
 	<string>Ventiladores</string>
+	<key>Fans: Adaptive</key>
+	<string>Ventiladores: Adaptativo</string>
+	<key>Fans: Silent</key>
+	<string>Ventiladores: Silencioso</string>
+	<key>Fans: Turbo</key>
+	<string>Ventiladores: Turbo</string>
+	<key>Fans: macOS</key>
+	<string>Ventiladores: macOS</string>
 	<key>Fill</key>
 	<string>Rellenar</string>
 	<key>Finder did not answer in time. The Trash may still be emptying.</key>

@@ -675,6 +675,11 @@ extension SystemCommand {
         case .sleepDisplay: return Loc.string("Turn display off", comment: "System command: put the display to sleep.")
         case .toggleDarkMode: return Loc.string("Switch Dark Mode on or off", comment: "System command: the Mac's appearance goes from light to dark or back. Use the macOS name for Dark Mode.")
         case .ejectDisks: return Loc.string("Eject disks", comment: "System command: eject every external and removable disk, as Finder's Eject does. Use Finder's word for Eject.")
+        case .fanBoost: return Loc.string("Fan Boost for 5 minutes", comment: "System command: the Mac's fans at full speed for five minutes; again to end it.")
+        case .fansMacOS: return Loc.string("Fans: macOS", comment: "System command: macOS controls the Mac's fans again.")
+        case .fansSilent: return Loc.string("Fans: Silent", comment: "System command: the fan profile that stays quiet.")
+        case .fansAdaptive: return Loc.string("Fans: Adaptive", comment: "System command: the fan profile that follows the temperature.")
+        case .fansTurbo: return Loc.string("Fans: Turbo", comment: "System command: the fans at full speed.")
         case .emptyTrash: return Loc.string("Empty Trash", comment: "System command: empty the Trash; Dexterity asks first. Use Finder's words, as in its menu.")
         }
     }
@@ -688,6 +693,11 @@ extension SystemCommand {
         case .toggleDarkMode: return "circle.lefthalf.filled"
         case .ejectDisks: return "eject"
         case .emptyTrash: return "trash"
+        case .fanBoost: return "bolt"
+        case .fansMacOS: return "gauge"
+        case .fansSilent: return "leaf"
+        case .fansAdaptive: return "sparkle"
+        case .fansTurbo: return "fanblades"
         }
     }
 }

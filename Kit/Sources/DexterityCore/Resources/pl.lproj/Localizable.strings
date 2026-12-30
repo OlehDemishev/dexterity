@@ -480,12 +480,22 @@
 	<string>Sam klawisz Escape nie może być leaderem: Escape kończy sekwencję. Wybierz inny klawisz albo dodaj klawisz modyfikujący.</string>
 	<key>Every keyboard</key>
 	<string>Każda klawiatura</string>
+	<key>Fan Boost for 5 minutes</key>
+	<string>Boost wentylatorów na 5 minut</string>
 	<key>Fan ownership changed during control.</key>
 	<string>W trakcie sterowania wentylatory przejęło coś innego.</string>
 	<key>Fan speeds did not reach the targets within 30 seconds.</key>
 	<string>Wentylatory nie osiągnęły zadanej prędkości w ciągu 30 sekund.</string>
 	<key>Fans</key>
 	<string>Wentylatory</string>
+	<key>Fans: Adaptive</key>
+	<string>Wentylatory: adaptacyjnie</string>
+	<key>Fans: Silent</key>
+	<string>Wentylatory: cicho</string>
+	<key>Fans: Turbo</key>
+	<string>Wentylatory: turbo</string>
+	<key>Fans: macOS</key>
+	<string>Wentylatory: macOS</string>
 	<key>Fill</key>
 	<string>Wypełnij</string>
 	<key>Finder did not answer in time. The Trash may still be emptying.</key>

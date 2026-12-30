@@ -35,6 +35,14 @@
 - next beta: look through the main window, light and dark, and say what still looks wrong (hover, switches, the drawn pictures on Overview)
 <!-- summary:end -->
 
+## 2026-12-30 — Fan profiles Silent and Adaptive, Boost, menu and actions (branch `feat/fans-profiles`)
+
+Done: ADR-0065 step 4 and most of step 5. Silent (the original's curve) and Adaptive (a plain formula around 65 °C) follow the CPU's
+temperature; Boost is Turbo for 5 minutes; a card in the menu; rules can run Boost and every profile, without approval. Not taken from
+MacFanOverride: trends, power readings, scenarios, the battery.
+Checked: `./scripts/check.sh`, fake fans only.
+Left: own presets with curves (ADR-0065 step 6); trying the curves on a real Mac.
+
 ## 2026-12-30 — Fan control: macOS, Turbo and the check (branch `feat/fans-control`)
 
 Done: ADR-0065 step 3. A second switch on the Fans page installs the helper (SMAppService), profiles macOS and Turbo, the check of a Mac

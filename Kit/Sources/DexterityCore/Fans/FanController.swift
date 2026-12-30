@@ -8,7 +8,10 @@ import Foundation
 
 /// What the user chose for the fans. Never stored: after every start of the app macOS has them.
 public enum FanProfile: String, Codable, CaseIterable, Sendable {
-    case system, turbo
+    case system, silent, adaptive, turbo
+
+    /// Its speeds follow the CPU's temperature.
+    public var needsTemperature: Bool { self == .silent || self == .adaptive }
 }
 
 /// The registration of the root helper, as macOS tells it.
@@ -73,6 +76,13 @@ public struct FanController {
     private var checkStarted: TimeInterval?
     private var lastStatus = -Double.infinity
     private var dropConnection = false
+    /// The speeds last asked for.
+    private var asked: [Int] = []
+    private var boostUntil: TimeInterval?
+    private var afterBoost = FanProfile.system
+
+    /// Boost: Turbo for this long, then what was chosen before.
+    public static let boostTime: TimeInterval = 5 * 60
 
     /// A check that has not ended by then is given up. The helper bounds each of its steps itself.
     static let checkLimit: TimeInterval = 120
@@ -113,6 +123,7 @@ public struct FanController {
     }
 
     public var fans: [CoolingFan] { reply?.fans ?? [] }
+    public var boosting: Bool { boostUntil != nil }
 
     public mutating func choose(_ profile: FanProfile) {
         guard checkStarted == nil || profile == .system else { return }
@@ -123,7 +134,20 @@ public struct FanController {
             return
         }
         self.profile = profile
+        boostUntil = nil
         lastStatus = -.infinity
+    }
+
+    public mutating func toggleBoost(now: TimeInterval) {
+        if boostUntil != nil {
+            choose(afterBoost)
+            return
+        }
+        let back = profile
+        choose(.turbo)
+        guard profile == .turbo else { return }
+        afterBoost = back
+        boostUntil = now + Self.boostTime
     }
 
     public mutating func startCheck(now: TimeInterval) {
@@ -134,15 +158,17 @@ public struct FanController {
     }
 
     /// The next request, or nil while one is under way or there is nothing to say.
-    public mutating func next(now: TimeInterval) -> FanRequest? {
+    /// `celsius`: the CPU's temperature of the last reading, for the profiles that follow it.
+    public mutating func next(now: TimeInterval, celsius: Double? = nil) -> FanRequest? {
         guard inFlight == nil else { return nil }
-        let request = decide(now: now)
+        if let until = boostUntil, now >= until { choose(afterBoost) }
+        let request = decide(now: now, celsius: celsius)
         inFlight = request
         if request == .status { lastStatus = now }
         return request
     }
 
-    private mutating func decide(now: TimeInterval) -> FanRequest? {
+    private mutating func decide(now: TimeInterval, celsius: Double?) -> FanRequest? {
         if let started = checkStarted {
             if now - started > Self.checkLimit {
                 giveUp(.noAnswer)
@@ -156,9 +182,23 @@ public struct FanController {
             return now - lastStatus >= 2 ? .status : nil
         }
         guard let reply else { return .status }
-        let targets = reply.fans.sorted { $0.index < $1.index }.map(\.maximum)
-        if let lease { return .heartbeat(lease) }
-        guard !targets.isEmpty else { return .status }
+        let fans = reply.fans.sorted { $0.index < $1.index }
+        let targets = FanCurves.targets(profile, fans: fans, celsius: celsius, previous: lease == nil ? [] : asked)
+        if let lease {
+            guard let targets else {
+                // A curve without a temperature has nothing to follow.
+                notice = .issue(.invalidTemperature)
+                profile = .system
+                boostUntil = nil
+                return .release(lease)
+            }
+            // A new speed is asked only once the fans hold the old one.
+            guard reply.state == "confirmed", targets != asked else { return .heartbeat(lease) }
+            asked = targets
+            return .apply(targets: targets, lease: lease)
+        }
+        guard let targets, !targets.isEmpty else { return .status }
+        asked = targets
         return .apply(targets: targets, lease: nil)
     }
 
@@ -175,6 +215,7 @@ public struct FanController {
             if checkStarted != nil { followCheck(reply) } else if !controls { end(reply) }
         case .release:
             lease = nil
+            asked = []
         case .check:
             if reply.fanCheck == .running {
                 lease = reply.lease
@@ -228,16 +269,28 @@ public struct FanController {
             notice = reply.issue.map(FanNotice.issue) ?? (reply.state == "conflict" ? .busy : .refused)
         }
         profile = .system
+        boostUntil = nil
         lease = nil
     }
 
     private mutating func giveUp(_ notice: FanNotice) {
         self.notice = notice
         profile = .system
+        boostUntil = nil
         lease = nil
         checkStarted = nil
         reply = nil
         dropConnection = true
+    }
+}
+
+/// What the menu shows: there only while the fans can be controlled.
+public struct FanStatus: Codable, Hashable, Sendable {
+    public var profile: FanProfile
+    public var boost: Bool
+
+    public init(profile: FanProfile, boost: Bool) {
+        (self.profile, self.boost) = (profile, boost)
     }
 }
 
@@ -249,9 +302,10 @@ public struct FanControlState: Codable, Hashable, Sendable {
     public var profile: FanProfile
     public var phase: FanControlPhase
     public var notice: FanNotice?
+    public var boost: Bool
 
     public init(enabled: Bool = false, helper: FanHelperStatus = .unavailable, profile: FanProfile = .system,
-                phase: FanControlPhase = .connecting, notice: FanNotice? = nil) {
-        (self.enabled, self.helper, self.profile, self.phase, self.notice) = (enabled, helper, profile, phase, notice)
+                phase: FanControlPhase = .connecting, notice: FanNotice? = nil, boost: Bool = false) {
+        (self.enabled, self.helper, self.profile, self.phase, self.notice, self.boost) = (enabled, helper, profile, phase, notice, boost)
     }
 }

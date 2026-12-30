@@ -88,6 +88,48 @@ final class FanControllerTests: XCTestCase {
         XCTAssertTrue(c.takeDisconnect())
     }
 
+    func testBoostEndsByItselfAndGoesBack() {
+        var c = holdingTurbo()
+        c.choose(.system)
+        c.toggleBoost(now: 10)
+        XCTAssertEqual(c.profile, .turbo)
+        XCTAssertTrue(c.boosting)
+        XCTAssertEqual(c.next(now: 10 + FanController.boostTime), .release("a"))
+        XCTAssertEqual(c.profile, .system)
+        XCTAssertFalse(c.boosting)
+    }
+
+    func testACurveAsksForNewSpeedsAndGivesUpWithoutATemperature() {
+        var c = FanController()
+        c.choose(.adaptive)
+        _ = c.next(now: 0, celsius: 50)
+        c.receive(reply("automatic"), now: 0)
+        XCTAssertEqual(c.next(now: 0, celsius: 50), .apply(targets: [1000], lease: nil))
+        c.receive(reply("confirmed", lease: "a"), now: 0)
+        XCTAssertEqual(c.next(now: 2, celsius: 50), .heartbeat("a"))
+        c.receive(reply("confirmed", lease: "a"), now: 2)
+        XCTAssertEqual(c.next(now: 4, celsius: 75), .apply(targets: [1400], lease: "a"), "at most 400 faster at a time")
+        c.receive(reply("starting", lease: "a"), now: 4)
+        XCTAssertEqual(c.next(now: 6, celsius: 75), .heartbeat("a"), "nothing new while the fans settle")
+        c.receive(reply("starting", lease: "a"), now: 6)
+        XCTAssertEqual(c.next(now: 8, celsius: nil), .release("a"))
+        XCTAssertEqual(c.notice, .issue(.invalidTemperature))
+    }
+
+    func testSpeedsStayWithinTheFansLimits() {
+        let fan = CoolingFan(index: 0, mode: 0, target: 1000, actual: 1000, minimum: 1000, maximum: 4900)
+        for profile in [FanProfile.silent, .adaptive, .turbo] {
+            for celsius in stride(from: 1.0, through: 125, by: 1) {
+                for previous in [[], [1000], [4900]] {
+                    let rpm = FanCurves.targets(profile, fans: [fan], celsius: celsius, previous: previous)?.first ?? 0
+                    XCTAssertTrue((1000...4900).contains(rpm), "\(profile) \(celsius) \(previous) \(rpm)")
+                }
+            }
+        }
+        XCTAssertNil(FanCurves.targets(.silent, fans: [fan], celsius: .nan))
+        XCTAssertNil(FanCurves.targets(.system, fans: [fan], celsius: 50))
+    }
+
     /// Random choices, answers and silence: the controller never asks for a second lease while it has one, never applies on an
     /// unchecked Mac, and `.system` always ends with nothing held.
     func testRandomStreamsAlwaysCanGoBack() {
@@ -97,13 +139,14 @@ final class FanControllerTests: XCTestCase {
             var c = FanController(), now = 0.0
             for _ in 0..<40 {
                 now += Double(roll(4))
-                switch roll(6) {
-                case 0: c.choose(.turbo)
+                switch roll(7) {
+                case 6: c.toggleBoost(now: now)
+                case 0: c.choose([.turbo, .silent, .adaptive][Int(roll(3))])
                 case 1: c.choose(.system)
                 case 2: c.startCheck(now: now)
                 case 3: c.failed()
                 default:
-                    if case .apply(_, let lease) = c.next(now: now) { XCTAssertNil(lease) }
+                    _ = c.next(now: now, celsius: [nil, 40, 70, 90][Int(roll(4))])
                     let states = ["automatic", "starting", "confirmed", "rejected", "conflict", "recovery", "expired"]
                     c.receive(reply(states[Int(roll(7))], lease: roll(2) == 0 ? "l" : nil,
                                     check: [nil, .needed, .running][Int(roll(3))]), now: now)

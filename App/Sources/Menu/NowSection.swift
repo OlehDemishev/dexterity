@@ -24,6 +24,9 @@ struct NowSection: View {
                 if model.status.keepAwake != nil {
                     KeepAwakeCard(model: model.keepAwake, apps: model.editor.apps)
                 }
+                if let fans = model.status.fans {
+                    FanCard(status: fans, model: model.fans)
+                }
                 QuickActionsSlot(model: model.quickActions)
                 if MenuSection.moduleOn("keyboard", model.modules) {
                     MenuRow(symbol: "sparkles", action: { model.cleaning.start() }) {

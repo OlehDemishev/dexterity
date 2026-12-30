@@ -170,10 +170,31 @@ final class SystemActionHandler: ActionHandler {
         case .sleepDisplay:
             // The system tool itself, not through a login shell: the user's shell profile and PATH play no part.
             Shell.runTool("/usr/bin/pmset", arguments: ["displaysleepnow"])
+        case .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo:
+            // The engine's own handler (`FanActionHandler`), which comes first.
+            break
         case .toggleDarkMode, .ejectDisks, .emptyTrash:
             // The engine's own handler (`QuickActionHandler`), which comes first.
             break
         }
+    }
+}
+
+/// The fan profiles and Boost (ADR-0065): the engine's, which knows whether the fans can be controlled.
+final class FanActionHandler: ActionHandler {
+    private let performCommand: (SystemCommand) -> Void
+
+    init(perform: @escaping (SystemCommand) -> Void) {
+        performCommand = perform
+    }
+
+    func handles(_ action: Action) -> Bool {
+        if case .system(let command) = action { return command.isFanCommand }
+        return false
+    }
+
+    func perform(_ action: Action) {
+        if case .system(let command) = action { performCommand(command) }
     }
 }
 

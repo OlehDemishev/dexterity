@@ -36,6 +36,11 @@ final class FansModel: ObservableObject {
         load()
     }
 
+    func toggleBoost() {
+        app.run(.toggleFanBoost)
+        load()
+    }
+
     func check() {
         app.run(.checkFans)
         load()

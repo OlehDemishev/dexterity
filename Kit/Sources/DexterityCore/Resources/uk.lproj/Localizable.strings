@@ -480,12 +480,22 @@
 	<string>Escape сам по собі не може бути лідером: Escape виходить із послідовності. Виберіть іншу клавішу або додайте модифікатор.</string>
 	<key>Every keyboard</key>
 	<string>Усі клавіатури</string>
+	<key>Fan Boost for 5 minutes</key>
+	<string>Прискорення вентиляторів на 5 хвилин</string>
 	<key>Fan ownership changed during control.</key>
 	<string>Під час керування вентиляторами почало керувати щось інше.</string>
 	<key>Fan speeds did not reach the targets within 30 seconds.</key>
 	<string>Вентилятори не досягли заданої швидкості за 30 секунд.</string>
 	<key>Fans</key>
 	<string>Вентилятори</string>
+	<key>Fans: Adaptive</key>
+	<string>Вентилятори: адаптивно</string>
+	<key>Fans: Silent</key>
+	<string>Вентилятори: тихо</string>
+	<key>Fans: Turbo</key>
+	<string>Вентилятори: турбо</string>
+	<key>Fans: macOS</key>
+	<string>Вентилятори: macOS</string>
 	<key>Fill</key>
 	<string>Заповнити</string>
 	<key>Finder did not answer in time. The Trash may still be emptying.</key>

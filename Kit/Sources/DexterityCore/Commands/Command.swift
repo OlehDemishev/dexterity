@@ -199,6 +199,7 @@ public enum Command: Codable, Hashable, Sendable {
     case setFanProfile(FanProfile)
     /// The check of a Mac nobody has tried: the fans turn faster for about a minute.
     case checkFans
+    case toggleFanBoost
     /// Registers the helper again or opens the System Settings page where it is allowed.
     case allowFanHelper
 
@@ -294,7 +295,7 @@ public enum Command: Codable, Hashable, Sendable {
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
              .startMacroRecording, .stopMacroRecording, .cancelMacroRecording,
              .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveQuitProtection, .saveLayoutSettings,
-             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad, .setFanControl, .setFanProfile, .checkFans, .allowFanHelper,
+             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .allowFanHelper,
              .saveQuickActions, .performQuickAction, .dismissQuickNotice, .confirmEmptyTrash, .cancelEmptyTrash,
              .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
             return .modify
@@ -367,6 +368,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .setFanControl(let enabled): return enabled ? "Switch fan control on" : "Switch fan control off"
         case .setFanProfile(let profile): return "Set the fans to \(profile.rawValue)"
         case .checkFans: return "Check the fans"
+        case .toggleFanBoost: return "Fan Boost"
         case .allowFanHelper: return "Set up the fan helper"
         case .setFansOnScreen(let active): return active ? "Read the fans while they are shown" : "Stop reading the fans"
         case .getQuickActions: return "Read the quick actions"
@@ -515,7 +517,7 @@ public enum Command: Codable, Hashable, Sendable {
     /// The Mac's fans and temperatures: for the app's windows (ADR-0065).
     public var isFansCommand: Bool {
         switch self {
-        case .getFans, .setFansOnScreen, .setFanControl, .setFanProfile, .checkFans, .allowFanHelper: return true
+        case .getFans, .setFansOnScreen, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .allowFanHelper: return true
         default: return false
         }
     }
@@ -734,6 +736,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     public var keepAwake: KeepAwakeStatus?
     /// Counts up whenever anything of the module "Keep Awake" changes: the menu and Settings read it again then.
     public var keepAwakeRevision: Int?
+    /// The profile and Boost of the fans (ADR-0065); nil while they cannot be controlled.
+    public var fans: FanStatus?
     /// Counts up whenever the settings of "Mac load" change. Never a reading (ADR-0015).
     public var macLoadRevision: Int?
     /// Counts up whenever anything of "Quick actions" changes (#172); never what. Read it with `getQuickActions`.

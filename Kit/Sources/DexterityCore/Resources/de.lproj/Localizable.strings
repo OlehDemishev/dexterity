@@ -480,12 +480,22 @@
 	<string>Esc allein kann nicht der Leader sein: Esc beendet eine Folge. Wähle eine andere Taste oder füge eine Sondertaste hinzu.</string>
 	<key>Every keyboard</key>
 	<string>Jede Tastatur</string>
+	<key>Fan Boost for 5 minutes</key>
+	<string>Lüfter-Boost für 5 Minuten</string>
 	<key>Fan ownership changed during control.</key>
 	<string>Während der Steuerung hat etwas anderes die Lüfter übernommen.</string>
 	<key>Fan speeds did not reach the targets within 30 seconds.</key>
 	<string>Die Lüfter haben die Zieldrehzahl nicht innerhalb von 30 Sekunden erreicht.</string>
 	<key>Fans</key>
 	<string>Lüfter</string>
+	<key>Fans: Adaptive</key>
+	<string>Lüfter: Adaptiv</string>
+	<key>Fans: Silent</key>
+	<string>Lüfter: Leise</string>
+	<key>Fans: Turbo</key>
+	<string>Lüfter: Turbo</string>
+	<key>Fans: macOS</key>
+	<string>Lüfter: macOS</string>
 	<key>Fill</key>
 	<string>Füllen</string>
 	<key>Finder did not answer in time. The Trash may still be emptying.</key>

@@ -480,12 +480,22 @@
 	<string>Échap seule ne peut pas être le leader : Échap quitte une séquence. Choisissez une autre touche ou ajoutez une touche de modification.</string>
 	<key>Every keyboard</key>
 	<string>Tous les claviers</string>
+	<key>Fan Boost for 5 minutes</key>
+	<string>Boost des ventilateurs pendant 5 minutes</string>
 	<key>Fan ownership changed during control.</key>
 	<string>Autre chose a pris les ventilateurs pendant le contrôle.</string>
 	<key>Fan speeds did not reach the targets within 30 seconds.</key>
 	<string>Les ventilateurs n’ont pas atteint la vitesse voulue en 30 secondes.</string>
 	<key>Fans</key>
 	<string>Ventilateurs</string>
+	<key>Fans: Adaptive</key>
+	<string>Ventilateurs : Adaptatif</string>
+	<key>Fans: Silent</key>
+	<string>Ventilateurs : Silencieux</string>
+	<key>Fans: Turbo</key>
+	<string>Ventilateurs : Turbo</string>
+	<key>Fans: macOS</key>
+	<string>Ventilateurs : macOS</string>
 	<key>Fill</key>
 	<string>Remplir</string>
 	<key>Finder did not answer in time. The Trash may still be emptying.</key>
