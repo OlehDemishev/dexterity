@@ -46,7 +46,7 @@ final class QueueMenuTimer: MenuShortcutsTimer {
         source?.cancel()
         source = nil
         guard let delay else { return }
-        let timer = DispatchSource.makeTimerSource(queue: queue)
+        let timer = DispatchSource.makeTimerSource(flags: .strict, queue: queue)
         timer.schedule(deadline: .now() + max(0, delay), leeway: .milliseconds(10))
         timer.setEventHandler(handler: fire)
         source = timer

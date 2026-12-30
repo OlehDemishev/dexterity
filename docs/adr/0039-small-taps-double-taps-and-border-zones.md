@@ -68,7 +68,7 @@ GestureArbiter rule 9:
   as fast as today. The engine sets its "asleep" flag before it asks the module to drop waiting taps, so a
   tap that lifts in between cannot begin to wait after the drop.
 - The arbiter does not keep time. At the lift it returns `.waiting(trigger, token:, after:)`; the trackpad
-  module puts a one-shot `CFRunLoopTimer` on the input thread's own run loop (never a sleep, never a
+  module puts a one-shot timer (`InputTimer` since #181) on the input thread's own run loop (never a sleep, never a
   block), `doubleTapInterval` + 0.05 s later. When it fires, `expireWaitingTap(token:)` returns
   `.resolved(tap)` if that tap still waits, nothing otherwise.
 - A **second touch** that lands within `doubleTapInterval` (default 0.3 s, `GestureSettings`, written in

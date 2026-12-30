@@ -16,6 +16,10 @@ content that main will have, after the review. It is written in the pull request
 never passed over this way, and CI must have passed on main before the next beta: its Xcode is older and has found what the Mac
 mini did not (on the same day: `AppCheck` could not find a framework there).
 
+**Once per module (2026-12-30, ordered by Oleh):** a module is written whole on one branch with a draft pull request. `check.sh`, CI and the
+review run once, when it is complete (`gh pr ready`), and again only after a fix. Pushes and `main` start no CI by themselves; before a
+beta it is started by hand on `main` and must pass. A pull request with documents only needs neither.
+
 ## Consequences
 
 Mistakes can reach main without a human look; 0024 keeps a human before stable users.
