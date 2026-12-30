@@ -253,7 +253,7 @@ private struct TypedOptions: View {
                 Text("Exact capital and small letters", comment: "Rule editor: a checkbox of a typed abbreviation; on, “Ab” and “ab” are different.")
             }
             Text("When you finish typing it, the abbreviation is deleted and the rule runs. It does not work in password fields or with input methods.", comment: "Rule editor: note under a typed abbreviation. Use the macOS term for input method.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(Look.noteFont).foregroundStyle(.secondary)
         }
     }
 }
@@ -286,7 +286,7 @@ private struct KeyPressOptions: View {
                     Text("Key", comment: "Keyboard section: picker for which key is the Hyper key or the Super key.")
                 }
                 Text("The key works as usual. The rule runs when it is pressed and let go quickly, with no other key, click or scroll in between.", comment: "Rule editor: note under a trigger of a modifier key pressed alone.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(Look.noteFont).foregroundStyle(.secondary)
             case .keyDoublePress(let key):
                 Picker(selection: Binding(get: { key }, set: { trigger = keys.withDoublePressKey($0) })) {
                     ForEach(Trigger.doublePressChoices(including: key), id: \.self) { name in
@@ -297,7 +297,7 @@ private struct KeyPressOptions: View {
                 }
                 if PressedKey.modifier(named: key) == nil {
                     Text("The key waits a moment before it is typed, to see if a second press follows. A modifier key never waits.", comment: "Rule editor: note under a double press of an ordinary key.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(Look.noteFont).foregroundStyle(.secondary)
                 }
             case .keyChord(let chord) where chord.count == 2:
                 HStack(spacing: 12) {
@@ -314,7 +314,7 @@ private struct KeyPressOptions: View {
                     }
                 }
                 Text("Both keys go down within a moment of each other. Typed one after the other, they stay letters. Each key waits a moment before it is typed.", comment: "Rule editor: note under a trigger of two keys pressed together.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(Look.noteFont).foregroundStyle(.secondary)
             case .keySequence(let leader, let keys):
                 sequence(leader: leader, keys: keys)
             default:
@@ -386,7 +386,7 @@ private struct KeyPressOptions: View {
             }
         }
         Text("After the leader, the next keys are not typed: a small panel lists what can follow. Escape, a key that is in no sequence, or the time set in Keyboard → Timing and Layers running out leaves it and types nothing. The leader itself is no longer typed where this rule works.", comment: "Rule editor: note under a leader sequence trigger. Keyboard → Timing and Layers is the section Keyboard of the main window and its page.")
-            .font(.caption).foregroundStyle(.secondary)
+            .font(Look.noteFont).foregroundStyle(.secondary)
     }
 }
 
@@ -405,7 +405,7 @@ struct RecordingStatus: View {
                 TimelineView(.periodic(from: editor.recordingStarted, by: 1)) { context in
                     let left = max(0, Int((TriggerRecording.defaultTimeout - context.date.timeIntervalSince(editor.recordingStarted)).rounded(.up)))
                     Text("Recording… \(left) s left. Press Esc to cancel.")
-                        .font(.caption)
+                        .font(Look.noteFont)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                 }
@@ -478,7 +478,7 @@ struct TriggerPicker: View {
                     Spacer()
                     if entry.followsFingers {
                         Text("Follows fingers", comment: "Rules window, trigger list: marks a gesture whose level (volume, brightness) follows the fingers while they move, instead of acting once.")
-                            .font(.caption)
+                            .font(Look.noteFont)
                             .foregroundStyle(.secondary)
                     }
                 }

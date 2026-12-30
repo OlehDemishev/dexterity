@@ -12,7 +12,7 @@ struct EdgeSlidersSection: View {
                 row(edge)
             }
             Text("Put one finger on the very edge of the trackpad and slide it up or down. Turn the edges on, or choose what they change, in the section Rules.", comment: "Trackpad section → Edge sliders: how to use them. Rules is the name of a section in the window's sidebar.")
-                .font(.caption)
+                .font(Look.noteFont)
                 .foregroundStyle(.secondary)
             Button {
                 model.mainWindow.showTrackpadRules()
@@ -22,18 +22,22 @@ struct EdgeSlidersSection: View {
         }
     }
 
-    private func row(_ edge: TrackpadEdge) -> some View {
-        LabeledContent(edge == .left ? String(localized: "Left edge", comment: "Trackpad section → Edge sliders: the row of the trackpad's left edge.") : String(localized: "Right edge", comment: "Trackpad section → Edge sliders: the row of the trackpad's right edge.")) {
-            if let level = TrackpadSectionModel.rule(for: edge, in: model.rules)?.followedLevel {
-                VStack(alignment: .trailing, spacing: 2) {
+    @ViewBuilder private func row(_ edge: TrackpadEdge) -> some View {
+        let level = TrackpadSectionModel.rule(for: edge, in: model.rules)?.followedLevel
+        VStack(alignment: .leading, spacing: 3) {
+            LabeledContent(edge == .left ? String(localized: "Left edge", comment: "Trackpad section → Edge sliders: the row of the trackpad's left edge.") : String(localized: "Right edge", comment: "Trackpad section → Edge sliders: the row of the trackpad's right edge.")) {
+                if let level {
                     Text(level.title)
-                    state(of: level)
-                        .font(.caption)
-                        .multilineTextAlignment(.trailing)
+                } else {
+                    Text("Off", comment: "Trackpad section → Edge sliders: no rule for this edge is on.")
+                        .foregroundStyle(.secondary)
                 }
-            } else {
-                Text("Off", comment: "Trackpad section → Edge sliders: no rule for this edge is on.")
-                    .foregroundStyle(.secondary)
+            }
+            // Under both, so that a long note does not stand in a narrow column at the right.
+            if let level {
+                state(of: level)
+                    .font(Look.noteFont)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

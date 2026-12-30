@@ -46,7 +46,7 @@ struct KeyPressSections: View {
             }
             ForEach(Array(model.sequenceProblems.enumerated()), id: \.offset) { _, problem in
                 WarningLabel(problem.message, symbol: "exclamationmark.triangle")
-                    .font(.caption)
+                    .font(Look.noteFont)
             }
         } header: {
             Text("Leader sequences", comment: "Keyboard section: heading of the section about rules that start with a leader key followed by other keys.")

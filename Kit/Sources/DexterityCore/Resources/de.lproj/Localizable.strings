@@ -244,12 +244,18 @@
 	<string>Beta</string>
 	<key>Bluetooth keyboard %@</key>
 	<string>Bluetooth-Tastatur %@</string>
+	<key>Bottom center sixth</key>
+	<string>Sechstel unten Mitte</string>
 	<key>Bottom half</key>
 	<string>Untere Hälfte</string>
 	<key>Bottom left quarter</key>
 	<string>Viertel unten links</string>
+	<key>Bottom left sixth</key>
+	<string>Sechstel unten links</string>
 	<key>Bottom right quarter</key>
 	<string>Viertel unten rechts</string>
+	<key>Bottom right sixth</key>
+	<string>Sechstel unten rechts</string>
 	<key>Brightness</key>
 	<string>Helligkeit</string>
 	<key>Built-in trackpad</key>
@@ -286,6 +292,8 @@
 	<string>Zentrieren</string>
 	<key>Center the window</key>
 	<string>Mitte</string>
+	<key>Center third</key>
+	<string>Mittleres Drittel</string>
 	<key>Center window</key>
 	<string>Fenster zentrieren</string>
 	<key>Change the way Tab moves focus</key>
@@ -620,6 +628,10 @@
 	<string>Linksklick</string>
 	<key>Left half</key>
 	<string>Linke Hälfte</string>
+	<key>Left third</key>
+	<string>Linkes Drittel</string>
+	<key>Left two thirds</key>
+	<string>Linke zwei Drittel</string>
 	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
 	<string>Lassen Sie Umschalt-, Control-, Wahl- und Befehlstaste los, um Apps zu wechseln.</string>
 	<key>Letter L</key>
@@ -712,6 +724,8 @@
 	<string>Weder das Trackpad- noch das Tastaturmodul läuft</string>
 	<key>New rule</key>
 	<string>Neue Regel</string>
+	<key>Next display</key>
+	<string>Nächster Monitor</string>
 	<key>No finger landed in the strip along an edge a rule uses.</key>
 	<string>Kein Finger setzte im Streifen an einem Rand auf, den eine Regel nutzt.</string>
 	<key>No module “%@”</key>
@@ -818,6 +832,10 @@
 	<string>Mehrere Tasten drücken</string>
 	<key>Pressed first, the leader starts this sequence instead of the keys pressed together of “%@”.</key>
 	<string>Zuerst gedrückt, startet der Leader diese Folge statt der gleichzeitig gedrückten Tasten von „%@“.</string>
+	<key>Previous display</key>
+	<string>Vorheriger Monitor</string>
+	<key>Previous place</key>
+	<string>Vorheriger Platz</string>
 	<key>Quick Note</key>
 	<string>Schnellnotiz</string>
 	<key>Quick actions</key>
@@ -878,6 +896,10 @@
 	<string>Rechtsklick</string>
 	<key>Right half</key>
 	<string>Rechte Hälfte</string>
+	<key>Right third</key>
+	<string>Rechtes Drittel</string>
+	<key>Right two thirds</key>
+	<string>Rechte zwei Drittel</string>
 	<key>Rotate</key>
 	<string>Drehen</string>
 	<key>Rotations</key>
@@ -1482,12 +1504,18 @@
 	<string>Kachel: oberes rechtes Viertel</string>
 	<key>Toggle visibility</key>
 	<string>Sichtbarkeit ein/aus</string>
+	<key>Top center sixth</key>
+	<string>Sechstel oben Mitte</string>
 	<key>Top half</key>
 	<string>Obere Hälfte</string>
 	<key>Top left quarter</key>
 	<string>Viertel oben links</string>
+	<key>Top left sixth</key>
+	<string>Sechstel oben links</string>
 	<key>Top right quarter</key>
 	<string>Viertel oben rechts</string>
+	<key>Top right sixth</key>
+	<string>Sechstel oben rechts</string>
 	<key>Trackpad</key>
 	<string>Trackpad</string>
 	<key>Trackpad &amp; Magic Mouse</key>
@@ -1616,22 +1644,50 @@
 	<string>WLAN-Modul</string>
 	<key>Window %1$lld of %2$lld: %3$@</key>
 	<string>Fenster %1$lld von %2$lld: %3$@</string>
+	<key>Window back to its place</key>
+	<string>Fenster an den alten Platz zurück</string>
+	<key>Window bottom center sixth</key>
+	<string>Fenster ins Sechstel unten Mitte</string>
 	<key>Window bottom half</key>
 	<string>Fenster in die untere Hälfte</string>
 	<key>Window bottom left quarter</key>
 	<string>Fenster ins Viertel unten links</string>
+	<key>Window bottom left sixth</key>
+	<string>Fenster ins Sechstel unten links</string>
 	<key>Window bottom right quarter</key>
 	<string>Fenster ins Viertel unten rechts</string>
+	<key>Window bottom right sixth</key>
+	<string>Fenster ins Sechstel unten rechts</string>
+	<key>Window center third</key>
+	<string>Fenster ins mittlere Drittel</string>
 	<key>Window left half</key>
 	<string>Fenster in die linke Hälfte</string>
+	<key>Window left third</key>
+	<string>Fenster ins linke Drittel</string>
+	<key>Window left two thirds</key>
+	<string>Fenster in die linken zwei Drittel</string>
 	<key>Window right half</key>
 	<string>Fenster in die rechte Hälfte</string>
+	<key>Window right third</key>
+	<string>Fenster ins rechte Drittel</string>
+	<key>Window right two thirds</key>
+	<string>Fenster in die rechten zwei Drittel</string>
+	<key>Window to the next display</key>
+	<string>Fenster auf den nächsten Monitor</string>
+	<key>Window to the previous display</key>
+	<string>Fenster auf den vorherigen Monitor</string>
+	<key>Window top center sixth</key>
+	<string>Fenster ins Sechstel oben Mitte</string>
 	<key>Window top half</key>
 	<string>Fenster in die obere Hälfte</string>
 	<key>Window top left quarter</key>
 	<string>Fenster ins Viertel oben links</string>
+	<key>Window top left sixth</key>
+	<string>Fenster ins Sechstel oben links</string>
 	<key>Window top right quarter</key>
 	<string>Fenster ins Viertel oben rechts</string>
+	<key>Window top right sixth</key>
+	<string>Fenster ins Sechstel oben rechts</string>
 	<key>Windows</key>
 	<string>Fenster</string>
 	<key>Windows, in Dexterity's list</key>

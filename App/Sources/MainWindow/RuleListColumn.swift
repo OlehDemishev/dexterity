@@ -269,6 +269,7 @@ private struct RuleRow: View {
     /// nil: a waiting rule cannot be copied.
     let duplicate: (() -> Void)?
     let delete: () -> Void
+    @State private var hovering = false
 
     var body: some View {
         let sentence = editor.sentence(row.draft)
@@ -321,7 +322,9 @@ private struct RuleRow: View {
         }
         .padding(.horizontal, 11)
         .padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 9).fill(selected ? Look.selection : Color.clear))
+        .background(RoundedRectangle(cornerRadius: 9)
+            .fill(selected ? Look.selection : Color.primary.opacity(hovering ? 0.05 : 0)))
+        .onHover { hovering = $0 }
         .lookOutline(radius: 9, line: .clear)
         // Inside the outline, so that Increase Contrast does not cover it.
         .overlay {
@@ -334,7 +337,7 @@ private struct RuleRow: View {
     @ViewBuilder private var signs: some View {
         if let conflict = conflictText {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 11))
+                .font(Look.noteFont)
                 .foregroundStyle(selected ? Look.selectionText : Look.warningText)
                 .help(conflict)
         }

@@ -34,7 +34,7 @@ struct SidebarView: View {
         let sections = MainSection.allCases.filter { $0.group == group }
         if let title = group.title {
             Text(verbatim: title)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Look.quiet)
                 .padding(.horizontal, 10)
                 .padding(.top, 16)

@@ -244,12 +244,18 @@
 	<string>Beta</string>
 	<key>Bluetooth keyboard %@</key>
 	<string>Klawiatura Bluetooth %@</string>
+	<key>Bottom center sixth</key>
+	<string>Dolna środkowa jedna szósta</string>
 	<key>Bottom half</key>
 	<string>Dolna połowa</string>
 	<key>Bottom left quarter</key>
 	<string>Lewa dolna ćwiartka</string>
+	<key>Bottom left sixth</key>
+	<string>Lewa dolna jedna szósta</string>
 	<key>Bottom right quarter</key>
 	<string>Prawa dolna ćwiartka</string>
+	<key>Bottom right sixth</key>
+	<string>Prawa dolna jedna szósta</string>
 	<key>Brightness</key>
 	<string>Jasność</string>
 	<key>Built-in trackpad</key>
@@ -286,6 +292,8 @@
 	<string>Wyśrodkuj</string>
 	<key>Center the window</key>
 	<string>Wyśrodkuj</string>
+	<key>Center third</key>
+	<string>Środkowa jedna trzecia</string>
 	<key>Center window</key>
 	<string>Wyśrodkuj okno</string>
 	<key>Change the way Tab moves focus</key>
@@ -620,6 +628,10 @@
 	<string>Kliknięcie lewym przyciskiem</string>
 	<key>Left half</key>
 	<string>Lewa połowa</string>
+	<key>Left third</key>
+	<string>Lewa jedna trzecia</string>
+	<key>Left two thirds</key>
+	<string>Lewe dwie trzecie</string>
 	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
 	<string>Puść klawisze Shift, Control, Option i Command, aby przełączać aplikacje.</string>
 	<key>Letter L</key>
@@ -712,6 +724,8 @@
 	<string>Nie działa ani moduł gładzika, ani moduł klawiatury</string>
 	<key>New rule</key>
 	<string>Nowa reguła</string>
+	<key>Next display</key>
+	<string>Następny monitor</string>
 	<key>No finger landed in the strip along an edge a rule uses.</key>
 	<string>Żaden palec nie dotknął pasa wzdłuż krawędzi używanej przez regułę.</string>
 	<key>No module “%@”</key>
@@ -818,6 +832,10 @@
 	<string>Naciśnij kilka klawiszy</string>
 	<key>Pressed first, the leader starts this sequence instead of the keys pressed together of “%@”.</key>
 	<string>Naciśnięty jako pierwszy, leader uruchamia tę sekwencję zamiast jednoczesnego naciśnięcia „%@”.</string>
+	<key>Previous display</key>
+	<string>Poprzedni monitor</string>
+	<key>Previous place</key>
+	<string>Poprzednie miejsce</string>
 	<key>Quick Note</key>
 	<string>Szybka notatka</string>
 	<key>Quick actions</key>
@@ -878,6 +896,10 @@
 	<string>Kliknięcie prawym przyciskiem</string>
 	<key>Right half</key>
 	<string>Prawa połowa</string>
+	<key>Right third</key>
+	<string>Prawa jedna trzecia</string>
+	<key>Right two thirds</key>
+	<string>Prawe dwie trzecie</string>
 	<key>Rotate</key>
 	<string>Obracanie</string>
 	<key>Rotations</key>
@@ -1482,12 +1504,18 @@
 	<string>Zadokuj w górnej prawej ćwiartce</string>
 	<key>Toggle visibility</key>
 	<string>Przełącz widoczność</string>
+	<key>Top center sixth</key>
+	<string>Górna środkowa jedna szósta</string>
 	<key>Top half</key>
 	<string>Górna połowa</string>
 	<key>Top left quarter</key>
 	<string>Lewa górna ćwiartka</string>
+	<key>Top left sixth</key>
+	<string>Lewa górna jedna szósta</string>
 	<key>Top right quarter</key>
 	<string>Prawa górna ćwiartka</string>
+	<key>Top right sixth</key>
+	<string>Prawa górna jedna szósta</string>
 	<key>Trackpad</key>
 	<string>Gładzik</string>
 	<key>Trackpad &amp; Magic Mouse</key>
@@ -1616,22 +1644,50 @@
 	<string>Moduł Wi-Fi</string>
 	<key>Window %1$lld of %2$lld: %3$@</key>
 	<string>Okno %1$lld z %2$lld: %3$@</string>
+	<key>Window back to its place</key>
+	<string>Przywróć okno na dawne miejsce</string>
+	<key>Window bottom center sixth</key>
+	<string>Okno w dolnej środkowej jednej szóstej</string>
 	<key>Window bottom half</key>
 	<string>Okno na dolną połowę</string>
 	<key>Window bottom left quarter</key>
 	<string>Okno na lewą dolną ćwiartkę</string>
+	<key>Window bottom left sixth</key>
+	<string>Okno w lewej dolnej jednej szóstej</string>
 	<key>Window bottom right quarter</key>
 	<string>Okno na prawą dolną ćwiartkę</string>
+	<key>Window bottom right sixth</key>
+	<string>Okno w prawej dolnej jednej szóstej</string>
+	<key>Window center third</key>
+	<string>Okno w środkowej jednej trzeciej</string>
 	<key>Window left half</key>
 	<string>Okno na lewą połowę</string>
+	<key>Window left third</key>
+	<string>Okno w lewej jednej trzeciej</string>
+	<key>Window left two thirds</key>
+	<string>Okno w lewych dwóch trzecich</string>
 	<key>Window right half</key>
 	<string>Okno na prawą połowę</string>
+	<key>Window right third</key>
+	<string>Okno w prawej jednej trzeciej</string>
+	<key>Window right two thirds</key>
+	<string>Okno w prawych dwóch trzecich</string>
+	<key>Window to the next display</key>
+	<string>Okno na następny monitor</string>
+	<key>Window to the previous display</key>
+	<string>Okno na poprzedni monitor</string>
+	<key>Window top center sixth</key>
+	<string>Okno w górnej środkowej jednej szóstej</string>
 	<key>Window top half</key>
 	<string>Okno na górną połowę</string>
 	<key>Window top left quarter</key>
 	<string>Okno na lewą górną ćwiartkę</string>
+	<key>Window top left sixth</key>
+	<string>Okno w lewej górnej jednej szóstej</string>
 	<key>Window top right quarter</key>
 	<string>Okno na prawą górną ćwiartkę</string>
+	<key>Window top right sixth</key>
+	<string>Okno w prawej górnej jednej szóstej</string>
 	<key>Windows</key>
 	<string>Okna</string>
 	<key>Windows, in Dexterity's list</key>

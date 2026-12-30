@@ -8,6 +8,7 @@
 - v0.1.0-beta.542 is on the owner's Mac mini and works (2026-12-29); the detailed hand checks below are open
 - #180 (ADR-0064): one window with sections is complete; the Settings window is gone. For the next beta: the sections Trackpad, Snippets, Keyboard
   Shortcuts, System, General and Permissions
+- the main window's new look (graphite, live tiles on Overview, one grid) is for the next beta (branch `feat/window-look`)
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
 - #113: the front app's menu shortcuts while Command is held: approved (ADR-0057), being built (PR 147); merged only after a try on a real Mac; the list of all shortcuts is in main
 
@@ -30,6 +31,7 @@
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
+- next beta: look through the main window, light and dark, and say what still looks wrong (hover, switches, the drawn pictures on Overview)
 <!-- summary:end -->
 
 ## 2026-12-30 — Fan helper, built and not used (branch `feat/fans-helper`)
@@ -37,6 +39,29 @@
 Done: the root helper's code from MacFanOverride with its tests against fakes; self-review in `docs/SECURITY-AUDIT.md`.
 Checked: `./scripts/check.sh`, CI. Nothing installed, registered or run; no fan written.
 Left: PR stays open. Control in the app, the bundle target, signing and registration are not written.
+
+## 2026-12-30 — More window places (branch `feat/window-places`)
+
+Done: the Move window action has thirds, two thirds, sixths, next and previous display, and back to the previous place (ADR-0066 point 1,
+first part; set to Accepted under CLAUDE.md rule 11). No third-party code: the geometry extends Dexterity's own.
+Checked: `./scripts/check.sh`, CI. Not tried by hand on real windows.
+Left: own grid area, gaps, cycling a half through thirds; points 2 to 8.
+
+## 2026-12-30 — The main window looks finished (branch `feat/window-look`)
+
+Done: graphite surfaces with the one teal accent (values after MacFanOverride, credited); one type scale and one grid for every section; hover and
+short animations on switches and chips, none with Reduce Motion. Overview: every tile has a picture or live content, dimmed in place while its
+feature is off, one short line; the trackpad's tile is the largest, shortcuts and windows are strips, the page fits a window. No feature, format or
+engine change; no new texts. The English "Keyboard" in the Russian pictures was only the made-up module of the checks.
+Decided without asking: started from main, not from `feat/menu-shortcuts` (PR 147 waits for a try on a real Mac). The fans tile and page of PR 198 are
+adapted here; PR 147 has to adapt when it merges main: a new tile needs a `size`, an `about`, content with `.tilePicture()` and `TileFoot` (or `StripContent`);
+`OverviewModel.Keyboard` now has `changed`, `Trackpad` the two edge levels; section pages use `lookForm()`, `lookNote()` and the measures in `Look/`.
+Checked: check.sh; pictures of the sections in ru, de and en (dark; light and the smallest window too) compared with the drawings. Pictures before
+and after are in `~/Projects/_orchestrator/briefs/dexterity-look/`.
+CI: green on an earlier commit (before PR 200 was merged in). On the head `f38c43d` two attempts each failed one engine timing test that this
+change does not touch (issue 203; both classes passed 20 times in a row here), and GitHub gave the third no machine. `./scripts/check.sh` green
+on `f38c43d` counts instead (`~/Projects/CLAUDE.md`, CI).
+Left: not tried on a real Mac: hover, the animations, Increase Contrast and Reduce Motion (pictures cannot show them).
 
 ## 2026-12-30 — Hyper after a lost key-up (branch `feat/hyper-lost-up`)
 

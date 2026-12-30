@@ -48,7 +48,7 @@ struct HyperSuperPage: View {
                 }
                 if hyper.key == .capsLock {
                     Text("Dexterity changes Caps Lock to a key nothing else uses while Hyper is on, and gives it back when Hyper is off or Dexterity quits.", comment: "Keyboard section → Hyper: what happens to Caps Lock.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(Look.noteFont).foregroundStyle(.secondary)
                 }
             }
         } header: {
@@ -94,7 +94,7 @@ struct HyperSuperPage: View {
                 }
                 if superKey.key == .capsLock {
                     Text("Dexterity changes Caps Lock to a key nothing else uses while Super is on, and gives it back when Super is off or Dexterity quits. In the apps listed below that key does nothing.", comment: "Keyboard section → Super: what happens to Caps Lock.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(Look.noteFont).foregroundStyle(.secondary)
                 }
             }
         } header: {
@@ -161,7 +161,7 @@ struct HyperSuperPage: View {
 
     @ViewBuilder private var appsRows: some View {
         Text("Stays an ordinary key in these apps", comment: "Keyboard section → Super: heading over the list of apps where the Super key is not used.")
-            .font(.subheadline)
+            .font(Look.noteFont)
         ForEach(superKey.ordinaryApps, id: \.self) { bundleID in
             HStack {
                 AppLabel(bundleID: bundleID)
