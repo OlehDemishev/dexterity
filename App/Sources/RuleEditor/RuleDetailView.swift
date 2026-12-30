@@ -130,6 +130,22 @@ struct RuleDetailView: View {
             .buttonStyle(LookButtonStyle())
         Menu {
             Button("Show JSON") { showJSON = true }
+            if editor.binding(ruleID).wrappedValue.allowExternalRun {
+                Button {
+                    guard let url = DexterityLink.run(editor.binding(ruleID).wrappedValue.name) else { return }
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(url.absoluteString, forType: .string)
+                } label: {
+                    Text("Copy Link", comment: "Menu item of a rule that links may run: copies its dexterity:// link.")
+                }
+                .disabled(editor.binding(ruleID).wrappedValue.name.isEmpty)
+            } else {
+                Button {
+                    editor.update(ruleID) { $0.allowExternalRun = true }
+                } label: {
+                    Text("Allow Links to Run This Rule", comment: "Menu item of a rule: other apps and web pages may then run it through a dexterity:// link, after Save.")
+                }
+            }
         } label: {
             Image(systemName: "ellipsis")
         }
@@ -178,7 +194,7 @@ struct RuleDetailView: View {
 }
 
 /// Links of other apps may run this rule (`Rule.allowExternalRun`): said as long as the draft or the saved rule allows it, with the
-/// switch to end it (#153). Dexterity never switches it on, so other rules do not have this card.
+/// switch to end it (#153). It is switched on in the menu of the rule, never by Dexterity itself.
 private struct OutsideRunCard: View {
     @Binding var allowed: Bool
 
@@ -190,8 +206,8 @@ private struct OutsideRunCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Links from other apps may run this rule.")
                     .foregroundStyle(Look.text)
-                Text("Switch this off and save the rule to stop them. Afterwards it can be allowed again only in the rules file.",
-                     comment: "Under “Links from other apps may run this rule.”, beside its switch. “Them”: the links. The rules file: the file in which Dexterity stores the rules.")
+                Text("Switch this off and save the rule to stop them.",
+                     comment: "Under “Links from other apps may run this rule.”, beside its switch. “Them”: the links.")
                     .font(.callout)
                     .foregroundStyle(Look.quiet)
             }

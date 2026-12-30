@@ -729,3 +729,8 @@ change to the Kit's catalog and commit both (`./scripts/check.sh` tells you when
 ## License
 
 GPL-3.0-or-later. See [LICENSE](LICENSE).
+
+## Links
+
+`dexterity://run?rule=Name` runs a rule by its name. It works only for a rule you have allowed (in the rule's menu ⋯,
+“Allow Links to Run This Rule”, then Save): any app or web page can open such a link.
