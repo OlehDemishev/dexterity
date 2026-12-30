@@ -6,6 +6,9 @@ import Foundation
 struct WheelStep: Equatable {
     var vertical: Int
     var held: Set<KeyModifier>
+    /// How far macOS would move the page, in pixels.
+    var pointsX = 0.0
+    var pointsY = 0.0
     /// The window under the pointer, for Dexterity's own.
     var windows = ClickWindows()
 }
@@ -16,6 +19,11 @@ protocol ScrollTapping: AnyObject {
     var onStep: ((WheelStep) -> ScrollSettings.Change)? { get set }
     func start(on runLoop: CFRunLoop) -> Bool
     func stop()
+    /// A button was pressed: a glide ends.
+    var onPress: (() -> Void)? { get set }
+    /// Scrolls by pixels, as a continuous device would, with these keys held.
+    func post(x: Int, y: Int, held: Set<KeyModifier>)
+    var pointer: (x: Double, y: Double) { get }
 }
 
 /// Sees nothing: the default outside `EngineDependencies.live`.
@@ -23,12 +31,29 @@ final class NoScrollTap: ScrollTapping {
     var onStep: ((WheelStep) -> ScrollSettings.Change)?
     func start(on runLoop: CFRunLoop) -> Bool { false }
     func stop() {}
+    var onPress: (() -> Void)?
+    func post(x: Int, y: Int, held: Set<KeyModifier>) {}
+    var pointer: (x: Double, y: Double) { (0, 0) }
 }
 
 /// Scroll events of a wheel only: a continuous flow (trackpad, Magic Mouse) goes on unchanged, and so does anything
 /// Dexterity posted itself.
 final class ScrollTap: ScrollTapping {
     var onStep: ((WheelStep) -> ScrollSettings.Change)?
+
+    var onPress: (() -> Void)?
+
+    var pointer: (x: Double, y: Double) {
+        let location = CGEvent(source: nil)?.location ?? .zero
+        return (location.x, location.y)
+    }
+
+    func post(x: Int, y: Int, held: Set<KeyModifier>) {
+        guard let event = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: Int32(y), wheel2: Int32(x), wheel3: 0) else { return }
+        event.setIntegerValueField(.eventSourceUserData, value: syntheticEventMarker)
+        event.flags = CGEventFlags(Self.flags.filter { held.contains($0.1) }.map(\.0))
+        event.post(tap: .cgSessionEventTap)
+    }
 
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
@@ -38,7 +63,8 @@ final class ScrollTap: ScrollTapping {
         if tap != nil { return true }
         guard let tap = CGEvent.tapCreate(
             tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
-            eventsOfInterest: CGEventMask(1) << CGEventMask(CGEventType.scrollWheel.rawValue),
+            eventsOfInterest: [CGEventType.scrollWheel, .leftMouseDown, .rightMouseDown, .otherMouseDown]
+                .reduce(CGEventMask(0)) { $0 | CGEventMask(1) << CGEventMask($1.rawValue) },
             callback: { _, type, event, userInfo in
                 guard let userInfo else { return Unmanaged.passUnretained(event) }
                 return Unmanaged<ScrollTap>.fromOpaque(userInfo).takeUnretainedValue().handle(type, event)
@@ -76,6 +102,10 @@ final class ScrollTap: ScrollTapping {
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
             return Unmanaged.passUnretained(event)
         }
+        if type == .leftMouseDown || type == .rightMouseDown || type == .otherMouseDown {
+            onPress?()
+            return Unmanaged.passUnretained(event)
+        }
         guard type == .scrollWheel, event.getIntegerValueField(.scrollWheelEventIsContinuous) == 0,
               event.getIntegerValueField(.eventSourceUserData) != syntheticEventMarker else {
             return Unmanaged.passUnretained(event)
@@ -83,12 +113,14 @@ final class ScrollTap: ScrollTapping {
         var held: Set<KeyModifier> = []
         for (flag, key) in Self.flags where event.flags.contains(flag) { held.insert(key) }
         let step = WheelStep(vertical: Int(event.getIntegerValueField(.scrollWheelEventDeltaAxis1)), held: held,
+                             pointsX: Double(event.getIntegerValueField(.scrollWheelEventPointDeltaAxis2)),
+                             pointsY: Double(event.getIntegerValueField(.scrollWheelEventPointDeltaAxis1)),
                              windows: ClickWindows(
                                  underPointer: Int(event.getIntegerValueField(.mouseEventWindowUnderMousePointer)),
                                  handling: Int(event.getIntegerValueField(.mouseEventWindowUnderMousePointerThatCanHandleThisEvent))))
         switch onStep?(step) ?? .pass {
         case .pass: return Unmanaged.passUnretained(event)
-        case .zoom: return nil
+        case .zoom, .taken: return nil
         case .scroll(let factor, let sideways, let drop):
             rewrite(event, factor: factor, sideways: sideways)
             if let drop, let flag = Self.flags.first(where: { $0.1 == drop })?.0 { event.flags.remove(flag) }

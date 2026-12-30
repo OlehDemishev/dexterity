@@ -15,6 +15,15 @@
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
+## 2026-12-30 — Smooth scrolling (branch `feat/smooth-scroll`)
+
+Done: ADR-0067 points 3 and 4: a wheel can glide (off by default); a glide ends at a button press, when the pointer moves
+away, when another app comes to the front, on the wheel turning back, and at the latest 1 s after the last step. A list of
+apps where the wheel is left as macOS has it.
+Checked: `./scripts/check.sh` on the head commit; `SmoothScrollTests` (pure), `ScrollTests`. No event was tapped or posted.
+Left: per app the changes are only on or off, not different values. "Another window" is judged by the pointer moving 40
+points. Feel (speed of the glide) needs a trial in a browser and Xcode.
+
 ## 2026-12-30 — Screen corners and edges (branch `feat/screen-corners`)
 
 Done: ADR-0067 point 6: a rule can start when the pointer rests in a corner or at an edge (0.2 s), or the wheel turns there.

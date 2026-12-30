@@ -5,6 +5,7 @@ import DexterityCore
 struct MouseSectionView: View {
     @ObservedObject var app: AppModel
     @State private var scroll = ScrollSettings()
+    @State private var showPicker = false
 
     private var enabled: Bool { app.modules.first { $0.id == "mouse" }?.enabled ?? false }
 
@@ -29,6 +30,10 @@ struct MouseSectionView: View {
                         Text("Turn the wheel’s direction round", comment: "Section Mouse: switch.")
                         Text("For the mouse only: the trackpad stays as it is.", comment: "Section Mouse: under the switch.")
                     }
+                    Toggle(isOn: Binding(get: { scroll.smooth }, set: { value in change { $0.smooth = value } })) {
+                        Text("Smooth scrolling", comment: "Section Mouse: switch.")
+                        Text("The page glides instead of jumping from step to step.", comment: "Section Mouse: under “Smooth scrolling”.")
+                    }
                     Picker(selection: Binding(get: { scroll.step }, set: { value in change { $0.step = value } })) {
                         ForEach(ScrollSettings.steps, id: \.self) { Text(verbatim: "\($0.formatted())×").tag($0) }
                     } label: {
@@ -48,12 +53,41 @@ struct MouseSectionView: View {
                     Text("Hold one of these keys and turn the wheel. Zoom presses ⌘+ and ⌘−.", comment: "Section Mouse: how the keys work.")
                         .lookNote()
                 }
+                Section {
+                    ForEach(scroll.excludedApps, id: \.self) { bundleID in
+                        HStack {
+                            AppLabel(bundleID: bundleID)
+                            Spacer()
+                            Button {
+                                change { $0.excludedApps.removeAll { $0 == bundleID } }
+                            } label: {
+                                Label("Remove \(app.editor.apps.catalog.displayName(for: bundleID))", systemImage: "minus.circle")
+                                    .labelStyle(.iconOnly)
+                            }
+                            .buttonStyle(.borderless)
+                            .help("Remove")
+                        }
+                    }
+                    Button("Add App…") { showPicker = true }
+                        .popover(isPresented: $showPicker, arrowEdge: .bottom) {
+                            AppPicker(excluding: Set(scroll.excludedApps)) { bundleID in
+                                change { $0.excludedApps.append(bundleID) }
+                                showPicker = false
+                            }
+                            .environmentObject(app.editor.apps)
+                        }
+                } header: {
+                    Text("Leave the wheel alone in these apps", comment: "Section Mouse: heading of a list of apps.")
+                }
             }
             .lookForm()
-            .disabled(false)
+            .environmentObject(app.editor.apps)
         }
         .tint(Look.accentFill)
-        .onAppear(perform: load)
+        .onAppear {
+            load()
+            app.editor.apps.scan(extraBundleIDs: scroll.excludedApps)
+        }
     }
 
     private func key(_ label: Text, _ path: WritableKeyPath<ScrollSettings, KeyModifier?>) -> some View {
