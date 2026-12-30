@@ -6,6 +6,8 @@ import DexterityCore
 protocol DraggedWindow: AnyObject {
     var frame: CGRect { get }
     var bundleID: String? { get }
+    /// The frame as it is now; `frame` is the one it had when it was found.
+    func currentFrame() -> CGRect?
     func move(to origin: CGPoint)
     func resize(to size: CGSize)
 }
@@ -242,7 +244,7 @@ struct SystemDragWindows: DragWindows {
         attribute(element, "AXFullScreen") as? Bool ?? false
     }
 
-    private static func frame(_ element: AXUIElement) -> CGRect? {
+    fileprivate static func frame(_ element: AXUIElement) -> CGRect? {
         guard let position = attribute(element, kAXPositionAttribute), let size = attribute(element, kAXSizeAttribute),
               CFGetTypeID(position) == AXValueGetTypeID(), CFGetTypeID(size) == AXValueGetTypeID() else { return nil }
         var origin = CGPoint.zero
@@ -263,6 +265,8 @@ private final class SystemDraggedWindow: DraggedWindow {
         self.frame = frame
         self.bundleID = bundleID
     }
+
+    func currentFrame() -> CGRect? { SystemDragWindows.frame(element) }
 
     func move(to origin: CGPoint) {
         var point = origin

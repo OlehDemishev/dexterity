@@ -17,6 +17,7 @@ final class WindowDragTests: XCTestCase {
         var bundleID: String? = "com.example.app"
         var origin: CGPoint?
         var size: CGSize?
+        func currentFrame() -> CGRect? { frame }
         func move(to origin: CGPoint) { self.origin = origin }
         func resize(to size: CGSize) { self.size = size }
     }

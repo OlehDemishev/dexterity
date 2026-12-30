@@ -16,6 +16,13 @@ public final class Atomic<Value>: @unchecked Sendable {
         return storage
     }
 
+    /// Reads and changes in one hold of the lock.
+    public func mutate<Result>(_ change: (inout Value) -> Result) -> Result {
+        lock.lock()
+        defer { lock.unlock() }
+        return change(&storage)
+    }
+
     public func set(_ newValue: Value) {
         lock.lock()
         storage = newValue

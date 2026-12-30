@@ -215,6 +215,8 @@ final class AppModel: ObservableObject {
         engine.onCleaningScreen = { [weak self] state in
             MainActor.assumeIsolated { self?.cleaningWindows().handle(state) ?? false }
         }
+        // Where a window dragged to an edge would go (ADR-0066).
+        engine.onSnapPreview = { frame in MainActor.assumeIsolated { SnapPreview.show(frame) } }
         // The label with the layout's short name (#110, ADR-0055): drawn only.
         engine.onLayoutLabel = { state in
             MainActor.assumeIsolated { LayoutLabelPanel.show(state) }
