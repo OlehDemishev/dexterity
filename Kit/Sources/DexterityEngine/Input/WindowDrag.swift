@@ -10,6 +10,15 @@ protocol DraggedWindow: AnyObject {
     func currentFrame() -> CGRect?
     func move(to origin: CGPoint)
     func resize(to size: CGSize)
+    func minimize()
+}
+
+extension DraggedWindow {
+    func minimize() {}
+}
+
+extension DragWindows {
+    func dockWindow(at point: CGPoint) -> DraggedWindow? { nil }
 }
 
 /// Finds the window under the pointer. Called on the drag's own queue, never on main or the input thread.
@@ -19,6 +28,8 @@ protocol DragWindows {
     func all() -> [DraggedWindow]
     /// The window whose green button is under the point; nil anywhere else, and for a window in full screen.
     func greenButton(at point: CGPoint) -> DraggedWindow?
+    /// The front window of the app in front, when the point is over that app's icon in the Dock; else nil.
+    func dockWindow(at point: CGPoint) -> DraggedWindow?
 }
 
 /// Finds nothing: the default outside `EngineDependencies.live`.
@@ -61,6 +72,9 @@ final class WindowDragController {
     private var keys: Set<KeyModifier> = []
     /// A click on a green button fills the screen.
     private var greenFills = false
+    private var minimizes = false
+    /// A press on the Dock icon of the app in front. It is not taken: the Dock gets it as ever.
+    private var onDock: (window: DraggedWindow, at: CGPoint)?
     /// The press on a green button that was taken: the window and where it began.
     private var onGreen: (window: DraggedWindow, at: CGPoint)?
     /// The press that was taken. `window` is nil once the drag has ended and only the release is still owed.
@@ -79,16 +93,18 @@ final class WindowDragController {
     }
 
     /// Main thread. An empty set and no green button switch it off.
-    func configure(keys asked: Set<KeyModifier>, greenFills green: Bool = false) {
+    func configure(keys asked: Set<KeyModifier>, greenFills green: Bool = false, minimizes dock: Bool = false) {
         let owes = lock.withLock { () -> Bool in
-            guard keys != asked || greenFills != green else { return press != nil }
+            guard keys != asked || greenFills != green || minimizes != dock else { return press != nil }
+            minimizes = dock
+            onDock = nil
             keys = asked
             greenFills = green
             press?.window = nil
             onGreen = nil
             return press != nil
         }
-        if !asked.isEmpty || green {
+        if !asked.isEmpty || green || dock {
             startIfNeeded()
         } else if !owes {
             // With a release still owed the tap stays until it came (`released`).
@@ -98,7 +114,7 @@ final class WindowDragController {
 
     /// Main thread. Quit: the tap goes at once.
     func close() {
-        lock.withLock { keys = []; greenFills = false; onGreen = nil; press = nil; pending = nil }
+        lock.withLock { keys = []; greenFills = false; minimizes = false; onDock = nil; onGreen = nil; press = nil; pending = nil }
         stopTap()
     }
 
@@ -149,8 +165,34 @@ final class WindowDragController {
                 return true
             }
         }
+        if event.kind == .up, event.button == .left { minimizeIfStillOnDock(event) }
         guard event.kind == .down else { return false }
+        watchDock(event)
         return begin(event)
+    }
+
+    private func watchDock(_ event: MouseEvent) {
+        lock.withLock { onDock = nil }
+        guard lock.withLock({ minimizes }), event.button == .left, event.modifiers.isEmpty, environment.mayDrag(),
+              !environment.ownUI().covers(event.windows) else { return }
+        let point = CGPoint(x: event.x, y: event.y)
+        let answer = DispatchSemaphore(value: 0)
+        let found = Atomic<DraggedWindow?>(nil)
+        let windows = self.windows
+        queue.async {
+            found.set(windows.dockWindow(at: point))
+            answer.signal()
+        }
+        guard answer.wait(timeout: .now() + Self.answerWithin) == .success, let window = found.value,
+              !environment.excluded().contains(window.bundleID ?? "") else { return }
+        lock.withLock { onDock = (window, point) }
+    }
+
+    /// Minimized a moment after the release, when the Dock has handled its click: the Dock would bring the window back.
+    private func minimizeIfStillOnDock(_ event: MouseEvent) {
+        guard let held = lock.withLock({ () -> (window: DraggedWindow, at: CGPoint)? in defer { onDock = nil }; return onDock }),
+              abs(event.x - held.at.x) < 8, abs(event.y - held.at.y) < 8, environment.mayDrag() else { return }
+        queue.asyncAfter(deadline: .now() + 0.15) { held.window.minimize() }
     }
 
     private func begin(_ event: MouseEvent) -> Bool {
@@ -203,12 +245,12 @@ final class WindowDragController {
     private func released() {
         let off = lock.withLock { () -> Bool in
             press = nil
-            return keys.isEmpty && !greenFills
+            return keys.isEmpty && !greenFills && !minimizes
         }
         // Not from inside the tap's own callback.
         if off {
             DispatchQueue.main.async { [weak self] in
-                guard let self, self.lock.withLock({ self.keys.isEmpty && !self.greenFills && self.press == nil }) else { return }
+                guard let self, self.lock.withLock({ self.keys.isEmpty && !self.greenFills && !self.minimizes && self.press == nil }) else { return }
                 self.stopTap()
             }
         }
@@ -257,6 +299,33 @@ struct SystemDragWindows: DragWindows {
               let frame = Self.frame(element) else { return nil }
         return SystemDraggedWindow(element: element, frame: frame,
                                    bundleID: NSRunningApplication(processIdentifier: pid)?.bundleIdentifier)
+    }
+
+    func dockWindow(at point: CGPoint) -> DraggedWindow? {
+        // Every click passes here: the Dock is asked only near the sides and the bottom of a screen.
+        var display = CGDirectDisplayID()
+        var count: UInt32 = 0
+        guard CGGetDisplaysWithPoint(point, 1, &display, &count) == .success, count == 1 else { return nil }
+        let screen = CGDisplayBounds(display)
+        guard screen.maxY - point.y < 140 || point.x - screen.minX < 140 || screen.maxX - point.x < 140,
+              let front = NSWorkspace.shared.frontmostApplication, let bundle = front.bundleURL else { return nil }
+        let system = AXUIElementCreateSystemWide()
+        AXUIElementSetMessagingTimeout(system, Float(WindowDragController.answerWithin))
+        var hit: AXUIElement?
+        guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &hit) == .success, let hit else { return nil }
+        func value(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
+            var out: CFTypeRef?
+            return AXUIElementCopyAttributeValue(element, name as CFString, &out) == .success ? out : nil
+        }
+        guard value(hit, kAXSubroleAttribute) as? String == "AXApplicationDockItem",
+              let url = value(hit, kAXURLAttribute) as? URL,
+              url.standardizedFileURL.path == bundle.standardizedFileURL.path else { return nil }
+        let app = AXUIElementCreateApplication(front.processIdentifier)
+        AXUIElementSetMessagingTimeout(app, Float(WindowDragController.answerWithin))
+        guard let focused = value(app, kAXFocusedWindowAttribute), CFGetTypeID(focused) == AXUIElementGetTypeID() else { return nil }
+        let window = focused as! AXUIElement
+        guard value(window, kAXMinimizedAttribute) as? Bool == false, let frame = Self.frame(window) else { return nil }
+        return SystemDraggedWindow(element: window, frame: frame, bundleID: front.bundleIdentifier)
     }
 
     func greenButton(at point: CGPoint) -> DraggedWindow? {
@@ -331,6 +400,10 @@ private final class SystemDraggedWindow: DraggedWindow {
     }
 
     func currentFrame() -> CGRect? { SystemDragWindows.frame(element) }
+
+    func minimize() {
+        AXUIElementSetAttributeValue(element, kAXMinimizedAttribute as CFString, kCFBooleanTrue)
+    }
 
     func move(to origin: CGPoint) {
         var point = origin

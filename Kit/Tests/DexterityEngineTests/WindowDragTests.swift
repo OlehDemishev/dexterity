@@ -20,6 +20,8 @@ final class WindowDragTests: XCTestCase {
         func currentFrame() -> CGRect? { frame }
         func move(to origin: CGPoint) { self.origin = origin }
         func resize(to size: CGSize) { self.size = size }
+        var minimized = 0
+        func minimize() { minimized += 1 }
     }
 
     private struct Windows: DragWindows {
@@ -27,6 +29,8 @@ final class WindowDragTests: XCTestCase {
         var delay = 0.0
         func all() -> [DraggedWindow] { [] }
         var green: Window?
+        var dock: Window?
+        func dockWindow(at point: CGPoint) -> DraggedWindow? { dock }
         func greenButton(at point: CGPoint) -> DraggedWindow? { green }
         func window(at point: CGPoint) -> DraggedWindow? {
             if delay > 0 { Thread.sleep(forTimeInterval: delay) }
@@ -51,6 +55,22 @@ final class WindowDragTests: XCTestCase {
         var event = MouseEvent(kind: kind, button: button, x: x, y: y)
         event.modifiers = keys
         return tap.onEvent!(event)
+    }
+
+    func testTheDockClickGoesOnAndMinimizesAfterwards() {
+        let drag = controller(Windows(found: nil, dock: window))
+        drag.configure(keys: [], minimizes: true)
+        XCTAssertFalse(send(.down, 500, 890, keys: []), "the Dock gets the press")
+        XCTAssertFalse(send(.up, 500, 890, keys: []))
+        Thread.sleep(forTimeInterval: 0.4)
+        drag.flush()
+        XCTAssertEqual(window.minimized, 1)
+        // Dragged away: the icon was moved, nothing is minimized.
+        XCTAssertFalse(send(.down, 500, 890, keys: []))
+        XCTAssertFalse(send(.up, 700, 890, keys: []))
+        Thread.sleep(forTimeInterval: 0.4)
+        drag.flush()
+        XCTAssertEqual(window.minimized, 1)
     }
 
     func testTheLeftButtonMovesAndItsReleaseIsTaken() {
