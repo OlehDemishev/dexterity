@@ -23,6 +23,10 @@ Checked: `./scripts/check.sh` on the head commit; `WindowDragTests` with fakes. 
 Left: Dock previews (they need Screen Recording). Not tried on a real Mac: the Dock's Accessibility attributes are as
 documented, not verified here.
 
+Found on the way, in code this branch does not touch: `KeyModelTests.testRandomStreamsKeepEveryInvariant` fails with
+`MODEL_SEED=14568892244071287940` ("a key carried the modifier 56 that nobody held", left Shift). It reproduces every time.
+Whether the key engine or the test's model is wrong is not known yet. Look at it first.
+
 ## 2026-12-30 — Trackpad page (branch `feat/trackpad-page`)
 
 Done: the three pages of the section Trackpad are cards in two columns (one in a narrow window) that use the window's width,
