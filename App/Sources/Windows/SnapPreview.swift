@@ -1,22 +1,22 @@
 import AppKit
 
 /// The area a window dragged to an edge will take (ADR-0066 point 3): draws only, takes no click and no focus.
-@MainActor final class SnapPreview {
-    private var panel: NSPanel?
+@MainActor enum SnapPreview {
+    private static var panel: NSPanel?
 
-    func show(_ frame: CGRect?) {
+    static func show(_ frame: CGRect?) {
         guard let frame else {
             panel?.orderOut(nil)
             panel = nil
             return
         }
-        let panel = self.panel ?? make()
-        self.panel = panel
+        let panel = Self.panel ?? make()
+        Self.panel = panel
         panel.setFrame(frame, display: true)
         panel.orderFrontRegardless()
     }
 
-    private func make() -> NSPanel {
+    private static func make() -> NSPanel {
         let panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.level = .floating
         panel.ignoresMouseEvents = true
