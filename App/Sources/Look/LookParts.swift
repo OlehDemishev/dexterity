@@ -32,7 +32,6 @@ extension View {
             .scrollContentBackground(.hidden)
             .tint(Look.accentFill)
             .toggleStyle(LookFormSwitchStyle())
-            .font(Look.textFont)
             .frame(maxWidth: Look.formWidth)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Look.page)
@@ -123,27 +122,27 @@ struct LookSwitchStyle: ToggleStyle {
         @Environment(\.isEnabled) private var enabled
 
         var body: some View {
-        let track = configuration.isOn ? (onSelection ? Look.knob : Look.accentFill) : Look.switchOff
-        let knob = configuration.isOn && onSelection ? Look.accentFill : Look.knob
-        return Button {
-            configuration.isOn.toggle()
-        } label: {
-            ZStack(alignment: configuration.isOn ? .trailing : .leading) {
-                Capsule(style: .circular).fill(track)
-                Circle().fill(knob).frame(width: 16, height: 16).padding(2)
+            let track = configuration.isOn ? (onSelection ? Look.knob : Look.accentFill) : Look.switchOff
+            let knob = configuration.isOn && onSelection ? Look.accentFill : Look.knob
+            return Button {
+                configuration.isOn.toggle()
+            } label: {
+                ZStack(alignment: configuration.isOn ? .trailing : .leading) {
+                    Capsule(style: .circular).fill(track)
+                    Circle().fill(knob).frame(width: 16, height: 16).padding(2)
+                }
+                .frame(width: 34, height: 20)
+                .overlay(Capsule(style: .circular).fill(Color.primary.opacity(hovering && enabled ? 0.08 : 0)))
+                .lookCapsuleOutline(.clear)
+                .contentShape(Capsule())
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: configuration.isOn)
             }
-            .frame(width: 34, height: 20)
-            .overlay(Capsule(style: .circular).fill(Color.primary.opacity(hovering && enabled ? 0.08 : 0)))
-            .lookCapsuleOutline(.clear)
-            .contentShape(Capsule())
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: configuration.isOn)
-        }
-        .buttonStyle(.plain)
-        .accessibilityRepresentation {
-            // Its own style named: with this one it would represent itself, without end.
-            Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch)
-        }
-        .onHover { hovering = $0 }
+            .buttonStyle(.plain)
+            .accessibilityRepresentation {
+                // Its own style named: with this one it would represent itself, without end.
+                Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch)
+            }
+            .onHover { hovering = $0 }
         }
     }
 }

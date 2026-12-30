@@ -163,15 +163,13 @@ final class OverviewModel: ObservableObject {
         for rule in app.rules where rule.enabled && !waiting.contains(rule.id) && RuleFilter.kind(of: rule.trigger) == .trackpad {
             next.rules += 1
             if case .trackpadEdgeSlide(let edge) = rule.trigger {
-                if edge == .left {
-                    next.leftEdge = true
-                    next.leftLevel = rule.followedLevel
-                } else {
-                    next.rightEdge = true
-                    next.rightLevel = rule.followedLevel
-                }
+                if edge == .left { next.leftEdge = true } else { next.rightEdge = true }
             }
         }
+        // The same rule of an edge as the Trackpad section shows.
+        let running = app.rules.filter { !waiting.contains($0.id) }
+        next.leftLevel = TrackpadSectionModel.rule(for: .left, in: running)?.followedLevel
+        next.rightLevel = TrackpadSectionModel.rule(for: .right, in: running)?.followedLevel
         if next != trackpad { trackpad = next }
     }
 
