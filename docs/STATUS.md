@@ -36,6 +36,13 @@
 - next beta: look through the main window, light and dark, and say what still looks wrong (hover, switches, the drawn pictures on Overview)
 <!-- summary:end -->
 
+## 2026-12-30 — Automation: the URL scheme (branch `feat/url-scheme`)
+
+Done: `dexterity://run?rule=Name` runs a rule that allows links (ADR-0016); the rule's menu allows it and copies the link.
+Nothing else can be asked by a link.
+Checked: `./scripts/check.sh` on the head commit; `DexterityLinkTests`. No link was opened on this Mac.
+Left: `dex` CLI, App Intents, other triggers, importers, MCP, HTTP. Not tried with the built app.
+
 ## 2026-12-30 — Shaky tests (#203) (branch `fix/shaky-tests`)
 
 Done: the window-switch test raced with itself (the list's block queued the last forget behind the barrier the test waited on);

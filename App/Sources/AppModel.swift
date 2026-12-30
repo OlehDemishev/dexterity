@@ -243,6 +243,7 @@ final class AppModel: ObservableObject {
         }
         engine.start()
         refreshLists()
+        system.receiveLinks { [weak self] url in self?.openLink(url) }
         // Quitting stops the engine: the key tap and devices close, and hidutil remaps, which would
         // otherwise last until the Mac restarts, are cleared (security audit, #11). `queue: nil`: delivered right
         // away on the posting (main) thread, before the app exits. `stop` never waits on the actions queue.
@@ -258,6 +259,12 @@ final class AppModel: ObservableObject {
     /// - Parameter revealRecording: show a saved touch recording in Finder. The Touch Visualizer has its own
     ///   Show in Finder button, so recording one fixture after another does not open a window each time.
     ///   - quiet: no "Recording saved" message: the gesture check saves one recording per step (#79).
+    /// A `dexterity://` link: it can only run a rule that allows links (ADR-0016).
+    func openLink(_ url: URL) {
+        guard let command = DexterityLink.command(for: url) else { return }
+        if case .failed(let text) = engine.execute(command, from: .url) { message = text }
+    }
+
     @discardableResult
     func run(_ command: Command, revealRecording: Bool = true, quiet: Bool = false) -> CommandResult {
         onCommand?(command)

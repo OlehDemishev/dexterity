@@ -6,6 +6,7 @@ struct DexterityApp: App {
     // Every scene formats numbers and lists in the app's language (`Loc.locale`), not the system's: on an
     // Italian Mac Dexterity runs in English and must not write "0,25" or "A e B" into English text.
     @StateObject private var model = AppModel(notifications: UserNotificationSender(), system: .live)
+    @NSApplicationDelegateAdaptor private var links: LinkDelegate
     @StateObject private var updater = UpdaterModel()
     /// Applies the chosen appearance as it is made (#180).
     @StateObject private var appearance = AppearanceModel()
