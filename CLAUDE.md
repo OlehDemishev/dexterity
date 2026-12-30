@@ -229,7 +229,7 @@ Kit/                        Swift package
                             HIDRemapController (ADR-0008):
                             hidutil off the main thread, a marker so a crash cannot leave remaps on (D5);
                             TrackpadModule: button state into frames while 1-2 finger taps, holds or taps beside
-                            resting fingers are armed, one CFRunLoopTimer per device for a waiting tap (ADR-0039)
+                            resting fingers are armed, one InputTimer per device for a waiting tap (ADR-0039)
                             and one for the resting fingers of a hold (ADR-0043);
                             PointerHold: keeps the pointer still by repeated warps (ADR-0036);
                             TouchVisualizerFeed: input thread → main, newest only, 60/s (ADR-0037);
@@ -555,6 +555,8 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   A click fails recognizers other than taps only if a click rule applies. Trigger recording arms everything; the
   visualizer takes the reason from `TouchDiagnostics.ruled` (armed with exactly the rules' gestures) and
   `TouchRules.whyNot`. The engine still asks again when a gesture fires.
+- Timers of the input thread are `InputTimer`s (Core/InputTimer.swift, #181), never `CFRunLoopTimer`: macOS fires those about 0.1 s late
+  for an app in the background. On another queue use `makeTimerSource(flags: .strict)`.
 - macOS disables an event tap whose callback is slow; `KeyEventTap` re-enables it, but don't be slow.
 - The Accessibility permission (#156): never name the pane in a text, use `AccessibilityPane.current.name` (tests and
   pictures pin it with `$override`; macOS 27.3's "Accessibility" pane is another one). On 27.3 `AXIsProcessTrusted()` is

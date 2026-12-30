@@ -105,10 +105,10 @@ final class TrackpadModule: TouchSourceModule {
     private var smallTapsArmed = false
     /// One-shot timers of taps that wait for a second one (GestureArbiter rule 9), by device. Input thread
     /// only; each is removed from the run loop when it fires, is replaced, or the waits are dropped.
-    private var waitTimers: [Int?: CFRunLoopTimer] = [:]
+    private var waitTimers: [Int?: InputTimer] = [:]
     /// One-shot timers of fingers resting for a hold (GestureArbiter rule 12, #57), by device. Input thread only;
     /// removed with the wait timers, every way those go.
-    private var holdTimers: [Int?: CFRunLoopTimer] = [:]
+    private var holdTimers: [Int?: InputTimer] = [:]
     // What to arm. Main thread only; the sessions get a copy on the input thread.
     private var ruleTriggers = Set<Trigger>()
     /// The known drawn shapes (ADR-0046); the sessions get a copy on the input thread.
@@ -154,7 +154,7 @@ final class TrackpadModule: TouchSourceModule {
     /// The gesture settings as the input thread has them (`gestureSettings` is main's).
     private var inputSettings = GestureSettings()
     /// While a press is held: looks at the buttons, so a press whose up was missed does not stay open.
-    private var clickWatchdog: CFRunLoopTimer?
+    private var clickWatchdog: InputTimer?
 
     /// Which clicks are armed (#56).
     struct ClickArming: Equatable {
@@ -425,20 +425,16 @@ final class TrackpadModule: TouchSourceModule {
 
     /// Input thread. The timer of a device's waiting tap; the one before it, if any, goes.
     private func scheduleWait(device: Int?, token: Int, after delay: Double) {
-        if let old = waitTimers.removeValue(forKey: device) { CFRunLoopTimerInvalidate(old) }
-        let timer = CFRunLoopTimerCreateWithHandler(nil, CFAbsoluteTimeGetCurrent() + delay, 0, 0, 0) { [weak self] _ in
-            self?.waitEnded(device: device, token: token)
-        }
-        CFRunLoopAddTimer(CFRunLoopGetCurrent(), timer, .defaultMode)
-        waitTimers[device] = timer
+        waitTimers.removeValue(forKey: device)?.cancel()
+        waitTimers[device] = InputTimer(after: delay) { [weak self] in self?.waitEnded(device: device, token: token) }
     }
 
     /// Input thread. Every wait timer and hold timer goes; the sessions drop their waiting taps and their holds
     /// on their own (configure, reset, a gone device, `interruptRests`), so a timer could only find nothing anyway.
     private func cancelWaits() {
-        for timer in waitTimers.values { CFRunLoopTimerInvalidate(timer) }
+        for timer in waitTimers.values { timer.cancel() }
         waitTimers.removeAll()
-        for timer in holdTimers.values { CFRunLoopTimerInvalidate(timer) }
+        for timer in holdTimers.values { timer.cancel() }
         holdTimers.removeAll()
     }
 
@@ -446,12 +442,12 @@ final class TrackpadModule: TouchSourceModule {
     private func cancelWaits(except present: Set<Int>) {
         for (device, timer) in waitTimers {
             guard let device, !present.contains(device) else { continue }
-            CFRunLoopTimerInvalidate(timer)
+            timer.cancel()
             waitTimers[device] = nil
         }
         for (device, timer) in holdTimers {
             guard let device, !present.contains(device) else { continue }
-            CFRunLoopTimerInvalidate(timer)
+            timer.cancel()
             holdTimers[device] = nil
         }
     }
@@ -460,12 +456,8 @@ final class TrackpadModule: TouchSourceModule {
 
     /// Input thread. The timer of a device's resting fingers; the one before it, if any, goes.
     private func scheduleHold(device: Int?, token: Int, after delay: Double) {
-        if let old = holdTimers.removeValue(forKey: device) { CFRunLoopTimerInvalidate(old) }
-        let timer = CFRunLoopTimerCreateWithHandler(nil, CFAbsoluteTimeGetCurrent() + delay, 0, 0, 0) { [weak self] _ in
-            self?.holdTimeUp(device: device, token: token)
-        }
-        CFRunLoopAddTimer(CFRunLoopGetCurrent(), timer, .defaultMode)
-        holdTimers[device] = timer
+        holdTimers.removeValue(forKey: device)?.cancel()
+        holdTimers[device] = InputTimer(after: delay) { [weak self] in self?.holdTimeUp(device: device, token: token) }
     }
 
     /// Input thread. The fingers have rested the whole time: the session decides now, from what it has; the
@@ -665,15 +657,16 @@ final class TrackpadModule: TouchSourceModule {
     private func startWatchdog() {
         guard clickWatchdog == nil else { return }
         let interval = inputSettings.clicks.watchdogInterval
-        let timer = CFRunLoopTimerCreateWithHandler(nil, CFAbsoluteTimeGetCurrent() + interval, interval, 0, 0) { [weak self] _ in
+        clickWatchdog = InputTimer(after: interval) { [weak self] in
+            // The next look, unless this one ends it.
+            self?.clickWatchdog = nil
+            self?.startWatchdog()
             self?.watchdogFired()
         }
-        CFRunLoopAddTimer(CFRunLoopGetCurrent(), timer, .defaultMode)
-        clickWatchdog = timer
     }
 
     private func endWatchdog() {
-        if let clickWatchdog { CFRunLoopTimerInvalidate(clickWatchdog) }
+        clickWatchdog?.cancel()
         clickWatchdog = nil
     }
 
