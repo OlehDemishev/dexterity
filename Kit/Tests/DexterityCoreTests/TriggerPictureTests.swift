@@ -30,7 +30,8 @@ final class TriggerPictureTests: XCTestCase {
             let picture = TriggerPicture.of(trigger, surface: surface)
             let corner = trigger.tapZone.map { [.topLeftCorner, .topRightCorner, .bottomLeftCorner, .bottomRightCorner].contains($0) } ?? false
             let manyInACorner = corner && picture == nil
-            if TriggerCatalog.group(of: trigger) == .keyboard {
+            // A mouse button (ADR-0067) is no gesture on the trackpad either.
+            if [.keyboard, .mouse].contains(TriggerCatalog.group(of: trigger)) {
                 XCTAssertNil(picture, trigger.title)
             } else if !manyInACorner {
                 XCTAssertNotNil(picture, trigger.title)

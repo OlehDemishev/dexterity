@@ -1894,8 +1894,8 @@
 	<string>mission control verrouiller veille écran mode sombre apparence éjecter disque corbeille vider</string>
 	<key>modifier alone single tap left right command option control shift</key>
 	<string>modification seule simple appui gauche droite commande option contrôle majuscule</string>
-	<key>mouse button click hold middle back forward side</key>
-	<string>souris bouton clic maintenir milieu précédent suivant côté</string>
+	<key>mouse button middle back forward side</key>
+	<string>souris bouton milieu précédent suivant côté</string>
 	<key>mouse button wheel third tab</key>
 	<string>souris bouton molette troisième onglet</string>
 	<key>press button force middle</key>

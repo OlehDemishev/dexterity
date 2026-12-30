@@ -1894,8 +1894,8 @@
 	<string>mission control sperren ruhezustand display bildschirm dunkelmodus erscheinungsbild auswerfen festplatte papierkorb entleeren</string>
 	<key>modifier alone single tap left right command option control shift</key>
 	<string>sondertaste allein einzeln antippen links rechts befehlstaste wahltaste control umschalttaste</string>
-	<key>mouse button click hold middle back forward side</key>
-	<string>maus taste klick halten mitte zurück vor seite</string>
+	<key>mouse button middle back forward side</key>
+	<string>maus taste mitte zurück vor seite</string>
 	<key>mouse button wheel third tab</key>
 	<string>maus taste rad dritte tab</string>
 	<key>press button force middle</key>

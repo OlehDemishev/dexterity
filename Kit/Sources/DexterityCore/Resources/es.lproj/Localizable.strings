@@ -1894,8 +1894,8 @@
 	<string>mission control bloquear reposo pantalla modo oscuro aspecto expulsar disco papelera vaciar</string>
 	<key>modifier alone single tap left right command option control shift</key>
 	<string>tecla de modificación modificadora sola un toque izquierda derecha comando opción control mayúsculas</string>
-	<key>mouse button click hold middle back forward side</key>
-	<string>ratón botón clic mantener central atrás adelante lateral</string>
+	<key>mouse button middle back forward side</key>
+	<string>ratón botón central atrás adelante lateral</string>
 	<key>mouse button wheel third tab</key>
 	<string>ratón botón rueda tercer pestaña</string>
 	<key>press button force middle</key>

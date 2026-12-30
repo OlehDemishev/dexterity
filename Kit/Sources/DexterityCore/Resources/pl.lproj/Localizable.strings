@@ -1894,8 +1894,8 @@
 	<string>mission control zablokuj uśpij ekran tryb ciemny wygląd wysuń dysk kosz opróżnij</string>
 	<key>modifier alone single tap left right command option control shift</key>
 	<string>modyfikator osobno pojedyncze naciśnięcie lewy prawy command option control shift</string>
-	<key>mouse button click hold middle back forward side</key>
-	<string>mysz przycisk kliknięcie przytrzymanie środkowy wstecz dalej boczny</string>
+	<key>mouse button middle back forward side</key>
+	<string>mysz przycisk środkowy wstecz dalej boczny</string>
 	<key>mouse button wheel third tab</key>
 	<string>mysz przycisk kółko trzeci karta</string>
 	<key>press button force middle</key>

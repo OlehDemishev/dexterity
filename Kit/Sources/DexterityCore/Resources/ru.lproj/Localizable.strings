@@ -1894,8 +1894,8 @@
 	<string>mission control блокировка сон экран дисплей тёмный режим тема оформление извлечь диск корзина очистить</string>
 	<key>modifier alone single tap left right command option control shift</key>
 	<string>модификатор отдельно одно нажатие левый правый command option control shift</string>
-	<key>mouse button click hold middle back forward side</key>
-	<string>мышь кнопка щелчок удержание средняя назад вперед боковая</string>
+	<key>mouse button middle back forward side</key>
+	<string>мышь кнопка средняя назад вперед боковая</string>
 	<key>mouse button wheel third tab</key>
 	<string>мышь кнопка колесо третья вкладка</string>
 	<key>press button force middle</key>

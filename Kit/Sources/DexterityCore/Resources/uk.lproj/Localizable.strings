@@ -1894,8 +1894,8 @@
 	<string>mission control замкнути сон дисплей екран темний режим вигляд вийняти диск смітник очистити</string>
 	<key>modifier alone single tap left right command option control shift</key>
 	<string>модифікатор окремо один дотик ліва права command option control shift</string>
-	<key>mouse button click hold middle back forward side</key>
-	<string>миша кнопка клацання утримання середня назад вперед бічна</string>
+	<key>mouse button middle back forward side</key>
+	<string>миша кнопка середня назад вперед бічна</string>
 	<key>mouse button wheel third tab</key>
 	<string>миша кнопка коліщатко третя вкладка</string>
 	<key>press button force middle</key>

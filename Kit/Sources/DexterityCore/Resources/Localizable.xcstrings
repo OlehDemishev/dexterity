@@ -18278,47 +18278,6 @@
         }
       }
     },
-    "mouse button click hold middle back forward side" : {
-      "comment" : "Search words for the buttons of a mouse, separated by spaces. Not shown.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "maus taste klick halten mitte zurück vor seite"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "souris bouton clic maintenir milieu précédent suivant côté"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "миша кнопка клацання утримання середня назад вперед бічна"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "mysz przycisk kliknięcie przytrzymanie środkowy wstecz dalej boczny"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ratón botón clic mantener central atrás adelante lateral"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "мышь кнопка щелчок удержание средняя назад вперед боковая"
-          }
-        }
-      }
-    },
     "Mouse on I J K L" : {
       "comment" : "Layers: menu item that adds a ready-made layer where the keys I, J, K, L move the pointer.",
       "localizations" : {
@@ -58273,6 +58232,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Попереднє місце"
+          }
+        }
+      }
+    },
+    "mouse button middle back forward side" : {
+      "comment" : "Search words for the buttons of a mouse, separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "maus taste mitte zurück vor seite"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "souris bouton milieu précédent suivant côté"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "миша кнопка середня назад вперед бічна"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mysz przycisk środkowy wstecz dalej boczny"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ratón botón central atrás adelante lateral"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "мышь кнопка средняя назад вперед боковая"
           }
         }
       }

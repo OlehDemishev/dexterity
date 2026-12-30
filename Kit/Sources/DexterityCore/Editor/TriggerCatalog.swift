@@ -123,7 +123,7 @@ public enum TriggerCatalog {
         let localized = keywords(for: trigger)
         // The English title too, as ActionCatalog does: "pinch in" must find the pinch in, not only the
         // pinch out whose English keywords hold "in" (#42 review).
-        let english = Loc.inEnglish { CatalogSearch.words(trigger.title) + keywords(for: trigger) }
+        let english = Loc.inEnglish { (trigger.sourceModuleID == "mouse" ? [] : CatalogSearch.words(trigger.title)) + keywords(for: trigger) }
         // The list offers the kind, not one abbreviation: the one is edited beside the chosen trigger.
         var mouse = false
         if case .mouseButton = trigger { mouse = true }
@@ -185,7 +185,7 @@ public enum TriggerCatalog {
         case .modifierTap:
             keywords = [Loc.string("modifier alone single tap left right command option control shift", comment: "Search words for a modifier key (Command, Option, Control, Shift, left or right) pressed on its own, separated by spaces. Not shown. Use the macOS names of the modifier keys.")]
         case .mouseButton:
-            keywords = [Loc.string("mouse button click hold middle back forward side", comment: "Search words for the buttons of a mouse, separated by spaces. Not shown.")]
+            keywords = [Loc.string("mouse button middle back forward side", comment: "Search words for the buttons of a mouse, separated by spaces. Not shown.")]
         case .keyChord:
             keywords = [Loc.string("keys together chord same time simultaneous", comment: "Search words for two keys pressed together, separated by spaces. Not shown.")]
         case .trackpadSlide(_, let axis):
