@@ -202,6 +202,9 @@ public enum Command: Codable, Hashable, Sendable {
     /// The gap and the cycling of "Move window" (ADR-0066). The app's windows only, both.
     case getWindowSettings
     case saveWindowSettings(WindowSettings)
+    /// What a mouse wheel does (ADR-0067 point 3). The app's windows only, both.
+    case getScrollSettings
+    case saveScrollSettings(ScrollSettings)
     /// Saved window layouts (ADR-0066 point 5). The app's windows only, all of them.
     case getWindowLayouts
     case saveWindowLayout(name: String)
@@ -276,7 +279,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
              .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers, .getQuitProtection, .getCleaningLock,
              .getVariables, .listSnippets, .listShortcuts, .getMacroRecording, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings, .getKeepAwake, .getMacLoad, .setMacSectionOnScreen,
-             .getFans, .setFansOnScreen, .getWindowSettings, .getWindowLayouts,
+             .getFans, .setFansOnScreen, .getWindowSettings, .getWindowLayouts, .getScrollSettings,
              .getQuickActions:
             return .read
         case .requestAccessibility:
@@ -307,7 +310,7 @@ public enum Command: Codable, Hashable, Sendable {
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
              .startMacroRecording, .stopMacroRecording, .cancelMacroRecording,
              .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveQuitProtection, .saveLayoutSettings,
-             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper, .saveWindowSettings, .saveWindowLayout, .deleteWindowLayout, .setWindowLayoutAutomatic, .restoreWindowLayout,
+             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper, .saveWindowSettings, .saveWindowLayout, .deleteWindowLayout, .setWindowLayoutAutomatic, .restoreWindowLayout, .saveScrollSettings,
              .saveQuickActions, .performQuickAction, .dismissQuickNotice, .confirmEmptyTrash, .cancelEmptyTrash,
              .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
             return .modify
@@ -384,6 +387,8 @@ public enum Command: Codable, Hashable, Sendable {
         case .toggleFanBoost: return "Fan Boost"
         case .getWindowSettings: return "Read the window settings"
         case .saveWindowSettings: return "Save the window settings"
+        case .getScrollSettings: return "Read the wheel settings"
+        case .saveScrollSettings: return "Save the wheel settings"
         case .getWindowLayouts: return "Read the window layouts"
         case .saveWindowLayout: return "Save a window layout"
         case .deleteWindowLayout: return "Delete a window layout"
@@ -540,7 +545,7 @@ public enum Command: Codable, Hashable, Sendable {
     public var isWindowsCommand: Bool {
         switch self {
         case .getWindowSettings, .saveWindowSettings, .getWindowLayouts, .saveWindowLayout, .deleteWindowLayout,
-             .setWindowLayoutAutomatic, .restoreWindowLayout: return true
+             .setWindowLayoutAutomatic, .restoreWindowLayout, .getScrollSettings, .saveScrollSettings: return true
         default: return false
         }
     }
@@ -872,6 +877,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case fans(FansState)
     /// `getWindowSettings`.
     case windowSettings(WindowSettings, macOSTiles: Bool)
+    /// `getScrollSettings`.
+    case scrollSettings(ScrollSettings)
     /// `getWindowLayouts`.
     case windowLayouts([WindowLayout])
     /// `getQuickActions`.

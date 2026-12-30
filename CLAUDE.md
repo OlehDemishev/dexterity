@@ -350,6 +350,10 @@ private calls, and windows are never moved between Spaces.
 Green button (point 6): the drag controller also takes a plain click on it (`DragWindows.greenButton`, asked only near a window's
 top left corner) and fills the screen. Quitting apps on their last window and the Dock (point 7) are not built (STATUS).
 
+Mouse (ADR-0067): module `mouse` (off by default). Wheel (point 3): `Mouse/ScrollSettings.swift` (pure, option `scroll` of
+modules/mouse.json), `Input/ScrollTap.swift` (scroll events of a wheel only), kept by `Engine.updateScrollTap` while something
+is to change. Commands `getScrollSettings` / `saveScrollSettings` (app only). App: `App/Sources/Mouse`.
+
 Mouse keys (#114, ADR-0061 part 1): a layer's remap whose `to` is a `MouseKeyTarget` (`Keyboard/MouseKeys.swift`, with the pure
 movement, button state, screen clamp and the sign's state). The arbiter turns it at the layer keys' place (`layerEntry`, `Fate.mouse`)
 and gives out what began and ended (`takeMouseChanges`); a layer with `toggles` is also a `Switched` record with no key down.

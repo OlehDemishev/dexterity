@@ -8,11 +8,11 @@ import DexterityEngine
 let mainWindowChecks: [Check] = [
     Check(name: "window: the sections, their order, groups and where each one is") { h in
         let window = h.app.mainWindow
-        h.expect(MainSection.allCases == [.overview, .rules, .trackpad, .keyboard, .snippets, .shortcuts, .windows, .system, .general, .permissions],
+        h.expect(MainSection.allCases == [.overview, .rules, .trackpad, .keyboard, .mouse, .snippets, .shortcuts, .windows, .system, .general, .permissions],
                  "sections: \(MainSection.allCases)")
-        h.expect(MainSection.allCases.map(\.group) == [.top, .top, .input, .input, .input, .input, .mac, .mac, .dexterity, .dexterity], "groups")
+        h.expect(MainSection.allCases.map(\.group) == [.top, .top, .input, .input, .input, .input, .input, .mac, .mac, .dexterity, .dexterity], "groups")
         h.expect(window.section == .overview, "the window does not begin with Overview")
-        for section in [MainSection.rules, .trackpad, .keyboard, .snippets, .shortcuts, .windows, .system, .general, .permissions, .overview, .rules] {
+        for section in [MainSection.rules, .trackpad, .keyboard, .mouse, .snippets, .shortcuts, .windows, .mouse, .system, .general, .permissions, .overview, .rules] {
             window.choose(section)
             h.expect(window.section == section, "\(section) is not in the window")
         }

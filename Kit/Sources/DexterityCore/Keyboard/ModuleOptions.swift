@@ -18,6 +18,7 @@ public enum ModuleOptions {
         FanPreset.optionKey: reads([FanPreset].self),
         WindowSettings.optionKey: reads(WindowSettings.self),
         WindowLayout.optionKey: reads([WindowLayout].self),
+        ScrollSettings.optionKey: reads(ScrollSettings.self),
         KeyRemapList.optionKey: { KeyRemapList.isReadable($0) },
         KeyRemapList.legacyOptionKey: { KeyRemapList.isReadable($0) }
     ]

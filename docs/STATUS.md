@@ -36,6 +36,14 @@
 - next beta: look through the main window, light and dark, and say what still looks wrong (hover, switches, the drawn pictures on Overview)
 <!-- summary:end -->
 
+## 2026-12-30 — Mouse: the wheel (branch `feat/mouse-scroll`)
+
+Done: ADR-0067 accepted and in main. Point 3: a module and section Mouse (off by default): the wheel's direction turned round
+without touching the trackpad, how far a step goes, and a key for faster, slower, sideways or zoom.
+Checked: `./scripts/check.sh` on the head commit; `ScrollTests` (pure). No event was tapped or posted.
+Left: smooth scrolling (points 3 and 4) and per-app settings are not built and not shown. Points 1, 2, 5, 6, 7. Not tried
+with a real mouse.
+
 ## 2026-12-30 — Windows: the green button fills the screen (branch `feat/window-green`)
 
 Done: ADR-0066 point 6, first half (off by default): a plain click on a green button makes the window fill its screen.

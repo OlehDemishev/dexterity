@@ -366,6 +366,8 @@
 	<string>Die Anordnung konnte nicht gespeichert werden. Prüfen, ob Fenster geöffnet sind und Dexterity die Berechtigung für Bedienungshilfen hat.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Die Einstellungen des Moduls konnten nicht gesichert werden, daher wurde nichts geändert.</string>
+	<key>Could not save the mouse settings.</key>
+	<string>Die Mauseinstellungen konnten nicht gespeichert werden.</string>
 	<key>Could not save the quick actions settings.</key>
 	<string>Die Einstellungen der Schnellaktionen konnten nicht gesichert werden.</string>
 	<key>Could not save the quit and close protection settings.</key>

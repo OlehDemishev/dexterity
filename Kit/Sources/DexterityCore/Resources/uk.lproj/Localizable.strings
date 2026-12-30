@@ -366,6 +366,8 @@
 	<string>Не вдалося зберегти розташування. Перевірте, чи відкриті вікна та чи має Dexterity дозвіл «Спеціальні можливості».</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Не вдалося зберегти параметри модуля, тому нічого не змінено.</string>
+	<key>Could not save the mouse settings.</key>
+	<string>Не вдалося зберегти налаштування миші.</string>
 	<key>Could not save the quick actions settings.</key>
 	<string>Не вдалося зберегти параметри швидких дій.</string>
 	<key>Could not save the quit and close protection settings.</key>

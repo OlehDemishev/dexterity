@@ -111,6 +111,8 @@ struct EngineDependencies {
     var switcherHeld: () -> Set<KeyModifier>? = { nil }
     /// The displays, asked on main. The default has none.
     var displays: () -> SnapGeometry.Displays = { SnapGeometry.Displays(screens: [], main: nil) }
+    /// The tap of a mouse wheel's steps (ADR-0067). The default sees nothing; `live` taps.
+    var scrollTap: () -> ScrollTapping = { NoScrollTap() }
     /// Whether macOS itself tiles a window dragged to an edge; then Dexterity stays off. Read only, never written.
     var macOSTilesByDrag: () -> Bool = { false }
 
@@ -129,6 +131,7 @@ struct EngineDependencies {
                          modifierFlags: { SessionModifierFlags.read() }, typingSystem: SystemTypingSystem(),
                          pointerActivity: SystemPointerActivity(), mouseKeys: SystemMouseKeys()),
             WindowsModule(),
+            MouseModule(),
             // Asks Accessibility where the text cursor is only here; every other LayoutsModule asks nothing.
             LayoutsModule(caret: AXCaretReader()),
             // Takes real power assertions only here; every other KeepAwakeModule holds nothing.
@@ -180,6 +183,7 @@ struct EngineDependencies {
         switcherWindows: { LiveWindowList.make() },
         switcherHeld: { SwitcherKeyTap.held(CGEventSource.flagsState(.combinedSessionState)) },
         displays: { WindowManager.currentDisplays() },
+        scrollTap: { ScrollTap() },
         macOSTilesByDrag: {
             guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 15 else { return false }
             return CFPreferencesCopyAppValue("EnableTilingByEdgeDrag" as CFString, "com.apple.WindowManager" as CFString) as? Bool ?? true

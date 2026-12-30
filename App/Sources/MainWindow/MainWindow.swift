@@ -23,6 +23,7 @@ struct MainWindow: View {
             case .snippets: SnippetsSectionView(window: window, snippets: window.app.snippets, importer: window.app.snippetImport)
             case .shortcuts: ShortcutsSectionView(shortcuts: window.app.shortcuts)
             case .rules: RulesSection(window: window)
+            case .mouse: MouseSectionView(app: window.app)
             case .windows: WindowsSectionView(app: window.app)
             case .system: SystemSectionView(section: window.app.systemSection, app: window.app)
             case .general: GeneralSectionView(app: window.app)

@@ -62,6 +62,13 @@ struct OverviewTileView: View {
         case .shortcuts: ShortcutsTile(overview: overview)
         case .windows:
             StripContent(foot: tile.about) { WindowsDrawing() }
+        case .mouse:
+            StripContent(foot: tile.about) {
+                Image(systemName: "computermouse")
+                    .font(.system(size: 22))
+                    .foregroundStyle(Look.quiet)
+                    .accessibilityHidden(true)
+            }
         case .other:
             StripContent(foot: nil) {
                 Image(systemName: "puzzlepiece.extension")

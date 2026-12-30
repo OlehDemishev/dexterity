@@ -366,6 +366,8 @@
 	<string>Nie udało się zapisać układu. Sprawdź, czy okna są otwarte i czy Dexterity ma uprawnienie Dostępność.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Nie udało się zachować ustawień modułu, więc nic nie zmieniono.</string>
+	<key>Could not save the mouse settings.</key>
+	<string>Nie udało się zapisać ustawień myszy.</string>
 	<key>Could not save the quick actions settings.</key>
 	<string>Nie udało się zachować ustawień szybkich czynności.</string>
 	<key>Could not save the quit and close protection settings.</key>
