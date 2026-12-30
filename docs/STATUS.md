@@ -36,6 +36,15 @@
 - next beta: look through the main window, light and dark, and say what still looks wrong (hover, switches, the drawn pictures on Overview)
 <!-- summary:end -->
 
+## 2026-12-30 — Shaky tests (#203) (branch `fix/shaky-tests`)
+
+Done: the window-switch test raced with itself (the list's block queued the last forget behind the barrier the test waited on);
+it now waits for that too. Nothing it checks changed.
+Checked: `./scripts/check.sh` on the head commit.
+Left: the cause of the other one (`testTheNextKeySeesTheNewValueWhileTheActionQueueIsBlocked`: on CI the plain `j` matched a rule
+once) is not known; it did not fail here. The assertion now prints the variables and the last event, so the next failure says
+more. #203 stays open.
+
 ## 2026-12-30 — Mouse: the wheel (branch `feat/mouse-scroll`)
 
 Done: ADR-0067 accepted and in main. Point 3: a module and section Mouse (off by default): the wheel's direction turned round

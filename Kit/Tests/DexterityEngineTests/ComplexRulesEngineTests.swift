@@ -63,7 +63,9 @@ final class ComplexRulesEngineTests: XCTestCase {
         let setter = Rule(name: "Setter", trigger: shortcut("n", [.ctrl, .opt]), actions: [.toggleVariable(name: nav)])
         let down = Rule(name: "Down", trigger: shortcut("j"), actions: [.openApp(bundleID: "test.down")], conditions: [on(nav)])
         try start([block, setter, down])
-        XCTAssertEqual(fire(shortcut("j")), false, "navigation is off: j is typed")
+        // Failed once on CI and never here (#203): say what the engine saw if it does again.
+        let first = fire(shortcut("j"))
+        XCTAssertEqual(first, false, "navigation is off: j is typed; variables \(variables()), last event \(engine.status.lastEvent ?? "none")")
         XCTAssertEqual(fire(shortcut("b", [.cmd])), true)
         // The queue now sleeps for 1.5 s. Nothing it has to do has been done.
         XCTAssertEqual(fire(shortcut("n", [.ctrl, .opt])), true)
