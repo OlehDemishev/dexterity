@@ -67,3 +67,4 @@ Decided on 2026-12-16. One page per decision: what we decided and why. Change a 
 - [0063. The menu in sections](0063-menu-in-sections.md)
 - [0064. One window with sections](0064-one-window-with-sections.md)
 - [0065. Fans, and a helper with root rights](0065-fans-and-a-root-helper.md)
+- [0066. Windows: places, dragging, layouts, a switcher](0066-windows.md)

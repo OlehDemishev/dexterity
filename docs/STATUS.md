@@ -32,6 +32,13 @@
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
 
+## 2026-12-30 — More window places (branch `feat/window-places`)
+
+Done: the Move window action has thirds, two thirds, sixths, next and previous display, and back to the previous place (ADR-0066 point 1,
+first part; set to Accepted under CLAUDE.md rule 11). No third-party code: the geometry extends Dexterity's own.
+Checked: `./scripts/check.sh`, CI. Not tried by hand on real windows.
+Left: own grid area, gaps, cycling a half through thirds; points 2 to 8.
+
 ## 2026-12-30 — Hyper after a lost key-up (branch `feat/hyper-lost-up`)
 
 Done: a new press of Hyper, Super or a tap-hold key closes a hold whose key-up was lost (#127, ADR-0050 point 7).
