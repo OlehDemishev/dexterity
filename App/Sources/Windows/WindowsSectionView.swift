@@ -96,6 +96,12 @@ struct WindowsSectionView: View {
                     }
                 }
                 Section {
+                    Toggle(isOn: Binding(get: { settings.dockMinimizes }, set: { value in change { $0.dockMinimizes = value } })) {
+                        Text("A click on the Dock icon minimizes", comment: "Section Windows: switch.")
+                        Text("Click the Dock icon of the app in front and its window goes into the Dock.", comment: "Section Windows: under the switch.")
+                    }
+                }
+                Section {
                     ForEach([KeyModifier.ctrl, .opt, .shift, .cmd], id: \.self) { key in
                         Toggle(isOn: Binding(get: { settings.drag.contains(key) }, set: { on in
                             change { if on { $0.drag.insert(key) } else { $0.drag.remove(key) } }

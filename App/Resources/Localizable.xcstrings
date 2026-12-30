@@ -2503,6 +2503,47 @@
         }
       }
     },
+    "A click on the Dock icon minimizes" : {
+      "comment" : "Section Windows: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klick auf das Dock-Symbol legt ins Dock"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un clic sur l’icône du Dock place dans le Dock"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клацання по іконці в Dock згортає"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknięcie ikony w Docku minimalizuje"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un clic en el icono del Dock minimiza"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щелчок по значку в Dock сворачивает"
+          }
+        }
+      }
+    },
     "A key that switches the language or runs an action is set up on the Keys page." : {
       "comment" : "Key Remaps sheet: a line that leads back to the page Keys of the Keyboard section. “Keys” is the name of that page.",
       "localizations" : {
@@ -6588,6 +6629,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нажмите на клавишу, чтобы выбрать, что она делает."
+          }
+        }
+      }
+    },
+    "Click the Dock icon of the app in front and its window goes into the Dock." : {
+      "comment" : "Section Windows: under the switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf das Dock-Symbol der vordersten App klicken, und ihr Fenster wandert ins Dock."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur l’icône Dock de l’app au premier plan et sa fenêtre va dans le Dock."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клацніть іконку активної програми в Dock, і її вікно згорнеться."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij w Docku ikonę aplikacji na wierzchu, a jej okno trafi do Docka."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic en el icono del Dock de la app activa y su ventana irá al Dock."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щёлкните значок активной программы в Dock, и её окно уйдёт в Dock."
           }
         }
       }

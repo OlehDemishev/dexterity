@@ -3745,8 +3745,9 @@ public final class Engine {
     private func updateWindowDrag() {
         let keys = windowsModule?.isRunning == true ? windowSettings().drag : []
         let green = windowsModule?.isRunning == true && windowSettings().greenFills
+        let dock = windowsModule?.isRunning == true && windowSettings().dockMinimizes
         if windowDrag == nil {
-            if keys.isEmpty && !green { return }
+            if keys.isEmpty && !green && !dock { return }
             let paused = self.paused, asleep = self.asleep, excluded = excludedApps, ownUI = self.ownUI
             windowDrag = WindowDragController(tap: dependencies.windowDragTap(), windows: dependencies.dragWindows, environment: .init(
                 mayDrag: { !paused.value && !asleep.value }, excluded: { excluded.value }, ownUI: { ownUI.value },
@@ -3761,7 +3762,7 @@ public final class Engine {
                     window.move(to: frame.origin)
                 }))
         }
-        windowDrag?.configure(keys: keys, greenFills: green)
+        windowDrag?.configure(keys: keys, greenFills: green, minimizes: dock)
     }
 
     // MARK: - The mouse (ADR-0067)

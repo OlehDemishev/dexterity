@@ -15,6 +15,14 @@
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
+## 2026-12-30 — Click on the Dock icon minimizes (branch `feat/dock-minimize`)
+
+Done: ADR-0066 point 7, first half: with the switch on (off by default), a click on the Dock icon of the app in front puts
+its front window into the Dock. The click itself goes to the Dock unchanged.
+Checked: `./scripts/check.sh` on the head commit; `WindowDragTests` with fakes. No window was moved or minimized.
+Left: Dock previews (they need Screen Recording). Not tried on a real Mac: the Dock's Accessibility attributes are as
+documented, not verified here.
+
 ## 2026-12-30 — Trackpad page (branch `feat/trackpad-page`)
 
 Done: the three pages of the section Trackpad are cards in two columns (one in a narrow window) that use the window's width,
