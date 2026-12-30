@@ -67,7 +67,7 @@ struct AppLabel: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(bundleID)
                     (apps.isScanning ? Text("Looking for the app…") : Text("Not installed"))
-                        .font(.caption)
+                        .font(Look.noteFont)
                         .foregroundStyle(.secondary)
                 }
             }

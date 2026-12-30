@@ -46,9 +46,9 @@ private struct EdgePictureSection: View {
         let left = level(.left), right = level(.right)
         let off = String(localized: "Off", comment: "Trackpad section → Edge sliders: no rule for this edge is on.")
         Section {
-            SmallTrackpad(summary: OverviewModel.Trackpad(rules: 0, leftEdge: left != nil, rightEdge: right != nil), scale: 1.6,
+            SmallTrackpad(summary: OverviewModel.Trackpad(rules: 0, leftEdge: left != nil, rightEdge: right != nil), scale: 2,
                           outlinesEmptyEdges: true, leftLevel: left, rightLevel: right)
-                .frame(maxWidth: 280)
+                .frame(maxWidth: 420)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 4)
                 .accessibilityElement()
@@ -66,10 +66,9 @@ private struct TrackpadCheckSection: View {
         Section {
             TouchDevicesText()
             Text("Last gesture: \(model.status.lastEvent)")
-                .font(.system(.body, design: .monospaced))
                 .fixedSize(horizontal: false, vertical: true)
             Text("The Touch Visualizer shows your fingers live and says what Dexterity recognized, or why a gesture did not work. It can also record touches.", comment: "Trackpad section → Check: what the Touch Visualizer is for.")
-                .font(.caption)
+                .font(Look.noteFont)
                 .foregroundStyle(.secondary)
             ChipsLayout(spacing: 8) {
                 Button("Open Touch Visualizer…") { openWindow.front(TouchVisualizerWindow.id) }

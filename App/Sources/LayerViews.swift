@@ -153,7 +153,7 @@ private struct LayerSection: View {
                     Text("Switches off after \(Int(layer.offAfter)) s without a key of the layer", comment: "Keyboard section → Layers: a switched-on layer goes off by itself after this many seconds in which none of its keys was pressed. “s” stands for seconds.")
                 }
                 Text("Escape also switches it off.", comment: "Keyboard section → Layers: under the switch for a layer turned on by a tap.")
-                    .font(.caption)
+                    .font(Look.noteFont)
                     .foregroundStyle(.secondary)
             }
             ForEach(layer.remaps) { remap in

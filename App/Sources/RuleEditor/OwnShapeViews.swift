@@ -97,7 +97,7 @@ struct OwnShapeSheet: View {
                         .frame(width: 96, height: 96)
                         .overlay {
                             Text("No drawing yet", comment: "New Shape sheet: shown where the first drawing will appear.")
-                                .font(.caption)
+                                .font(Look.noteFont)
                                 .foregroundStyle(.secondary)
                         }
                 }
@@ -130,7 +130,7 @@ struct OwnShapeSheet: View {
             }
             if let nameNotice = model.nameNotice {
                 WarningLabel.failure(nameNotice)
-                    .font(.caption)
+                    .font(Look.noteFont)
             }
 
             Toggle(isOn: $model.onlyAsDrawn) {
@@ -225,13 +225,13 @@ struct OwnShapeTools: View {
             if editor.unreadableShapes > 0 {
                 Text("\(editor.unreadableShapes) shapes in shapes.json cannot be read. They are kept as they are and not used.",
                      comment: "Rule editor, under the shape picker: some shapes in the shapes file are damaged. The value is how many. Plural.")
-                    .font(.caption)
+                    .font(Look.noteFont)
                     .foregroundStyle(.secondary)
             }
             if editor.unusedShapes > 0 {
                 Text("\(editor.unusedShapes) more shapes are kept but not used. Delete some of the others to use them.",
                      comment: "Rule editor, under the shape picker: more shapes of one's own are saved than Dexterity uses (24 at most). The value is how many are left out. Plural.")
-                    .font(.caption)
+                    .font(Look.noteFont)
                     .foregroundStyle(.secondary)
             }
         }

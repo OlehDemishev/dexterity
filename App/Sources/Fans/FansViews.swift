@@ -138,7 +138,7 @@ private struct FanGauge: View {
                     Text(verbatim: percent.formatted(.percent.precision(.fractionLength(0))))
                 }
             }
-            .font(.system(size: 11))
+            .font(Look.noteFont)
             .monospacedDigit()
             .foregroundStyle(Look.quiet)
         }

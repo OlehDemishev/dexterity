@@ -49,16 +49,21 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             and the dot on Now: a new warning goes there), what the Keep Awake card offers. A module that is
                             off has no section
   SceneWindow.swift         follows a Window scene's NSWindow (open/close), not onAppear/onDisappear (#31)
-  Look/                     the one place of the look (#180, ADR-0064): Palette (every colour once, light and dark; MenuLook uses
-                            it too) and LookParts (card, buttons, chip, switch, key cap, sidebar row; Increase Contrast outlines)
+  Look/                     the one place of the look (#180, ADR-0064): Palette (every colour once, light and dark, graphite and
+                            teal; MenuLook uses it too; the type scale and the measures: nothing under 12, `pageMargin`,
+                            `contentWidth`, `formWidth`) and LookParts (card, buttons, chip, switch, key cap, sidebar row,
+                            `lookForm()`, `lookNote()`; Increase Contrast outlines, no motion with Reduce Motion).
+                            A new section or tile uses these: no local colours or sizes
   MainWindow/               the main window (#180, ADR-0064; scene id `rules`): MainSection (the one enum of the sidebar, pure),
                             MainWindowModel (chosen section, list width), SidebarView, RuleListColumn (search, chips; pure parts
                             RuleSearch and RuleFilter in DexterityCore/Editor), ListColumnParts (the split with its divider, the search field
                             and the arrow steps, shared with Snippets), TrackpadPictureView (draws TriggerPicture).
                             Overview (the section shown first after launch): OverviewModel (reads when on screen and on a change,
                             drops when it goes; `OverviewTile.list` is the pure list, one tile per module, an unknown one too),
-                            OverviewView (head, notices, grid), OverviewTileView and Overview*Tiles. The tiles are where modules are
-                            switched (there is no list of modules elsewhere). What a warning says and where it leads is `Menu/AttentionContent.swift`,
+                            OverviewView (head, notices, grid), OverviewTileView, Overview*Tiles and OverviewPictures (the drawn
+                            pictures, `tilePicture()` dims them while off, `StripContent` for the flat tiles; `OverviewTile.size`
+                            says which is large and which a strip; a new tile needs a picture and one line). The tiles are where
+                            modules are switched (there is no list of modules elsewhere). What a warning says and where it leads is `Menu/AttentionContent.swift`,
                             shared with the menu. Whoever opens the window to show rules calls `MainWindowModel.showRules()`.
                             Keyboard (the section, all of the keyboard): KeyboardPage (pure: five pages, which one holds a
                             setting, where the remap warning shows), KeyboardSectionModel (remembers the page; keeps

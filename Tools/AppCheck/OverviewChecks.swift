@@ -170,10 +170,18 @@ let overviewChecks: [Check] = [
         let slide = Rule(name: "Volume", trigger: .trackpadEdgeSlide(edge: .right), actions: [.adjustLevel(level: .volume)])
         h.app.run(.upsertRule(rule: slide), quiet: true)
         h.pump(0.2)
-        h.expect(overview.trackpad == OverviewModel.Trackpad(rules: 1, leftEdge: false, rightEdge: true), "\(overview.trackpad)")
+        h.expect(overview.trackpad == OverviewModel.Trackpad(rules: 1, leftEdge: false, rightEdge: true, rightLevel: .volume),
+                 "\(overview.trackpad)")
         h.app.run(.setRuleEnabled(id: slide.id, enabled: false), quiet: true)
         h.pump(0.2)
         h.expect(overview.trackpad == OverviewModel.Trackpad(), "a rule that is off counts: \(overview.trackpad)")
+        // Two rules of one edge: the sign is the one of the rule for every app, as in the section Trackpad.
+        let everywhere = Rule(name: "Volume", trigger: .trackpadEdgeSlide(edge: .left), actions: [.adjustLevel(level: .volume)])
+        let inOne = Rule(name: "Brightness", trigger: .trackpadEdgeSlide(edge: .left), onlyInApps: ["com.example.editor"],
+                         actions: [.adjustLevel(level: .brightness)])
+        for rule in [everywhere, inOne] { h.app.run(.upsertRule(rule: rule), quiet: true) }
+        h.pump(0.2)
+        h.expect(overview.trackpad.leftLevel == .volume, "another sign than in the section Trackpad: \(overview.trackpad)")
     },
     Check(name: "overview: the protection's switches write the settings and remember how it was") { h in
         let overview = openOverview(h)

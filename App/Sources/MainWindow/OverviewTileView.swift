@@ -12,7 +12,7 @@ struct OverviewTileView: View {
 
     var body: some View {
         let title = tile.title(modules: model.modules)
-        VStack(alignment: .leading, spacing: 11) {
+        VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 9) {
                 Image(systemName: tile.symbol)
                     .foregroundStyle(Look.accentText)
@@ -32,21 +32,13 @@ struct OverviewTileView: View {
             if let module, module.enabled, !module.running {
                 ModuleWarning(module: module)
             }
-            if isOff {
-                tile.about?
-                    .font(.system(size: 13))
-                    .foregroundStyle(Look.quiet)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-            } else {
-                content
-            }
+            content
+                .environment(\.tileState, TileState(isOff: isOff, about: tile.about))
         }
         .foregroundStyle(Look.mid)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .frame(minHeight: 150)
         .lookCard()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: title))
@@ -60,13 +52,23 @@ struct OverviewTileView: View {
         case .snippets: SnippetsTile(overview: overview)
         case .keepAwake: KeepAwakeTile(model: model.keepAwake, apps: model.editor.apps, overview: overview)
         case .macLoad: MacLoadTile(overview: overview)
-        case .fans: TileLine(Text("Speeds and temperatures are on the page System → Fans.", comment: "Overview, Fans tile. Use the names of the section System and its page Fans."))
+        case .fans:
+            StripContent(foot: Text("Speeds and temperatures are on the page System → Fans.", comment: "Overview, Fans tile. Use the names of the section System and its page Fans.")) {
+                // Still: nothing is read for this tile.
+                SpinningFan(rpm: 0, size: 30, hub: Look.quiet).accessibilityHidden(true)
+            }
         case .quickActions: QuickActionsTile(model: model.quickActions)
         case .protection: ProtectionTile(overview: overview, protection: model.quitProtection, cleaning: model.cleaning)
         case .shortcuts: ShortcutsTile(overview: overview)
-        case .windows, .other:
-            if tile == .windows { tile.about.map { TileLine($0) } }
-            Spacer(minLength: 0)
+        case .windows:
+            StripContent(foot: tile.about) { WindowsDrawing() }
+        case .other:
+            StripContent(foot: nil) {
+                Image(systemName: "puzzlepiece.extension")
+                    .font(.system(size: 22))
+                    .foregroundStyle(Look.quiet)
+                    .accessibilityHidden(true)
+            }
         }
     }
 }
@@ -95,7 +97,7 @@ private struct TileTitle: View {
 
     private var name: some View {
         Text(verbatim: title)
-            .font(.system(size: 14, weight: .semibold))
+            .font(Look.cardTitleFont)
             .foregroundStyle(Look.text)
             .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.leading)
@@ -159,23 +161,23 @@ struct TileLine: View {
 
     var body: some View {
         text
-            .font(.system(size: 13))
+            .font(Look.textFont)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
 
-/// The quiet line at the foot of a tile, pushed down.
+/// The one quiet line at the foot of a tile. Off, it says what the feature does.
 struct TileFoot: View {
     let text: Text?
+    @Environment(\.tileState) private var tile
 
     init(_ text: Text?) { self.text = text }
 
     var body: some View {
-        Spacer(minLength: 0)
-        if let text {
-            text
-                .font(.system(size: 12))
-                .foregroundStyle(Look.quiet)
+        if let line = tile.isOff ? tile.about ?? text : text {
+            line
+                .lookNote()
+                .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

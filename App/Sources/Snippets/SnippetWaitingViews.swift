@@ -125,7 +125,7 @@ struct SnippetFullDisplay: View {
                         Text("Capital letters do not matter.", comment: "Under an abbreviation shown for approval.")
                     }
                 }
-                .font(.caption)
+                .font(Look.noteFont)
                 .foregroundStyle(Look.quiet)
             }
             if !shown.onlyInApps.isEmpty {
@@ -148,7 +148,7 @@ struct SnippetFullDisplay: View {
                 }
                 Text("\(shown.characters) characters", comment: "Size of a command shown for approval. Plural.")
             }
-            .font(.caption)
+            .font(Look.noteFont)
             .foregroundStyle(Look.quiet)
             ReadOnlyTextView(text: shown.text.text, wraps: true) { needed = $0 }
                 .frame(height: min(needed ?? Self.maxHeight, Self.maxHeight))
@@ -162,14 +162,14 @@ struct SnippetFullDisplay: View {
 
     private func line(_ label: Text, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            label.font(.subheadline.weight(.semibold))
+            label.font(Look.noteFont.weight(.semibold))
             Text(verbatim: value).font(.callout.monospaced()).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private func note(_ text: LocalizedStringKey, _ symbol: String) -> some View {
         WarningLabel(symbol: symbol) { Text(text) }
-            .font(.caption.weight(.semibold))
+            .font(Look.noteFont.weight(.semibold))
             .fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -197,7 +197,7 @@ struct SnippetFlagNotes: View {
 
     private func note(_ text: Text, _ symbol: String) -> some View {
         WarningLabel(symbol: symbol) { text }
-            .font(.caption)
+            .font(Look.noteFont)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

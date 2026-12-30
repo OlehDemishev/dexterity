@@ -180,7 +180,7 @@ struct LanguageSettingsSection: View {
             }
             Text("You can also change this in System Settings → General → Language & Region → Applications.",
                  comment: "Under the language picker. Use the macOS names of these settings.")
-                .font(.caption)
+                .font(Look.noteFont)
                 .foregroundStyle(.secondary)
             if language.restartNeeded {
                 HStack(alignment: .firstTextBaseline) {
