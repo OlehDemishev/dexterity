@@ -359,7 +359,7 @@ menu, Pause, an update that waits) and has a tile for every feature: its switch,
 (Protection from ⌘Q and ⌘W and the lock for cleaning have a tile of their own). The tiles read when the Overview is on screen;
 the Mac's load is read only while you can see it.
 
-**Rules…** opens the same window at its section **Rules**. The list has a search field (⌘F; name, what the rule says, apps)
+**Rules…** opens the same window at its section **Rules**. The list has a search field (⌘F; name, what the rule says, apps; the down arrow goes on to the list)
 and the chips **All**, **Trackpad**, **Keyboard** and **Others**; drag the line beside it to make it wider. The chosen rule is
 shown as **When**, **In**, **While** and **Do**, with a drawn trackpad for a gesture, and a bar with **Save** that is always in
 sight. **⌘,** (or the gear in the menu) opens it at **General**: startup, appearance,

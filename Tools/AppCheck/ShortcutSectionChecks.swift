@@ -17,11 +17,6 @@ private extension Harness {
         app.mainWindow.showShortcuts()
     }
 
-    /// The text of the field that has the keyboard, by its placeholder.
-    func searching(_ window: NSWindow) -> String? {
-        ((window.firstResponder as? NSTextView)?.delegate as? NSTextField)?.placeholderString
-    }
-
     /// What VoiceOver can read in the window.
     func says(_ text: String, in window: NSWindow) -> Bool {
         accessibilityElements(window).contains {
@@ -186,8 +181,9 @@ let shortcutSectionChecks: [Check] = [
             h.app.mainWindow.showShortcuts()
             // Only rules: Return on a row of macOS would open System Settings.
             h.shortcuts.filter = .dexterity
-            // A new window: the list has the keyboard as it comes.
+            // A new window, so that nothing is marked from before.
             let window = h.mainWindowHosted()
+            h.keyboardToList(in: window)
             for (code, characters) in keys { h.key(UInt16(code), characters, in: window) }
             h.expect(h.app.mainWindow.section == .shortcuts, "\(what): a move left the section")
             h.key(36, "\r", in: window)
@@ -212,9 +208,24 @@ let shortcutSectionChecks: [Check] = [
             }
         }
         h.expect(!inSight(), "the last row is in sight from the start: nothing is checked")
+        h.keyboardToList(in: window)
         h.key(119, "\u{F72B}", in: window)
         h.pump(0.6)
         h.expect(inSight(), "the list did not go to its last row")
+        // The first row is marked and the list is scrolled away from it: coming from the search brings it back in sight.
+        h.key(115, "\u{F729}", in: window)
+        h.pump(0.6)
+        @MainActor func scrollViews(_ view: NSView) -> [NSScrollView] {
+            ((view as? NSScrollView).map { [$0] } ?? []) + view.subviews.flatMap(scrollViews)
+        }
+        for view in window.contentView.map(scrollViews) ?? [] {
+            view.documentView?.scroll(NSPoint(x: 0, y: view.documentView?.isFlipped == false ? 0 : 1_000_000))
+        }
+        h.pump(0.6)
+        h.expect(inSight(), "not scrolled away: nothing is checked")
+        h.keyboardToList(in: window)
+        h.pump(0.6)
+        h.expect(!inSight(), "the marked row is not in sight: the list is still at its end")
         h.app.mainWindow.windowClosed()
     },
     Check(name: "shortcuts section: ⌘F goes to the search of the section on screen only") { h in
