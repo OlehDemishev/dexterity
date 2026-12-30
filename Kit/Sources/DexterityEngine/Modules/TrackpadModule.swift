@@ -104,7 +104,7 @@ final class TrackpadModule: TouchSourceModule {
     /// button state. Input thread only.
     private var smallTapsArmed = false
     /// One-shot timers of taps that wait for a second one (GestureArbiter rule 9), by device. Input thread
-    /// only; each is removed from the run loop when it fires, is replaced, or the waits are dropped.
+    /// only; each is cancelled when it is replaced, or the waits are dropped.
     private var waitTimers: [Int?: InputTimer] = [:]
     /// One-shot timers of fingers resting for a hold (GestureArbiter rule 12, #57), by device. Input thread only;
     /// removed with the wait timers, every way those go.
@@ -656,7 +656,8 @@ final class TrackpadModule: TouchSourceModule {
     /// is up lost its up (the tap was off for a moment) and is closed, firing nothing. Needs no event and no frame.
     private func startWatchdog() {
         guard clickWatchdog == nil else { return }
-        let interval = inputSettings.clicks.watchdogInterval
+        // It is set again each time: a zero would keep the thread busy.
+        let interval = max(0.01, inputSettings.clicks.watchdogInterval)
         clickWatchdog = InputTimer(after: interval) { [weak self] in
             // The next look, unless this one ends it.
             self?.clickWatchdog = nil
