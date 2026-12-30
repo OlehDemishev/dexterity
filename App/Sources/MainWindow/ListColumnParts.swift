@@ -90,8 +90,8 @@ struct LookSearchField: View {
     let prompt: Text
     /// What VoiceOver calls the field.
     let label: Text
-    /// Brings the keyboard to the list.
-    let toList: () -> Void
+    /// Brings the keyboard to the list. False: it shows nothing, so the arrow stays the text's.
+    let toList: () -> Bool
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -104,8 +104,7 @@ struct LookSearchField: View {
                     // ⌘↓ and ⇧↓ move in the text, and an input method chooses with the arrows.
                     guard press.modifiers.isDisjoint(with: [.command, .shift, .option, .control]),
                           (NSApp.keyWindow?.firstResponder as? NSTextView)?.hasMarkedText() != true else { return .ignored }
-                    toList()
-                    return .handled
+                    return toList() ? .handled : .ignored
                 }
                 .accessibilityLabel(label)
             if !text.isEmpty {

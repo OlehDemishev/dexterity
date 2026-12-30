@@ -85,8 +85,9 @@ struct RuleListColumn: View {
         LookSearchField(text: $editor.search, prompt: Text("Search", comment: "Prompt of the search field above the list of rules."),
                         label: Text("Search rules", comment: "Read by VoiceOver for the search field above the list of rules.")) {
             // What is chosen stays so while the list shows it.
-            guard let item = selected.flatMap({ items.contains($0) ? $0 : nil }) ?? items.first else { return }
+            guard let item = selected.flatMap({ items.contains($0) ? $0 : nil }) ?? items.first else { return false }
             select(item)
+            return true
         }
     }
 

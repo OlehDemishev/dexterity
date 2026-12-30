@@ -14,7 +14,11 @@ struct ShortcutsSectionView: View {
     var body: some View {
         let rows = shortcuts.visible
         VStack(spacing: 0) {
-            ShortcutHead(shortcuts: shortcuts, toList: { fromSearch += 1 })
+            ShortcutHead(shortcuts: shortcuts, toList: {
+                guard !rows.isEmpty else { return false }
+                fromSearch += 1
+                return true
+            })
             Rectangle().fill(Look.line).frame(height: 1)
             content(rows)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -60,7 +64,7 @@ struct ShortcutsSectionView: View {
 /// The title, the search field and the filter.
 private struct ShortcutHead: View {
     @ObservedObject var shortcuts: ShortcutsModel
-    let toList: () -> Void
+    let toList: () -> Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -141,9 +145,11 @@ private struct ShortcutList: View {
             .onKeyPress(.return) { act() }
             .onKeyPress(.space) { act() }
             .onChange(of: fromSearch) { focused = true }
-            // The keyboard came to the list: something shows where it is.
+            // The keyboard came to the list: something shows where it is, in sight.
             .onChange(of: focused) {
-                if focused, !rows.contains(where: { $0.id == marked }) { marked = rows.first?.id }
+                guard focused else { return }
+                if !rows.contains(where: { $0.id == marked }) { marked = rows.first?.id }
+                if let marked { proxy.scrollTo(marked) }
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text(verbatim: MainSection.shortcuts.title))

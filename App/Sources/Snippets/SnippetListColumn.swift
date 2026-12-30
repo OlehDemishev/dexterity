@@ -13,7 +13,11 @@ struct SnippetListColumn: View {
         VStack(alignment: .leading, spacing: 0) {
             header
             LookSearchField(text: $snippets.query, prompt: Text(verbatim: searchPrompt), label: Text(verbatim: searchPrompt),
-                            toList: { fromSearch += 1 })
+                            toList: {
+                guard !snippets.rows.isEmpty || !snippets.list.waiting.isEmpty else { return false }
+                fromSearch += 1
+                return true
+            })
                 .padding(.bottom, 8)
             rows(of: snippets)
                 .equatable()

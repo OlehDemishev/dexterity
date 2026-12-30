@@ -212,6 +212,20 @@ let shortcutSectionChecks: [Check] = [
         h.key(119, "\u{F72B}", in: window)
         h.pump(0.6)
         h.expect(inSight(), "the list did not go to its last row")
+        // The first row is marked and the list is scrolled away from it: coming from the search brings it back in sight.
+        h.key(115, "\u{F729}", in: window)
+        h.pump(0.6)
+        @MainActor func scrollViews(_ view: NSView) -> [NSScrollView] {
+            ((view as? NSScrollView).map { [$0] } ?? []) + view.subviews.flatMap(scrollViews)
+        }
+        for view in window.contentView.map(scrollViews) ?? [] {
+            view.documentView?.scroll(NSPoint(x: 0, y: view.documentView?.isFlipped == false ? 0 : 1_000_000))
+        }
+        h.pump(0.6)
+        h.expect(inSight(), "not scrolled away: nothing is checked")
+        h.keyboardToList(in: window)
+        h.pump(0.6)
+        h.expect(!inSight(), "the marked row is not in sight: the list is still at its end")
         h.app.mainWindow.windowClosed()
     },
     Check(name: "shortcuts section: ⌘F goes to the search of the section on screen only") { h in

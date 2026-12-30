@@ -312,6 +312,7 @@ let snippetSectionChecks: [Check] = [
         model.query = "A"
         let window = h.mainWindowHosted()
         defer { h.drop(window) }
+        defer { h.app.mainWindow.windowClosed() }
         h.keyboardToList(in: window)
         h.expect(model.selection == .snippet(first.id), "snippets: not the first row: \(String(describing: model.selection))")
         model.query = ""
@@ -327,27 +328,38 @@ let snippetSectionChecks: [Check] = [
         h.expect(h.searching(window) != nil && model.selection == .snippet(second.id), "snippets: the keyboard went to an empty list")
         // The same in Rules, from a rule that the search hides.
         let editor = h.editor
-        for name in ["Alpha", "Beta"] {
+        let rules = ["Alpha", "Beta"].map { name in
             let rule = h.savedRule().id
             editor.update(rule) { $0.name = name }
             editor.save(rule)
+            return rule
         }
         h.app.mainWindow.showRules()
-        editor.search = "a"
-        let rows = editor.visibleRows(editor.session.rows).map(\.id)
-        guard rows.count >= 2 else { return h.expect(false, "not two rules: nothing is checked") }
-        editor.selection = nil
+        editor.selection = rules[1]
+        editor.search = "Alpha"
         h.pump(0.6)
         h.keyboardToList(in: window)
-        h.expect(editor.selection == rows[0], "rules: not the first row")
+        h.expect(editor.selection == rules[0], "rules: not the first one shown")
+        editor.search = ""
+        h.pump(0.3)
+        let shown = editor.visibleRows(editor.session.rows).map(\.id)
+        guard let place = shown.firstIndex(of: rules[0]), place + 1 < shown.count else { return h.expect(false, "no rule below: nothing is checked") }
         h.key(125, "\u{F701}", in: window)
-        h.expect(editor.selection == rows[1], "rules: the list has no keyboard")
+        h.expect(editor.selection == shown[place + 1], "rules: the list has no keyboard")
+        h.keyboardToList(in: window)
+        h.expect(editor.selection == shown[place + 1], "rules: the chosen one was left")
         editor.search = "nothing like this"
         h.pump(0.3)
         h.command("f", code: 3, in: window)
         h.key(125, "\u{F701}", in: window)
-        h.expect(h.searching(window) != nil && editor.selection == rows[1], "rules: the keyboard went to an empty list")
-        h.app.mainWindow.windowClosed()
+        h.expect(h.searching(window) != nil && editor.selection == shown[place + 1], "rules: the keyboard went to an empty list")
+        // And in Keyboard Shortcuts.
+        h.app.mainWindow.showShortcuts()
+        h.app.shortcuts.query = "nothing like this"
+        h.pump(0.6)
+        h.command("f", code: 3, in: window)
+        h.key(125, "\u{F701}", in: window)
+        h.expect(h.searching(window) != nil, "shortcuts: the keyboard went to an empty list")
     },
     Check(name: "snippets section: in the smallest window Delete, Revert and Save are in sight") { h in
         h.app.mainWindow.windowOpened()
