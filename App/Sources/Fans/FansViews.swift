@@ -36,23 +36,24 @@ struct FansSettingsSections: View {
             case .values(let samples) where samples.isEmpty:
                 Text("This Mac has no fan.", comment: "Section System → Fans.")
             case .values(let samples):
-                ForEach(samples.indices, id: \.self) { index in
-                    LabeledContent {
-                        VStack(alignment: .trailing) {
-                            Text(verbatim: Self.rpm(samples[index].actual))
-                            Text("\(Self.rpm(samples[index].minimum)) to \(Self.rpm(samples[index].maximum))", comment: "Section System → Fans: the lowest and the highest speed of a fan, each with its unit, such as “1,000 rpm to 4,900 rpm”.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        .monospacedDigit()
-                    } label: {
-                        Text("Fan \(index + 1)", comment: "Section System → Fans: a fan by its number.")
-                    }
-                }
+                gauges(Array(samples.prefix(4)))
             }
         } header: {
             Text("Fans", comment: "Section System: the page with the Mac's fan speeds and temperatures.")
         }
+    }
+
+    /// Side by side, each smaller the more there are, as in MacFanOverride's card.
+    private func gauges(_ fans: [FanSample]) -> some View {
+        let size: CGFloat = [1: 140, 2: 134, 3: 114, 4: 96][fans.count] ?? 134
+        return HStack(spacing: 8) {
+            ForEach(fans.indices, id: \.self) { index in
+                Spacer(minLength: 0)
+                FanGauge(index: index, fan: fans[index], size: size)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 6)
     }
 
     private func sensors(_ sensors: [SensorReading]) -> some View {
@@ -83,5 +84,50 @@ struct FansSettingsSections: View {
         guard let celsius else { return "—" }
         return Measurement(value: celsius, unit: UnitTemperature.celsius)
             .formatted(.measurement(width: .abbreviated, usage: .weather, numberFormatStyle: .number.precision(.fractionLength(0))))
+    }
+}
+
+// Adapted from MacFanOverride (commit 47c92f1, Features/Dashboard/Dashboard.swift, `FanGauge`), MIT License,
+// Copyright (c) 2026 Huntly Digital. Sizes, spacing and hierarchy as there.
+private struct FanGauge: View {
+    let index: Int
+    let fan: FanSample
+    let size: CGFloat
+
+    var body: some View {
+        let low = Double(fan.minimum ?? 0), high = Double(max((fan.minimum ?? 0) + 1, fan.maximum ?? 1))
+        let rpm = Double(fan.actual ?? 0)
+        let idle = fan.actual == nil || rpm < low * 0.9
+        let fraction = min(1, max(0, rpm / high))
+        let percent = min(1, max(0, (rpm - low) / (high - low)))
+        let arc = idle ? Look.quiet : Look.dot
+        let line = 4.5 * size / 108
+        VStack(spacing: 6) {
+            ZStack {
+                Circle().trim(from: 0, to: 0.75)
+                    .stroke(Look.fanTrack, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                    .rotationEffect(.degrees(135))
+                GaugeArc(fraction: fraction, color: arc, lineWidth: line)
+                SpinningFan(rpm: rpm, size: (size * 0.74).rounded(), hub: arc)
+            }
+            .padding(line / 2)
+            .frame(width: size, height: size)
+            Text(verbatim: FansSettingsSections.rpm(fan.actual))
+                .font(.system(size: 15, weight: .semibold))
+                .monospacedDigit()
+            HStack(spacing: 4) {
+                Text("Fan \(index + 1)", comment: "Section System → Fans: a fan by its number.")
+                Text(verbatim: "·")
+                if idle {
+                    Text("Idle", comment: "Section System → Fans: a fan that stands still.")
+                } else {
+                    Text(verbatim: percent.formatted(.percent.precision(.fractionLength(0))))
+                }
+            }
+            .font(.system(size: 11))
+            .monospacedDigit()
+            .foregroundStyle(Look.quiet)
+        }
+        .accessibilityElement(children: .combine)
     }
 }

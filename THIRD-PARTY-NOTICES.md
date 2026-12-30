@@ -6,7 +6,7 @@ It includes the following third-party code, whose licences are compatible with t
 ## MacFanOverride (parts)
 
 Reading fans and temperatures (module “Fans”, ADR-0065). https://github.com/huntly-digital/MacFanOverride, commit 47c92f1:
-`Kit/Sources/CSMC` (copied), `DexterityCore/Fans` and `DexterityEngine/System/FanSystem.swift` (adapted). Name, logo and views are not used.
+`Kit/Sources/CSMC` (copied), `App/Sources/Look/FanRotor.swift` (copied), `App/Sources/Fans` (the fan gauge, adapted), `DexterityCore/Fans` and `DexterityEngine/System/FanSystem.swift` (adapted). Name, logo and views are not used.
 
 ```text
 MIT License

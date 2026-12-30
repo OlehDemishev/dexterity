@@ -40726,47 +40726,6 @@
         }
       }
     },
-    "%@ to %@" : {
-      "comment" : "Section System → Fans: the lowest and the highest speed of a fan, each with its unit, such as “1,000 rpm to 4,900 rpm”.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ bis %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ a %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %1$@ à %2$@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Od %1$@ do %2$@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "От %1$@ до %2$@"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Від %1$@ до %2$@"
-          }
-        }
-      }
-    },
     "Fan %lld" : {
       "comment" : "Section System → Fans: a fan by its number.",
       "localizations" : {
@@ -41009,6 +40968,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Швидкість і температури — на сторінці «Система → Вентилятори»."
+          }
+        }
+      }
+    },
+    "Idle" : {
+      "comment" : "Section System → Fans: a fan that stands still.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À l’arrêt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatrzymany"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановлен"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зупинений"
           }
         }
       }
