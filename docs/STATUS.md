@@ -14,7 +14,6 @@
 
 **Next:**
 - #113: menu shortcuts while Command is held (ADR-0057): the try on a real Mac
-- #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
 - #112: repeated letters and the built-in keyboard off (both need the trial's answer about the keyboard's number)
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
@@ -47,6 +46,12 @@ adapted here; PR 147 has to adapt when it merges main: a new tile needs a `size`
 Checked: check.sh; pictures of the sections in ru, de and en (dark; light and the smallest window too) compared with the drawings. Pictures before
 and after are in `~/Projects/_orchestrator/briefs/dexterity-look/`.
 Left: not tried on a real Mac: hover, the animations, Increase Contrast and Reduce Motion (pictures cannot show them).
+
+## 2026-12-30 — Hyper after a lost key-up (branch `feat/hyper-lost-up`)
+
+Done: a new press of Hyper, Super or a tap-hold key closes a hold whose key-up was lost (#127, ADR-0050 point 7).
+Checked: `./scripts/check.sh` green, CI. Not tried by hand: a Bluetooth keyboard switched off while Hyper is held.
+Left: the same Hyper key held on two keyboards is let go by the first up.
 
 ## 2026-12-30 — Fans: speeds and temperatures (branch `feat/fans-reading`)
 
