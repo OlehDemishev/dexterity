@@ -130,6 +130,7 @@ final class AppModel: ObservableObject {
     private(set) lazy var keepAwake = KeepAwakeModel(app: self)
     /// Mac load (#172): the menu, the menu bar and the section System.
     private(set) lazy var macLoad = MacLoadModel(app: self, notifications: notifications)
+    private(set) lazy var fans = FansModel(app: self)
     private let notifications: NotificationSending
     /// Quick actions (#172): the menu, the section System and the question about the Trash.
     private(set) lazy var quickActions = QuickActionsModel(app: self)
@@ -164,6 +165,9 @@ final class AppModel: ObservableObject {
         }
         engine.onMacLoad = { [weak self] state in
             self?.macLoad.receive(state)
+        }
+        engine.onFans = { [weak self] state in
+            self?.fans.receive(state)
         }
         engine.onMacAlert = { [weak self] alert in
             self?.macLoad.alert(alert)

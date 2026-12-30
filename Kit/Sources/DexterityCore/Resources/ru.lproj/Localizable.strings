@@ -232,6 +232,14 @@
 	<string>Спросить Siri об активном окне</string>
 	<key>Ask Siri about selected area</key>
 	<string>Спросить Siri о выбранной области</string>
+	<key>Battery</key>
+	<string>Аккумулятор</string>
+	<key>Battery gas gauge</key>
+	<string>Контроллер заряда аккумулятора</string>
+	<key>Battery sensor 1</key>
+	<string>Датчик аккумулятора 1</string>
+	<key>Battery sensor 2</key>
+	<string>Датчик аккумулятора 2</string>
 	<key>Beta</key>
 	<string>Бета</string>
 	<key>Bluetooth keyboard %@</key>
@@ -246,6 +254,16 @@
 	<string>Яркость</string>
 	<key>Built-in trackpad</key>
 	<string>Встроенный трекпад</string>
+	<key>CPU average</key>
+	<string>Среднее по ЦП</string>
+	<key>CPU core average</key>
+	<string>Среднее по ядрам ЦП</string>
+	<key>CPU efficiency core %lld</key>
+	<string>Энергоэффективное ядро ЦП %lld</string>
+	<key>CPU performance core %lld</key>
+	<string>Производительное ядро ЦП %lld</string>
+	<key>CPU zone Tp0V</key>
+	<string>Зона ЦП Tp0V</string>
 	<key>Cancel speech</key>
 	<string>Отменить проговаривание</string>
 	<key>Capital letters do not matter.</key>
@@ -452,6 +470,8 @@
 	<string>Escape сам по себе не может быть лидером: Escape выходит из последовательности. Выберите другую клавишу или добавьте модификатор.</string>
 	<key>Every keyboard</key>
 	<string>Все клавиатуры</string>
+	<key>Fans</key>
+	<string>Вентиляторы</string>
 	<key>Fill</key>
 	<string>Заполнить</string>
 	<key>Finder did not answer in time. The Trash may still be emptying.</key>
@@ -476,6 +496,12 @@
 	<string>Плитка на весь экран слева</string>
 	<key>Full Screen Tile Right</key>
 	<string>Плитка на весь экран справа</string>
+	<key>GPU average</key>
+	<string>Среднее по ГП</string>
+	<key>GPU cluster %lld</key>
+	<string>Кластер ГП %lld</string>
+	<key>GPU cluster average</key>
+	<string>Среднее по кластерам ГП</string>
 	<key>Game Overlay</key>
 	<string>Наложение для игры</string>
 	<key>Hide app</key>
@@ -512,6 +538,8 @@
 	<string>Увеличить контрастность</string>
 	<key>Increase display brightness</key>
 	<string>Увеличить яркость экрана</string>
+	<key>Internal drive</key>
+	<string>Встроенный накопитель</string>
 	<key>Invert colors</key>
 	<string>Инвертировать цвета</string>
 	<key>It went in a direction no rule uses.</key>
@@ -766,6 +794,10 @@
 	<string>Воспроизвести макрос</string>
 	<key>Pointer’s place at the start</key>
 	<string>Место указателя в начале</string>
+	<key>Power manager average</key>
+	<string>Среднее по контроллеру питания</string>
+	<key>Power supply</key>
+	<string>Блок питания</string>
 	<key>Press %1$@ in %2$@</key>
 	<string>Нажать %1$@ в %2$@</string>
 	<key>Press %@</key>
@@ -1456,10 +1488,14 @@
 	<string>Левая верхняя четверть</string>
 	<key>Top right quarter</key>
 	<string>Правая верхняя четверть</string>
+	<key>Trackpad</key>
+	<string>Трекпад</string>
 	<key>Trackpad &amp; Magic Mouse</key>
 	<string>Трекпад и Magic Mouse</string>
 	<key>Trackpad Settings…</key>
 	<string>Настройки трекпада…</string>
+	<key>Trackpad actuator</key>
+	<string>Привод трекпада</string>
 	<key>Triangle</key>
 	<string>Треугольник</string>
 	<key>Try new features early. You also get every newer stable release.</key>
@@ -1576,6 +1612,8 @@
 	<string>Пока в macOS включено «%@», Dexterity не задерживает обычное нажатие: нажатие происходит, а это правило сработает, когда вы отпустите трекпад.</string>
 	<key>Whole trackpad</key>
 	<string>Весь трекпад</string>
+	<key>Wi-Fi module</key>
+	<string>Модуль Wi-Fi</string>
 	<key>Window %1$lld of %2$lld: %3$@</key>
 	<string>Окно %1$lld из %2$lld: %3$@</string>
 	<key>Window bottom half</key>
