@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import DexterityCore
 
@@ -103,6 +104,11 @@ struct EngineDependencies {
     /// finds nothing; `live` does.
     var windowDragTap: () -> MouseTapping = { NoMouseTap() }
     var dragWindows: DragWindows = NoDragWindows()
+    /// The switcher of windows on its own shortcut (ADR-0066): its key tap and its own list. The default sees and lists
+    /// nothing; `live` does.
+    var switcherTap: () -> SwitcherKeyTapping = { NoSwitcherKeyTap() }
+    var switcherWindows: () -> WindowListing = { NoWindowList() }
+    var switcherHeld: () -> Set<KeyModifier>? = { nil }
     /// Whether macOS itself tiles a window dragged to an edge; then Dexterity stays off. Read only, never written.
     var macOSTilesByDrag: () -> Bool = { false }
 
@@ -168,6 +174,9 @@ struct EngineDependencies {
         quickActions: LiveQuickActionSystem(),
         windowDragTap: { MouseEventTap() },
         dragWindows: SystemDragWindows(),
+        switcherTap: { SwitcherKeyTap() },
+        switcherWindows: { LiveWindowList.make() },
+        switcherHeld: { SwitcherKeyTap.held(CGEventSource.flagsState(.combinedSessionState)) },
         macOSTilesByDrag: {
             guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 15 else { return false }
             return CFPreferencesCopyAppValue("EnableTilingByEdgeDrag" as CFString, "com.apple.WindowManager" as CFString) as? Bool ?? true

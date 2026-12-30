@@ -36,6 +36,14 @@
 - next beta: look through the main window, light and dark, and say what still looks wrong (hover, switches, the drawn pictures on Overview)
 <!-- summary:end -->
 
+## 2026-12-30 — Windows: a switcher on its own shortcut (branch `feat/window-switcher`)
+
+Done: ADR-0066 point 4 (off by default): ⌥Tab, ⌥` or ⌃⌥Tab shows the open windows in the panel of ADR-0044; by choice only the
+front app's. ⌘Tab is not touched.
+Checked: `./scripts/check.sh` on the head commit; `WindowSwitcherKeysTests` with a fake tap and list.
+Left: pictures of the windows (the ADR's separate switch with Screen Recording) are not built and not shown in the window; no
+click in the panel to pick. Not tried on a real Mac. ADR-0066 points 5–8.
+
 ## 2026-12-30 — Windows: drag to an edge or corner (branch `feat/window-edges`)
 
 Done: ADR-0066 point 3 (off by default): sides give halves, the top the whole screen, corners quarters, with a preview. It stays
