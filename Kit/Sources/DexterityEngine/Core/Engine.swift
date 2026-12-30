@@ -473,6 +473,8 @@ public final class Engine {
         displayChange?.cancel()
         if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
         screenObserver = nil
+        if let screenEdges { inputThread.performSync { screenEdges.stop() } }
+        screenEdges = nil
         if let buttons { inputThread.performSync { buttons.stop() } }
         buttons = nil
         if let scrollTap { inputThread.performSync { scrollTap.stop() } }
@@ -3843,6 +3845,33 @@ public final class Engine {
         }
     }
 
+    private var screenEdges: ScreenEdgeController?
+
+    /// The pointer is listened to only while the module runs and a rule starts from a corner or an edge.
+    private func updateScreenEdges() {
+        let wanted = mouseModule?.isRunning == true && index.value.activeTriggers.contains {
+            if case .screenEdge = $0 { return true } else { return false }
+        }
+        if wanted, screenEdges == nil {
+            let paused = self.paused, asleep = self.asleep, excluded = excludedApps, ownUI = self.ownUI
+            let front = frontApp.bundleID, ownID = ownBundleID
+            let controller = ScreenEdgeController(listener: dependencies.pointerListener(), now: dependencies.monotonicNow, mayRun: { event in
+                !paused.value && !asleep.value && !ownUI.value.covers(event.windows) && front.value != ownID
+                    && !excluded.value.contains(front.value ?? "")
+            }, fire: { [weak self] trigger in
+                _ = self?.fire(trigger, reportUnmatched: false)
+            })
+            if inputThread.performSync({ controller.start() }) { screenEdges = controller }
+        } else if let controller = screenEdges {
+            if !wanted {
+                inputThread.performSync { controller.stop() }
+                screenEdges = nil
+            } else if paused.value || asleep.value {
+                inputThread.performSync { controller.end() }
+            }
+        }
+    }
+
     /// ⌘+ or ⌘−, at most ten a second.
     private func zoom(into: Bool) {
         let now = dependencies.monotonicNow()
@@ -3997,6 +4026,7 @@ public final class Engine {
         updateSwitcher()
         updateScrollTap()
         updateButtonTap()
+        updateScreenEdges()
         updateStatusFields()
         publish()
     }

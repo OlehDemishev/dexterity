@@ -144,6 +144,8 @@
 	<string>Una regla de esta tecla espera tu aprobación.</string>
 	<key>A rule for this key works only in some apps or modes.</key>
 	<string>Una regla de esta tecla solo funciona en algunas apps o modos.</string>
+	<key>A screen corner or edge</key>
+	<string>Una esquina o un borde de la pantalla</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Tocó un segundo dedo, así que no fue un deslizamiento por un borde.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
@@ -856,6 +858,8 @@
 	<string>Pellizca sin cuidado, dejando que los dedos giren un poco.</string>
 	<key>Play macro</key>
 	<string>Reproducir macro</string>
+	<key>Pointer at the %@</key>
+	<string>Puntero: %@</string>
 	<key>Pointer’s place at the start</key>
 	<string>Posición del puntero al empezar</string>
 	<key>Power manager average</key>
@@ -1678,6 +1682,10 @@
 	<string>Esperar %@ s</string>
 	<key>Wait between %1$@ and %2$@ seconds</key>
 	<string>Esperar entre %1$@ y %2$@ segundos</string>
+	<key>Wheel down at the %@</key>
+	<string>Rueda abajo: %@</string>
+	<key>Wheel up at the %@</key>
+	<string>Rueda arriba: %@</string>
 	<key>When %1$@ in %2$@ while %4$@, do %3$@</key>
 	<string>Cuando %1$@ en %2$@, mientras %4$@, hacer: %3$@</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
@@ -1908,6 +1916,8 @@
 	<string>borde derecho</string>
 	<key>right turn twist</key>
 	<string>derecha girar rotar</string>
+	<key>screen corner edge hot pointer wheel</key>
+	<string>pantalla esquina borde activa puntero rueda</string>
 	<key>script osascript</key>
 	<string>script osascript</string>
 	<key>shortcut send keyboard combo</key>

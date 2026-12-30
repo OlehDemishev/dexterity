@@ -14919,6 +14919,47 @@
         }
       }
     },
+    "A screen corner or edge" : {
+      "comment" : "Entry of the list of triggers. A noun phrase, like the other entries.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Bildschirmecke oder ein Rand"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un coin ou un bord de l’écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кут або край екрана"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Róg lub krawędź ekranu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una esquina o un borde de la pantalla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Угол или край экрана"
+          }
+        }
+      }
+    },
     "A second finger touched, so it was not an edge slide." : {
       "comment" : "Touch Visualizer: why a touch was not an edge slide.",
       "localizations" : {
@@ -18852,6 +18893,47 @@
         }
       }
     },
+    "Pointer at the %@" : {
+      "comment" : "Trigger: the pointer rests in a corner or at an edge of the screen. %@ is which, e.g. “top left corner”. A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeiger: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pointeur : %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вказівник: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wskaźnik: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntero: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Указатель: %@"
+          }
+        }
+      }
+    },
     "Press %@ again to close" : {
       "comment" : "Hint on screen after the first press of a close shortcut. %@ is the shortcut, e.g. ⌘W. Use macOS's own word for Close.",
       "localizations" : {
@@ -20078,6 +20160,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Control"
+          }
+        }
+      }
+    },
+    "screen corner edge hot pointer wheel" : {
+      "comment" : "Search words for the corners and edges of the screen, separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bildschirm ecke rand aktive zeiger rad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "écran coin bord actif pointeur molette"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "екран кут край активний вказівник коліщатко"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ekran róg krawędź aktywny wskaźnik kółko"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pantalla esquina borde activa puntero rueda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "экран угол край активный указатель колесо"
           }
         }
       }
@@ -38684,6 +38807,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Очікування — від %1$@ до %2$@ с"
+          }
+        }
+      }
+    },
+    "Wheel down at the %@" : {
+      "comment" : "Trigger: the mouse wheel turns towards the user while the pointer is in a corner or at an edge. %@ is which, e.g. “top edge”. A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rad nach unten: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molette vers le bas : %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коліщатко вниз: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kółko w dół: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rueda abajo: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Колесо вниз: %@"
+          }
+        }
+      }
+    },
+    "Wheel up at the %@" : {
+      "comment" : "Trigger: the mouse wheel turns away from the user while the pointer is in a corner or at an edge. %@ is which, e.g. “top edge”. A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rad nach oben: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molette vers le haut : %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коліщатко вгору: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kółko w górę: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rueda arriba: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Колесо вверх: %@"
           }
         }
       }

@@ -101,6 +101,10 @@ struct TriggerField: View {
                 MouseButtonOptions(trigger: $trigger, button: button, press: press, modifiers: modifiers ?? [])
             }
 
+            if case .screenEdge(let place, let action)? = trigger {
+                ScreenEdgeOptions(trigger: $trigger, place: place, action: action)
+            }
+
             // A key pressed twice, or two keys pressed together (#106, ADR-0051): which keys. Picked from the list, never recorded.
             if let keys = trigger, keys.isKeyPress {
                 KeyPressOptions(trigger: $trigger, keys: keys)
@@ -542,5 +546,32 @@ private struct MouseButtonOptions: View {
 
     private func set(_ button: Int, _ press: MousePress, _ modifiers: ModifierKeys) {
         trigger = .mouseButton(button: button, press: press, modifiers: modifiers.isEmpty ? nil : modifiers)
+    }
+}
+
+/// Which corner or edge starts the rule, and what the pointer does there (ADR-0067).
+private struct ScreenEdgeOptions: View {
+    @Binding var trigger: Trigger?
+    let place: ScreenPlace
+    let action: ScreenPlaceAction
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Picker(selection: Binding(get: { place }, set: { trigger = .screenEdge(place: $0, action: action) })) {
+                ForEach(ScreenPlace.allCases, id: \.self) { Text($0.title).tag($0) }
+            } label: {
+                Text("Where", comment: "Rule editor: picker of a corner or edge of the screen.")
+            }
+            Picker(selection: Binding(get: { action }, set: { trigger = .screenEdge(place: place, action: $0) })) {
+                Text("The pointer rests there", comment: "Rule editor: what starts a rule at a corner of the screen.").tag(ScreenPlaceAction.rest)
+                Text("The wheel turns up there", comment: "Rule editor: what starts a rule at a corner of the screen.").tag(ScreenPlaceAction.wheelUp)
+                Text("The wheel turns down there", comment: "Rule editor: what starts a rule at a corner of the screen.").tag(ScreenPlaceAction.wheelDown)
+            } label: {
+                Text("Gesture", comment: "Rule editor: picker of what a mouse button does (click, hold, move).")
+            }
+            Text("macOS’s own hot corners still act as well. The Mouse feature must be on.",
+                 comment: "Rule editor: note under a trigger of a screen corner. “hot corners”: macOS's name for them.")
+                .lookNote()
+        }
     }
 }

@@ -19,7 +19,7 @@ struct MouseSectionView: View {
                     }
                 }
                 Section {
-                    Text("Make a rule in Rules and choose “A mouse button” as its trigger: click, double click, hold, or hold and move.",
+                    Text("Make a rule in Rules and choose “A mouse button” as its trigger: click, double click, hold, or hold and move. “A screen corner or edge” works too.",
                          comment: "Section Mouse: where the buttons are set up.")
                 } header: {
                     Text("Buttons", comment: "Section Mouse: heading of the part about the mouse's buttons.")
