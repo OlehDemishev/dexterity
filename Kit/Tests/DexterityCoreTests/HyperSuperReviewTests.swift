@@ -284,19 +284,20 @@ final class HyperSuperReviewTests: XCTestCase {
         XCTAssertEqual(rig.world.down, [4])
     }
 
+    /// ADR-0050 point 7: nothing is counted. A second press closes the old hold, so the first of the two ups lets go.
     func testASecondKeyboardPressingTheHoldersKeyOrphansNothing() {
-        // Second press activates too (a key follows it).
         var rig = Rig([K.hyper(tap: .nothing)])
         rig.give(.down(hyper, at: 1.0))
         rig.give(.down(4, at: 1.02))
         rig.give(.down(hyper, at: 1.1))              // the other keyboard
         rig.give(.down(5, at: 1.12))
+        XCTAssertTrue(rig.world.down.isSuperset(of: [55, 56, 58, 59]), "the new press holds")
         rig.give(.up(hyper, at: 1.2))                // first keyboard
-        XCTAssertEqual(rig.world.down.intersection([55, 56, 58, 59]), [55, 56, 58, 59], "the second one still holds it")
-        rig.give(.up(hyper, at: 1.3))                // second keyboard
+        XCTAssertEqual(rig.world.down, [4, 5], "the first up lets go of the modifiers")
+        rig.give(.up(hyper, at: 1.3))                // second keyboard: an orphan up
         rig.give(.up(4, at: 1.31))
         rig.give(.up(5, at: 1.32))
-        XCTAssertEqual(rig.world.down, [], "the last up lets go")
+        XCTAssertEqual(rig.world.down, [])
         XCTAssertEqual(rig.arbiter.heldModifierFlags, [])
         XCTAssertTrue(rig.arbiter.isIdle)
     }
@@ -307,11 +308,52 @@ final class HyperSuperReviewTests: XCTestCase {
         rig.give(.down(4, at: 1.02))
         rig.give(.down(hyper, at: 1.1))
         rig.give(.up(hyper, at: 1.15))               // a tap on the other keyboard
-        XCTAssertTrue(rig.world.down.isSuperset(of: [55, 56, 58, 59]), "the first press still holds it")
         rig.give(.up(hyper, at: 1.3))
         rig.give(.up(4, at: 1.31))
         XCTAssertEqual(rig.world.down, [])
         XCTAssertTrue(rig.arbiter.isIdle)
+    }
+
+    /// #127: the up of a holder never came (a Bluetooth keyboard went away). The next press puts everything right, and lets go
+    /// without the tap action: no Escape for a press that nobody ended.
+    func testALostUpHealsAtTheNextPressWithoutTheTapAction() {
+        for tap in [HeldModifiersRecognizer.Tap.nothing, .itself] {
+            var rig = Rig([K.hyper(tap: tap)])
+            rig.give(.down(hyper, at: 1.0))
+            rig.give(.down(4, at: 1.02))
+            rig.give(.up(4, at: 1.05))
+            // The up of Hyper is lost.
+            rig.give(.down(hyper, at: 9.0))
+            XCTAssertEqual(rig.world.down, [], "\(tap): the old hold is let go at once, and nothing is tapped")
+            rig.give(.down(5, at: 9.02))
+            XCTAssertTrue(rig.world.down.isSuperset(of: [55, 56, 58, 59]), "\(tap): the new press is Hyper as ever")
+            rig.give(.up(5, at: 9.05))
+            rig.give(.up(hyper, at: 9.1))
+            XCTAssertEqual(rig.world.down, [], "\(tap)")
+            XCTAssertEqual(rig.arbiter.heldModifierFlags, [])
+            XCTAssertTrue(rig.arbiter.isIdle)
+        }
+    }
+
+    /// The same for a press whose new one is only tapped, and for an end (Pause, Quit) after a lost up.
+    func testALostUpThenATapOrAnEndLeavesNothingDown() {
+        var tapped = Rig([K.hyper(tap: .nothing)])
+        tapped.give(.down(hyper, at: 1.0))
+        tapped.give(.down(4, at: 1.02))
+        tapped.give(.up(4, at: 1.05))
+        tapped.give(.down(hyper, at: 9.0))
+        tapped.give(.up(hyper, at: 9.05))
+        XCTAssertEqual(tapped.world.down, [])
+        XCTAssertTrue(tapped.arbiter.isIdle)
+
+        var ended = Rig([K.hyper(tap: .nothing)])
+        ended.give(.down(hyper, at: 1.0))
+        ended.give(.down(4, at: 1.02))
+        ended.give(.up(4, at: 1.05))
+        ended.give(.down(hyper, at: 9.0))
+        ended.receive(ended.arbiter.endAll())
+        XCTAssertEqual(ended.world.down, [])
+        XCTAssertTrue(ended.arbiter.isIdle)
     }
 
     func testASecondPressWhileTheFirstStillWaitsOrphansNothing() {
