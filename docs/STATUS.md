@@ -47,7 +47,7 @@ Left: a layered Icon Composer version for the tinted and clear looks of macOS.
 
 Done: the root helper's code from MacFanOverride with its tests against fakes; self-review in `docs/SECURITY-AUDIT.md`.
 Checked: `./scripts/check.sh`, CI. Nothing installed, registered or run; no fan written.
-Left: PR stays open. Control in the app, the bundle target, signing and registration are not written.
+Merged after a second security reading (PR 201). Control in the app, the bundle target, signing and registration are not written.
 
 ## 2026-12-30 — More window places (branch `feat/window-places`)
 

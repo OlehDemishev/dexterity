@@ -181,3 +181,7 @@ or run; no fan was written.
 | Journal | OK: a root-only folder, ownership and type checked before reading |
 | Open | Signing, registration and release checks do not exist yet. Force quit, sleep, update and quit at full speed need a real Mac |
 
+Second reading before the merge (2026-12-30, all five files again): nothing new to fix. One weak spot of the original stays: with a
+journal it cannot decode the helper exits at start instead of handing the fans back, and only a restart of the Mac would end a manual
+mode. The write is atomic and synced and the folder is root-only, so this needs a damaged disk; it is closed before a beta has the helper.
+
