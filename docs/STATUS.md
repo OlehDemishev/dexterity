@@ -6,20 +6,19 @@
 
 **Now:**
 - v0.1.0-beta.542 is on the owner's Mac mini and works (2026-12-29); the detailed hand checks below are open
-- #180 (ADR-0064): one window with sections; Overview, Rules, Trackpad, Keyboard and Snippets are in main; Keyboard Shortcuts waits for the owner's look (branch `feat/shortcuts-section`)
-- in main for the next beta: the section Trackpad (#180)
+- #180 (ADR-0064): one window with sections is complete; the Settings window is gone. For the next beta: the sections Trackpad, Snippets, Keyboard
+  Shortcuts, System, General and Permissions
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
-- #113: the front app's menu shortcuts while Command is held: approved (ADR-0057, PR 147), built after #180; the list of all shortcuts is in main
+- #113: the front app's menu shortcuts while Command is held: approved (ADR-0057), being built (PR 147); merged only after a try on a real Mac; the list of all shortcuts is in main
 
 **Next:**
-- #180: the sections Keyboard Shortcuts, System, General and Permissions, one by one
-- a module "Fans", like MacFanOverride (roadmap step 6): an ADR first; its helper with root rights needs the owner's yes
-- #113: menu shortcuts while Command is held (ADR-0057)
+- #113: menu shortcuts while Command is held (ADR-0057): the try on a real Mac
 - #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
 - #112: repeated letters and the built-in keyboard off (both need the trial's answer about the keyboard's number)
 - the few points of #93 still open; #39 remaining hardening from the security audit
 
 **Needs Oleh:**
+- decisions to approve: ADR-0065 fans with a root helper (PR 190), ADR-0066 windows and ADR-0067 mouse (PR 192)
 - #111: run the F1 to F12 trial on the MacBook Air (the command is in PR 162) and send the result
 - v0.1.0-beta.542: the new window (#180): the lists in PRs 183, 184 and 185; the Mac's load: close the menu on its section and see that Dexterity goes quiet, numbers against Activity Monitor, a notification (#172); quick actions, the Trash question above all (#172)
 - 495: the menu in sections: every icon, ⌘Q, More (#175); Keep Awake: switch it on in Settings → System (#172)
@@ -33,6 +32,28 @@
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
+
+## 2026-12-29 — The last three sections; the Settings window is gone (branch `feat/last-sections`)
+
+Done: #180 (ADR-0064). System (Keep Awake, Mac load, Quick actions), General and Permissions are sections of the main window. The menu's gear and ⌘,
+lead to General; under an open sheet ⌘, leaves the section alone. The question before a restart for another language also names an unsaved snippet and
+unsaved actions of a key. Input Monitoring shows no warning any more: nothing uses it yet. What these sections do to the Mac goes through `AppSystem`,
+which does nothing in the checks. Contains the branch `feat/show-external-run` (#153). In Rules, Snippets and Keyboard Shortcuts
+the down arrow now leads from the search to the list: Tab went to the sidebar.
+Checked: check.sh here (1810 Kit tests, 118 panels, 224 app checks); the checks added in the review seen to fail without their code. Read by Gemini: no
+fault in the sections, two loose checks (tightened) and an old comment for translators. CI then failed on two checks of PR 191, which had been merged
+without CI: in macOS 15 a new window gives the keyboard to the sidebar, in macOS 27 to the list. The checks now bring it to the list as a user does.
+Left: not tried in the running app: ⌘, from every window, changing the language with unsaved work, the login item and the permission changed in System
+Settings while the section is open.
+
+## 2026-12-29 — A rule that links may run says so (branch `feat/show-external-run`)
+
+Done: #153. A rule that links of other apps may run (`allowExternalRun`) has a card in Rules that says so, with a switch that ends it on Save; the
+page Keys says it for a key's own rule. The file format and existing approvals are unchanged. Two decisions are proposed: ADR-0065 (fans) and
+ADR-0066/0067 (windows, mouse). PR 191 (Keyboard Shortcuts) was merged on the full local check: CI got no runner for 25 minutes.
+Checked: check.sh here (1810 Kit tests, 118 panels, 212 app checks); each new check seen to fail without its code. Read by Gemini: one fault (the
+switch went away when the rule was deleted elsewhere) and two loose checks, fixed.
+Left: nothing opens dexterity:// links yet (step 5), so this can only be seen with a rule from a file.
 
 ## 2026-12-29 — The section Keyboard Shortcuts (branch `feat/shortcuts-section`)
 

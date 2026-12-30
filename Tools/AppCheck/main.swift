@@ -14,7 +14,8 @@ import Foundation
 let allChecks: [Check] = ([
     recordingChecks, complexRulesChecks, snippetChecks, shortcutChecks, shortcutSectionChecks, layoutChecks, keyboardChecks,
     keyboardReviewChecks, keyboardSectionChecks, accessChecks, cleaningChecks, mouseLayerChecks, macroChecks, keepAwakeChecks, macLoadChecks,
-    quickActionsChecks, menuChecks, mainWindowChecks, overviewChecks, trackpadSectionChecks, snippetSectionChecks
+    quickActionsChecks, menuChecks, mainWindowChecks, overviewChecks, trackpadSectionChecks, snippetSectionChecks,
+    settingsSectionChecks, outsideRunChecks
 ] as [[Check]]).flatMap { $0 }
 
 @MainActor
@@ -52,6 +53,11 @@ func runAll() -> Int32 {
             for dark in [false, true] { _ = renderTrackpadViews(into: arguments[1], dark: dark) }
             return 0
         }
+        // `--render DIR settings` draws the sections System, General and Permissions alone.
+        if arguments.dropFirst(2).first == "settings" {
+            for dark in [false, true] { _ = renderSettingsSections(into: arguments[1], dark: dark) }
+            return 0
+        }
         // `--render DIR window` draws the main window's pictures alone (#180).
         if arguments.dropFirst(2).first == "window" {
             for dark in [false, true] {
@@ -60,6 +66,7 @@ func runAll() -> Int32 {
                 _ = renderKeyboardViews(into: arguments[1], dark: dark)
                 _ = renderTrackpadViews(into: arguments[1], dark: dark)
                 _ = renderShortcutsSection(into: arguments[1], dark: dark)
+                _ = renderSettingsSections(into: arguments[1], dark: dark)
             }
             return 0
         }
@@ -81,6 +88,7 @@ func runAll() -> Int32 {
             _ = renderMainWindow(into: arguments[1], dark: dark)
             _ = renderOverview(into: arguments[1], dark: dark)
             _ = renderTrackpadViews(into: arguments[1], dark: dark)
+            _ = renderSettingsSections(into: arguments[1], dark: dark)
         }
         return 0
     }

@@ -5,8 +5,8 @@ import DexterityEngine
 
 /// Part of `AppCheck --render DIR`: draws every place that warns (#146) into PNGs off screen, with made-up rules and settings
 /// on the engine of fakes. Not part of the checks. Not drawn: the Rules window as a whole (the split view's list stays empty off
-/// screen, so its rows are drawn on their own), Settings → Permissions and the problem report (both would read this Mac; neither
-/// has a warning sentence), and Settings' tab bar.
+/// screen, so its rows are drawn on their own), the section Permissions (`SettingsRender`) and the problem report (it would read this
+/// Mac, and has no warning sentence).
 @MainActor
 func renderWarnings(into directory: String, dark: Bool) -> Int32 {
     let harness = Harness()
@@ -15,7 +15,6 @@ func renderWarnings(into directory: String, dark: Bool) -> Int32 {
     try? FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
     let app = harness.app
     let updater = UpdaterModel()
-    let languageModel = LanguageModel()
     // Never scanned: the apps of this Mac are not read.
     let apps = InstalledApps()
 
@@ -26,7 +25,6 @@ func renderWarnings(into directory: String, dark: Bool) -> Int32 {
             .environmentObject(app.editor)
             .environmentObject(apps)
             .environmentObject(updater)
-            .environmentObject(languageModel)
             .environmentObject(AppearanceModel(defaults: UserDefaults(suiteName: "app.dexterity.appcheck.render")!) { _ in })
             .environmentObject(app.touchVisualizer)
             .environment(\.locale, Loc.locale)
@@ -136,13 +134,13 @@ func renderWarnings(into directory: String, dark: Bool) -> Int32 {
         KeyRemapSheet(model: remaps)
     }
 
-    // MARK: Settings
+    // MARK: General
 
     app.run(.upsertRule(rule: Rule(name: "Volume", trigger: .trackpadEdgeSlide(edge: .left),
                                    actions: [.adjustLevel(level: .volume)])), quiet: true)
     app.message = nil
-    draw("settings-general", NSSize(width: 680, height: 620), prepare: { app.showForRender { $0.launchAtLogin = .requiresApproval } }) {
-        GeneralTab()
+    draw("settings-general", NSSize(width: 731, height: 900), prepare: { app.showForRender { $0.launchAtLogin = .requiresApproval } }) {
+        GeneralSectionView(app: app)
     }
     app.trackpadSection.setOpen(true)
     draw("trackpad-edge-sliders", NSSize(width: 680, height: 320)) {

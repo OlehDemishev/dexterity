@@ -1362,47 +1362,6 @@
         }
       }
     },
-    "%lld of %lld on" : {
-      "comment" : "Next to Rules in Settings: how many rules are on, of all. First value: rules on; second: all rules.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktiv: %1$lld von %2$lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activadas: %1$lld de %2$lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activées : %1$lld sur %2$lld"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Włączone: %1$lld z %2$lld"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Включено: %1$lld из %2$lld"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Увімкнено: %1$lld з %2$lld"
-          }
-        }
-      }
-    },
     "%lld rules use this key with others. They cannot be reached while it works as another key." : {
       "comment" : "Keyboard section: note when a key works as another key and rules with shortcuts or sequences use it. The value is a number. Plural.",
       "localizations" : {
@@ -2463,7 +2422,7 @@
       }
     },
     "A check downloads one small file from GitHub. GitHub sees your IP address and the Dexterity version; nothing else is sent." : {
-      "comment" : "In Settings → General → Updates.",
+      "comment" : "Section General → Updates.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2663,47 +2622,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Переназначение заставляет одну клавишу работать как другую — в любых приложениях и даже в полях паролей. Caps Lock может стать Escape, а ⌘ и ⌥ можно поменять местами на клавиатуре ПК."
-          }
-        }
-      }
-    },
-    "A rule in the Rules window has unsaved changes. A restart discards them." : {
-      "comment" : "Message of the question before restarting Dexterity.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Regel im Fenster „Regeln“ hat nicht gesicherte Änderungen. Ein Neustart verwirft sie."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una regla de la ventana «Reglas» tiene cambios sin guardar. Al reiniciar se descartan."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une règle de la fenêtre « Règles » a des modifications non enregistrées. Une relance les abandonne."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reguła w oknie „Reguły” ma niezachowane zmiany. Ponowne uruchomienie je odrzuci."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "У правила в окне «Правила» есть несохранённые изменения. При перезапуске они будут потеряны."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Правило у вікні «Правила» має незбережені зміни. Перезапуск їх відкине."
           }
         }
       }
@@ -3324,7 +3242,7 @@
       }
     },
     "Adds buttons to Dexterity’s menu. The same actions work for gestures and keys without this. Switching Dark Mode and emptying the Trash need macOS’s permission under Automation, asked at the first use." : {
-      "comment" : "Settings → System → Quick actions: under the module's switch. Use macOS's names for Dark Mode, the Trash and Automation.",
+      "comment" : "Section System → Quick actions: under the module's switch. Use macOS's names for Dark Mode, the Trash and Automation.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3365,7 +3283,7 @@
       }
     },
     "Adds “Keep Awake” to Dexterity’s menu, with 15 minutes, 1 hour, 2 hours or until you switch it off. Dexterity’s Pause does not end it, and closing the lid still puts the Mac to sleep." : {
-      "comment" : "Settings → System → Keep Awake: under the module's switch. “Pause” is the switch in Dexterity's menu.",
+      "comment" : "Section System → Keep Awake: under the module's switch. “Pause” is the switch in Dexterity's menu.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3734,7 +3652,7 @@
       }
     },
     "Any display that is not the Mac’s own. On a Mac without a built-in display, every display counts." : {
-      "comment" : "Settings → System → Keep Awake: under the rule about an external display.",
+      "comment" : "Section System → Keep Awake: under the rule about an external display.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3775,7 +3693,7 @@
       }
     },
     "Appearance" : {
-      "comment" : "Heading and picker in Settings → General: light, dark or as macOS. Use the word of System Settings.",
+      "comment" : "Heading and picker in the section General: light, dark or as macOS. Use the word of System Settings.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4994,7 +4912,7 @@
       }
     },
     "Buttons in the menu" : {
-      "comment" : "Settings → System → Quick actions: heading of the switches that choose the buttons.",
+      "comment" : "Section System → Quick actions: heading of the switches that choose the buttons.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5281,7 +5199,7 @@
       }
     },
     "Channel" : {
-      "comment" : "Picker in Settings → General → Updates: Stable or Beta.",
+      "comment" : "Picker in the section General → Updates: Stable or Beta.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5404,7 +5322,7 @@
       }
     },
     "Check Now" : {
-      "comment" : "Button in Settings → General → Updates.",
+      "comment" : "Button in the section General → Updates.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5527,7 +5445,7 @@
       }
     },
     "Check for updates automatically" : {
-      "comment" : "Switch in Settings → General → Updates.",
+      "comment" : "Switch in the section General → Updates.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7484,7 +7402,7 @@
       }
     },
     "Keep Awake" : {
-      "comment" : "The name of the feature that stops the Mac from going to sleep by itself: heading in the menu and in Settings.",
+      "comment" : "The name of the feature that stops the Mac from going to sleep by itself: heading in the menu and in the section System.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7525,7 +7443,7 @@
       }
     },
     "Keep awake by itself" : {
-      "comment" : "Settings → System → Keep Awake: heading of the rules that hold the Mac awake without a click.",
+      "comment" : "Section System → Keep Awake: heading of the rules that hold the Mac awake without a click.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7648,7 +7566,7 @@
       }
     },
     "Keep the Mac from going to sleep" : {
-      "comment" : "Settings → System: switch of the module “Keep Awake”.",
+      "comment" : "Section System: switch of the module “Keep Awake”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8590,6 +8508,47 @@
         }
       }
     },
+    "Not used yet. A later version may need it." : {
+      "comment" : "Section Permissions, under Input Monitoring: Dexterity works without this permission of macOS.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird noch nicht verwendet. Eine spätere Version benötigt dies möglicherweise."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no se usa. Es posible que una versión posterior lo necesite."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore utilisé. Une version ultérieure pourrait en avoir besoin."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze nieużywane. Może być potrzebne w późniejszej wersji."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока не используется. Может понадобиться в одной из следующих версий."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки не використовується. Може знадобитися в одній із наступних версій."
+          }
+        }
+      }
+    },
     "Nothing is set up yet." : {
       "comment" : "Overview: a feature that is on but has nothing to do.",
       "localizations" : {
@@ -9082,47 +9041,6 @@
         }
       }
     },
-    "Opens another window" : {
-      "comment" : "Read by VoiceOver for an entry of the sidebar that is still a window of its own.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffnet ein anderes Fenster"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvre une autre fenêtre"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Відкриває інше вікно"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otwiera inne okno"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre otra ventana"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открывает другое окно"
-          }
-        }
-      }
-    },
     "Opens its settings" : {
       "comment" : "Overview: tooltip of a tile's title that leads to the feature's settings.",
       "localizations" : {
@@ -9288,7 +9206,7 @@
       }
     },
     "Pages" : {
-      "comment" : "Main window, sections Trackpad and Keyboard: VoiceOver name of the row of buttons that choose a page of the section.",
+      "comment" : "Main window, sections Trackpad, Keyboard and System: VoiceOver name of the row of buttons that choose a page of the section.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9780,7 +9698,7 @@
       }
     },
     "Quick actions in the menu" : {
-      "comment" : "Settings → System: switch of the module “Quick actions”.",
+      "comment" : "Section System: switch of the module “Quick actions”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10968,6 +10886,47 @@
         }
       }
     },
+    "Switch this off and save the rule to stop them. Afterwards it can be allowed again only in the rules file." : {
+      "comment" : "Under “Links from other apps may run this rule.”, beside its switch. “Them”: the links. The rules file: the file in which Dexterity stores the rules.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalten Sie dies aus und sichern Sie die Regel, um das zu beenden. Danach lässt es sich nur in der Regeldatei wieder erlauben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactiva esto y guarda la regla para impedirlo. Después solo se puede volver a permitir en el archivo de reglas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivez cette option et enregistrez la règle pour l’empêcher. Ensuite, seul le fichier des règles permet de l’autoriser à nouveau."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłącz to i zachowaj regułę, aby to zakończyć. Później można na to ponownie zezwolić tylko w pliku reguł."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы запретить это, выключите и сохраните правило. Снова разрешить можно будет только в файле правил."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб заборонити це, вимкніть і збережіть правило. Знову дозволити можна буде лише у файлі правил."
+          }
+        }
+      }
+    },
     "Switches off after %lld s without a key of the layer" : {
       "comment" : "Keyboard section → Layers: a switched-on layer goes off by itself after this many seconds in which none of its keys was pressed. “s” stands for seconds.",
       "localizations" : {
@@ -11051,7 +11010,7 @@
       }
     },
     "System" : {
-      "comment" : "Settings: tab with what concerns the Mac itself, such as keeping it awake.",
+      "comment" : "Section of the main window with what concerns the Mac itself, such as keeping it awake.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12404,7 +12363,7 @@
       }
     },
     "Discard unsaved changes and restart?" : {
-      "comment" : "Question before restarting Dexterity when a rule or a problem report has unsaved changes.",
+      "comment" : "Question before restarting Dexterity when a rule, a key, a snippet or a problem report has unsaved changes.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12937,7 +12896,7 @@
       }
     },
     "Files" : {
-      "comment" : "Section in Settings → Rules.",
+      "comment" : "Section General of the main window: heading above the buttons that open the rules file and the config folder.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13101,7 +13060,7 @@
       }
     },
     "General" : {
-      "comment" : "Settings tab. Use the macOS term.",
+      "comment" : "Section of the main window. Use the macOS term.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14044,7 +14003,7 @@
       }
     },
     "Language" : {
-      "comment" : "Settings → General: the section and the picker of Dexterity's language. Use the macOS term.",
+      "comment" : "Section General: the group and the picker of Dexterity's language. Use the macOS term.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14290,7 +14249,7 @@
       }
     },
     "Links from other apps may run this rule." : {
-      "comment" : "Shown for a waiting rule that may be run from dexterity:// links.",
+      "comment" : "Said of a rule that dexterity:// links may run: in the list of waiting rules, in the rule's editor (there also the name of a switch) and for a key in the section Keyboard.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14946,7 +14905,7 @@
       }
     },
     "Needed for keyboard shortcuts, pressing keys, locking the screen, and closing, minimizing or moving windows. Trackpad gestures work without it." : {
-      "comment" : "Under Accessibility in Settings → Permissions.",
+      "comment" : "Under Accessibility in the section Permissions.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14982,47 +14941,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Потрібно для скорочень клавіатури, натискання клавіш, замикання екрана, а також для закриття, згортання й переміщення вікон. Жести трекпеда працюють і без цього."
-          }
-        }
-      }
-    },
-    "Needed later for mouse buttons and trackpad clicks." : {
-      "comment" : "Under Input Monitoring in Settings → Permissions.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Später erforderlich für Maustasten und Trackpad-Klicks."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se necesitará más adelante para los botones del ratón y los clics del trackpad."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nécessaire plus tard pour les boutons de souris et les clics du trackpad."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Później potrzebne do przycisków myszy i kliknięć gładzika."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Понадобится позже для кнопок мыши и нажатий на трекпад."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Згодом знадобиться для кнопок миші й клацань трекпеда."
           }
         }
       }
@@ -15930,7 +15848,7 @@
       }
     },
     "Open Dexterity at login" : {
-      "comment" : "Switch in Settings → General.",
+      "comment" : "Switch in the section General.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -16048,47 +15966,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Відкрити параметри автозапуску"
-          }
-        }
-      }
-    },
-    "Open Rule Editor…" : {
-      "comment" : "Button in Settings → Rules: opens the Rules window.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regeleditor öffnen …"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir el editor de reglas…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrir l’éditeur de règles…"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otwórz edytor reguł…"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открыть редактор правил…"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Відкрити редактор правил…"
           }
         }
       }
@@ -16504,7 +16381,7 @@
       }
     },
     "Permissions" : {
-      "comment" : "Settings tab: macOS privacy permissions.",
+      "comment" : "Section of the main window: macOS privacy permissions.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17913,7 +17790,7 @@
       }
     },
     "Rules" : {
-      "comment" : "Title of the Rules window; Settings tab; label of the number of rules.",
+      "comment" : "Section of the main window: the list of rules and the rule editor.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17954,7 +17831,7 @@
       }
     },
     "Rules are also plain JSON files. Changes made there show up in the editor automatically." : {
-      "comment" : "In Settings → Rules.",
+      "comment" : "Section General, under Files.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18569,7 +18446,7 @@
       }
     },
     "Settings…" : {
-      "comment" : "Button in the menu: opens Settings. Use the macOS term.",
+      "comment" : "Button in the menu and item of the app's menu (⌘,): opens the section General of the main window. Use the macOS term.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18815,7 +18692,7 @@
       }
     },
     "Show Rule" : {
-      "comment" : "Button in the question before restarting: opens the Rules window at the rule with unsaved changes.",
+      "comment" : "Button in the question before restarting: goes to the section Rules, at the rule with unsaved changes.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19102,7 +18979,7 @@
       }
     },
     "Startup" : {
-      "comment" : "Section in Settings → General: what happens at login.",
+      "comment" : "Section General: what happens at login.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -19143,7 +19020,7 @@
       }
     },
     "Status" : {
-      "comment" : "Label of a permission's state in Settings → Permissions.",
+      "comment" : "Label of a permission's state in the section Permissions.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -20086,7 +19963,7 @@
       }
     },
     "This Mac has no battery, so it is always on power: with this on, it never goes to sleep by itself." : {
-      "comment" : "Settings → System → Keep Awake: under the rule “While the Mac is on power”, on a desktop Mac.",
+      "comment" : "Section System → Keep Awake: under the rule “While the Mac is on power”, on a desktop Mac.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21111,7 +20988,7 @@
       }
     },
     "Updates" : {
-      "comment" : "Section in Settings → General.",
+      "comment" : "Heading in the section General.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21726,7 +21603,7 @@
       }
     },
     "While an external display is connected" : {
-      "comment" : "Settings → System → Keep Awake: switch of a rule.",
+      "comment" : "Section System → Keep Awake: switch of a rule.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21767,7 +21644,7 @@
       }
     },
     "While the Mac is on power" : {
-      "comment" : "Settings → System → Keep Awake: switch of a rule. On power: plugged in.",
+      "comment" : "Section System → Keep Awake: switch of a rule. On power: plugged in.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21808,7 +21685,7 @@
       }
     },
     "While these apps are running" : {
-      "comment" : "Settings → System → Keep Awake: heading of the list of apps that hold the Mac awake while they run.",
+      "comment" : "Section System → Keep Awake: heading of the list of apps that hold the Mac awake while they run.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21931,7 +21808,7 @@
       }
     },
     "Without this only the Mac stays awake, and its display still turns off." : {
-      "comment" : "Settings → System → Keep Awake: under “Keep the display on too”.",
+      "comment" : "Section System → Keep Awake: under “Keep the display on too”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -33990,7 +33867,7 @@
       }
     },
     "only single apps" : {
-      "comment" : "Permissions tab: macOS allows Dexterity for single apps only, which is not enough.",
+      "comment" : "Section Permissions: macOS allows Dexterity for single apps only, which is not enough.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -38595,7 +38472,7 @@
       }
     },
     "Adds “Mac” to Dexterity’s menu: processor, memory, graphics, disk, network, battery and the busiest apps. They are read every 2 seconds while the menu shows them, every 30 seconds for numbers in the menu bar or notifications, and otherwise not at all." : {
-      "comment" : "Settings → System → Mac load: under the module's switch. “Mac” is the name of a section of Dexterity's menu.",
+      "comment" : "Section System → Mac load: under the module's switch. “Mac” is the name of a section of Dexterity's menu.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -38677,7 +38554,7 @@
       }
     },
     "Battery under %@ on battery power" : {
-      "comment" : "Settings → System → Mac load: a kind of notification. The value is a percentage.",
+      "comment" : "Section System → Mac load: a kind of notification. The value is a percentage.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -38800,7 +38677,7 @@
       }
     },
     "Low disk space means less than %lld GB free" : {
-      "comment" : "Settings → System → Mac load: the limit for free disk space, in gigabytes; also marks the disk in the menu.",
+      "comment" : "Section System → Mac load: the limit for free disk space, in gigabytes; also marks the disk in the menu.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -38841,7 +38718,7 @@
       }
     },
     "Each event is told once, and again only after it has passed." : {
-      "comment" : "Settings → System → Mac load: under the switch for notifications.",
+      "comment" : "Section System → Mac load: under the switch for notifications.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -38964,7 +38841,7 @@
       }
     },
     "Large swap" : {
-      "comment" : "Settings → System → Mac load: a kind of notification: macOS uses much disk space as extra memory.",
+      "comment" : "Section System → Mac load: a kind of notification: macOS uses much disk space as extra memory.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -39005,7 +38882,7 @@
       }
     },
     "Low disk space" : {
-      "comment" : "Settings → System → Mac load: a kind of notification.",
+      "comment" : "Section System → Mac load: a kind of notification.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -39087,7 +38964,7 @@
       }
     },
     "Mac load" : {
-      "comment" : "Settings → System: heading of the feature that shows how busy the Mac is.",
+      "comment" : "Section System: heading and page of the feature that shows how busy the Mac is.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -39169,7 +39046,7 @@
       }
     },
     "Memory critically short" : {
-      "comment" : "Settings → System → Mac load: a kind of notification.",
+      "comment" : "Section System → Mac load: a kind of notification.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -39251,7 +39128,7 @@
       }
     },
     "Notifications" : {
-      "comment" : "Settings → System → Mac load: heading.",
+      "comment" : "Section System → Mac load: heading.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -39292,7 +39169,7 @@
       }
     },
     "Notify me about the Mac’s load" : {
-      "comment" : "Settings → System → Mac load: switch for notifications.",
+      "comment" : "Section System → Mac load: switch for notifications.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -39333,7 +39210,7 @@
       }
     },
     "Numbers in the menu bar" : {
-      "comment" : "Settings → System → Mac load: heading of the switches that put numbers beside Dexterity's menu bar icon.",
+      "comment" : "Section System → Mac load: heading of the switches that put numbers beside Dexterity's menu bar icon.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -39456,7 +39333,7 @@
       }
     },
     "Processor over %@ for 5 minutes" : {
-      "comment" : "Settings → System → Mac load: a kind of notification. The value is a percentage.",
+      "comment" : "Section System → Mac load: a kind of notification. The value is a percentage.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -39497,7 +39374,7 @@
       }
     },
     "Show how busy the Mac is" : {
-      "comment" : "Settings → System: switch of the module “Mac load”.",
+      "comment" : "Section System: switch of the module “Mac load”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -39866,7 +39743,7 @@
       }
     },
     "low on space" : {
-      "comment" : "Menu, Mac: the disk has less free space than the limit set in Settings.",
+      "comment" : "Menu, Mac: the disk has less free space than the limit set in the section System.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -39989,7 +39866,7 @@
       }
     },
     "macOS does not allow Dexterity to send notifications, so none would arrive. Allow them in System Settings, then switch this on again." : {
-      "comment" : "Settings → System → Mac load: macOS refused the permission for notifications.",
+      "comment" : "Section System → Mac load: macOS refused the permission for notifications.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -40394,6 +40271,211 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вставка"
+          }
+        }
+      }
+    },
+    "A rule has unsaved changes. A restart discards them." : {
+      "comment" : "Message of the question before restarting Dexterity: a rule was edited and not saved.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Regel hat nicht gesicherte Änderungen. Ein Neustart verwirft sie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una regla tiene cambios sin guardar. Al reiniciar se descartan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une règle a des modifications non enregistrées. Une relance les abandonne."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła ma niezachowane zmiany. Ponowne uruchomienie je odrzuci."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У правила есть несохранённые изменения. При перезапуске они будут потеряны."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило має незбережені зміни. Перезапуск їх відкине."
+          }
+        }
+      }
+    },
+    "A key in Keyboard → Keys has unsaved actions. A restart discards them." : {
+      "comment" : "Message of the question before restarting Dexterity. “Keyboard → Keys” is a section of Dexterity's window and its page.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Taste unter „Tastatur → Tasten“ hat nicht gesicherte Aktionen. Ein Neustart verwirft sie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una tecla de «Teclado → Teclas» tiene acciones sin guardar. Al reiniciar se descartan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une touche dans « Clavier → Touches » a des actions non enregistrées. Une relance les abandonne."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisz w „Klawiatura → Klawisze” ma niezachowane czynności. Ponowne uruchomienie je odrzuci."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У клавиши в разделе «Клавиатура → Клавиши» есть несохранённые действия. При перезапуске они будут потеряны."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіша в розділі «Клавіатура → Клавіші» має незбережені дії. Перезапуск їх відкине."
+          }
+        }
+      }
+    },
+    "A snippet has unsaved changes. A restart discards them." : {
+      "comment" : "Message of the question before restarting Dexterity: a snippet was edited and not saved.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Textbaustein hat nicht gesicherte Änderungen. Ein Neustart verwirft sie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un fragmento tiene cambios sin guardar. Al reiniciar se descartan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un extrait a des modifications non enregistrées. Une relance les abandonne."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragment ma niezachowane zmiany. Ponowne uruchomienie je odrzuci."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У фрагмента есть несохранённые изменения. При перезапуске они будут потеряны."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фрагмент має незбережені зміни. Перезапуск їх відкине."
+          }
+        }
+      }
+    },
+    "Show Key" : {
+      "comment" : "Button of the question before a restart: goes to the key whose actions were not saved.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taste zeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar tecla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher la touche"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż klawisz"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать клавишу"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати клавішу"
+          }
+        }
+      }
+    },
+    "Show Snippet" : {
+      "comment" : "Button of the question before a restart: goes to the snippet that was not saved.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Textbaustein zeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar fragmento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher l’extrait"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż fragment"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать фрагмент"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати фрагмент"
           }
         }
       }

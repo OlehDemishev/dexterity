@@ -149,7 +149,7 @@ final class KeepAwakeEngineTests: XCTestCase {
         XCTAssertNil(status)
         XCTAssertEqual(system.reads, 0)
         XCTAssertEqual(h.engine.execute(.holdAwake(duration: .hour), from: .ui),
-                       .failed(message: "Keep Awake is off. Switch it on in Settings → System."))
+                       .failed(message: "Keep Awake is off. Switch it on in Dexterity’s window, under System."))
         assertNothingLeft()
         turn(on: true)
         XCTAssertTrue(system.holdsSystem, "the saved rule applies at once")
@@ -442,7 +442,7 @@ final class KeepAwakeEngineTests: XCTestCase {
         start(on: false)
         XCTAssertEqual(h.engine.execute(.runActions(actions: [.keepAwake(request: .hour)]), from: .ui), .ok)
         h.drainActions()
-        XCTAssertEqual(notices, ["Keep Awake is off. Switch it on in Settings → System."])
+        XCTAssertEqual(notices, ["Keep Awake is off. Switch it on in Dexterity’s window, under System."])
         XCTAssertFalse(FileManager.default.fileExists(atPath: holdFile.path))
         assertNothingLeft()
     }

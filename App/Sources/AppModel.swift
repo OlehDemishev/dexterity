@@ -1,6 +1,5 @@
 import AppKit
 import Combine
-import ServiceManagement
 import DexterityCore
 import DexterityEngine
 
@@ -64,9 +63,6 @@ final class AppModel: ObservableObject {
         return windows
     }
 
-    /// The tab of the Settings window.
-    @Published var settingsTab = SettingsTab.general
-
     /// How the Keyboard section is drawn is remembered here; checks give their own.
     var keyboardPreferences: KeyboardViewPreferences = DefaultsKeyboardPreferences()
 
@@ -94,6 +90,14 @@ final class AppModel: ObservableObject {
     /// The section Keyboard of the main window: its page and what is read while it is on screen (#180).
     private(set) lazy var keyboardSection = KeyboardSectionModel(app: self)
     private(set) lazy var trackpadSection = TrackpadSectionModel(app: self)
+    /// The sections System, General and Permissions: what is read while each is on screen.
+    private(set) lazy var systemSection = SystemSectionModel(app: self)
+    private(set) lazy var generalSection = GeneralSectionModel(app: self)
+    private(set) lazy var permissionsSection = PermissionsSectionModel(app: self)
+    /// The language choice of the section General.
+    @MainActor private(set) lazy var language = LanguageModel(store: system.language)
+    /// What goes past the engine to the Mac itself; nothing in the checks.
+    let system: AppSystem
     /// Keyboard section: Hyper and Super (#105).
     private(set) lazy var hyperSuper = HyperSuperModel(app: self)
     /// Keyboard section: tap-hold keys and the times of double presses and keys together (#106).
@@ -122,12 +126,12 @@ final class AppModel: ObservableObject {
     }
     /// Keyboard section: keyboard layouts per app and the label (#110).
     private(set) lazy var layoutSettings = LayoutSettingsModel(app: self)
-    /// Keep awake (#172): the menu and Settings → System.
+    /// Keep awake (#172): the menu and the section System.
     private(set) lazy var keepAwake = KeepAwakeModel(app: self)
-    /// Mac load (#172): the menu, the menu bar and Settings → System.
+    /// Mac load (#172): the menu, the menu bar and the section System.
     private(set) lazy var macLoad = MacLoadModel(app: self, notifications: notifications)
     private let notifications: NotificationSending
-    /// Quick actions (#172): the menu, Settings → System and the question about the Trash.
+    /// Quick actions (#172): the menu, the section System and the question about the Trash.
     private(set) lazy var quickActions = QuickActionsModel(app: self)
     /// The window under the menu bar icon: which section is chosen (#175).
     private(set) lazy var menu = MenuModel()
@@ -140,7 +144,7 @@ final class AppModel: ObservableObject {
     private var terminationObserver: NSObjectProtocol?
 
     /// Debug builds (`make run`) never turn launch at login on by themselves: the login item would point
-    /// at a build product. The toggle in Settings still works there.
+    /// at a build product. The toggle in the section General still works there.
     private static var autoEnableLaunchAtLogin: Bool {
         #if DEBUG
         return false
@@ -150,8 +154,9 @@ final class AppModel: ObservableObject {
     }
 
     /// `engine`: the app's own; `Tools/AppCheck` passes one with fakes in a temp folder (#134).
-    init(engine given: Engine? = nil, notifications: NotificationSending = NoNotifications()) {
+    init(engine given: Engine? = nil, notifications: NotificationSending = NoNotifications(), system: AppSystem = AppSystem()) {
         self.notifications = notifications
+        self.system = system
         self.engine = given ?? Engine(autoEnableLaunchAtLogin: AppModel.autoEnableLaunchAtLogin)
         self.engine.onStatusChange = { [weak self] status in
             self?.status = status
@@ -324,7 +329,7 @@ final class AppModel: ObservableObject {
 
     /// Opens System Settings → General → Login Items, where the user approves or removes the item.
     func openLoginItemsSettings() {
-        SMAppService.openSystemSettingsLoginItems()
+        system.openLoginItemsSettings()
     }
 
     func toggleRecording() {

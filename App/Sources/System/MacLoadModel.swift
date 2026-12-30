@@ -2,7 +2,7 @@ import Combine
 import Foundation
 import DexterityCore
 
-/// Mac load (#172, ADR-0062), for the menu, the menu bar and Settings → System. It only sends commands (ADR-0003): `getMacLoad`
+/// Mac load (#172, ADR-0062), for the menu, the menu bar and the section System. It only sends commands (ADR-0003): `getMacLoad`
 /// reads what the engine has, `saveMacLoad`, `setMacSectionOnScreen` and `setModuleEnabled` change it; the readings themselves
 /// come from `Engine.onMacLoad`. They are shown and forgotten (ADR-0015).
 final class MacLoadModel: ObservableObject {
@@ -88,7 +88,7 @@ final class MacLoadModel: ObservableObject {
         }
     }
 
-    /// When Settings are shown: macOS may have been told something else meanwhile. A switch that cannot work goes off.
+    /// When the section System shows it: macOS may have been told something else meanwhile. A switch that cannot work goes off.
     func refreshPermission() {
         notifications.permission { [weak self] answer in
             guard let self else { return }

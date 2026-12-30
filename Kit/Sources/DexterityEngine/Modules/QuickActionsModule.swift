@@ -6,7 +6,7 @@ final class QuickActionsModule: DexterityModule {
     static let moduleID = "quickactions"
 
     let id = QuickActionsModule.moduleID
-    var title: String { Loc.string("Quick actions", comment: "The name of the feature with buttons for Dark Mode, locking the screen, turning the display off, ejecting disks and emptying the Trash: the module in Settings and the card in the menu.") }
+    var title: String { Loc.string("Quick actions", comment: "The name of the feature with buttons for Dark Mode, locking the screen, turning the display off, ejecting disks and emptying the Trash: the module in the Overview and the card in the menu.") }
     let requiredPermissions: [Permission] = []
     var enabledByDefault: Bool { false }
     private(set) var isRunning = false

@@ -2,7 +2,7 @@ import SwiftUI
 import DexterityCore
 
 /// The section Trackpad of the main window (#180, ADR-0064): the head with a chip for each page, and the chosen page. It was the
-/// tab Gestures of Settings.
+/// former tab Gestures.
 struct TrackpadSectionView: View {
     @ObservedObject var section: TrackpadSectionModel
 

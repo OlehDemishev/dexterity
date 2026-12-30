@@ -5,9 +5,8 @@ import DexterityCore
 struct DexterityApp: App {
     // Every scene formats numbers and lists in the app's language (`Loc.locale`), not the system's: on an
     // Italian Mac Dexterity runs in English and must not write "0,25" or "A e B" into English text.
-    @StateObject private var model = AppModel(notifications: UserNotificationSender())
+    @StateObject private var model = AppModel(notifications: UserNotificationSender(), system: .live)
     @StateObject private var updater = UpdaterModel()
-    @StateObject private var language = LanguageModel()
     /// Applies the chosen appearance as it is made (#180).
     @StateObject private var appearance = AppearanceModel()
 
@@ -35,12 +34,17 @@ struct DexterityApp: App {
                 .environmentObject(model.editor)
                 .environmentObject(model.editor.apps)
                 .environmentObject(updater)
+                .environmentObject(appearance)
                 .environment(\.locale, Loc.locale)
         }
         .defaultSize(width: 1230, height: 720)
         // The sidebar goes up to the top, under the traffic lights (#180).
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentMinSize)
+        // ⌘, and "Settings…" of the app's menu: the section General. There is no Settings window.
+        .commands {
+            CommandGroup(replacing: .appSettings) { SettingsCommandButton(model: model) }
+        }
 
         // Report a Problem (#10): from the menu, or once after a crash.
         Window("Report a Problem", id: ProblemReportWindow.id) {
@@ -68,15 +72,6 @@ struct DexterityApp: App {
         }
         .defaultSize(width: 820, height: 620)
         .windowResizability(.contentMinSize)
-
-        Settings {
-            SettingsView()
-                .environmentObject(model)
-                .environmentObject(updater)
-                .environmentObject(language)
-                .environmentObject(appearance)
-                .environment(\.locale, Loc.locale)
-        }
     }
 }
 

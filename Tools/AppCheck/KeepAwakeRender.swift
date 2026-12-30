@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import DexterityCore
 
-/// Part of `AppCheck --render DIR`: the menu's part, Settings → System and the menu bar icon of "Keep Awake" (#172), drawn off
+/// Part of `AppCheck --render DIR`: the menu's part, the section System and the menu bar icon of "Keep Awake" (#172), drawn off
 /// screen on the engine of fakes. Not part of the checks.
 @MainActor
 func renderKeepAwake(into directory: String, dark: Bool) -> Int32 {
@@ -40,7 +40,7 @@ func renderKeepAwake(into directory: String, dark: Bool) -> Int32 {
     harness.fake.hasBattery = false
     harness.fake.runningApps = ["com.apple.TextEdit"]
     model.setEnabled(true)
-    // The apps are read first, as the Settings tab does, so that they are drawn by name.
+    // The apps are read first, as the section System does, so that they are drawn by name.
     apps.scan(extraBundleIDs: ["com.apple.TextEdit", "com.example.gone"])
     for _ in 0..<50 where apps.isScanning { harness.pump(0.1) }
     // The width of the menu, with its padding.

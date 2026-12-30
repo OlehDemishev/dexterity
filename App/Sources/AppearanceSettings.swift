@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Light, dark, or as macOS (#180, ADR-0064 point 4), in Settings → General. UI-only, like the language (LanguageSettings): the
+/// Light, dark, or as macOS (#180, ADR-0064 point 4), in the section General. UI-only, like the language (LanguageSettings): the
 /// value is in the app's own defaults, not a `Command`. Panels that are always dark set their own appearance and stay so.
 enum AppearanceChoice: String, CaseIterable, Hashable {
     case auto, light, dark
@@ -52,7 +52,7 @@ final class AppearanceModel: ObservableObject {
     }
 }
 
-/// The "Appearance" section of Settings → General.
+/// The "Appearance" group of the section General.
 struct AppearanceSettingsSection: View {
     @EnvironmentObject var appearance: AppearanceModel
 

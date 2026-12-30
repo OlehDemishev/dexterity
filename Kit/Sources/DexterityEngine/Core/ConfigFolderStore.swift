@@ -117,7 +117,7 @@ public final class ConfigFolderStore {
         return settings
     }
 
-    /// An option whose text cannot be read (a typo made by hand) counts as its defaults, and the next change in Settings writes over it.
+    /// An option whose text cannot be read (a typo made by hand) counts as its defaults, and the next change made in the app writes over it.
     /// So the file is copied to backups/broken-… first, once per content, and the menu says so (#160).
     private func keepUnreadableOptions(of settings: ModuleSettings, at url: URL) {
         let names = ModuleOptions.unreadable(in: settings).joined(separator: ", ")

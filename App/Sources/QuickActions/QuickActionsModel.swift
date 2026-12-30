@@ -2,7 +2,7 @@ import Combine
 import Foundation
 import DexterityCore
 
-/// Quick actions (#172, ADR-0062), for the menu, Settings → System and the question about the Trash. It only sends commands
+/// Quick actions (#172, ADR-0062), for the menu, the section System and the question about the Trash. It only sends commands
 /// (ADR-0003). What it holds may name disks: shown and forgotten, never logged.
 final class QuickActionsModel: ObservableObject {
     @Published private(set) var state = QuickActionsState()

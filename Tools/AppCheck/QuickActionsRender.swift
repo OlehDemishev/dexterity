@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import DexterityCore
 
-/// Part of `AppCheck --render DIR`: the card of "Quick actions" (#172), alone and in the menu, its failures, Settings → System
+/// Part of `AppCheck --render DIR`: the card of "Quick actions" (#172), alone and in the menu, its failures, the section System
 /// and the question about the Trash, off screen. Not part of the checks.
 @MainActor
 func renderQuickActions(into directory: String, dark: Bool) -> Int32 {

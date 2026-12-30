@@ -17,7 +17,6 @@ func renderKeyboardViews(into directory: String, dark: Bool) -> Int32 {
     let model = harness.openKeyboard()
     model.close()
     let updater = UpdaterModel()
-    let languageModel = LanguageModel()
     let defaults = UserDefaults(suiteName: "app.dexterity.appcheck.render")!
     let appearance = AppearanceModel(defaults: defaults) { _ in }
 
@@ -27,7 +26,6 @@ func renderKeyboardViews(into directory: String, dark: Bool) -> Int32 {
             .environmentObject(app.editor)
             .environmentObject(app.editor.apps)
             .environmentObject(updater)
-            .environmentObject(languageModel)
             .environmentObject(appearance)
             .environment(\.locale, Loc.locale)
         let host = NSHostingView(rootView: content.frame(width: size.width, height: size.height)

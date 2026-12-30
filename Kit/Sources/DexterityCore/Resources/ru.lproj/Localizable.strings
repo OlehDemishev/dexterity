@@ -516,8 +516,8 @@
 	<string>Инвертировать цвета</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Жест пошёл в направлении, которое не использует ни одно правило.</string>
-	<key>Keep Awake is off. Switch it on in Settings → System.</key>
-	<string>«Не спать» выключено. Включите в разделе «Настройки» → «Система».</string>
+	<key>Keep Awake is off. Switch it on in Dexterity’s window, under System.</key>
+	<string>«Не спать» выключено. Включите в окне Dexterity, в разделе «Система».</string>
 	<key>Keep awake</key>
 	<string>Не спать</string>
 	<key>Keep awake for 1 hour</key>

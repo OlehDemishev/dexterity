@@ -8,25 +8,14 @@ import DexterityEngine
 let mainWindowChecks: [Check] = [
     Check(name: "window: the sections, their order, groups and where each one is") { h in
         let window = h.app.mainWindow
-        h.expect(window.sections == [.overview, .rules, .trackpad, .keyboard, .snippets, .shortcuts, .system, .general, .permissions],
-                 "sections: \(window.sections)")
-        h.expect(window.sections.map(\.group) == [.top, .top, .input, .input, .input, .input, .mac, .dexterity, .dexterity], "groups")
+        h.expect(MainSection.allCases == [.overview, .rules, .trackpad, .keyboard, .snippets, .shortcuts, .system, .general, .permissions],
+                 "sections: \(MainSection.allCases)")
+        h.expect(MainSection.allCases.map(\.group) == [.top, .top, .input, .input, .input, .input, .mac, .dexterity, .dexterity], "groups")
         h.expect(window.section == .overview, "the window does not begin with Overview")
-        let expected: [MainSection: MainSection.Destination] = [
-            .system: .settings(.system), .general: .settings(.general),
-            .permissions: .settings(.permissions)
-        ]
-        h.expect(window.choose(.rules) == nil && window.section == .rules, "Rules is not in the window")
-        for (section, destination) in expected {
-            h.expect(window.choose(section) == destination, "\(section) does not open its old place")
-            h.expect(window.section == .rules, "\(section) took the window")
+        for section in [MainSection.rules, .trackpad, .keyboard, .snippets, .shortcuts, .system, .general, .permissions, .overview, .rules] {
+            window.choose(section)
+            h.expect(window.section == section, "\(section) is not in the window")
         }
-        h.expect(window.choose(.trackpad) == nil && window.section == .trackpad, "Trackpad is not in the window")
-        h.expect(window.choose(.keyboard) == nil && window.section == .keyboard, "Keyboard is not in the window")
-        h.expect(window.choose(.snippets) == nil && window.section == .snippets, "Snippets is not in the window")
-        h.expect(window.choose(.shortcuts) == nil && window.section == .shortcuts, "Keyboard Shortcuts is not in the window")
-        h.expect(window.choose(.overview) == nil && window.section == .overview, "Overview is not in the window")
-        h.expect(window.choose(.rules) == nil && window.section == .rules, "Rules is not in the window")
         h.expect(MainWindow.minimumSize.width <= 960 && MainWindow.minimumSize.height <= 560, "too large for a MacBook Air")
         h.expect(Set(MainSection.allCases.map(\.title)).count == MainSection.allCases.count, "two sections with one name")
     },
@@ -132,14 +121,15 @@ let mainWindowChecks: [Check] = [
         h.expect(made.count == 1, "the field was made \(made.count) times")
     },
     Check(name: "window: leaving Rules ends a recording") { h in
-        let window = MainWindowModel(app: h.app, ready: [.overview, .rules, .system])
+        let window = h.app.mainWindow
         window.showRules()
         let rule = h.savedRule().id
         h.editor.startRecording(.trigger(ruleID: rule))
         h.expect(h.engineRecording, "nothing records")
-        _ = window.choose(.general)
-        h.expect(h.engineRecording, "a section of another window ended the recording")
-        h.expect(window.choose(.system) == nil && window.section == .system, "System was not chosen")
+        window.choose(.rules)
+        h.expect(h.engineRecording, "choosing the section Rules again ended the recording")
+        window.choose(.system)
+        h.expect(window.section == .system, "System was not chosen")
         h.expect(!h.engineRecording && h.editor.recording == nil, "the recording went on")
     },
     Check(name: "appearance: stored, applied, and Auto removes it") { h in

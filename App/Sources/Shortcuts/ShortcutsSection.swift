@@ -8,11 +8,17 @@ struct ShortcutsSectionView: View {
     @ObservedObject var shortcuts: ShortcutsModel
     /// Observed so the rows and the search show app names once the scan is done.
     @EnvironmentObject var apps: InstalledApps
+    /// Counts the ways from the search to the list.
+    @State private var fromSearch = 0
 
     var body: some View {
         let rows = shortcuts.visible
         VStack(spacing: 0) {
-            ShortcutHead(shortcuts: shortcuts)
+            ShortcutHead(shortcuts: shortcuts, toList: {
+                guard !rows.isEmpty else { return false }
+                fromSearch += 1
+                return true
+            })
             Rectangle().fill(Look.line).frame(height: 1)
             content(rows)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -32,7 +38,7 @@ struct ShortcutsSectionView: View {
     @ViewBuilder private func content(_ rows: [ShortcutRow]) -> some View {
         if !rows.isEmpty {
             // A new filter begins at the top.
-            ShortcutList(shortcuts: shortcuts, rows: rows)
+            ShortcutList(shortcuts: shortcuts, rows: rows, fromSearch: fromSearch)
                 .id(shortcuts.filter)
         } else if shortcuts.filter == .conflicts && shortcuts.conflictCount == 0 {
             ContentUnavailableView {
@@ -58,6 +64,7 @@ struct ShortcutsSectionView: View {
 /// The title, the search field and the filter.
 private struct ShortcutHead: View {
     @ObservedObject var shortcuts: ShortcutsModel
+    let toList: () -> Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -67,7 +74,8 @@ private struct ShortcutHead: View {
                 .accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, 18)
                 .frame(minHeight: 28)
-            LookSearchField(text: $shortcuts.query, prompt: Text(verbatim: searchPrompt), label: Text(verbatim: searchPrompt))
+            LookSearchField(text: $shortcuts.query, prompt: Text(verbatim: searchPrompt), label: Text(verbatim: searchPrompt),
+                            toList: toList)
             ChipsLayout(spacing: 6) {
                 ForEach(ShortcutFilter.allCases, id: \.self) { filter in
                     LookChip(title: Self.title(of: filter), selected: shortcuts.filter == filter, count: count(of: filter)) {
@@ -108,6 +116,8 @@ private struct ShortcutHead: View {
 private struct ShortcutList: View {
     let shortcuts: ShortcutsModel
     let rows: [ShortcutRow]
+    /// Changes when the keyboard comes here from the search.
+    let fromSearch: Int
     @State private var marked: ShortcutRow.ID?
     @FocusState private var focused: Bool
 
@@ -134,9 +144,12 @@ private struct ShortcutList: View {
             .onKeyPress(.end) { go(proxy) { $0.last } }
             .onKeyPress(.return) { act() }
             .onKeyPress(.space) { act() }
-            // The keyboard came with Tab: something shows where it is.
+            .onChange(of: fromSearch) { focused = true }
+            // The keyboard came to the list: something shows where it is, in sight.
             .onChange(of: focused) {
-                if focused, !rows.contains(where: { $0.id == marked }) { marked = rows.first?.id }
+                guard focused else { return }
+                if !rows.contains(where: { $0.id == marked }) { marked = rows.first?.id }
+                if let marked { proxy.scrollTo(marked) }
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text(verbatim: MainSection.shortcuts.title))

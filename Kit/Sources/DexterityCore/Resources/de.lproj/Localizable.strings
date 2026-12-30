@@ -516,8 +516,8 @@
 	<string>Farben umkehren</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Die Geste ging in eine Richtung, die keine Regel verwendet.</string>
-	<key>Keep Awake is off. Switch it on in Settings → System.</key>
-	<string>„Wach halten“ ist ausgeschaltet. Schalte es in Einstellungen → System ein.</string>
+	<key>Keep Awake is off. Switch it on in Dexterity’s window, under System.</key>
+	<string>„Wach halten“ ist ausgeschaltet. Schalte es im Fenster von Dexterity unter „System“ ein.</string>
 	<key>Keep awake</key>
 	<string>Wach halten</string>
 	<key>Keep awake for 1 hour</key>

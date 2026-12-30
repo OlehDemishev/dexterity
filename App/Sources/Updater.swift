@@ -162,7 +162,7 @@ struct UpdatesMenuItems: View {
     }
 }
 
-/// The "Updates" section of Settings → General.
+/// The "Updates" group of the section General.
 struct UpdatesSettingsSection: View {
     @EnvironmentObject var updater: UpdaterModel
 

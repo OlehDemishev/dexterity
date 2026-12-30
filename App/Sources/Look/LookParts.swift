@@ -188,13 +188,12 @@ struct LookKeyCap: View {
     }
 }
 
-/// One entry of the sidebar: symbol, title and, on the right, a number or the sign of a window of its own.
+/// One entry of the sidebar: symbol, title and, on the right, a number.
 struct LookSidebarRow: View {
     let symbol: String
     let title: String
     var selected = false
     var count: Int?
-    var opensWindow = false
     @State private var hovering = false
 
     var body: some View {
@@ -204,9 +203,6 @@ struct LookSidebarRow: View {
             Spacer(minLength: 0)
             if let count {
                 Text(verbatim: Loc.integer(count)).font(.system(size: 11)).monospacedDigit()
-            }
-            if opensWindow {
-                Image(systemName: "arrow.up.forward").font(.system(size: 10)).foregroundStyle(Look.quiet).accessibilityHidden(true)
             }
         }
         .font(.system(size: 13))

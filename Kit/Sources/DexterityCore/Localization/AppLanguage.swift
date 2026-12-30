@@ -1,6 +1,6 @@
 import Foundation
 
-/// The language choice in Settings → General (#51, ADR-0013 amendment of 2026-12-17).
+/// The language choice in the section General (#51, ADR-0013 amendment of 2026-12-17).
 ///
 /// It is the same setting as the per-app language in System Settings → General → Language & Region →
 /// Applications: the `AppleLanguages` array in the app's own defaults domain (app.dexterity). macOS reads it

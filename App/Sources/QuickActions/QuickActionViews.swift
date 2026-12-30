@@ -129,15 +129,15 @@ enum AutomationSettings {
     }
 }
 
-/// Settings → System: the switch of "Quick actions" and which buttons the menu shows.
+/// The section System: the switch of "Quick actions" and which buttons the menu shows.
 struct QuickActionsSettingsSections: View {
     @ObservedObject var model: QuickActionsModel
 
     var body: some View {
         Section {
             Toggle(isOn: Binding(get: { model.state.enabled }, set: { model.setEnabled($0) })) {
-                Text("Quick actions in the menu", comment: "Settings → System: switch of the module “Quick actions”.")
-                Text("Adds buttons to Dexterity’s menu. The same actions work for gestures and keys without this. Switching Dark Mode and emptying the Trash need macOS’s permission under Automation, asked at the first use.", comment: "Settings → System → Quick actions: under the module's switch. Use macOS's names for Dark Mode, the Trash and Automation.")
+                Text("Quick actions in the menu", comment: "Section System: switch of the module “Quick actions”.")
+                Text("Adds buttons to Dexterity’s menu. The same actions work for gestures and keys without this. Switching Dark Mode and emptying the Trash need macOS’s permission under Automation, asked at the first use.", comment: "Section System → Quick actions: under the module's switch. Use macOS's names for Dark Mode, the Trash and Automation.")
             }
         } header: {
             Text("Quick actions", comment: "Heading of the card in the menu with buttons for Dark Mode, locking the screen, turning the display off, ejecting disks and emptying the Trash.")
@@ -149,7 +149,7 @@ struct QuickActionsSettingsSections: View {
                 }
             }
         } header: {
-            Text("Buttons in the menu", comment: "Settings → System → Quick actions: heading of the switches that choose the buttons.")
+            Text("Buttons in the menu", comment: "Section System → Quick actions: heading of the switches that choose the buttons.")
         }
         .disabled(!model.state.enabled)
     }

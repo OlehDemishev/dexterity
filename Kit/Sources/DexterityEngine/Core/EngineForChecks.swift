@@ -19,6 +19,13 @@ public final class EngineForChecks {
     private let touches: CheckTrackpadModule?
     private let load = CheckMacLoadSystem()
     private let quick = CheckQuickActionSystem()
+    private let login = CheckLoginItem()
+
+    /// The made-up login item, as System Settings would change it.
+    public var loginItemState: LaunchAtLoginState {
+        get { login.state }
+        set { login.state = newValue }
+    }
 
     /// How often the made-up Mac was asked which levels it can change (`listSystemLevels`), counted as it reads them.
     public var levelReads: Int { levels.reads }
@@ -144,7 +151,7 @@ public final class EngineForChecks {
             makeActionHandlers: { showHUD in [HUDActionHandler(show: showHUD)] },
             isAccessibilityTrusted: { true },
             requestAccessibility: {},
-            loginItem: CheckLoginItem(),
+            loginItem: login,
             triggerRecordingTimeout: 60,
             systemPreferences: preferences,
             ruleApprovals: InMemoryRuleApprovalStore(),

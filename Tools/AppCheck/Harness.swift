@@ -16,10 +16,10 @@ final class Harness {
     private(set) var commands: [Command] = []
     private var failures: [String] = []
 
-    init(trackpad: Bool = false) {
+    init(trackpad: Bool = false, notifications: NotificationSending = NoNotifications(), system: AppSystem = AppSystem()) {
         fake = EngineForChecks(trackpad: trackpad)
         // `onCommand` is set after the model is made, before anything is done.
-        app = AppModel(engine: fake.engine)
+        app = AppModel(engine: fake.engine, notifications: notifications, system: system)
         app.onCommand = { [unowned self] command in commands.append(command) }
     }
 

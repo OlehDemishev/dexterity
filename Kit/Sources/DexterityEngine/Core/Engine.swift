@@ -2579,7 +2579,7 @@ public final class Engine {
     }
 
     private static var keepAwakeOffMessage: String {
-        Loc.string("Keep Awake is off. Switch it on in Settings → System.", comment: "Short on-screen notice and error: a rule or a command asked to keep the Mac awake while the feature is switched off. “Keep Awake” is the feature's name, “Settings → System” is Dexterity's own Settings window and its tab.")
+        Loc.string("Keep Awake is off. Switch it on in Dexterity’s window, under System.", comment: "Short on-screen notice and error: a rule or a command asked to keep the Mac awake while the feature is switched off. “Keep Awake” is the feature's name, “System” is a section of Dexterity's own window.")
     }
 
     private static var keepAwakeRefusedMessage: String {

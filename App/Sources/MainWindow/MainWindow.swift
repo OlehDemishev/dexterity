@@ -22,7 +22,10 @@ struct MainWindow: View {
             case .keyboard: KeyboardSectionView(section: window.app.keyboardSection, keys: window.app.keyboard, app: window.app)
             case .snippets: SnippetsSectionView(window: window, snippets: window.app.snippets, importer: window.app.snippetImport)
             case .shortcuts: ShortcutsSectionView(shortcuts: window.app.shortcuts)
-            default: RulesSection(window: window)
+            case .rules: RulesSection(window: window)
+            case .system: SystemSectionView(section: window.app.systemSection, app: window.app)
+            case .general: GeneralSectionView(app: window.app)
+            case .permissions: PermissionsSectionView(section: window.app.permissionsSection)
             }
         }
         .frame(minWidth: Self.minimumSize.width, minHeight: Self.minimumSize.height)
@@ -111,5 +114,19 @@ private struct FailureBanner: View {
         .lookCard(fill: Color.red.opacity(0.1), line: Color.red.opacity(0.4), radius: 9)
         .padding(.horizontal, 14)
         .padding(.top, 10)
+    }
+}
+
+/// "Settings…" of the app's menu, with ⌘,.
+struct SettingsCommandButton: View {
+    let model: AppModel
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("Settings…") {
+            model.mainWindow.showGeneral()
+            openWindow.front(MainWindow.id)
+        }
+        .keyboardShortcut(",", modifiers: .command)
     }
 }

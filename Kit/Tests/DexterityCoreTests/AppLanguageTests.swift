@@ -1,7 +1,7 @@
 import XCTest
 @testable import DexterityCore
 
-// The language choice in Settings (#51). Pure logic: values are passed in, the real defaults of
+// The language choice in the section General (#51). Pure logic: values are passed in, the real defaults of
 // app.dexterity are never read or written here.
 final class AppLanguageTests: XCTestCase {
     func testChoicesAreSameAsMacOSThenEveryLanguageByItsOwnName() {

@@ -58,7 +58,7 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             Overview (the section shown first after launch): OverviewModel (reads when on screen and on a change,
                             drops when it goes; `OverviewTile.list` is the pure list, one tile per module, an unknown one too),
                             OverviewView (head, notices, grid), OverviewTileView and Overview*Tiles. The tiles are where modules are
-                            switched (no Settings → Modules). What a warning says and where it leads is `Menu/AttentionContent.swift`,
+                            switched (there is no list of modules elsewhere). What a warning says and where it leads is `Menu/AttentionContent.swift`,
                             shared with the menu. Whoever opens the window to show rules calls `MainWindowModel.showRules()`.
                             Keyboard (the section, all of the keyboard): KeyboardPage (pure: five pages, which one holds a
                             setting, where the remap warning shows), KeyboardSectionModel (remembers the page; keeps
@@ -66,12 +66,18 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             when it comes there), KeyboardSectionView. The settings pages are the views of HyperSuperViews,
                             KeyPressViews, LayerViews, LayoutSettingsViews, QuitProtectionViews and Cleaning/, grouped forms
                             with `lookForm()`.
-                            Trackpad (the section, was Settings → Gestures): TrackpadPage (pure: three pages),
+                            Trackpad (the section): TrackpadPage (pure: three pages),
                             TrackpadSectionModel (reads which levels work only while the page with the edges is on screen, on
                             coming there, to the front, and when an app starts or quits), TrackpadSectionView,
                             EdgeSlidersSection; the pages' forms are GestureFineSettings. `SectionPages` is the shared part of
-                            both section models (page, open with the window; `MainWindowModel` says when), `SectionHead` of
-                            both heads
+                            the section models (page, open with the window; `MainWindowModel` says when), `SectionHead` of
+                            their heads.
+                            System (SystemPage: Keep Awake, Mac load, Quick actions), General (login item, appearance,
+                            language, updates, files) and Permissions: SettingsSectionModels/Views. They read on coming on
+                            screen and as the window comes to the front, and each shows `AppModel.message` (`SectionMessage`).
+                            There is no Settings window: ⌘, ("Settings…" of the app's menu) and the menu's gear open General
+  AppSystem.swift           what the sections do to the Mac past the engine (permissions, panes, the language value, the
+                            restart): does nothing by default, `.live` only in DexterityApp, so AppCheck touches nothing
   AppearanceSettings.swift  Auto / Light / Dark: a key in the app's own defaults, applied through NSApp.appearance. UI-only
   RuleEditor/               the rule's cards and everything in them (#6): thin views + RuleEditorModel; installed-apps scan;
                             unreadable rules listed read-only, deletable (#26, ADR-0033); rules that wait
@@ -343,7 +349,7 @@ option `keepAwake` of modules/keepawake.json, state and status; adapted from AI 
 default; the ONE holder of the assertions; observes only what a rule needs, one timer; the hold is kept in state/keep-awake-hold.json)
 behind `System/KeepAwakeSystem.swift` (default asserts and reads nothing; `MacKeepAwakeSystem` only in `.live`). Action
 `keepAwake` (no approval: no code, no key, no input taken away). Commands `getKeepAwake` / `saveKeepAwake` (app only), `holdAwake` /
-`releaseAwake`. App: `App/Sources/System` (model, menu part, Settings → System, the menu bar mark).
+`releaseAwake`. App: `App/Sources/System` (model, menu part, the section System, the menu bar mark).
 
 Quick actions (#172, ADR-0062 points 2, 3, 6): `DexterityCore/QuickActions` (the five buttons, settings = option `quickActions` of
 modules/quickactions.json, `EjectChoice` = which volumes, pure, `QuickScript` = the two fixed scripts and the reading of their
@@ -352,7 +358,7 @@ each) behind `System/QuickActionSystem.swift` (default does nothing; `LiveQuickA
 `System/CommandOutput.swift` (shared with Mac load). The module `quickactions` (off by default) only decides whether the menu has
 the card. In rules they are `SystemCommand`s (`QuickActionHandler`); lock screen and display off go the old way. Commands
 `getQuickActions` / `saveQuickActions` / `performQuickAction` / `dismissQuickNotice` / `confirmEmptyTrash` / `cancelEmptyTrash`
-(app only). `Engine.onTrashQuestion`, `onQuickNotice`. App: `App/Sources/QuickActions` (model, card, Settings → System, the
+(app only). `Engine.onTrashQuestion`, `onQuickNotice`. App: `App/Sources/QuickActions` (model, card, the section System, the
 question window).
 
 Recording a macro (#114, ADR-0061 part 2): `Macro/MacroRecorder.swift` (pure, events and times in, never a clock: what is a step, what
@@ -767,7 +773,7 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   config folder. Names of volumes go only into a `QuickNotice` (card, on screen). Tests use fakes: no test runs a script, ejects
   or empties.
 - A module option that holds JSON text needs an entry in `ModuleOptions.readers` (#160): text that cannot be read is then copied to
-  backups/broken-… and named in the menu, before a save in Settings writes over it.
+  backups/broken-… and named in the menu, before a save in the app writes over it.
 - Edge slides hold the pointer (ADR-0036) by warping it to its place every 0.1 s; a hold ends by itself after
   0.25 s. `CGAssociateMouseAndMouseCursorPosition` does nothing here: it works only for the app in front.
   A held pointer is the worst bug this app can have: hold and release only through

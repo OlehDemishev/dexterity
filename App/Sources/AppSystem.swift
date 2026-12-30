@@ -1,0 +1,24 @@
+import Foundation
+import DexterityEngine
+import ServiceManagement
+
+/// What the main window's sections do to the Mac itself, past the engine (#180): macOS's permissions and panes, the language
+/// value and the restart. The default does nothing and reads nothing, so that a check opens no pane, changes no language and
+/// quits nothing; only `DexterityApp` takes `.live`.
+struct AppSystem {
+    var inputMonitoringGranted: () -> Bool = { false }
+    var requestInputMonitoring: () -> Void = {}
+    var openPrivacySettings: (Permission) -> Void = { _ in }
+    var openLoginItemsSettings: () -> Void = {}
+    var language = LanguageStore.inMemory()
+    var restart: @MainActor (AppModel) -> Void = { _ in }
+
+    static var live: AppSystem {
+        AppSystem(inputMonitoringGranted: { Permissions.isInputMonitoringGranted },
+                  requestInputMonitoring: { Permissions.requestInputMonitoring() },
+                  openPrivacySettings: { Permissions.openSettings(for: $0) },
+                  openLoginItemsSettings: { SMAppService.openSystemSettingsLoginItems() },
+                  language: .live,
+                  restart: { AppRestart.now(model: $0) })
+    }
+}

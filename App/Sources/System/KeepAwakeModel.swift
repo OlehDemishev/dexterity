@@ -2,7 +2,7 @@ import Combine
 import Foundation
 import DexterityCore
 
-/// Keep awake (#172, ADR-0062), for the menu and Settings → System. It only sends commands (ADR-0003): `getKeepAwake` reads what
+/// Keep awake (#172, ADR-0062), for the menu and the section System. It only sends commands (ADR-0003): `getKeepAwake` reads what
 /// the engine has, `saveKeepAwake`, `holdAwake`, `releaseAwake` and `setModuleEnabled` change it.
 final class KeepAwakeModel: ObservableObject {
     @Published private(set) var state = KeepAwakeState()

@@ -111,7 +111,7 @@ public struct LayoutModuleSettings: Codable, Hashable, Sendable {
 
     // MARK: - Problems
 
-    /// What does not work, shown in Settings and never fixed silently. With no layouts known at all (`available` empty) nothing is
+    /// What does not work, shown in the section Keyboard and never fixed silently. With no layouts known at all (`available` empty) nothing is
     /// said to be gone.
     public func problems(available: Set<String>) -> [LayoutProblem] {
         var problems: [LayoutProblem] = []

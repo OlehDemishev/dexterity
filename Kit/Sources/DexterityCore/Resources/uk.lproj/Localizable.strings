@@ -516,8 +516,8 @@
 	<string>Обернути кольори</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Жест пішов у напрямку, який не використовує жодне правило.</string>
-	<key>Keep Awake is off. Switch it on in Settings → System.</key>
-	<string>«Не спати» вимкнено. Увімкніть у Параметри → Система.</string>
+	<key>Keep Awake is off. Switch it on in Dexterity’s window, under System.</key>
+	<string>«Не спати» вимкнено. Увімкніть у вікні Dexterity, у розділі «Система».</string>
 	<key>Keep awake</key>
 	<string>Не спати</string>
 	<key>Keep awake for 1 hour</key>

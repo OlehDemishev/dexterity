@@ -16,7 +16,6 @@ func renderOverview(into directory: String, dark: Bool) -> Int32 {
     let defaults = UserDefaults(suiteName: "app.dexterity.appcheck.render")!
     let appearance = AppearanceModel(defaults: defaults) { _ in }
     let updater = UpdaterModel()
-    let languageModel = LanguageModel()
 
     for rule in app.rules { app.run(.deleteRule(id: rule.id), quiet: true) }
     func add(_ name: String, _ trigger: Trigger, _ actions: [Action]) {
@@ -63,7 +62,6 @@ func renderOverview(into directory: String, dark: Bool) -> Int32 {
             .environmentObject(app.editor.apps)
             .environmentObject(appearance)
             .environmentObject(updater)
-            .environmentObject(languageModel)
             .environment(\.locale, Loc.locale)
         app.mainWindow.showOverview()
         let host = NSHostingView(rootView: content.frame(width: size.width, height: size.height, alignment: .top)
