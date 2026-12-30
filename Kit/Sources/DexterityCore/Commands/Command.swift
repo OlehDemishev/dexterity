@@ -202,6 +202,12 @@ public enum Command: Codable, Hashable, Sendable {
     /// The gap and the cycling of "Move window" (ADR-0066). The app's windows only, both.
     case getWindowSettings
     case saveWindowSettings(WindowSettings)
+    /// Saved window layouts (ADR-0066 point 5). The app's windows only, all of them.
+    case getWindowLayouts
+    case saveWindowLayout(name: String)
+    case deleteWindowLayout(name: String)
+    case setWindowLayoutAutomatic(name: String, on: Bool)
+    case restoreWindowLayout(name: String)
 
     case toggleFanBoost
     /// The user's own fan profiles. The app's windows only.
@@ -270,7 +276,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
              .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers, .getQuitProtection, .getCleaningLock,
              .getVariables, .listSnippets, .listShortcuts, .getMacroRecording, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings, .getKeepAwake, .getMacLoad, .setMacSectionOnScreen,
-             .getFans, .setFansOnScreen, .getWindowSettings,
+             .getFans, .setFansOnScreen, .getWindowSettings, .getWindowLayouts,
              .getQuickActions:
             return .read
         case .requestAccessibility:
@@ -301,7 +307,7 @@ public enum Command: Codable, Hashable, Sendable {
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
              .startMacroRecording, .stopMacroRecording, .cancelMacroRecording,
              .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveQuitProtection, .saveLayoutSettings,
-             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper, .saveWindowSettings,
+             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper, .saveWindowSettings, .saveWindowLayout, .deleteWindowLayout, .setWindowLayoutAutomatic, .restoreWindowLayout,
              .saveQuickActions, .performQuickAction, .dismissQuickNotice, .confirmEmptyTrash, .cancelEmptyTrash,
              .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
             return .modify
@@ -378,6 +384,11 @@ public enum Command: Codable, Hashable, Sendable {
         case .toggleFanBoost: return "Fan Boost"
         case .getWindowSettings: return "Read the window settings"
         case .saveWindowSettings: return "Save the window settings"
+        case .getWindowLayouts: return "Read the window layouts"
+        case .saveWindowLayout: return "Save a window layout"
+        case .deleteWindowLayout: return "Delete a window layout"
+        case .setWindowLayoutAutomatic: return "Change a window layout"
+        case .restoreWindowLayout: return "Restore a window layout"
         case .saveFanPresets: return "Save the fan profiles"
         case .allowFanHelper: return "Set up the fan helper"
         case .setFansOnScreen(let active): return active ? "Read the fans while they are shown" : "Stop reading the fans"
@@ -528,7 +539,8 @@ public enum Command: Codable, Hashable, Sendable {
     /// The settings of the module "Windows" (ADR-0066).
     public var isWindowsCommand: Bool {
         switch self {
-        case .getWindowSettings, .saveWindowSettings: return true
+        case .getWindowSettings, .saveWindowSettings, .getWindowLayouts, .saveWindowLayout, .deleteWindowLayout,
+             .setWindowLayoutAutomatic, .restoreWindowLayout: return true
         default: return false
         }
     }
@@ -860,6 +872,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case fans(FansState)
     /// `getWindowSettings`.
     case windowSettings(WindowSettings, macOSTiles: Bool)
+    /// `getWindowLayouts`.
+    case windowLayouts([WindowLayout])
     /// `getQuickActions`.
     case quickActions(QuickActionsState)
     /// `listSystemLevels`: every level, with why it cannot be changed if it cannot.

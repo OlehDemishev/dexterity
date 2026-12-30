@@ -26,6 +26,7 @@ final class EdgeSnapTests: XCTestCase {
 
     private struct Windows: DragWindows {
         let found: Window
+        func all() -> [DraggedWindow] { [] }
         func window(at point: CGPoint) -> DraggedWindow? { found }
     }
 

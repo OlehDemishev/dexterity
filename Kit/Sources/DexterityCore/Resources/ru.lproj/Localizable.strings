@@ -362,6 +362,8 @@
 	<string>Не удалось сохранить настройки раскладок клавиатуры.</string>
 	<key>Could not save the layer settings.</key>
 	<string>Не удалось сохранить настройки слоёв.</string>
+	<key>Could not save the layout. Check that windows are open and that Dexterity has the Accessibility permission.</key>
+	<string>Не удалось сохранить расположение. Проверьте, что окна открыты и у Dexterity есть разрешение «Универсальный доступ».</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Не удалось сохранить настройки модуля, поэтому ничего не изменено.</string>
 	<key>Could not save the quick actions settings.</key>
@@ -892,6 +894,8 @@
 	<string>Положите ладонь и пальцы на трекпад на несколько секунд, затем поднимите их.</string>
 	<key>Resting on a window picks it</key>
 	<string>Короткая остановка на окне выбирает его</string>
+	<key>Restore window layout</key>
+	<string>Восстановить расположение окон</string>
 	<key>Return</key>
 	<string>Return</string>
 	<key>Return to Previous Size</key>
@@ -1818,6 +1822,8 @@
 	<string>убить принудительно завершить активное</string>
 	<key>launch start application</key>
 	<string>запустить запуск программа</string>
+	<key>layout windows restore arrange saved</key>
+	<string>расположение окна восстановить расставить сохранённое</string>
 	<key>leader sequence key then keys hyper hint</key>
 	<string>лидер последовательность клавиша затем клавиши hyper подсказка</string>
 	<key>left</key>

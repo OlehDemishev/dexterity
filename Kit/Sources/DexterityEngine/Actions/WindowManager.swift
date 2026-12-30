@@ -168,3 +168,21 @@ final class WindowActionHandler: ActionHandler {
         }
     }
 }
+
+/// The action that puts a saved layout back (ADR-0066 point 5); the engine has the layouts.
+final class WindowLayoutActionHandler: ActionHandler {
+    private let restore: (String) -> Void
+
+    init(restore: @escaping (String) -> Void) {
+        self.restore = restore
+    }
+
+    func handles(_ action: Action) -> Bool {
+        if case .restoreLayout = action { return true }
+        return false
+    }
+
+    func perform(_ action: Action) {
+        if case .restoreLayout(let name) = action { restore(name) }
+    }
+}

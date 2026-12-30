@@ -30,7 +30,7 @@ extension Action {
             // Emptying the Trash cannot be undone (ADR-0062 point 6): a rules file from elsewhere must not ask for it by itself.
             return command == .emptyTrash
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-             .openApp, .snapWindow, .snapToArea, .showHUD, .delay, .adjustLevel, .switchWindows,
+             .openApp, .snapWindow, .snapToArea, .restoreLayout, .showHUD, .delay, .adjustLevel, .switchWindows,
              .setVariable, .toggleVariable, .showSnippets, .switchLayout, .keepAwake:
             // Keep awake runs no code, presses no key and takes no input away (ADR-0034's criterion): it only stops the Mac
             // from going to sleep by itself, as long as Dexterity runs, with a mark in the menu bar and a switch in the menu.
@@ -276,6 +276,7 @@ private struct CanonicalWriter {
         case .runShell(let command): atom("runShell"); atom(command)
         case .runAppleScript(let source): atom("runAppleScript"); atom(source)
         case .snapWindow(let position): atom("snapWindow"); atom(position.rawValue)
+        case .restoreLayout(let name): atom("restoreLayout"); atom(name)
         case .snapToArea(let area):
             atom("snapToArea")
             for value in [area.columns, area.rows, area.x, area.y, area.width, area.height] { number(Double(value)) }

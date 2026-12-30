@@ -25,6 +25,7 @@ final class WindowDragTests: XCTestCase {
     private struct Windows: DragWindows {
         let found: Window?
         var delay = 0.0
+        func all() -> [DraggedWindow] { [] }
         func window(at point: CGPoint) -> DraggedWindow? {
             if delay > 0 { Thread.sleep(forTimeInterval: delay) }
             return found

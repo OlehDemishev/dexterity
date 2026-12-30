@@ -36,6 +36,13 @@
 - next beta: look through the main window, light and dark, and say what still looks wrong (hover, switches, the drawn pictures on Overview)
 <!-- summary:end -->
 
+## 2026-12-30 — Windows: saved layouts (branch `feat/window-layouts`)
+
+Done: ADR-0066 point 5: save the windows as they are under a name, restore from the section Windows, by a rule (action "Restore
+window layout") or by choice when the same displays are connected again. Stored: app, order, display frame, area; no titles.
+Checked: `./scripts/check.sh` on the head commit; `WindowLayoutTests` (pure).
+Left: starting apps that are not open (the ADR's option) is not built and not shown. Not tried on a real Mac. ADR-0066 points 6–8.
+
 ## 2026-12-30 — Windows: a switcher on its own shortcut (branch `feat/window-switcher`)
 
 Done: ADR-0066 point 4 (off by default): ⌥Tab, ⌥` or ⌃⌥Tab shows the open windows in the panel of ADR-0044; by choice only the

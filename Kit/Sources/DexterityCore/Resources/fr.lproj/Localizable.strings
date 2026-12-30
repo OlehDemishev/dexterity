@@ -362,6 +362,8 @@
 	<string>Impossible d’enregistrer les réglages des dispositions de clavier.</string>
 	<key>Could not save the layer settings.</key>
 	<string>Impossible d’enregistrer les réglages des couches.</string>
+	<key>Could not save the layout. Check that windows are open and that Dexterity has the Accessibility permission.</key>
+	<string>Impossible d’enregistrer la disposition. Vérifiez que des fenêtres sont ouvertes et que Dexterity a l’autorisation Accessibilité.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Impossible d’enregistrer les réglages du module, rien n’a donc été modifié.</string>
 	<key>Could not save the quick actions settings.</key>
@@ -892,6 +894,8 @@
 	<string>Posez la paume et les doigts sur le trackpad quelques secondes, puis levez-les.</string>
 	<key>Resting on a window picks it</key>
 	<string>S’arrêter un instant sur une fenêtre la choisit</string>
+	<key>Restore window layout</key>
+	<string>Restaurer la disposition des fenêtres</string>
 	<key>Return</key>
 	<string>Retour</string>
 	<key>Return to Previous Size</key>
@@ -1818,6 +1822,8 @@
 	<string>tuer terminer forcer active</string>
 	<key>launch start application</key>
 	<string>lancer démarrer application</string>
+	<key>layout windows restore arrange saved</key>
+	<string>disposition fenêtres restaurer ranger enregistrée</string>
 	<key>leader sequence key then keys hyper hint</key>
 	<string>leader séquence touche puis touches hyper indication</string>
 	<key>left</key>

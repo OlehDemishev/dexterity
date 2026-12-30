@@ -15613,6 +15613,47 @@
         }
       }
     },
+    "Could not save the layout. Check that windows are open and that Dexterity has the Accessibility permission." : {
+      "comment" : "Error when saving a window layout.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anordnung konnte nicht gespeichert werden. Prüfen, ob Fenster geöffnet sind und Dexterity die Berechtigung für Bedienungshilfen hat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer la disposition. Vérifiez que des fenêtres sont ouvertes et que Dexterity a l’autorisation Accessibilité."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти розташування. Перевірте, чи відкриті вікна та чи має Dexterity дозвіл «Спеціальні можливості»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać układu. Sprawdź, czy okna są otwarte i czy Dexterity ma uprawnienie Dostępność."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar la disposición. Comprueba que haya ventanas abiertas y que Dexterity tenga el permiso de Accesibilidad."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить расположение. Проверьте, что окна открыты и у Dexterity есть разрешение «Универсальный доступ»."
+          }
+        }
+      }
+    },
     "Could not save the module's settings, so nothing was changed." : {
       "comment" : "Error when switching a module on or off and its settings file cannot be written.",
       "localizations" : {
@@ -17335,6 +17376,47 @@
         }
       }
     },
+    "layout windows restore arrange saved" : {
+      "comment" : "Search words for the action Restore window layout, separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "anordnung fenster wiederherstellen ordnen gespeichert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "disposition fenêtres restaurer ranger enregistrée"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "розташування вікна відновити впорядкувати збережене"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "układ okna przywróć ułóż zapisany"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "disposición ventanas restaurar ordenar guardada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "расположение окна восстановить расставить сохранённое"
+          }
+        }
+      }
+    },
     "Left Arrow" : {
       "comment" : "The left arrow key, as macOS names it.",
       "localizations" : {
@@ -18479,6 +18561,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Швидкі дії"
+          }
+        }
+      }
+    },
+    "Restore window layout" : {
+      "comment" : "Action: put windows back where a saved layout had them.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fensteranordnung wiederherstellen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer la disposition des fenêtres"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відновити розташування вікон"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć układ okien"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar la disposición de ventanas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановить расположение окон"
           }
         }
       }

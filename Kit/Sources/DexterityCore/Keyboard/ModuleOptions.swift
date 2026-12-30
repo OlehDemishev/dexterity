@@ -17,6 +17,7 @@ public enum ModuleOptions {
         QuickActionsSettings.optionKey: reads(QuickActionsSettings.self),
         FanPreset.optionKey: reads([FanPreset].self),
         WindowSettings.optionKey: reads(WindowSettings.self),
+        WindowLayout.optionKey: reads([WindowLayout].self),
         KeyRemapList.optionKey: { KeyRemapList.isReadable($0) },
         KeyRemapList.legacyOptionKey: { KeyRemapList.isReadable($0) }
     ]
