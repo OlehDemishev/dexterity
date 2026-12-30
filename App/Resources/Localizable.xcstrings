@@ -5444,6 +5444,47 @@
         }
       }
     },
+    "Change what the mouse does" : {
+      "comment" : "Section Mouse: the switch of the whole feature.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Verhalten der Maus ändern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier ce que fait la souris"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінювати дії миші"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmieniaj działanie myszy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar lo que hace el ratón"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменять действия мыши"
+          }
+        }
+      }
+    },
     "Changed keys" : {
       "comment" : "Keyboard section: heading of the list of keys that are not as usual.",
       "localizations" : {
@@ -5563,6 +5604,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменения сохраняются сразу, а действие — кнопкой «Сохранить»."
+          }
+        }
+      }
+    },
+    "Changes what a mouse wheel does. The trackpad stays as it is." : {
+      "comment" : "Overview: what the feature does, shown in its tile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändert, was das Mausrad tut. Das Trackpad bleibt unverändert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifie ce que fait la molette. Le trackpad ne change pas."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінює дію коліщатка миші. Трекпад не змінюється."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmienia działanie kółka myszy. Gładzik bez zmian."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia lo que hace la rueda del ratón. El trackpad no cambia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меняет действие колеса мыши. Трекпад не меняется."
           }
         }
       }
@@ -7591,6 +7673,47 @@
         }
       }
     },
+    "Faster" : {
+      "comment" : "Section Mouse: picker of the key held to scroll faster.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneller"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus vite"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидше"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybciej"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más rápido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрее"
+          }
+        }
+      }
+    },
     "Follows the temperature of" : {
       "comment" : "Fan profile editor: which sensor.",
       "localizations" : {
@@ -7807,6 +7930,47 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "For the mouse only: the trackpad stays as it is." : {
+      "comment" : "Section Mouse: under the switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur für die Maus: Das Trackpad bleibt unverändert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour la souris seulement : le trackpad ne change pas."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише для миші: трекпад не змінюється."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko dla myszy: gładzik bez zmian."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo para el ratón: el trackpad no cambia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только для мыши: трекпад не меняется."
           }
         }
       }
@@ -8098,6 +8262,47 @@
         }
       }
     },
+    "Hold one of these keys and turn the wheel. Zoom presses ⌘+ and ⌘−." : {
+      "comment" : "Section Mouse: how the keys work.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine dieser Tasten halten und am Rad drehen. Zoomen drückt ⌘+ und ⌘−."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez l’une de ces touches et tournez la molette. Le zoom appuie sur ⌘+ et ⌘−."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримуйте одну з цих клавіш і крутіть коліщатко. Масштаб натискає ⌘+ та ⌘−."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj jeden z tych klawiszy i obracaj kółkiem. Powiększanie naciska ⌘+ i ⌘−."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén una de estas teclas y gira la rueda. El zoom pulsa ⌘+ y ⌘−."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте одну из этих клавиш и крутите колесо. Масштаб нажимает ⌘+ и ⌘−."
+          }
+        }
+      }
+    },
     "Hold time: %.1f s" : {
       "comment" : "Keyboard section → Quit and close protection: how long ⌘Q or ⌘W must be held. %.1f is a number of seconds, “s” stands for seconds.",
       "localizations" : {
@@ -8135,6 +8340,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Время удержания: %.1f с"
+          }
+        }
+      }
+    },
+    "How far one step goes" : {
+      "comment" : "Section Mouse: picker of the scrolling distance.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weite eines Schritts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance d’un cran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відстань одного кроку"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Długość jednego kroku"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorrido de un paso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расстояние одного шага"
           }
         }
       }
@@ -9693,6 +9939,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dexterity ещё не пробовали на этой модели Mac. Проверка на минуту ускорит вентиляторы, чтобы убедиться, что они слушаются и возвращаются к macOS."
+          }
+        }
+      }
+    },
+    "None" : {
+      "comment" : "Section Mouse: no key is chosen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет"
           }
         }
       }
@@ -12444,6 +12731,47 @@
         }
       }
     },
+    "Sideways" : {
+      "comment" : "Section Mouse: picker of the key held to scroll horizontally.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seitwärts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur le côté"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убік"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W bok"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De lado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вбок"
+          }
+        }
+      }
+    },
     "Silent" : {
       "comment" : "Fan profile that stays quiet.",
       "localizations" : {
@@ -12481,6 +12809,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тихо"
+          }
+        }
+      }
+    },
+    "Slower" : {
+      "comment" : "Section Mouse: picker of the key held to scroll slower.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langsamer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus lentement"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повільніше"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wolniej"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más lento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Медленнее"
           }
         }
       }
@@ -22955,6 +23324,47 @@
         }
       }
     },
+    "Turn the wheel’s direction round" : {
+      "comment" : "Section Mouse: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richtung des Rads umkehren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inverser le sens de la molette"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінити напрямок коліщатка"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odwróć kierunek kółka"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invertir el sentido de la rueda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить направление колеса"
+          }
+        }
+      }
+    },
     "Turn this rule off" : {
       "comment" : "Tooltip of a rule's switch in the list.",
       "localizations" : {
@@ -23693,6 +24103,47 @@
         }
       }
     },
+    "Wheel" : {
+      "comment" : "Section Mouse: heading of the scrolling settings.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molette"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коліщатко"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kółko"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rueda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Колесо"
+          }
+        }
+      }
+    },
     "When" : {
       "comment" : "Section heading in the rule editor: the trigger. Part of “When … In … Do …”.",
       "localizations" : {
@@ -24017,6 +24468,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Окна"
+          }
+        }
+      }
+    },
+    "With a key held" : {
+      "comment" : "Section Mouse: heading of the keys that change what the wheel does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit gehaltener Taste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec une touche maintenue"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З утриманою клавішею"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z przytrzymanym klawiszem"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con una tecla pulsada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С удерживаемой клавишей"
           }
         }
       }
@@ -33805,6 +34297,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тем временем ваши фрагменты изменились. Проверьте предпросмотр ещё раз."
+          }
+        }
+      }
+    },
+    "Zoom" : {
+      "comment" : "Section Mouse: picker of the key held to zoom with the wheel.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoomen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Масштаб"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiększanie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Масштаб"
           }
         }
       }

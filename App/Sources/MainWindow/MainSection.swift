@@ -4,7 +4,7 @@ import DexterityCore
 
 /// The sections of the main window (#180, ADR-0064), in the order of the sidebar. Pure: AppCheck tests it.
 enum MainSection: String, CaseIterable, Identifiable, Hashable {
-    case overview, rules, trackpad, keyboard, snippets, shortcuts, windows, system, general, permissions
+    case overview, rules, trackpad, keyboard, mouse, snippets, shortcuts, windows, system, general, permissions
 
     var id: String { rawValue }
 
@@ -37,6 +37,7 @@ enum MainSection: String, CaseIterable, Identifiable, Hashable {
         case .overview, .rules: return .top
         case .trackpad, .keyboard, .snippets, .shortcuts: return .input
         case .windows, .system: return .mac
+        case .mouse: return .input
         case .general, .permissions: return .dexterity
         }
     }
@@ -50,6 +51,7 @@ enum MainSection: String, CaseIterable, Identifiable, Hashable {
         case .snippets: return String(localized: "Snippets")
         case .shortcuts: return String(localized: "Keyboard Shortcuts")
         case .windows: return String(localized: "Windows", comment: "Section of the main window: windows of apps.")
+        case .mouse: return String(localized: "Mouse", comment: "Section of the main window: a mouse.")
         case .system: return String(localized: "System")
         case .general: return String(localized: "General")
         case .permissions: return String(localized: "Permissions")
@@ -65,6 +67,7 @@ enum MainSection: String, CaseIterable, Identifiable, Hashable {
         case .snippets: return "text.quote"
         case .shortcuts: return "command"
         case .windows: return "macwindow.on.rectangle"
+        case .mouse: return "computermouse"
         case .system: return "desktopcomputer"
         case .general: return "gearshape"
         case .permissions: return "lock"

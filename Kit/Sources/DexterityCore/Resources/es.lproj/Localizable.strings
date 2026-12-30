@@ -366,6 +366,8 @@
 	<string>No se pudo guardar la disposición. Comprueba que haya ventanas abiertas y que Dexterity tenga el permiso de Accesibilidad.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>No se han podido guardar los ajustes del módulo, así que no se ha cambiado nada.</string>
+	<key>Could not save the mouse settings.</key>
+	<string>No se pudieron guardar los ajustes del ratón.</string>
 	<key>Could not save the quick actions settings.</key>
 	<string>No se pudieron guardar los ajustes de las acciones rápidas.</string>
 	<key>Could not save the quit and close protection settings.</key>

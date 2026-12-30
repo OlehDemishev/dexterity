@@ -473,6 +473,8 @@ public final class Engine {
         displayChange?.cancel()
         if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
         screenObserver = nil
+        if let scrollTap { inputThread.performSync { scrollTap.stop() } }
+        scrollTap = nil
         windowDrag?.close()
         windowDrag = nil
         // Only a switcher that was made has a panel of its own to take away.
@@ -704,6 +706,12 @@ public final class Engine {
 
         case .saveWindowSettings(let settings):
             return saveWindowSettings(settings)
+
+        case .getScrollSettings:
+            return .scrollSettings(scrollSettings.value)
+
+        case .saveScrollSettings(let settings):
+            return saveScrollSettings(settings)
 
         case .getWindowLayouts:
             return .windowLayouts(windowLayouts())
@@ -3752,6 +3760,62 @@ public final class Engine {
         windowDrag?.configure(keys: keys, greenFills: green)
     }
 
+    // MARK: - The mouse (ADR-0067)
+
+    private var scrollTap: ScrollTapping?
+    private let scrollSettings = Atomic(ScrollSettings())
+    private var lastZoom = 0.0
+
+    private var mouseModule: MouseModule? { modules.lazy.compactMap { $0 as? MouseModule }.first }
+
+    private func saveScrollSettings(_ asked: ScrollSettings) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the mouse settings.", comment: "Error when saving the settings of the feature Mouse."))
+        guard let module = mouseModule else { return failed }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return failed
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        asked.write(into: &settings)
+        guard store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        refreshStatus()
+        return .ok
+    }
+
+    /// The wheel's tap exists only while the module runs and something is to be changed.
+    private func updateScrollTap() {
+        let settings = moduleSettings[MouseModule.moduleID].map(ScrollSettings.init(settings:)) ?? ScrollSettings()
+        scrollSettings.set(settings)
+        let wanted = mouseModule?.isRunning == true && settings != ScrollSettings()
+        if wanted, scrollTap == nil {
+            let tap = dependencies.scrollTap()
+            let paused = self.paused, asleep = self.asleep, excluded = excludedApps, ownUI = self.ownUI
+            let front = frontApp.bundleID, current = scrollSettings, ownID = ownBundleID
+            tap.onStep = { [weak self] step in
+                // Unknown, paused or Dexterity's own: the wheel is macOS's.
+                if paused.value || asleep.value || ownUI.value.covers(step.windows) || front.value == ownID
+                    || excluded.value.contains(front.value ?? "") { return .pass }
+                let change = current.value.change(vertical: step.vertical, held: step.held)
+                if case .zoom(let into) = change { DispatchQueue.main.async { self?.zoom(into: into) } }
+                return change
+            }
+            if inputThread.performSync({ tap.start(on: CFRunLoopGetCurrent()) }) { scrollTap = tap }
+        } else if !wanted, let tap = scrollTap {
+            inputThread.performSync { tap.stop() }
+            scrollTap = nil
+        }
+    }
+
+    /// ⌘+ or ⌘−, at most ten a second.
+    private func zoom(into: Bool) {
+        let now = dependencies.monotonicNow()
+        guard now - lastZoom >= 0.1 else { return }
+        lastZoom = now
+        _ = dependencies.keySender.press(KeyCombo(key: into ? "=" : "-", modifiers: [.cmd]))
+    }
+
     // MARK: - Spaces (ADR-0066 point 8)
 
     /// Main thread. Presses the user's own macOS shortcut; says so if it is switched off. Nothing is written.
@@ -3896,6 +3960,7 @@ public final class Engine {
         updateWindowDrag()
         updateEdgeSnap()
         updateSwitcher()
+        updateScrollTap()
         updateStatusFields()
         publish()
     }
