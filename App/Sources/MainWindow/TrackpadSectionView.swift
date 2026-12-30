@@ -10,8 +10,8 @@ struct TrackpadSectionView: View {
         VStack(spacing: 0) {
             SectionHead(title: MainSection.trackpad.title, pages: TrackpadPage.allCases, selected: section.page, name: { $0.title },
                         choose: { section.choose($0) }) { EmptyView() }
-            Form { page }
-                .lookForm()
+            page
+                .toggleStyle(LookFormSwitchStyle())
                 // Each page begins at its top, with its groups closed.
                 .id(section.page)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -22,14 +22,28 @@ struct TrackpadSectionView: View {
     @ViewBuilder private var page: some View {
         switch section.page {
         case .edges:
-            EdgePictureSection()
-            EdgeSlidersSection(section: section)
-            TrackpadCheckSection()
+            CardPage {
+                EdgePictureSection()
+                TrackpadCheckSection()
+            } trailing: {
+                EdgeSlidersSection(section: section)
+            }
         case .sensitivity:
-            SensitivitySections()
-            ExactValuesSection()
+            CardPage {
+                SensitivityCards(kinds: [.taps, .swipes, .pinches, .rotations])
+            } trailing: {
+                SensitivityCards(kinds: [.holds, .following, .shapes])
+                DoubleTapCard()
+                SensitivityResetCard()
+                ExactValuesSection()
+            }
         case .palm:
-            PalmAndHapticsSections()
+            CardPage {
+                PalmCard()
+                ThreeFingerDragCard()
+            } trailing: {
+                HapticsCard()
+            }
         }
     }
 }
@@ -45,7 +59,7 @@ private struct EdgePictureSection: View {
     var body: some View {
         let left = level(.left), right = level(.right)
         let off = String(localized: "Off", comment: "Trackpad section → Edge sliders: no rule for this edge is on.")
-        Section {
+        SettingsCard(title: Text(verbatim: MainSection.trackpad.title)) {
             SmallTrackpad(summary: OverviewModel.Trackpad(rules: 0, leftEdge: left != nil, rightEdge: right != nil), scale: 2,
                           outlinesEmptyEdges: true, leftLevel: left, rightLevel: right)
                 .frame(maxWidth: 420)
@@ -63,7 +77,7 @@ private struct TrackpadCheckSection: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Section {
+        SettingsCard(title: Text("Check")) {
             TouchDevicesText()
             Text("Last gesture: \(model.status.lastEvent)")
                 .fixedSize(horizontal: false, vertical: true)
@@ -79,8 +93,6 @@ private struct TrackpadCheckSection: View {
                 }
                 .help(Text("Saves finger positions to a file, for a problem report", comment: "Menu, Touches section: what recording touches is for."))
             }
-        } header: {
-            Text("Check")
         }
     }
 }

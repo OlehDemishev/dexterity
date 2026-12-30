@@ -15,6 +15,15 @@
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
+## 2026-12-30 — Trackpad page (branch `feat/trackpad-page`)
+
+Done: the three pages of the section Trackpad are cards in two columns (one in a narrow window) that use the window's width,
+in place of a narrow form with an empty strip.
+Checked: `./scripts/check.sh` on the head commit; pictures of the three pages drawn off screen (`AppCheck --render`), looked
+at in English and German.
+Left: mouse pointer speed and acceleration (ADR-0067 point 5) is not built: the ADR asks for a trial on a real Mac first
+(whether changing it holds and can be put back), and nothing is shown that is not known to work.
+
 ## 2026-12-30 — Smooth scrolling (branch `feat/smooth-scroll`)
 
 Done: ADR-0067 points 3 and 4: a wheel can glide (off by default); a glide ends at a button press, when the pointer moves
