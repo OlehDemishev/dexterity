@@ -27,13 +27,24 @@ enum OverviewTile: Hashable, Identifiable {
 
     /// In the order of the grid. A tile of a module is there only if the engine has the module.
     static func list(modules: [ModuleInfo]) -> [OverviewTile] {
-        let known: [OverviewTile] = [.trackpad, .keyboard, .layouts, .snippets, .keepAwake, .macLoad, .fans, .quickActions, .protection,
-                                     .shortcuts, .windows]
+        let known: [OverviewTile] = [.trackpad, .keyboard, .layouts, .snippets, .keepAwake, .macLoad, .quickActions, .protection,
+                                     .fans, .shortcuts, .windows]
         let ids = modules.map(\.id)
         let knownIDs = Set(known.compactMap(\.moduleID))
         let shown = known.filter { tile in tile.moduleID.map(ids.contains) ?? true }
         return shown + ids.filter { !knownIDs.contains($0) }.map(OverviewTile.other)
     }
+
+    /// How large the tile is: the trackpad's leads the page; the strips at its end have their picture beside their line.
+    var size: Size {
+        switch self {
+        case .trackpad: return .large
+        case .fans, .shortcuts, .windows, .other: return .strip
+        default: return .ordinary
+        }
+    }
+
+    enum Size { case large, ordinary, strip }
 
     /// Where the title leads. nil: nowhere.
     var destination: MainSection.Destination? {

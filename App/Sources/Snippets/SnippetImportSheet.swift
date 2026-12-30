@@ -58,7 +58,7 @@ struct SnippetImportSheet: View {
                         GridRow {
                             ForEach(importer.columns.indices, id: \.self) { index in
                                 Text(verbatim: index < row.count ? SnippetMenu.preview(row[index], length: 60) : "")
-                                    .font(.caption.monospaced())
+                                    .font(Look.noteFont.monospaced())
                                     .lineLimit(1)
                                     .truncationMode(.tail)
                                     .frame(width: Self.columnWidth, alignment: .leading)
@@ -121,7 +121,7 @@ struct SnippetImportSheet: View {
             }
         }
         Text("Importing approves these snippets. Import only files you trust.", comment: "Import preview.")
-            .font(.caption)
+            .font(Look.noteFont)
             .foregroundStyle(.secondary)
     }
 
@@ -133,11 +133,11 @@ struct SnippetImportSheet: View {
                     HStack {
                         Text(verbatim: SnippetsModel.title(row.snippet)).lineLimit(1)
                         Text(verbatim: SnippetMenu.preview(row.snippet.abbreviation))
-                            .font(.caption.monospaced())
+                            .font(Look.noteFont.monospaced())
                             .foregroundStyle(.secondary)
                     }
                     Text(verbatim: SnippetMenu.preview(row.snippet.text))
-                        .font(.caption)
+                        .font(Look.noteFont)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                     SnippetFlagNotes(flags: row.flags)
@@ -145,7 +145,7 @@ struct SnippetImportSheet: View {
                 Spacer()
                 if row.isDuplicate {
                     Text("Duplicate", comment: "Import preview: badge of a snippet that is here already.")
-                        .font(.caption)
+                        .font(Look.noteFont)
                         .foregroundStyle(.secondary)
                 }
                 Button("Show All…") { shown = row }

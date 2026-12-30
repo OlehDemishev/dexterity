@@ -186,19 +186,19 @@ struct UpdatesSettingsSection: View {
             .disabled(!ready)
             .accessibilityHint(updater.channel.explanation)
             Text("\(updater.channel.explanation) Switching channels never installs an older version: you get the next newer release.")
-                .font(.caption)
+                .font(Look.noteFont)
                 .foregroundStyle(.secondary)
             HStack {
                 Button("Check Now") { updater.checkForUpdates() }
                     .disabled(!ready || !updater.canCheckForUpdates)
                 if let explanation = updater.availability.explanation {
                     Text(explanation)
-                        .font(.caption)
+                        .font(Look.noteFont)
                         .foregroundStyle(.secondary)
                 }
             }
             Text("A check downloads one small file from GitHub. GitHub sees your IP address and the Dexterity version; nothing else is sent.")
-                .font(.caption)
+                .font(Look.noteFont)
                 .foregroundStyle(.secondary)
         }
     }

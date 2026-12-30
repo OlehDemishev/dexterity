@@ -5731,47 +5731,6 @@
         }
       }
     },
-    "Chosen apps have their own layout" : {
-      "comment" : "Overview, Keyboard layouts tile. A layout is what macOS calls an input source.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausgewählte Apps haben ein eigenes Layout"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les apps choisies ont leur propre disposition"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вибрані програми мають власну розкладку"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wybrane aplikacje mają własny układ"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las apps elegidas tienen su propia distribución"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "У выбранных приложений своя раскладка"
-          }
-        }
-      }
-    },
     "Clear Search" : {
       "comment" : "Read by VoiceOver for the button that empties the search field.",
       "localizations" : {
@@ -8299,47 +8258,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет конфликтов"
-          }
-        }
-      }
-    },
-    "No key is changed yet. In the Keyboard section you click a key and choose what it does." : {
-      "comment" : "Overview, Keyboard tile: when no key is set up.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch ist keine Taste geändert. Im Bereich „Tastatur“ klickst du auf eine Taste und wählst, was sie tut."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune touche n’est encore modifiée. Dans la section Clavier, cliquez sur une touche et choisissez son rôle."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Жодну клавішу ще не змінено. У розділі «Клавіатура» клацніть клавішу й виберіть, що вона робить."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Żaden klawisz nie jest jeszcze zmieniony. W sekcji Klawiatura kliknij klawisz i wybierz, co ma robić."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay ninguna tecla cambiada. En la sección Teclado, haz clic en una tecla y elige qué hace."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пока ни одна клавиша не изменена. В разделе «Клавиатура» нажмите на клавишу мышью и выберите, что она делает."
           }
         }
       }

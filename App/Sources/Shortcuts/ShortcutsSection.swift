@@ -21,15 +21,15 @@ struct ShortcutsSectionView: View {
             })
             Rectangle().fill(Look.line).frame(height: 1)
             content(rows)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: Look.contentWidth, maxHeight: .infinity)
+                .frame(maxWidth: .infinity, alignment: .leading)
             Rectangle().fill(Look.line).frame(height: 1)
             Text("macOS’s shortcuts are read from its settings. Dexterity never changes them.",
                  comment: "Under the list of the section Keyboard Shortcuts.")
-                .font(.system(size: 12))
-                .foregroundStyle(Look.quiet)
+                .lookNote()
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Look.pageMargin)
                 .padding(.vertical, 10)
         }
         .background(Look.page)
@@ -69,7 +69,7 @@ private struct ShortcutHead: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(verbatim: MainSection.shortcuts.title)
-                .font(.system(size: 22, weight: .bold))
+                .font(Look.titleFont)
                 .foregroundStyle(Look.text)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, 18)
@@ -89,6 +89,7 @@ private struct ShortcutHead: View {
         }
         .padding(.top, 14)
         .padding(.bottom, 10)
+        .frame(maxWidth: Look.contentWidth, alignment: .leading)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(WindowDragArea())
     }
