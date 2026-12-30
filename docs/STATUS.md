@@ -11,6 +11,7 @@
 - the main window's new look (graphite, live tiles on Overview, one grid) is for the next beta (branch `feat/window-look`)
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
 - #113: the front app's menu shortcuts while Command is held: approved (ADR-0057), being built (PR 147); merged only after a try on a real Mac; the list of all shortcuts is in main
+- the app has its own icon, the letter D drawn with a finger (branch `feat/app-icon`), for the next beta
 
 **Next:**
 - #113: menu shortcuts while Command is held (ADR-0057): the try on a real Mac
@@ -33,6 +34,14 @@
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 - next beta: look through the main window, light and dark, and say what still looks wrong (hover, switches, the drawn pictures on Overview)
 <!-- summary:end -->
+
+## 2026-12-30 — The app has an icon (branch `feat/app-icon`)
+
+Done: Dexterity had no icon at all, so Finder, the Dock and the update window showed the empty macOS placeholder. Oleh chose the letter D with a
+finger on its line out of three drafts. The drawings are in `design/icon`, the asset catalog in `App/Resources/Assets.xcassets`; the 16 and 32 point
+sizes have their own heavier drawing.
+Checked: `./scripts/check.sh`; looked at from 16 to 512 points on light and dark.
+Left: a layered Icon Composer version for the tinted and clear looks of macOS.
 
 ## 2026-12-30 — More window places (branch `feat/window-places`)
 

@@ -58,6 +58,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.dexterity
         PRODUCT_NAME: Dexterity
+        # Drawn in design/icon; the 16 and 32 point sizes have their own heavier drawing.
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_FILE: App/Resources/Info.plist
         # The entitlements follow the team, wherever the project is built (Xcode, xcodebuild, make, release.sh):
         # DEVELOPMENT_TEAM empty → DEXTERITY_ENTITLEMENTS_TEAM_NONE: no keychain group, so no profile is needed
@@ -118,6 +120,7 @@ targets:
           - DexterityApp.swift
       - path: App/Resources
         excludes:
+          - Assets.xcassets
           - Info.plist
           - Dexterity.entitlements
           - DexterityNoTeam.entitlements
