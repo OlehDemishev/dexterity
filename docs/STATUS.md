@@ -1,40 +1,29 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.542 is out (new: one main window with Overview, Rules and Keyboard; the Mac's load; quick actions)
+**Stage:** finishing the roadmap: fans, windows, the mouse's wheel and buttons and dexterity:// links are merged
 **Updated:** 2026-12-30
 
 **Now:**
-- finishing the app module after module (order: fans done, then windows, mouse, trackpad page, step 3 leftovers, automation, utilities, step 7)
-- v0.1.0-beta.542 is on the owner's Mac mini and works (2026-12-29); the detailed hand checks below are open
-- #180 (ADR-0064): one window with sections is complete; the Settings window is gone. For the next beta: the sections Trackpad, Snippets, Keyboard
-  Shortcuts, System, General and Permissions
-- the main window's new look (graphite, live tiles on Overview, one grid) is for the next beta (branch `feat/window-look`)
-- #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
-- #113: the front app's menu shortcuts while Command is held: approved (ADR-0057), being built (PR 147); merged only after a try on a real Mac; the list of all shortcuts is in main
-- the app has its own icon, the letter D drawn with a finger (branch `feat/app-icon`), for the next beta
+- Mouse (ADR-0067): smooth and per-app scrolling, pointer speed, screen corners
 
 **Next:**
-- #113: menu shortcuts while Command is held (ADR-0057): the try on a real Mac
-- #112: repeated letters and the built-in keyboard off (both need the trial's answer about the keyboard's number)
-- the few points of #93 still open; #39 remaining hardening from the security audit
+- Trackpad page's look; Dock previews (ADR-0066 point 7)
+- #112, #114, PR 147; automation (CLI, App Intents, MCP, HTTP); utilities; step 7
 
 **Needs Oleh:**
-- fans (ADR-0065): a yes to install the root helper on the Mac mini and try control (the next beta would carry it)
-- #111: run the F1 to F12 trial on the MacBook Air (the command is in PR 162) and send the result
-- v0.1.0-beta.542: the new window (#180): the lists in PRs 183, 184 and 185; the Mac's load: close the menu on its section and see that Dexterity goes quiet, numbers against Activity Monitor, a notification (#172); quick actions, the Trash question above all (#172)
-- 495: the menu in sections: every icon, ⌘Q, More (#175); Keep Awake: switch it on in Settings → System (#172)
-- 495: mouse keys: speed, a drag, a double click, two displays, the sign (#114)
-- 495: a macro: keys and clicks in the right place, stopped by a key and by a click (#114, the list is in PR 171); recording one and playing it back
-- since 451: ⌘Q and ⌘W held in a few apps, the cleaning lock with both ⌘ keys and with its clock (#112); since 425: the layout per app and its label (#110), the permission window on the MacBook Air (#156)
-- since v0.1.0-beta.409: hand check on a real Mac: snippets (PR 142), layers (PR 126), sequences (PR 128), conditions (PR 131), tap-hold (PR 125), Caps Lock beside BetterDisplay (PR 154)
-- #65: try brightness on the MacBook Air (its own display)
-- v0.1.0-beta.195: update the MacBook Air with Check for Updates… (the first in-app update)
-- #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
-- SSH host `air` for the MacBook Air (community PRs)
-- hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
-- next beta: look through the main window, light and dark, and say what still looks wrong (hover, switches, the drawn pictures on Overview)
+- a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
+
+## 2026-12-30 — Mouse buttons (branch `feat/mouse-buttons`)
+
+Done: ADR-0067 points 1 and 2 in one change: a rule can start from mouse button 3 and up: click, double click, hold, or hold
+and move up, down, left or right, with modifier keys. A button is taken only while such a rule can run; a press that turns
+out to be no gesture is given back as a click.
+Checked: `./scripts/check.sh` on the head commit; `MouseButtonTests`, `MouseButtonEngineTests` (fake tap). No button was
+tapped or clicked.
+Left: dragging with a button that has a rule does not drag (the press is kept until it is decided). Not tried with a real
+mouse; some special buttons may send nothing without the maker's program.
 
 ## 2026-12-30 — Automation: the URL scheme (branch `feat/url-scheme`)
 

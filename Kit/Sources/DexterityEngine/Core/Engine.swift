@@ -473,6 +473,8 @@ public final class Engine {
         displayChange?.cancel()
         if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
         screenObserver = nil
+        if let buttons { inputThread.performSync { buttons.stop() } }
+        buttons = nil
         if let scrollTap { inputThread.performSync { scrollTap.stop() } }
         scrollTap = nil
         windowDrag?.close()
@@ -3808,6 +3810,39 @@ public final class Engine {
         }
     }
 
+    private var buttons: MouseButtonController?
+
+    /// The buttons' tap exists only while the module runs and a rule starts from a button.
+    private func updateButtonTap() {
+        let wanted = mouseModule?.isRunning == true && index.value.activeTriggers.contains {
+            if case .mouseButton = $0 { return true } else { return false }
+        }
+        if wanted, buttons == nil {
+            let paused = self.paused, asleep = self.asleep, excluded = excludedApps, ownUI = self.ownUI
+            let front = frontApp.bundleID, ownID = ownBundleID, index = self.index
+            let controller = MouseButtonController(tap: dependencies.buttonTap(), now: dependencies.monotonicNow, wanted: { [weak self] event in
+                // Unknown, paused or Dexterity's own: the button is the app's.
+                guard let self, !paused.value, !asleep.value, !ownUI.value.covers(event.windows), front.value != ownID,
+                      !excluded.value.contains(front.value ?? "") else { return [] }
+                let rules = index.value, context = self.ruleContext()
+                let keys = event.held.isEmpty ? nil : ModifierKeys(Array(event.held))
+                return Set(MousePress.allCases.filter {
+                    rules.match(.mouseButton(button: event.button, press: $0, modifiers: keys), in: context) != nil
+                })
+            }, fire: { [weak self] trigger in
+                _ = self?.fire(trigger, reportUnmatched: false)
+            })
+            if inputThread.performSync({ controller.start() }) { buttons = controller }
+        } else if let controller = buttons {
+            if !wanted {
+                inputThread.performSync { controller.stop() }
+                buttons = nil
+            } else if paused.value || asleep.value {
+                inputThread.performSync { controller.end() }
+            }
+        }
+    }
+
     /// ⌘+ or ⌘−, at most ten a second.
     private func zoom(into: Bool) {
         let now = dependencies.monotonicNow()
@@ -3961,6 +3996,7 @@ public final class Engine {
         updateEdgeSnap()
         updateSwitcher()
         updateScrollTap()
+        updateButtonTap()
         updateStatusFields()
         publish()
     }

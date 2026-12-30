@@ -5280,6 +5280,88 @@
         }
       }
     },
+    "Button 3 is the wheel; 4 and 5 are usually Back and Forward. The Mouse feature must be on." : {
+      "comment" : "Rule editor: note under a trigger of a mouse button. Back and Forward: the usual names of a mouse's side buttons.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taste 3 ist das Rad; 4 und 5 sind meist Zurück und Vorwärts. Die Funktion „Maus“ muss eingeschaltet sein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bouton 3 est la molette ; 4 et 5 sont souvent Précédent et Suivant. La fonction Souris doit être activée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка 3 — це коліщатко; 4 і 5 зазвичай «Назад» і «Вперед». Функцію «Миша» має бути ввімкнено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przycisk 3 to kółko; 4 i 5 to zwykle Wstecz i Dalej. Funkcja Mysz musi być włączona."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El botón 3 es la rueda; 4 y 5 suelen ser Atrás y Adelante. La función Ratón debe estar activada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка 3 — это колесо; 4 и 5 обычно «Назад» и «Вперед». Функция «Мышь» должна быть включена."
+          }
+        }
+      }
+    },
+    "Buttons" : {
+      "comment" : "Section Mouse: heading of the part about the mouse's buttons.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boutons"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопки"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przyciski"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botones"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопки"
+          }
+        }
+      }
+    },
     "Buttons for Dark Mode, locking the screen, the display, ejecting disks and the Trash." : {
       "comment" : "Overview: what the feature does, shown in its tile while it is switched off. Use macOS's names for Dark Mode and the Trash.",
       "localizations" : {
@@ -7427,6 +7509,47 @@
         }
       }
     },
+    "Double click" : {
+      "comment" : "Rule editor: what a mouse button does. A noun.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppelklick"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-clic"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подвійне клацання"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwukrotne kliknięcie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doble clic"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Двойной щелчок"
+          }
+        }
+      }
+    },
     "Drag a window to an edge or a corner" : {
       "comment" : "Section Windows: switch.",
       "localizations" : {
@@ -8180,6 +8303,47 @@
         }
       }
     },
+    "Gesture" : {
+      "comment" : "Rule editor: picker of what a mouse button does (click, hold, move).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geste"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жест"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жест"
+          }
+        }
+      }
+    },
     "Gives each app its own keyboard layout, and shows the layout after a change." : {
       "comment" : "Overview: what the feature does, shown in its tile while it is switched off.",
       "localizations" : {
@@ -8299,6 +8463,170 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удерживать"
+          }
+        }
+      }
+    },
+    "Hold and move down" : {
+      "comment" : "Rule editor: what a mouse button does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten und nach unten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenir et descendre"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримати й рухати вниз"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj i w dół"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener y mover abajo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержать и вниз"
+          }
+        }
+      }
+    },
+    "Hold and move left" : {
+      "comment" : "Rule editor: what a mouse button does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten und nach links"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenir et aller à gauche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримати й рухати ліворуч"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj i w lewo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener y mover a la izquierda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержать и влево"
+          }
+        }
+      }
+    },
+    "Hold and move right" : {
+      "comment" : "Rule editor: what a mouse button does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten und nach rechts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenir et aller à droite"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримати й рухати праворуч"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj i w prawo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener y mover a la derecha"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержать и вправо"
+          }
+        }
+      }
+    },
+    "Hold and move up" : {
+      "comment" : "Rule editor: what a mouse button does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten und nach oben"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenir et monter"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримати й рухати вгору"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj i w górę"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener y mover arriba"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержать и вверх"
           }
         }
       }
@@ -9529,6 +9857,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS использует эту клавишу для яркости, громкости и т. п.: выбранное здесь действует, пока удерживается Fn."
+          }
+        }
+      }
+    },
+    "Make a rule in Rules and choose “A mouse button” as its trigger: click, double click, hold, or hold and move." : {
+      "comment" : "Section Mouse: where the buttons are set up.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstelle unter „Regeln“ eine Regel und wähle „Eine Maustaste“ als Auslöser: Klick, Doppelklick, Halten oder Halten und Bewegen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créez une règle dans Règles et choisissez « Un bouton de souris » comme déclencheur : clic, double-clic, maintien, ou maintien et mouvement."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створіть правило в «Правилах» і виберіть тригер «Кнопка миші»: клацання, подвійне клацання, утримання або утримання з рухом."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utwórz regułę w Regułach i wybierz wyzwalacz „Przycisk myszy”: kliknięcie, dwukrotne kliknięcie, przytrzymanie lub przytrzymanie z ruchem."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea una regla en Reglas y elige «Un botón del ratón» como activador: clic, doble clic, mantener, o mantener y mover."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создайте правило в «Правилах» и выберите триггер «Кнопка мыши»: щелчок, двойной щелчок, удержание или удержание с движением."
           }
         }
       }

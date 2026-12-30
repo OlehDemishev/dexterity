@@ -113,6 +113,8 @@ struct EngineDependencies {
     var displays: () -> SnapGeometry.Displays = { SnapGeometry.Displays(screens: [], main: nil) }
     /// The tap of a mouse wheel's steps (ADR-0067). The default sees nothing; `live` taps.
     var scrollTap: () -> ScrollTapping = { NoScrollTap() }
+    /// The tap of the other mouse buttons (ADR-0067). The default sees nothing; `live` taps.
+    var buttonTap: () -> ButtonTapping = { NoButtonTap() }
     /// Whether macOS itself tiles a window dragged to an edge; then Dexterity stays off. Read only, never written.
     var macOSTilesByDrag: () -> Bool = { false }
 
@@ -184,6 +186,7 @@ struct EngineDependencies {
         switcherHeld: { SwitcherKeyTap.held(CGEventSource.flagsState(.combinedSessionState)) },
         displays: { WindowManager.currentDisplays() },
         scrollTap: { ScrollTap() },
+        buttonTap: { ButtonTap() },
         macOSTilesByDrag: {
             guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 15 else { return false }
             return CFPreferencesCopyAppValue("EnableTilingByEdgeDrag" as CFString, "com.apple.WindowManager" as CFString) as? Bool ?? true

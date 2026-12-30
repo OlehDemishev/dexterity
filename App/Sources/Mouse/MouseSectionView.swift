@@ -19,6 +19,12 @@ struct MouseSectionView: View {
                     }
                 }
                 Section {
+                    Text("Make a rule in Rules and choose “A mouse button” as its trigger: click, double click, hold, or hold and move.",
+                         comment: "Section Mouse: where the buttons are set up.")
+                } header: {
+                    Text("Buttons", comment: "Section Mouse: heading of the part about the mouse's buttons.")
+                }
+                Section {
                     Toggle(isOn: Binding(get: { scroll.reversed }, set: { value in change { $0.reversed = value } })) {
                         Text("Turn the wheel’s direction round", comment: "Section Mouse: switch.")
                         Text("For the mouse only: the trackpad stays as it is.", comment: "Section Mouse: under the switch.")

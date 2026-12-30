@@ -120,6 +120,8 @@
 	<string>Makro odtwarza się tylko z zapisanej reguły.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Klawisz modyfikujący naciśnięty osobno</string>
+	<key>A mouse button</key>
+	<string>Przycisk myszy</string>
 	<key>A password field has the keyboard, so nothing was locked.</key>
 	<string>Klawiaturę zajmuje pole hasła, więc niczego nie zablokowano.</string>
 	<key>A password field has the keyboard, so nothing was recorded.</key>
@@ -318,6 +320,8 @@
 	<string>Koło</string>
 	<key>Click</key>
 	<string>Kliknięcie</string>
+	<key>Click of mouse button %lld</key>
+	<string>Kliknięcie przycisku myszy %lld</string>
 	<key>Clicks</key>
 	<string>Kliknięcia</string>
 	<key>Clicks are placed from: %@</key>
@@ -430,6 +434,8 @@
 	<string>Dexterity zostało wstrzymane albo Mac przeszedł w stan uśpienia, gdy palce spoczywały.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the shape was being drawn.</key>
 	<string>Dexterity zostało wstrzymane albo Mac przeszedł w stan uśpienia podczas rysowania kształtu.</string>
+	<key>Double click of mouse button %lld</key>
+	<string>Dwukrotne kliknięcie przycisku myszy %lld</string>
 	<key>Double press of %@</key>
 	<string>Podwójne naciśnięcie %@</string>
 	<key>Double press of a key</key>
@@ -552,6 +558,8 @@
 	<string>Przytrzymaj %@, aby zamknąć</string>
 	<key>Hold %@ to quit</key>
 	<string>Przytrzymaj %@, aby zakończyć</string>
+	<key>Holding mouse button %lld</key>
+	<string>Przytrzymanie przycisku myszy %lld</string>
 	<key>Holds and taps beside resting fingers</key>
 	<string>Przytrzymania i stuknięcia obok nieruchomych palców</string>
 	<key>Holds with your rules</key>
@@ -710,6 +718,14 @@
 	<string>Tryby</string>
 	<key>Mouse</key>
 	<string>Mysz</string>
+	<key>Mouse button %lld and move down</key>
+	<string>Przycisk myszy %lld i ruch w dół</string>
+	<key>Mouse button %lld and move left</key>
+	<string>Przycisk myszy %lld i ruch w lewo</string>
+	<key>Mouse button %lld and move right</key>
+	<string>Przycisk myszy %lld i ruch w prawo</string>
+	<key>Mouse button %lld and move up</key>
+	<string>Przycisk myszy %lld i ruch w górę</string>
 	<key>Mouse on I J K L</key>
 	<string>Mysz na I J K L</string>
 	<key>Mouse on the Arrow Keys</key>
@@ -1878,6 +1894,8 @@
 	<string>mission control zablokuj uśpij ekran tryb ciemny wygląd wysuń dysk kosz opróżnij</string>
 	<key>modifier alone single tap left right command option control shift</key>
 	<string>modyfikator osobno pojedyncze naciśnięcie lewy prawy command option control shift</string>
+	<key>mouse button middle back forward side</key>
+	<string>mysz przycisk środkowy wstecz dalej boczny</string>
 	<key>mouse button wheel third tab</key>
 	<string>mysz przycisk kółko trzeci karta</string>
 	<key>press button force middle</key>

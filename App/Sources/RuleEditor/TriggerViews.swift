@@ -96,6 +96,11 @@ struct TriggerField: View {
                 TypedOptions(trigger: $trigger, typed: typed, parts: parts)
             }
 
+            // A mouse button (ADR-0067): which one, what it does, with which keys. Picked, never recorded.
+            if case .mouseButton(let button, let press, let modifiers)? = trigger {
+                MouseButtonOptions(trigger: $trigger, button: button, press: press, modifiers: modifiers ?? [])
+            }
+
             // A key pressed twice, or two keys pressed together (#106, ADR-0051): which keys. Picked from the list, never recorded.
             if let keys = trigger, keys.isKeyPress {
                 KeyPressOptions(trigger: $trigger, keys: keys)
@@ -487,5 +492,55 @@ struct TriggerPicker: View {
             }
             .buttonStyle(.plain)
         }
+    }
+}
+
+/// Which mouse button starts the rule, how, and with which keys held (ADR-0067).
+private struct MouseButtonOptions: View {
+    @Binding var trigger: Trigger?
+    let button: Int
+    let press: MousePress
+    let modifiers: ModifierKeys
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Picker(selection: Binding(get: { button }, set: { set($0, press, modifiers) })) {
+                ForEach(Array(2...7) + (button > 7 ? [button] : []), id: \.self) { number in
+                    // Counted from 1, as people do.
+                    Text(verbatim: "\(number + 1)").tag(number)
+                }
+            } label: {
+                Text("Button", comment: "Rule editor: picker of the number of a mouse button.")
+            }
+            Picker(selection: Binding(get: { press }, set: { set(button, $0, modifiers) })) {
+                Text("Click").tag(MousePress.click)
+                Text("Double click", comment: "Rule editor: what a mouse button does. A noun.").tag(MousePress.doubleClick)
+                Text("Hold").tag(MousePress.hold)
+                Text("Hold and move up", comment: "Rule editor: what a mouse button does.").tag(MousePress.up)
+                Text("Hold and move down", comment: "Rule editor: what a mouse button does.").tag(MousePress.down)
+                Text("Hold and move left", comment: "Rule editor: what a mouse button does.").tag(MousePress.left)
+                Text("Hold and move right", comment: "Rule editor: what a mouse button does.").tag(MousePress.right)
+            } label: {
+                Text("Gesture", comment: "Rule editor: picker of what a mouse button does (click, hold, move).")
+            }
+            HStack(spacing: 12) {
+                ForEach(KeyModifier.allCases.sorted(), id: \.self) { key in
+                    Toggle(key.symbol, isOn: Binding(
+                        get: { modifiers.modifiers.contains(key) },
+                        set: { on in
+                            var keys = Set(modifiers.modifiers)
+                            if on { keys.insert(key) } else { keys.remove(key) }
+                            set(button, press, ModifierKeys(Array(keys)))
+                        }))
+                }
+            }
+            Text("Button 3 is the wheel; 4 and 5 are usually Back and Forward. The Mouse feature must be on.",
+                 comment: "Rule editor: note under a trigger of a mouse button. Back and Forward: the usual names of a mouse's side buttons.")
+                .lookNote()
+        }
+    }
+
+    private func set(_ button: Int, _ press: MousePress, _ modifiers: ModifierKeys) {
+        trigger = .mouseButton(button: button, press: press, modifiers: modifiers.isEmpty ? nil : modifiers)
     }
 }
