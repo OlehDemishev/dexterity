@@ -386,6 +386,8 @@
 	<string>Nie udało się zapisać pliku fragmentów, więc nic nie zmieniono. Plik mieści najwyżej 10 MB.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Nie udało się zapisać ustawień klawiszy stuknięcia i przytrzymania.</string>
+	<key>Could not save the window settings.</key>
+	<string>Nie udało się zapisać ustawień okien.</string>
 	<key>Could not switch fan control. Nothing about the fans was changed.</key>
 	<string>Nie udało się przełączyć sterowania wentylatorami. Nic w wentylatorach nie zmieniono.</string>
 	<key>Dark Mode could not be switched.</key>
@@ -736,6 +738,10 @@
 	<string>Przejdź w prawo o przestrzeń</string>
 	<key>Move window</key>
 	<string>Przenieś okno</string>
+	<key>Move window to %1$lld × %2$lld cells of a grid</key>
+	<string>Przenieś okno na %1$lld × %2$lld pól siatki</string>
+	<key>Move window to an area</key>
+	<string>Przenieś okno do obszaru</string>
 	<key>Multitouch device</key>
 	<string>Urządzenie wielodotykowe</string>
 	<key>Muted</key>
@@ -1794,6 +1800,8 @@
 	<string>aktywna</string>
 	<key>front dock minimise</key>
 	<string>aktywne dock minimalizuj</string>
+	<key>grid area snap resize place custom</key>
+	<string>siatka obszar okno rozmiar miejsce własne</string>
 	<key>hud message notify</key>
 	<string>hud wiadomość komunikat powiadomienie</string>
 	<key>key double twice press modifier command shift option control</key>

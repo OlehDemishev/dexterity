@@ -16,6 +16,7 @@ public enum ModuleOptions {
         MacLoadSettings.optionKey: reads(MacLoadSettings.self),
         QuickActionsSettings.optionKey: reads(QuickActionsSettings.self),
         FanPreset.optionKey: reads([FanPreset].self),
+        WindowSettings.optionKey: reads(WindowSettings.self),
         KeyRemapList.optionKey: { KeyRemapList.isReadable($0) },
         KeyRemapList.legacyOptionKey: { KeyRemapList.isReadable($0) }
     ]

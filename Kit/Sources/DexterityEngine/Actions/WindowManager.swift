@@ -15,7 +15,22 @@ enum WindowManager {
     private static var memory = WindowMemory<AXUIElement>()
     private static let memoryLock = NSLock()
 
-    static func snapFocusedWindow(to position: SnapPosition) {
+    /// Where the focused window is to go.
+    enum Place {
+        case position(SnapPosition)
+        case area(GridArea)
+
+        func frame(window: CGRect?, displays: SnapGeometry.Displays, settings: WindowSettings) -> CGRect? {
+            switch self {
+            case .position(let position):
+                return SnapGeometry.targetFrame(for: position, window: window, displays: displays, settings: settings)
+            case .area(let area):
+                return SnapGeometry.targetFrame(for: area, window: window, displays: displays, settings: settings)
+            }
+        }
+    }
+
+    static func snapFocusedWindow(to place: Place, settings: WindowSettings) {
         var frontPID: pid_t?
         var displays = SnapGeometry.Displays(screens: [], main: nil)
         onMain {
@@ -27,7 +42,7 @@ enum WindowManager {
             return
         }
         if pid == ProcessInfo.processInfo.processIdentifier {
-            onMain { snapOwnWindow(to: position) }
+            onMain { snapOwnWindow(to: place, settings: settings) }
             return
         }
         guard AXIsProcessTrusted() else {
@@ -52,13 +67,13 @@ enum WindowManager {
             dexLog("Dexterity: snap window: reading the window frame failed: AX error \(frameError.rawValue)")
             if AXHelpers.isFatal(frameError) { return }
         }
-        if position == .restore {
+        if case .position(.restore) = place {
             guard let before = memoryLock.withLock({ memory.take(window) }) else { return }
             let result = AXHelpers.setFrame(before, of: window)
             if result != .success { dexLog("Dexterity: snap window: setting the frame failed: AX error \(result.rawValue)") }
             return
         }
-        guard let target = SnapGeometry.targetFrame(for: position, window: current, displays: displays) else {
+        guard let target = place.frame(window: current, displays: displays, settings: settings) else {
             dexLog("Dexterity: snap window: no display for it")
             return
         }
@@ -83,14 +98,14 @@ enum WindowManager {
     }
 
     /// Dexterity's own key window, with AppKit: AX would make Dexterity query its own main thread.
-    private static func snapOwnWindow(to position: SnapPosition) {
+    private static func snapOwnWindow(to place: Place, settings: WindowSettings) {
         guard let window = NSApp.keyWindow, window.isVisible, !window.styleMask.contains(.fullScreen) else {
             dexLog("Dexterity: snap window: no Dexterity window can be moved")
             return
         }
         let displays = currentDisplays()
         let current = SnapGeometry.axRect(fromCocoa: window.frame, primaryHeight: displays.primaryHeight)
-        guard var target = SnapGeometry.targetFrame(for: position, window: current, displays: displays) else {
+        guard var target = place.frame(window: current, displays: displays, settings: settings) else {
             dexLog("Dexterity: snap window: no display for it")
             return
         }
@@ -110,7 +125,10 @@ final class WindowsModule: DexterityModule {
 
     var actionHandlers: [ActionHandler] { [handler] }
 
+    func update(_ settings: WindowSettings) { handler.settings = settings }
+
     func start(context: ModuleContext) -> Bool {
+        handler.settings = WindowSettings(settings: context.settings)
         isRunning = missingPermissions.isEmpty
         return isRunning
     }
@@ -121,9 +139,17 @@ final class WindowsModule: DexterityModule {
 }
 
 final class WindowActionHandler: ActionHandler {
+    /// Set on main, read on the actions queue.
+    private let lock = NSLock()
+    private var stored = WindowSettings()
+    var settings: WindowSettings {
+        get { lock.withLock { stored } }
+        set { lock.withLock { stored = newValue } }
+    }
+
     func handles(_ action: Action) -> Bool {
         switch action {
-        case .snapWindow, .minimizeFrontWindow: return true
+        case .snapWindow, .snapToArea, .minimizeFrontWindow: return true
         default: return false
         }
     }
@@ -132,7 +158,9 @@ final class WindowActionHandler: ActionHandler {
         switch action {
         // Neither is wrapped in onMain: AX calls to another app stay on the actions queue (ADR-0006).
         case .snapWindow(let position):
-            WindowManager.snapFocusedWindow(to: position)
+            WindowManager.snapFocusedWindow(to: .position(position), settings: settings)
+        case .snapToArea(let area):
+            WindowManager.snapFocusedWindow(to: .area(area), settings: settings)
         case .minimizeFrontWindow:
             WindowMinimizer.minimizeFrontWindow()
         default:

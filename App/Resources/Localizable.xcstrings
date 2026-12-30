@@ -2749,6 +2749,47 @@
         }
       }
     },
+    "A window that is already in the left or right half goes on to a third, then to two thirds." : {
+      "comment" : "Section Windows: under the switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Fenster in der linken oder rechten Hälfte geht zu einem Drittel und dann zu zwei Dritteln."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une fenêtre déjà dans la moitié gauche ou droite passe à un tiers, puis à deux tiers."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вікно в лівій чи правій половині переходить на третину, потім на дві третини."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okno w lewej lub prawej połowie przechodzi na jedną trzecią, potem na dwie trzecie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ventana en la mitad izquierda o derecha pasa a un tercio y después a dos tercios."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окно в левой или правой половине переходит на треть, затем на две трети."
+          }
+        }
+      }
+    },
     "Adaptive" : {
       "comment" : "Fan profile that follows the temperature.",
       "localizations" : {
@@ -6059,6 +6100,47 @@
         }
       }
     },
+    "Choose where a window goes in a rule, with the action “Move window” or “Move window to an area”." : {
+      "comment" : "Section Windows: how to use it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wohin ein Fenster geht, legen Sie in einer Regel fest: mit der Aktion „Fenster bewegen“ oder „Fenster in einen Bereich bewegen“."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La destination d’une fenêtre se choisit dans une règle, avec l’action « Déplacer la fenêtre » ou « Placer la fenêtre dans une zone »."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куди йде вікно, задається в правилі дією «Перемістити вікно» або «Перемістити вікно в область»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdzie trafia okno, ustawia się w regule akcją „Przenieś okno” lub „Przenieś okno do obszaru”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dónde va una ventana se elige en una regla, con la acción «Mover ventana» o «Mover la ventana a una zona»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куда идёт окно, задаётся в правиле действием «Переместить окно» или «Переместить окно в область»."
+          }
+        }
+      }
+    },
     "Clear Search" : {
       "comment" : "Read by VoiceOver for the button that empties the search field.",
       "localizations" : {
@@ -6260,6 +6342,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Закрити, нічого не надсилаючи"
+          }
+        }
+      }
+    },
+    "Columns: %lld" : {
+      "comment" : "Editor of a window area: how many columns the grid has.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spalten: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colonnes : %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стовпців: %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolumny: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Columnas: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Столбцов: %lld"
           }
         }
       }
@@ -7606,6 +7729,47 @@
         }
       }
     },
+    "Gap between windows: %lld points" : {
+      "comment" : "Section Windows: space left between windows and at the edges of the screen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abstand zwischen Fenstern: %lld Punkt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espace entre les fenêtres : %lld points"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проміжок між вікнами: %lld пт"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstęp między oknami: %lld pkt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Separación entre ventanas: %lld puntos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Промежуток между окнами: %lld пт"
+          }
+        }
+      }
+    },
     "Gives each app its own keyboard layout, and shows the layout after a change." : {
       "comment" : "Overview: what the feature does, shown in its tile while it is switched off.",
       "localizations" : {
@@ -8918,6 +9082,47 @@
         }
       }
     },
+    "Moving windows" : {
+      "comment" : "Section Windows: heading of the settings of the action “Move window”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster bewegen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacement des fenêtres"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переміщення вікон"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenoszenie okien"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover ventanas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемещение окон"
+          }
+        }
+      }
+    },
     "Next" : {
       "comment" : "Picker of the action Switch keyboard layout: the next layout in the list.",
       "localizations" : {
@@ -9652,6 +9857,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Положите палец на самый край трекпада и проведите вверх или вниз. Включить края и выбрать, что они меняют, можно в разделе «Правила»."
+          }
+        }
+      }
+    },
+    "Rows: %lld" : {
+      "comment" : "Editor of a window area: how many rows the grid has.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeilen: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lignes : %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рядків: %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiersze: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filas: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строк: %lld"
           }
         }
       }
@@ -12399,6 +12645,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Те же действия работают и в правилах."
+          }
+        }
+      }
+    },
+    "The same half again changes its width" : {
+      "comment" : "Section Windows: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieselbe Hälfte erneut ändert die Breite"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La même moitié à nouveau change la largeur"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторна та сама половина змінює ширину"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta sama połowa ponownie zmienia szerokość"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La misma mitad otra vez cambia la anchura"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторная та же половина меняет ширину"
           }
         }
       }
@@ -22992,6 +23279,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ширина списка правил"
+          }
+        }
+      }
+    },
+    "Windows" : {
+      "comment" : "Section of the main window: windows of apps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenêtres"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вікна"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okna"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventanas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окна"
           }
         }
       }

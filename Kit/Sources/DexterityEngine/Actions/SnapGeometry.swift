@@ -26,7 +26,8 @@ enum SnapGeometry {
     /// The frame for `position`, in AX coordinates, for a window whose current AX frame is `window`
     /// (nil if it could not be read). Nil if there is no display at all, for a move to another display
     /// without a second one or an unread window, and for `restore` (that is `WindowMemory`'s).
-    static func targetFrame(for position: SnapPosition, window: CGRect?, displays: Displays) -> CGRect? {
+    static func targetFrame(for position: SnapPosition, window: CGRect?, displays: Displays,
+                            settings: WindowSettings = WindowSettings()) -> CGRect? {
         guard let screen = screen(containing: window, displays: displays) ?? displays.main else { return nil }
         let visible = axRect(fromCocoa: screen.visibleFrame, primaryHeight: displays.primaryHeight)
         if position == .nextDisplay || position == .previousDisplay {
@@ -38,7 +39,46 @@ enum SnapGeometry {
             return moved(window, from: visible, to: other)
         }
         if position == .restore { return nil }
-        return target(for: position, in: visible, current: window)
+        let gap = CGFloat(settings.gap)
+        func placed(_ position: SnapPosition) -> CGRect {
+            let frame = target(for: position, in: visible, current: window)
+            return position == .center ? frame : spaced(frame, in: visible, gap: gap)
+        }
+        // The same half again: the next width of that side.
+        if settings.cycle, let window, let row = cycles.first(where: { $0.first == position }),
+           let at = row.firstIndex(where: { close(window, placed($0)) }) {
+            return placed(row[(at + 1) % row.count])
+        }
+        return placed(position)
+    }
+
+    /// The area of a grid over the display the window is on.
+    static func targetFrame(for area: GridArea, window: CGRect?, displays: Displays,
+                            settings: WindowSettings = WindowSettings()) -> CGRect? {
+        guard area.isValid, let screen = screen(containing: window, displays: displays) ?? displays.main else { return nil }
+        let visible = axRect(fromCocoa: screen.visibleFrame, primaryHeight: displays.primaryHeight)
+        let cell = CGSize(width: visible.width / CGFloat(area.columns), height: visible.height / CGFloat(area.rows))
+        let frame = CGRect(x: visible.minX + cell.width * CGFloat(area.x), y: visible.minY + cell.height * CGFloat(area.y),
+                           width: cell.width * CGFloat(area.width), height: cell.height * CGFloat(area.height))
+        return spaced(frame, in: visible, gap: CGFloat(settings.gap))
+    }
+
+    private static let cycles: [[SnapPosition]] = [[.leftHalf, .leftThird, .leftTwoThirds], [.rightHalf, .rightThird, .rightTwoThirds]]
+
+    /// Apps round sizes, some by more than a point.
+    private static func close(_ a: CGRect, _ b: CGRect) -> Bool {
+        abs(a.minX - b.minX) < 8 && abs(a.minY - b.minY) < 8 && abs(a.width - b.width) < 8 && abs(a.height - b.height) < 8
+    }
+
+    /// The whole gap at an edge of the display, half of it towards a neighbour.
+    static func spaced(_ frame: CGRect, in visible: CGRect, gap: CGFloat) -> CGRect {
+        guard gap > 0 else { return frame }
+        func inset(_ edge: CGFloat, _ outer: CGFloat) -> CGFloat { abs(edge - outer) < 1 ? gap : gap / 2 }
+        let left = inset(frame.minX, visible.minX), right = inset(frame.maxX, visible.maxX)
+        let top = inset(frame.minY, visible.minY), bottom = inset(frame.maxY, visible.maxY)
+        guard frame.width > left + right, frame.height > top + bottom else { return frame }
+        return CGRect(x: frame.minX + left, y: frame.minY + top, width: frame.width - left - right,
+                      height: frame.height - top - bottom)
     }
 
     /// The same place and share of another display.

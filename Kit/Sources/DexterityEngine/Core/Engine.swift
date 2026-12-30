@@ -680,6 +680,12 @@ public final class Engine {
         case .saveFanPresets(let presets):
             return saveFanPresets(presets)
 
+        case .getWindowSettings:
+            return .windowSettings(windowSettings())
+
+        case .saveWindowSettings(let settings):
+            return saveWindowSettings(settings)
+
         case .toggleFanBoost:
             return fansModule?.toggleBoost() == true ? .ok : fanFailure
 
@@ -2689,6 +2695,28 @@ public final class Engine {
         moduleSettings[module.id] = settings
         module.setPresets(presets)
         onFans?(fansState())
+        return .ok
+    }
+
+    private var windowsModule: WindowsModule? { modules.lazy.compactMap { $0 as? WindowsModule }.first }
+
+    private func windowSettings() -> WindowSettings {
+        moduleSettings["windows"].map(WindowSettings.init(settings:)) ?? WindowSettings()
+    }
+
+    private func saveWindowSettings(_ asked: WindowSettings) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the window settings.", comment: "Error when saving the settings of the feature Windows."))
+        guard let module = windowsModule else { return failed }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return failed
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        asked.write(into: &settings)
+        guard store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        module.update(asked)
         return .ok
     }
 

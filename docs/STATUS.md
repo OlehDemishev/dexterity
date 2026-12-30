@@ -36,6 +36,13 @@
 - next beta: look through the main window, light and dark, and say what still looks wrong (hover, switches, the drawn pictures on Overview)
 <!-- summary:end -->
 
+## 2026-12-30 — Windows: own grid areas, gaps, cycling (branch `feat/window-grid`)
+
+Done: ADR-0066 point 1 is complete. New action "Move window to an area" (a grid up to 12×12, dragged in the rule editor); a new
+section Windows with the gap (0–32 pt) and the switch "the same half again changes its width" (half → third → two thirds).
+Checked: `./scripts/check.sh` on the head commit; `WindowGridTests` (geometry only, no window is moved).
+Left: ADR-0066 points 2–8. Not looked at on a real Mac: the section Windows and the grid picker.
+
 ## 2026-12-30 — Own fan profiles with curves (branch `feat/fans-presets`)
 
 Done: ADR-0065 step 6, the fan module is written. Up to 8 profiles of the user's own: a name, CPU or GPU temperature, 2 to 8 points in

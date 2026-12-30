@@ -15777,6 +15777,47 @@
         }
       }
     },
+    "Could not save the window settings." : {
+      "comment" : "Error when saving the settings of the feature Windows.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Fenstereinstellungen konnten nicht gespeichert werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer les réglages des fenêtres."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти налаштування вікон."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać ustawień okien."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron guardar los ajustes de ventanas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить настройки окон."
+          }
+        }
+      }
+    },
     "Could not switch fan control. Nothing about the fans was changed." : {
       "comment" : "Error when switching the control of the fans on or off.",
       "localizations" : {
@@ -16675,6 +16716,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет свежих температур в допустимых пределах."
+          }
+        }
+      }
+    },
+    "grid area snap resize place custom" : {
+      "comment" : "Search words for the action Move window to an area, separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "raster bereich fenster größe platz eigene"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "grille zone fenêtre taille placer perso"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "сітка область вікно розмір місце власна"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "siatka obszar okno rozmiar miejsce własne"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cuadrícula zona ventana tamaño sitio propia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "сетка область окно размер место своя"
           }
         }
       }
@@ -17987,6 +18069,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перемещать медленнее"
+          }
+        }
+      }
+    },
+    "Move window to %1$lld × %2$lld cells of a grid" : {
+      "comment" : "Action title: move the front window to an area of a grid; %1$lld is how many cells wide, %2$lld how many high.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster auf %1$lld × %2$lld Felder eines Rasters bewegen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placer la fenêtre sur %1$lld × %2$lld cases d’une grille"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемістити вікно на %1$lld × %2$lld клітинок сітки"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieś okno na %1$lld × %2$lld pól siatki"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover la ventana a %1$lld × %2$lld celdas de una cuadrícula"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переместить окно на %1$lld × %2$lld клеток сетки"
+          }
+        }
+      }
+    },
+    "Move window to an area" : {
+      "comment" : "Action: move and resize the front window to an area picked on a grid.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster in einen Bereich bewegen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placer la fenêtre dans une zone"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемістити вікно в область"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenieś okno do obszaru"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover la ventana a una zona"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переместить окно в область"
           }
         }
       }

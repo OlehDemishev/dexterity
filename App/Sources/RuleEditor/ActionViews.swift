@@ -132,6 +132,8 @@ private struct ActionParameterInline: View {
 
     var body: some View {
         switch action.kind.parameter {
+        case .gridArea:
+            GridAreaPicker(area: action.gridArea ?? GridArea()) { action = action.withGridArea($0) }
         case .snapPosition:
             Picker("Position", selection: Binding(
                 get: { action.snapPosition ?? .leftHalf },

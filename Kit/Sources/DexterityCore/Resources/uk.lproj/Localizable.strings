@@ -386,6 +386,8 @@
 	<string>Не вдалося зберегти файл фрагментів, тому нічого не змінено. Файл вміщує щонайбільше 10 МБ.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Не вдалося зберегти налаштування клавіш із дотиком і утриманням.</string>
+	<key>Could not save the window settings.</key>
+	<string>Не вдалося зберегти налаштування вікон.</string>
 	<key>Could not switch fan control. Nothing about the fans was changed.</key>
 	<string>Не вдалося перемкнути керування вентиляторами. З вентиляторами нічого не змінено.</string>
 	<key>Dark Mode could not be switched.</key>
@@ -736,6 +738,10 @@
 	<string>Пересунути на простір праворуч</string>
 	<key>Move window</key>
 	<string>Перемістити вікно</string>
+	<key>Move window to %1$lld × %2$lld cells of a grid</key>
+	<string>Перемістити вікно на %1$lld × %2$lld клітинок сітки</string>
+	<key>Move window to an area</key>
+	<string>Перемістити вікно в область</string>
 	<key>Multitouch device</key>
 	<string>Мультисенсорний пристрій</string>
 	<key>Muted</key>
@@ -1794,6 +1800,8 @@
 	<string>активна передня</string>
 	<key>front dock minimise</key>
 	<string>активне dock згорнути мінімізувати</string>
+	<key>grid area snap resize place custom</key>
+	<string>сітка область вікно розмір місце власна</string>
 	<key>hud message notify</key>
 	<string>hud повідомлення сповіщення</string>
 	<key>key double twice press modifier command shift option control</key>
