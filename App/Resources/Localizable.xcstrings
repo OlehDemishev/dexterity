@@ -2462,6 +2462,47 @@
         }
       }
     },
+    "A click makes the window as large as the screen instead of going full screen. Hold ⌥ for macOS’s own button." : {
+      "comment" : "Section Windows: under the switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Klick macht das Fenster bildschirmgroß, statt in den Vollbildmodus zu wechseln. Mit ⌥ gilt die Taste von macOS."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un clic agrandit la fenêtre à la taille de l’écran au lieu de passer en plein écran. Maintenez ⌥ pour le bouton de macOS."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клацання робить вікно на весь екран без переходу в повноекранний режим. Утримуйте ⌥ для звичайної кнопки macOS."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknięcie powiększa okno do rozmiaru ekranu zamiast trybu pełnoekranowego. Przytrzymaj ⌥, aby użyć przycisku macOS."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un clic amplía la ventana al tamaño de la pantalla en lugar de usar pantalla completa. Mantén ⌥ para el botón de macOS."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щелчок растягивает окно на весь экран без перехода в полноэкранный режим. Удерживайте ⌥ для обычной кнопки macOS."
+          }
+        }
+      }
+    },
     "A key that switches the language or runs an action is set up on the Keys page." : {
       "comment" : "Key Remaps sheet: a line that leads back to the page Keys of the Keyboard section. “Keys” is the name of that page.",
       "localizations" : {
@@ -13014,6 +13055,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Клавишу Fn (глобус) здесь изменить нельзя. Что она делает, задаётся в Системных настройках → Клавиатура."
+          }
+        }
+      }
+    },
+    "The green button fills the screen" : {
+      "comment" : "Section Windows: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die grüne Taste füllt den Bildschirm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bouton vert remplit l’écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зелена кнопка заповнює екран"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zielony przycisk wypełnia ekran"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El botón verde llena la pantalla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зелёная кнопка заполняет экран"
           }
         }
       }

@@ -26,6 +26,8 @@ final class WindowDragTests: XCTestCase {
         let found: Window?
         var delay = 0.0
         func all() -> [DraggedWindow] { [] }
+        var green: Window?
+        func greenButton(at point: CGPoint) -> DraggedWindow? { green }
         func window(at point: CGPoint) -> DraggedWindow? {
             if delay > 0 { Thread.sleep(forTimeInterval: delay) }
             return found
@@ -107,6 +109,31 @@ final class WindowDragTests: XCTestCase {
         drag.flush()
         XCTAssertNil(window.origin)
         XCTAssertTrue(send(.up, 300, 300))
+    }
+
+    func testAClickOnTheGreenButtonFillsTheScreen() {
+        var filled = 0
+        let tap = Tap()
+        var windows = Windows(found: nil)
+        windows.green = window
+        let drag = WindowDragController(tap: tap, windows: windows, environment: .init(mayDrag: { true }, fill: { _ in filled += 1 }),
+                                        interval: 0)
+        drag.configure(keys: [], greenFills: true)
+        addTeardownBlock { drag.close() }
+        func click(_ kind: MouseEvent.Kind, _ x: Double, keys: Set<KeyModifier> = []) -> Bool {
+            var event = MouseEvent(kind: kind, button: .left, x: x, y: 10)
+            event.modifiers = keys
+            return tap.onEvent!(event)
+        }
+        XCTAssertTrue(click(.down, 40))
+        XCTAssertTrue(click(.up, 42))
+        drag.flush()
+        XCTAssertEqual(filled, 1)
+        XCTAssertTrue(click(.down, 40))
+        XCTAssertTrue(click(.up, 200))
+        drag.flush()
+        XCTAssertEqual(filled, 1, "moved away: the click is taken back")
+        XCTAssertFalse(click(.down, 40, keys: [.opt]))
     }
 
     func testSwitchedOffDuringADragTheTapStaysForTheRelease() {

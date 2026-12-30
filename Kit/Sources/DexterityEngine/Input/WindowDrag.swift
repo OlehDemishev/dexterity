@@ -17,12 +17,15 @@ protocol DragWindows {
     func window(at point: CGPoint) -> DraggedWindow?
     /// The windows of regular apps that can be placed (not minimized, not full screen), each app's front to back.
     func all() -> [DraggedWindow]
+    /// The window whose green button is under the point; nil anywhere else, and for a window in full screen.
+    func greenButton(at point: CGPoint) -> DraggedWindow?
 }
 
 /// Finds nothing: the default outside `EngineDependencies.live`.
 struct NoDragWindows: DragWindows {
     func window(at point: CGPoint) -> DraggedWindow? { nil }
     func all() -> [DraggedWindow] { [] }
+    func greenButton(at point: CGPoint) -> DraggedWindow? { nil }
 }
 
 /// Move and resize a window from anywhere in it, with chosen modifier keys held (ADR-0066 point 2).
@@ -39,6 +42,8 @@ final class WindowDragController {
         var excluded: () -> Set<String> = { [] }
         /// A click on one of these windows (or while a menu of Dexterity is open) is Dexterity's own.
         var ownUI: () -> OwnUISnapshot = { OwnUISnapshot() }
+        /// Lets the window fill its screen. Called on the drag queue.
+        var fill: (DraggedWindow) -> Void = { _ in }
     }
 
     static let answerWithin = 0.1
@@ -54,6 +59,10 @@ final class WindowDragController {
 
     private let lock = NSLock()
     private var keys: Set<KeyModifier> = []
+    /// A click on a green button fills the screen.
+    private var greenFills = false
+    /// The press on a green button that was taken: the window and where it began.
+    private var onGreen: (window: DraggedWindow, at: CGPoint)?
     /// The press that was taken. `window` is nil once the drag has ended and only the release is still owed.
     private var press: (button: ClickButton, window: DraggedWindow?, geometry: WindowDragGeometry)?
     /// The newest frame not applied yet, and whether the queue is going to apply one.
@@ -69,15 +78,17 @@ final class WindowDragController {
         tap.onGap = { [weak self] in self?.forget() }
     }
 
-    /// Main thread. An empty set switches it off.
-    func configure(keys asked: Set<KeyModifier>) {
+    /// Main thread. An empty set and no green button switch it off.
+    func configure(keys asked: Set<KeyModifier>, greenFills green: Bool = false) {
         let owes = lock.withLock { () -> Bool in
-            guard keys != asked else { return press != nil }
+            guard keys != asked || greenFills != green else { return press != nil }
             keys = asked
+            greenFills = green
             press?.window = nil
+            onGreen = nil
             return press != nil
         }
-        if !asked.isEmpty {
+        if !asked.isEmpty || green {
             startIfNeeded()
         } else if !owes {
             // With a release still owed the tap stays until it came (`released`).
@@ -87,7 +98,7 @@ final class WindowDragController {
 
     /// Main thread. Quit: the tap goes at once.
     func close() {
-        lock.withLock { keys = []; press = nil; pending = nil }
+        lock.withLock { keys = []; greenFills = false; onGreen = nil; press = nil; pending = nil }
         stopTap()
     }
 
@@ -115,7 +126,7 @@ final class WindowDragController {
 
     /// Events were missed: whatever was held is not known any more.
     private func forget() {
-        lock.withLock { press = nil; pending = nil }
+        lock.withLock { press = nil; onGreen = nil; pending = nil }
     }
 
     // MARK: - The drag thread
@@ -133,6 +144,7 @@ final class WindowDragController {
                 return true
             case .up:
                 follow(event)
+                fillIfStillOnGreen(event)
                 released()
                 return true
             }
@@ -142,21 +154,26 @@ final class WindowDragController {
     }
 
     private func begin(_ event: MouseEvent) -> Bool {
-        let wanted = lock.withLock { press == nil ? keys : [] }
-        guard !wanted.isEmpty, event.modifiers == wanted, environment.mayDrag(),
-              !environment.ownUI().covers(event.windows) else { return false }
+        let (wanted, green) = lock.withLock { press == nil ? (keys, greenFills) : ([], false) }
+        let drags = !wanted.isEmpty && event.modifiers == wanted
+        // With a modifier held the green button keeps macOS's meaning.
+        let fills = !drags && green && event.button == .left && event.modifiers.isEmpty
+        guard drags || fills, environment.mayDrag(), !environment.ownUI().covers(event.windows) else { return false }
         let point = CGPoint(x: event.x, y: event.y)
         let answer = DispatchSemaphore(value: 0)
         let found = Atomic<DraggedWindow?>(nil)
         let windows = self.windows
         queue.async {
-            found.set(windows.window(at: point))
+            found.set(fills ? windows.greenButton(at: point) : windows.window(at: point))
             answer.signal()
         }
         guard answer.wait(timeout: .now() + Self.answerWithin) == .success, let window = found.value,
               !environment.excluded().contains(window.bundleID ?? "") else { return false }
         let geometry = WindowDragGeometry(window: window.frame, pointer: point, resizes: event.button == .right)
-        lock.withLock { press = (event.button, window, geometry) }
+        lock.withLock {
+            press = (event.button, fills ? nil : window, geometry)
+            onGreen = fills ? (window, point) : nil
+        }
         return true
     }
 
@@ -175,15 +192,23 @@ final class WindowDragController {
         if schedule { queue.async { [weak self] in self?.apply() } }
     }
 
+    /// Let go where it was pressed: the window fills its screen. Moved away, the click is taken back.
+    private func fillIfStillOnGreen(_ event: MouseEvent) {
+        guard let held = lock.withLock({ () -> (window: DraggedWindow, at: CGPoint)? in defer { onGreen = nil }; return onGreen }),
+              abs(event.x - held.at.x) < 8, abs(event.y - held.at.y) < 8, environment.mayDrag() else { return }
+        let fill = environment.fill
+        queue.async { fill(held.window) }
+    }
+
     private func released() {
         let off = lock.withLock { () -> Bool in
             press = nil
-            return keys.isEmpty
+            return keys.isEmpty && !greenFills
         }
         // Not from inside the tap's own callback.
         if off {
             DispatchQueue.main.async { [weak self] in
-                guard let self, self.lock.withLock({ self.keys.isEmpty && self.press == nil }) else { return }
+                guard let self, self.lock.withLock({ self.keys.isEmpty && !self.greenFills && self.press == nil }) else { return }
                 self.stopTap()
             }
         }
@@ -232,6 +257,27 @@ struct SystemDragWindows: DragWindows {
               let frame = Self.frame(element) else { return nil }
         return SystemDraggedWindow(element: element, frame: frame,
                                    bundleID: NSRunningApplication(processIdentifier: pid)?.bundleIdentifier)
+    }
+
+    func greenButton(at point: CGPoint) -> DraggedWindow? {
+        // Every click passes here: ask an app only near the top left corner of the window under the pointer.
+        let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]]
+        let top = list?.first { info in
+            guard info[kCGWindowLayer as String] as? Int == 0, let bounds = info[kCGWindowBounds as String],
+                  let frame = CGRect(dictionaryRepresentation: bounds as! CFDictionary) else { return false }
+            return frame.contains(point)
+        }
+        guard let top, let bounds = top[kCGWindowBounds as String],
+              let frame = CGRect(dictionaryRepresentation: bounds as! CFDictionary),
+              point.x - frame.minX < 100, point.y - frame.minY < 50 else { return nil }
+        let system = AXUIElementCreateSystemWide()
+        AXUIElementSetMessagingTimeout(system, Float(WindowDragController.answerWithin))
+        var hit: AXUIElement?
+        guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &hit) == .success, let hit else { return nil }
+        AXUIElementSetMessagingTimeout(hit, Float(WindowDragController.answerWithin))
+        let kind = Self.string(hit, kAXSubroleAttribute)
+        guard kind == kAXFullScreenButtonSubrole || kind == kAXZoomButtonSubrole else { return nil }
+        return window(at: point)
     }
 
     func all() -> [DraggedWindow] {

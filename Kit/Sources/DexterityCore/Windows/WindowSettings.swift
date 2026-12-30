@@ -50,6 +50,8 @@ public struct WindowSettings: Codable, Hashable, Sendable {
     /// The shortcut of the switcher of windows, and whether it shows only the front app's.
     public var switcher: SwitcherShortcut
     public var switcherFrontApp: Bool
+    /// A click on a green button fills the screen instead of going full screen.
+    public var greenFills: Bool
     /// Points between windows and at the edges.
     public var gap: Int
     /// The same half again goes on to a third and to two thirds.
@@ -59,7 +61,8 @@ public struct WindowSettings: Codable, Hashable, Sendable {
     public var drag: Set<KeyModifier>
 
     public init(gap: Int = 0, cycle: Bool = false, drag: Set<KeyModifier> = [], edges: Bool = false,
-                switcher: SwitcherShortcut = .off, switcherFrontApp: Bool = false) {
+                switcher: SwitcherShortcut = .off, switcherFrontApp: Bool = false, greenFills: Bool = false) {
+        self.greenFills = greenFills
         self.switcher = switcher
         self.switcherFrontApp = switcherFrontApp
         self.drag = drag
@@ -68,7 +71,7 @@ public struct WindowSettings: Codable, Hashable, Sendable {
         self.cycle = cycle
     }
 
-    private enum Key: String, CodingKey { case gap, cycle, drag, edges, switcher, switcherFrontApp }
+    private enum Key: String, CodingKey { case gap, cycle, drag, edges, switcher, switcherFrontApp, greenFills }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Key.self)
@@ -77,7 +80,8 @@ public struct WindowSettings: Codable, Hashable, Sendable {
                   drag: Set((try? c.decodeIfPresent([KeyModifier].self, forKey: .drag)) ?? []),
                   edges: (try? c.decodeIfPresent(Bool.self, forKey: .edges)) ?? false,
                   switcher: (try? c.decodeIfPresent(SwitcherShortcut.self, forKey: .switcher)) ?? .off,
-                  switcherFrontApp: (try? c.decodeIfPresent(Bool.self, forKey: .switcherFrontApp)) ?? false)
+                  switcherFrontApp: (try? c.decodeIfPresent(Bool.self, forKey: .switcherFrontApp)) ?? false,
+                  greenFills: (try? c.decodeIfPresent(Bool.self, forKey: .greenFills)) ?? false)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -86,6 +90,7 @@ public struct WindowSettings: Codable, Hashable, Sendable {
         try c.encode(cycle, forKey: .cycle)
         if edges { try c.encode(edges, forKey: .edges) }
         if switcher != .off { try c.encode(switcher, forKey: .switcher) }
+        if greenFills { try c.encode(greenFills, forKey: .greenFills) }
         if switcherFrontApp { try c.encode(switcherFrontApp, forKey: .switcherFrontApp) }
         if !drag.isEmpty { try c.encode(drag.sorted(), forKey: .drag) }
     }

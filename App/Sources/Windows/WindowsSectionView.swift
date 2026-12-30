@@ -90,6 +90,12 @@ struct WindowsSectionView: View {
                     }
                 }
                 Section {
+                    Toggle(isOn: Binding(get: { settings.greenFills }, set: { value in change { $0.greenFills = value } })) {
+                        Text("The green button fills the screen", comment: "Section Windows: switch.")
+                        Text("A click makes the window as large as the screen instead of going full screen. Hold ⌥ for macOS’s own button.", comment: "Section Windows: under the switch.")
+                    }
+                }
+                Section {
                     ForEach([KeyModifier.ctrl, .opt, .shift, .cmd], id: \.self) { key in
                         Toggle(isOn: Binding(get: { settings.drag.contains(key) }, set: { on in
                             change { if on { $0.drag.insert(key) } else { $0.drag.remove(key) } }

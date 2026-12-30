@@ -3732,13 +3732,24 @@ public final class Engine {
     /// Moving windows by dragging (ADR-0066): on while the module "Windows" runs and keys are chosen.
     private func updateWindowDrag() {
         let keys = windowsModule?.isRunning == true ? windowSettings().drag : []
+        let green = windowsModule?.isRunning == true && windowSettings().greenFills
         if windowDrag == nil {
-            if keys.isEmpty { return }
+            if keys.isEmpty && !green { return }
             let paused = self.paused, asleep = self.asleep, excluded = excludedApps, ownUI = self.ownUI
             windowDrag = WindowDragController(tap: dependencies.windowDragTap(), windows: dependencies.dragWindows, environment: .init(
-                mayDrag: { !paused.value && !asleep.value }, excluded: { excluded.value }, ownUI: { ownUI.value }))
+                mayDrag: { !paused.value && !asleep.value }, excluded: { excluded.value }, ownUI: { ownUI.value },
+                fill: { [weak self] window in
+                    let (displays, settings) = DispatchQueue.main.sync {
+                        (self?.dependencies.displays() ?? SnapGeometry.Displays(screens: [], main: nil), self?.windowSettings() ?? WindowSettings())
+                    }
+                    guard let frame = SnapGeometry.targetFrame(for: .maximize, window: window.frame, displays: displays,
+                                                               settings: settings) else { return }
+                    window.move(to: frame.origin)
+                    window.resize(to: frame.size)
+                    window.move(to: frame.origin)
+                }))
         }
-        windowDrag?.configure(keys: keys)
+        windowDrag?.configure(keys: keys, greenFills: green)
     }
 
     // MARK: - Spaces (ADR-0066 point 8)

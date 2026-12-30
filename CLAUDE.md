@@ -347,6 +347,8 @@ Layouts (point 5): `Windows/WindowLayout.swift` (pure; option `windowLayouts`, n
 queue through `DragWindows.all()`; action `restoreLayout`; automatic on a change of displays.
 Spaces (point 8): system commands `previousSpace` / `nextSpace` press the user's own macOS shortcut (`Engine.goToSpace`); no
 private calls, and windows are never moved between Spaces.
+Green button (point 6): the drag controller also takes a plain click on it (`DragWindows.greenButton`, asked only near a window's
+top left corner) and fills the screen. Quitting apps on their last window and the Dock (point 7) are not built (STATUS).
 
 Mouse keys (#114, ADR-0061 part 1): a layer's remap whose `to` is a `MouseKeyTarget` (`Keyboard/MouseKeys.swift`, with the pure
 movement, button state, screen clamp and the sign's state). The arbiter turns it at the layer keys' place (`layerEntry`, `Fate.mouse`)
