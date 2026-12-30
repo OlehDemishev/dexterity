@@ -7140,6 +7140,47 @@
         }
       }
     },
+    "Drag a window to an edge or a corner" : {
+      "comment" : "Section Windows: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster an einen Rand oder eine Ecke ziehen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faire glisser une fenêtre vers un bord ou un coin"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перетягнути вікно до краю чи кута"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeciągnij okno do krawędzi lub rogu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastrar una ventana a un borde o una esquina"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перетащить окно к краю или в угол"
+          }
+        }
+      }
+    },
     "Each app keeps its last layout" : {
       "comment" : "Overview, Keyboard layouts tile.",
       "localizations" : {
@@ -8914,6 +8955,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS отказала в запросе не давать Mac засыпать."
+          }
+        }
+      }
+    },
+    "macOS tiles dragged windows itself, so this stays off. To use it, turn tiling by dragging off in System Settings → Desktop & Dock." : {
+      "comment" : "Section Windows: warning.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS ordnet gezogene Fenster selbst an, daher bleibt dies aus. Zum Verwenden das Anordnen durch Ziehen in den Systemeinstellungen unter „Schreibtisch & Dock“ ausschalten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS organise lui-même les fenêtres déplacées, cette option reste donc inactive. Pour l’utiliser, désactivez la disposition par glissement dans Réglages Système → Bureau et Dock."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS сама впорядковує перетягнуті вікна, тому це залишається вимкненим. Щоб користуватися, вимкніть впорядкування перетягуванням у Системних параметрах → Робочий стіл і Dock."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS sam układa przeciągane okna, więc to pozostaje wyłączone. Aby używać, wyłącz układanie przez przeciąganie w Ustawieniach systemowych → Biurko i Dock."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS organiza las ventanas arrastradas, por eso esto sigue desactivado. Para usarlo, desactiva la organización al arrastrar en Ajustes del Sistema → Escritorio y Dock."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS сама размещает перетаскиваемые окна, поэтому это остаётся выключенным. Чтобы пользоваться, выключите размещение перетаскиванием в Системных настройках → Рабочий стол и Dock."
           }
         }
       }
@@ -12809,6 +12891,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сочетание сработает, только если удержать его или нажать дважды. Сочетания с Shift, Option или Control не затрагиваются. Ваше собственное правило для тех же клавиш важнее. Завершение из меню или правилом не задерживается."
+          }
+        }
+      }
+    },
+    "The sides give halves, the top the whole screen, the corners quarters. You see the place before you let go." : {
+      "comment" : "Section Windows: under the switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Seiten ergeben Hälften, der obere Rand den ganzen Bildschirm, die Ecken Viertel. Der Platz ist vor dem Loslassen zu sehen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les côtés donnent des moitiés, le haut tout l’écran, les coins des quarts. L’emplacement s’affiche avant de lâcher."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Боки дають половини, верхній край — увесь екран, кути — чверті. Місце видно до того, як відпустити."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boki dają połowy, góra cały ekran, rogi ćwiartki. Miejsce widać przed puszczeniem."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los lados dan mitades, la parte superior toda la pantalla y las esquinas cuartos. El lugar se ve antes de soltar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Боковые края дают половины, верхний — весь экран, углы — четверти. Место видно до того, как отпустить."
           }
         }
       }

@@ -339,6 +339,8 @@ of modules/windows.json, gap and cycling); the geometry stays pure in `Actions/S
 Dragging by chosen keys (point 2): `Input/WindowDrag.swift` (`WindowDragController`: its own click tap on its own thread, the only
 thread that waits for Accessibility, at most 0.1 s; a taken press has its release taken) over `DragWindows`; geometry in
 `Windows/WindowDragGeometry.swift`. `Engine.updateWindowDrag` follows the module and the settings. Defaults tap and find nothing.
+Drag to an edge (point 3): `Input/EdgeSnap.swift` (only watches; a drag counts once the window moved at the same size), zones in
+`Windows/SnapZones.swift`, `Engine.onSnapPreview` → `App/Sources/Windows/SnapPreview.swift`; off while macOS tiles by itself.
 
 Mouse keys (#114, ADR-0061 part 1): a layer's remap whose `to` is a `MouseKeyTarget` (`Keyboard/MouseKeys.swift`, with the pure
 movement, button state, screen clamp and the sign's state). The arbiter turns it at the layer keys' place (`layerEntry`, `Fate.mouse`)

@@ -859,7 +859,7 @@ public enum CommandResult: Codable, Hashable, Sendable {
     /// `getFans`.
     case fans(FansState)
     /// `getWindowSettings`.
-    case windowSettings(WindowSettings)
+    case windowSettings(WindowSettings, macOSTiles: Bool)
     /// `getQuickActions`.
     case quickActions(QuickActionsState)
     /// `listSystemLevels`: every level, with why it cannot be changed if it cannot.

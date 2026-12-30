@@ -90,7 +90,7 @@ enum WindowManager {
 
     // MARK: - Main thread
 
-    private static func currentDisplays() -> SnapGeometry.Displays {
+    static func currentDisplays() -> SnapGeometry.Displays {
         func snapshot(_ screen: NSScreen) -> SnapGeometry.Screen {
             SnapGeometry.Screen(frame: screen.frame, visibleFrame: screen.visibleFrame)
         }

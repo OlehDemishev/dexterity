@@ -71,6 +71,8 @@ public final class Engine {
     /// The label with the layout's short name (ADR-0055 point 6): show it, or take it away. Main thread. Only for the app's own
     /// panel; never stored or logged.
     public var onLayoutLabel: ((LayoutLabelState) -> Void)?
+    /// Where a window dragged to an edge would go, in Cocoa coordinates; nil takes the picture away (ADR-0066). Main thread.
+    public var onSnapPreview: ((CGRect?) -> Void)?
 
     /// The windows of the cleaning lock (#112, ADR-0060): show them, or close them. Main thread. Return whether they are
     /// shown: the lock takes hold only after that, and without a handler it never starts.
@@ -467,6 +469,9 @@ public final class Engine {
         closeSnippetMenu()
         windowDrag?.close()
         windowDrag = nil
+        edgeSnap?.configure(enabled: false)
+        edgeSnap = nil
+        onSnapPreview?(nil)
         // End a recording in progress. One the input thread has just finished is still waiting in
         // the slot and is reported below with its own outcome.
         triggerRecording.claim(outcome: .cancelled)
@@ -683,7 +688,7 @@ public final class Engine {
             return saveFanPresets(presets)
 
         case .getWindowSettings:
-            return .windowSettings(windowSettings())
+            return .windowSettings(windowSettings(), macOSTiles: dependencies.macOSTilesByDrag())
 
         case .saveWindowSettings(let settings):
             return saveWindowSettings(settings)
@@ -3702,8 +3707,27 @@ public final class Engine {
         windowDrag?.configure(keys: keys)
     }
 
+    private var edgeSnap: EdgeSnapController?
+
+    /// Dragging to an edge (ADR-0066): on while the module runs, it is switched on and macOS does not tile by itself.
+    private func updateEdgeSnap() {
+        let enabled = windowsModule?.isRunning == true && windowSettings().edges && !dependencies.macOSTilesByDrag()
+        if edgeSnap == nil {
+            if !enabled { return }
+            let paused = self.paused, asleep = self.asleep, excluded = excludedApps, ownUI = self.ownUI
+            let tap = dependencies.windowDragTap()
+            edgeSnap = EdgeSnapController(tap: tap, windows: dependencies.dragWindows, environment: .init(
+                allowed: { !paused.value && !asleep.value }, excluded: { excluded.value }, ownUI: { ownUI.value },
+                displays: { DispatchQueue.main.sync { WindowManager.currentDisplays() } },
+                settings: { [weak self] in DispatchQueue.main.sync { self?.windowSettings() ?? WindowSettings() } },
+                preview: { [weak self] frame in DispatchQueue.main.async { self?.onSnapPreview?(frame) } }))
+        }
+        edgeSnap?.configure(enabled: enabled)
+    }
+
     private func refreshStatus() {
         updateWindowDrag()
+        updateEdgeSnap()
         updateStatusFields()
         publish()
     }

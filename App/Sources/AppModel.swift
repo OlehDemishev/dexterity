@@ -216,6 +216,8 @@ final class AppModel: ObservableObject {
             MainActor.assumeIsolated { self?.cleaningWindows().handle(state) ?? false }
         }
         // The label with the layout's short name (#110, ADR-0055): drawn only.
+        let snapPreview = SnapPreview()
+        engine.onSnapPreview = { frame in MainActor.assumeIsolated { snapPreview.show(frame) } }
         engine.onLayoutLabel = { state in
             MainActor.assumeIsolated { LayoutLabelPanel.show(state) }
         }

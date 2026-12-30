@@ -5,6 +5,7 @@ import DexterityCore
 struct WindowsSectionView: View {
     let app: AppModel
     @State private var settings = WindowSettings()
+    @State private var macOSTiles = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -25,6 +26,15 @@ struct WindowsSectionView: View {
                 } footer: {
                     Text("Choose where a window goes in a rule, with the action “Move window” or “Move window to an area”.", comment: "Section Windows: how to use it.")
                         .lookNote()
+                }
+                Section {
+                    Toggle(isOn: Binding(get: { settings.edges }, set: { value in change { $0.edges = value } })) {
+                        Text("Drag a window to an edge or a corner", comment: "Section Windows: switch.")
+                        Text("The sides give halves, the top the whole screen, the corners quarters. You see the place before you let go.", comment: "Section Windows: under the switch.")
+                    }
+                    if macOSTiles && settings.edges {
+                        WarningLabel(String(localized: "macOS tiles dragged windows itself, so this stays off. To use it, turn tiling by dragging off in System Settings → Desktop & Dock.", comment: "Section Windows: warning."))
+                    }
                 }
                 Section {
                     ForEach([KeyModifier.ctrl, .opt, .shift, .cmd], id: \.self) { key in
@@ -61,7 +71,10 @@ struct WindowsSectionView: View {
     }
 
     private func load() {
-        if case .windowSettings(let current) = app.run(.getWindowSettings) { settings = current }
+        if case .windowSettings(let current, let tiles) = app.run(.getWindowSettings) {
+            settings = current
+            macOSTiles = tiles
+        }
     }
 
     private func save(_ next: WindowSettings) {

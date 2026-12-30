@@ -36,6 +36,14 @@
 - next beta: look through the main window, light and dark, and say what still looks wrong (hover, switches, the drawn pictures on Overview)
 <!-- summary:end -->
 
+## 2026-12-30 — Windows: drag to an edge or corner (branch `feat/window-edges`)
+
+Done: ADR-0066 point 3 (off by default): sides give halves, the top the whole screen, corners quarters, with a preview. It stays
+off while macOS tiles dragged windows itself, and says so.
+Checked: `./scripts/check.sh` on the head commit; `EdgeSnapTests` with fakes.
+Left: own grid areas cannot be chosen for an edge yet (the ADR names them); windows moved by the chosen-keys drag do not snap.
+Not tried on a real Mac. ADR-0066 points 4–8.
+
 ## 2026-12-30 — Windows: move and resize by dragging (branch `feat/window-drag`)
 
 Done: ADR-0066 point 2. Holding exactly the chosen modifier keys (section Windows, none by default = off), a drag with the left
