@@ -8,15 +8,18 @@ import FanContract
 public enum FanCurves {
     /// nil: nothing can be asked, for lack of a temperature or of limits. `previous`: what was asked last, so that a curve rises
     /// and falls gently; empty at the start.
-    public static func targets(_ profile: FanProfile, fans: [CoolingFan], celsius: Double?, previous: [Int] = []) -> [Int]? {
+    public static func targets(_ profile: FanProfile, preset: FanPreset? = nil, fans: [CoolingFan], celsius: Double?,
+                               previous: [Int] = []) -> [Int]? {
         guard !fans.isEmpty, fans.allSatisfy({ $0.minimum > 0 && $0.maximum > $0.minimum }) else { return nil }
         switch profile {
         case .system: return nil
         case .turbo: return fans.map(\.maximum)
-        case .silent, .adaptive:
+        case .silent, .adaptive, .preset:
+            if case .preset = profile, preset == nil { return nil }
             guard let celsius, celsius.isFinite, celsius > 0, celsius <= 125 else { return nil }
             return fans.enumerated().map { index, fan in
-                let wanted = rpm(profile, fan: fan, celsius: celsius)
+                let wanted = preset.map { fan.minimum + Int((Double(fan.maximum - fan.minimum) * $0.percent(at: celsius) / 100).rounded()) }
+                    ?? rpm(profile, fan: fan, celsius: celsius)
                 guard previous.indices.contains(index) else { return wanted }
                 let old = previous[index]
                 // Silent climbs slowly; both come down slowly.

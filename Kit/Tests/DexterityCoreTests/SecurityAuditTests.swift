@@ -28,7 +28,7 @@ final class SecurityAuditTests: XCTestCase {
         case getLayoutSettings, saveLayoutSettings
         case getKeepAwake, saveKeepAwake, holdAwake, releaseAwake
         case getMacLoad, saveMacLoad, setMacSectionOnScreen
-        case getFans, setFansOnScreen, setFanControl, setFanProfile, checkFans, allowFanHelper, toggleFanBoost
+        case getFans, setFansOnScreen, setFanControl, setFanProfile, checkFans, allowFanHelper, toggleFanBoost, saveFanPresets
         case getQuickActions, saveQuickActions, performQuickAction, dismissQuickNotice, confirmEmptyTrash, cancelEmptyTrash
         case startMacroRecording, stopMacroRecording, cancelMacroRecording, getMacroRecording
     }
@@ -109,6 +109,7 @@ final class SecurityAuditTests: XCTestCase {
         case .setFanProfile: return .setFanProfile
         case .checkFans: return .checkFans
         case .toggleFanBoost: return .toggleFanBoost
+        case .saveFanPresets: return .saveFanPresets
         case .allowFanHelper: return .allowFanHelper
         case .setFansOnScreen: return .setFansOnScreen
         case .getQuickActions: return .getQuickActions
@@ -180,7 +181,7 @@ final class SecurityAuditTests: XCTestCase {
             .getMacLoad, .saveMacLoad(settings: MacLoadSettings(notifications: true)), .setMacSectionOnScreen(active: true),
             .setMacSectionOnScreen(active: false),
             .getFans, .setFansOnScreen(active: true),
-            .setFanControl(enabled: true), .setFanProfile(.turbo), .checkFans, .toggleFanBoost, .allowFanHelper,
+            .setFanControl(enabled: true), .setFanProfile(.turbo), .checkFans, .toggleFanBoost, .saveFanPresets([]), .allowFanHelper,
             .getQuickActions, .saveQuickActions(settings: QuickActionsSettings(hidden: [.emptyTrash])), .dismissQuickNotice,
             .performQuickAction(action: .emptyTrash), .performQuickAction(action: .ejectDisks), .confirmEmptyTrash(question: 1),
             .cancelEmptyTrash(question: 1), .runActions(actions: [.system(command: .emptyTrash)]),
@@ -211,7 +212,7 @@ final class SecurityAuditTests: XCTestCase {
                                          .startMacroRecording, .stopMacroRecording, .cancelMacroRecording, .getMacroRecording,
                                          .getKeepAwake, .saveKeepAwake,
                                          .getMacLoad, .saveMacLoad, .setMacSectionOnScreen,
-                                         .getFans, .setFansOnScreen, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .allowFanHelper,
+                                         .getFans, .setFansOnScreen, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper,
                                          .getQuickActions, .saveQuickActions, .performQuickAction, .dismissQuickNotice,
                                          .confirmEmptyTrash, .cancelEmptyTrash]
 

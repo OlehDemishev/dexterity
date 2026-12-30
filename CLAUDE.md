@@ -393,7 +393,7 @@ the choice and the text takes it back and is swallowed with its up. A composing 
 
 Fan control (ADR-0065): `DexterityCore/Fans/FanController.swift` (pure: what to ask the helper next; control that ended is never
 taken again without the user), `System/FanControlSystem.swift` (XPC client and `SMAppService`; default does nothing, `LiveFanControl`
-only in `.live`), `FansModule` (second switch = option `control`; commands `setFanControl` / `setFanProfile` / `checkFans` /
+only in `.live`), `FanCurves` / `FanPreset` (the profiles; the user's own in the option `presets`, speeds in percent), `FansModule` (second switch = option `control`; commands `setFanControl` / `setFanProfile` / `checkFans` /
 `allowFanHelper`, app only), the helper `DexterityFanHelper` in Contents/MacOS with `App/LaunchDaemons`. No test or probe may
 register the helper or write a fan.
 Fans (ADR-0065), reading: `CSMC` (C, copied from MacFanOverride, never writes), `DexterityCore/Fans` (the reading types),

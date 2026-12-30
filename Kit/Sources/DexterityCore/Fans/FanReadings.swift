@@ -113,8 +113,11 @@ public struct FansState: Codable, Hashable, Sendable {
     public var reading: FanHardwareReading?
 
     public var control: FanControlState
+    public var presets: [FanPreset]
 
-    public init(enabled: Bool = false, reading: FanHardwareReading? = nil, control: FanControlState = FanControlState()) {
+    public init(enabled: Bool = false, reading: FanHardwareReading? = nil, control: FanControlState = FanControlState(),
+                presets: [FanPreset] = []) {
+        self.presets = presets
         self.enabled = enabled
         self.reading = reading
         self.control = control

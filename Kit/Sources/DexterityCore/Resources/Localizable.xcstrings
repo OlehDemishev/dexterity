@@ -15531,6 +15531,47 @@
         }
       }
     },
+    "Could not save the fan profiles." : {
+      "comment" : "Error when saving the user's own fan profiles.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Lüfterprofile konnten nicht gespeichert werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer les profils de ventilation."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти профілі вентиляторів."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać profili wentylatorów."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron guardar los perfiles de ventiladores."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить профили вентиляторов."
+          }
+        }
+      }
+    },
     "Could not save the Keep Awake settings." : {
       "comment" : "Error when saving the settings of the feature Keep Awake.",
       "localizations" : {

@@ -70,13 +70,23 @@ final class FansModule: DexterityModule {
     /// nil: the fans cannot be controlled, and the menu has no card.
     var status: FanStatus? {
         guard isRunning, controlEnabled, helper == .enabled, controller.phase != .needsCheck else { return nil }
-        return FanStatus(profile: controller.profile, boost: controller.boosting)
+        return FanStatus(profile: controller.profile, boost: controller.boosting, presets: controller.presets)
     }
 
     /// The reading for the window: none while the page is not on screen, also if a curve reads temperatures.
     var shown: FanHardwareReading? { onScreen ? latest : nil }
 
-    private var celsius: Double? { latest?.sensors.first { $0.id == "cpu.average" }?.celsius }
+    private var celsius: Double? { latest?.sensors.first { $0.id == controller.sensorID }?.celsius }
+
+    var presets: [FanPreset] { controller.presets }
+
+    /// The presets, already saved.
+    func setPresets(_ presets: [FanPreset]) {
+        controller.setPresets(presets)
+        pump()
+        update()
+        host?.changed()
+    }
 
     func start(context: ModuleContext) -> Bool {
         guard let host = context.fans else { return false }
@@ -86,6 +96,7 @@ final class FansModule: DexterityModule {
         controlAsleep = host.controlAsleep
         controlEnabled = context.settings.options[Self.controlKey] == "true"
         helper = control.helperStatus
+        controller.setPresets(FanPreset.list(from: context.settings.options[FanPreset.optionKey]))
         isRunning = true
         update()
         return true

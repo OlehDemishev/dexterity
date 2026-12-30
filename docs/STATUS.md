@@ -5,6 +5,7 @@
 **Updated:** 2026-12-30
 
 **Now:**
+- finishing the app module after module (order: fans done, then windows, mouse, trackpad page, step 3 leftovers, automation, utilities, step 7)
 - v0.1.0-beta.542 is on the owner's Mac mini and works (2026-12-29); the detailed hand checks below are open
 - #180 (ADR-0064): one window with sections is complete; the Settings window is gone. For the next beta: the sections Trackpad, Snippets, Keyboard
   Shortcuts, System, General and Permissions
@@ -34,6 +35,13 @@
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 - next beta: look through the main window, light and dark, and say what still looks wrong (hover, switches, the drawn pictures on Overview)
 <!-- summary:end -->
+
+## 2026-12-30 — Own fan profiles with curves (branch `feat/fans-presets`)
+
+Done: ADR-0065 step 6, the fan module is written. Up to 8 profiles of the user's own: a name, CPU or GPU temperature, 2 to 8 points in
+percent of the fan's range; an editor with a drawn curve; chosen on the page and in the menu. Kept in modules/fans.json.
+Checked: `./scripts/check.sh`, fake fans only. The window was not looked at by eye.
+Left: everything on a real Mac (needs a yes to install the helper).
 
 ## 2026-12-30 — Fan profiles Silent and Adaptive, Boost, menu and actions (branch `feat/fans-profiles`)
 

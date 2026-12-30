@@ -7,11 +7,21 @@ import FanContract
 import Foundation
 
 /// What the user chose for the fans. Never stored: after every start of the app macOS has them.
-public enum FanProfile: String, Codable, CaseIterable, Sendable {
+public enum FanProfile: Hashable, Codable, Sendable {
     case system, silent, adaptive, turbo
+    /// One of the user's own, by its id.
+    case preset(String)
 
-    /// Its speeds follow the CPU's temperature.
-    public var needsTemperature: Bool { self == .silent || self == .adaptive }
+    /// The ones every Mac has.
+    public static let builtIn: [FanProfile] = [.system, .silent, .adaptive, .turbo]
+
+    /// Its speeds follow a temperature.
+    public var needsTemperature: Bool {
+        switch self {
+        case .system, .turbo: return false
+        case .silent, .adaptive, .preset: return true
+        }
+    }
 }
 
 /// The registration of the root helper, as macOS tells it.
@@ -80,6 +90,8 @@ public struct FanController {
     private var asked: [Int] = []
     private var boostUntil: TimeInterval?
     private var afterBoost = FanProfile.system
+    /// The user's own profiles.
+    public private(set) var presets: [FanPreset] = []
 
     /// Boost: Turbo for this long, then what was chosen before.
     public static let boostTime: TimeInterval = 5 * 60
@@ -125,8 +137,24 @@ public struct FanController {
     public var fans: [CoolingFan] { reply?.fans ?? [] }
     public var boosting: Bool { boostUntil != nil }
 
+    public func preset(_ profile: FanProfile) -> FanPreset? {
+        guard case .preset(let id) = profile else { return nil }
+        return presets.first { $0.id == id }
+    }
+
+    /// The reading the chosen profile follows.
+    public var sensorID: String { preset(profile)?.sensor.sensorID ?? FanPreset.Sensor.cpu.sensorID }
+
+    /// A profile that is gone gives the fans back.
+    public mutating func setPresets(_ presets: [FanPreset]) {
+        self.presets = presets
+        if case .preset = afterBoost, preset(afterBoost) == nil { afterBoost = .system }
+        if case .preset = profile, preset(profile) == nil { choose(.system) }
+    }
+
     public mutating func choose(_ profile: FanProfile) {
         guard checkStarted == nil || profile == .system else { return }
+        if case .preset = profile, preset(profile) == nil { return }
         notice = nil
         if profile == .system {
             checkStarted = nil
@@ -183,7 +211,8 @@ public struct FanController {
         }
         guard let reply else { return .status }
         let fans = reply.fans.sorted { $0.index < $1.index }
-        let targets = FanCurves.targets(profile, fans: fans, celsius: celsius, previous: lease == nil ? [] : asked)
+        let targets = FanCurves.targets(profile, preset: preset(profile), fans: fans, celsius: celsius,
+                                        previous: lease == nil ? [] : asked)
         if let lease {
             guard let targets else {
                 // A curve without a temperature has nothing to follow.
@@ -247,7 +276,9 @@ public struct FanController {
     /// Sleep, another user, the module stopping: everything is forgotten and the connection closed.
     public mutating func reset() {
         let held = holding
+        let presets = self.presets
         self = FanController()
+        self.presets = presets
         dropConnection = held
     }
 
@@ -288,9 +319,10 @@ public struct FanController {
 public struct FanStatus: Codable, Hashable, Sendable {
     public var profile: FanProfile
     public var boost: Bool
+    public var presets: [FanPreset]
 
-    public init(profile: FanProfile, boost: Bool) {
-        (self.profile, self.boost) = (profile, boost)
+    public init(profile: FanProfile, boost: Bool, presets: [FanPreset] = []) {
+        (self.profile, self.boost, self.presets) = (profile, boost, presets)
     }
 }
 

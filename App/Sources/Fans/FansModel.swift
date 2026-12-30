@@ -36,6 +36,22 @@ final class FansModel: ObservableObject {
         load()
     }
 
+    func save(_ preset: FanPreset) {
+        var presets = state.presets
+        if let index = presets.firstIndex(where: { $0.id == preset.id }) {
+            presets[index] = preset
+        } else {
+            presets.append(preset)
+        }
+        app.run(.saveFanPresets(presets))
+        load()
+    }
+
+    func delete(_ preset: FanPreset) {
+        app.run(.saveFanPresets(state.presets.filter { $0.id != preset.id }))
+        load()
+    }
+
     func toggleBoost() {
         app.run(.toggleFanBoost)
         load()

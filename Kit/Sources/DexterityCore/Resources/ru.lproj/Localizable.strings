@@ -354,6 +354,8 @@
 	<string>Не удалось сохранить настройки загрузки Mac.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Не удалось сохранить настройки блокировки для чистки.</string>
+	<key>Could not save the fan profiles.</key>
+	<string>Не удалось сохранить профили вентиляторов.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Не удалось сохранить переназначения клавиш.</string>
 	<key>Could not save the keyboard layout settings.</key>

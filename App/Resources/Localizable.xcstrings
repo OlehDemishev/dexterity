@@ -2995,6 +2995,88 @@
         }
       }
     },
+    "Add Point" : {
+      "comment" : "Fan profile editor: one more point of the curve.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punkt hinzufügen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un point"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати точку"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj punkt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir punto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить точку"
+          }
+        }
+      }
+    },
+    "Add Profile…" : {
+      "comment" : "Section System → Fans: button that makes a new fan profile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil hinzufügen …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un profil…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати профіль…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj profil…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir perfil…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить профиль…"
+          }
+        }
+      }
+    },
     "Add Ready-Made Remap" : {
       "comment" : "Menu in the Key Remaps sheet: ready-made remaps such as Caps Lock becoming Escape, each made for every keyboard.",
       "localizations" : {
@@ -6484,6 +6566,47 @@
         }
       }
     },
+    "Curve" : {
+      "comment" : "Fan profile editor: heading of the points.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurve"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Courbe"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крива"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krzywa"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curva"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кривая"
+          }
+        }
+      }
+    },
     "Dark" : {
       "comment" : "Appearance picker. Use the word of System Settings → Appearance.",
       "localizations" : {
@@ -7177,6 +7300,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Все сочетания клавиш Dexterity и macOS в одном списке."
+          }
+        }
+      }
+    },
+    "Follows the temperature of" : {
+      "comment" : "Fan profile editor: which sensor.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folgt der Temperatur von"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suit la température de"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стежить за температурою"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podąża za temperaturą"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue la temperatura de"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следит за температурой"
           }
         }
       }
@@ -11497,6 +11661,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тихо"
+          }
+        }
+      }
+    },
+    "Speeds run from 0 (the fan’s slowest) to 100 (its fastest). They never fall as it gets warmer." : {
+      "comment" : "Fan profile editor: under the points.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Drehzahl reicht von 0 (niedrigste des Lüfters) bis 100 (höchste). Bei Wärme wird er nie langsamer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vitesse va de 0 (la plus basse du ventilateur) à 100 (la plus haute). Elle ne baisse jamais quand la température monte."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидкість — від 0 (найменша для вентилятора) до 100 (найбільша). З нагріванням вона ніколи не падає."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prędkość od 0 (najniższa dla wentylatora) do 100 (najwyższa). Gdy robi się cieplej, nigdy nie spada."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La velocidad va de 0 (la mínima del ventilador) a 100 (la máxima). Nunca baja al subir la temperatura."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорость — от 0 (наименьшая для вентилятора) до 100 (наибольшая). С нагревом она никогда не падает."
           }
         }
       }
@@ -23279,6 +23484,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Этой клавишей вы печатаете: с этим выбором она перестанет делать то, что делает сейчас."
+          }
+        }
+      }
+    },
+    "Your profiles" : {
+      "comment" : "Section System → Fans: heading of the user's own fan profiles.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Profile"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos profils"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваші профілі"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje profile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus perfiles"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши профили"
           }
         }
       }

@@ -21,15 +21,7 @@ struct FanCard: View {
                 .buttonStyle(MenuButtonStyle(fill: status.boost ? Color.accentColor.opacity(0.35) : Color.primary.opacity(0.08)))
                 .accessibilityAddTraits(status.boost ? .isSelected : [])
             }
-            Picker(selection: Binding(get: { status.profile }, set: { model.choose($0) })) {
-                Text("macOS", comment: "Fan profile: macOS decides how fast the fans turn. A product name.").tag(FanProfile.system)
-                Text("Silent", comment: "Fan profile that stays quiet.").tag(FanProfile.silent)
-                Text("Adaptive", comment: "Fan profile that follows the temperature.").tag(FanProfile.adaptive)
-                Text("Turbo", comment: "Fan profile: the fans at full speed.").tag(FanProfile.turbo)
-            } label: {
-                Text("Profile", comment: "Section System → Fans: which fan profile is used.")
-            }
-            .pickerStyle(.segmented)
+            FanProfilePicker(profile: status.profile, presets: status.presets) { model.choose($0) }
             .labelsHidden()
         }
         .frame(maxWidth: .infinity, alignment: .leading)

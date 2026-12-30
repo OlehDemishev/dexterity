@@ -677,6 +677,9 @@ public final class Engine {
         case .setFanProfile(let profile):
             return fansModule?.choose(profile) == true ? .ok : fanFailure
 
+        case .saveFanPresets(let presets):
+            return saveFanPresets(presets)
+
         case .toggleFanBoost:
             return fansModule?.toggleBoost() == true ? .ok : fanFailure
 
@@ -2666,7 +2669,27 @@ public final class Engine {
 
     private func fansState() -> FansState {
         guard let module = fansModule else { return FansState() }
-        return FansState(enabled: isEnabled(module), reading: module.shown, control: module.controlState)
+        return FansState(enabled: isEnabled(module), reading: module.shown, control: module.controlState,
+                         presets: FanPreset.list(from: moduleSettings[module.id]?.options[FanPreset.optionKey]))
+    }
+
+    private func saveFanPresets(_ asked: [FanPreset]) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the fan profiles.", comment: "Error when saving the user's own fan profiles."))
+        guard let module = fansModule, asked.count <= FanPreset.maxPresets else { return failed }
+        let presets = asked.compactMap(\.cleaned)
+        guard presets.count == asked.count, Set(presets.map(\.id)).count == presets.count else { return failed }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return failed
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        settings.options[FanPreset.optionKey] = FanPreset.text(of: presets)
+        guard store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        module.setPresets(presets)
+        onFans?(fansState())
+        return .ok
     }
 
     /// An action of a rule. Without control of the fans it does nothing.

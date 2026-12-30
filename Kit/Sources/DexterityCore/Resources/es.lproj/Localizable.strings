@@ -354,6 +354,8 @@
 	<string>No se han podido guardar los ajustes de la carga del Mac.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>No se han podido guardar los ajustes del bloqueo para limpiar.</string>
+	<key>Could not save the fan profiles.</key>
+	<string>No se pudieron guardar los perfiles de ventiladores.</string>
 	<key>Could not save the key remaps.</key>
 	<string>No se pudieron guardar las reasignaciones de teclas.</string>
 	<key>Could not save the keyboard layout settings.</key>
