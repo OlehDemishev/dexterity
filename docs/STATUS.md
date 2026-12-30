@@ -33,6 +33,12 @@
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
 
+## 2026-12-30 — Fan helper, built and not used (branch `feat/fans-helper`)
+
+Done: the root helper's code from MacFanOverride with its tests against fakes; self-review in `docs/SECURITY-AUDIT.md`.
+Checked: `./scripts/check.sh`, CI. Nothing installed, registered or run; no fan written.
+Left: PR stays open. Control in the app, the bundle target, signing and registration are not written.
+
 ## 2026-12-30 — Fans: speeds and temperatures (branch `feat/fans-reading`)
 
 Done: the module Fans (ADR-0065), reading half: System → Fans shows fan speeds (MacFanOverride's rotor and gauge) and temperatures.

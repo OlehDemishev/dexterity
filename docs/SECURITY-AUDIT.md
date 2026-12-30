@@ -164,3 +164,20 @@ a marker from another boot is not, no marker and nothing applied means no hiduti
   refuses unsigned or tampered feeds, and `release.sh` now refuses to build on a tampered one.
 - **Apple account or Developer ID compromised**: ask Apple to revoke the certificate; publish a notice.
 - **Vulnerability report**: handle privately (GitHub security advisories), fix, release a beta, then disclose.
+
+## Fan helper, self-review of 2026-12-30 (ADR-0065, before any use)
+
+Read: the daemon, the XPC contract, the engine, the journal and the actuator, all copied from MacFanOverride. Nothing was installed
+or run; no fan was written.
+
+| Point | Result |
+|---|---|
+| What crosses the XPC border | OK: five calls; requests at most 1024 bytes of JSON; no path, command or key name |
+| Who may call | Fixed here: team and identifier were checked, the hardened runtime was not; the daemon now reads the caller's flags. The read is by process id, so it is a second check, not the proof of identity |
+| Values | OK: the engine and the actuator both refuse a speed outside the firmware's minimum and maximum |
+| Back to macOS | OK in tests with fakes: lease of 8 s, lost connection, sleep, user switch, signals, watchdog, journal before the first write |
+| Other fan apps | Fixed here: MacFanOverride was not counted as one |
+| Second power | Removed here: Low Power Mode (`pmset`), ADR-0065 point 10 |
+| Journal | OK: a root-only folder, ownership and type checked before reading |
+| Open | Signing, registration and release checks do not exist yet. Force quit, sleep, update and quit at full speed need a real Mac |
+

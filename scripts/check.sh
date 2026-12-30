@@ -17,6 +17,8 @@ python3 scripts/tests/split_touches_test.py
 echo "==> Release script: syntax and tests (no keys, no network)"
 bash -n scripts/release.sh
 scripts/tests/release_test.sh
+echo "==> Fan helper: the write path against a fake SMC (ADR-0065)"
+scripts/tests/fan_actuator_test.sh
 if command -v shellcheck >/dev/null; then
   shellcheck scripts/release.sh scripts/check.sh scripts/tests/release_test.sh scripts/tests/appcast_smoke_test.sh
 fi
