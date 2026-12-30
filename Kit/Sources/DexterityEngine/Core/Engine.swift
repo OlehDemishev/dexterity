@@ -250,6 +250,10 @@ public final class Engine {
     private var macLoadModule: MacLoadModule? { modules.lazy.compactMap { $0 as? MacLoadModule }.first }
     /// Counts up whenever the settings of "Mac load" change (#172). Never a reading. Main thread.
     private var macLoadRevision = 0
+    private var fansModule: FansModule? { modules.lazy.compactMap { $0 as? FansModule }.first }
+    private var fansOnScreen = false
+    /// A new reading of the fans, or none any more (`FansModule`). Main thread.
+    public var onFans: ((FansState) -> Void)?
     private var quickActionsModule: QuickActionsModule? { modules.lazy.compactMap { $0 as? QuickActionsModule }.first }
     /// Counts up whenever anything of "Quick actions" changes (#172). Main thread.
     private var quickActionsRevision = 0
@@ -421,6 +425,7 @@ public final class Engine {
                 self.endShapeRecording()
                 condition.set(self, true)
                 self.macLoadModule?.setAsleep(self.macAsleep)
+                self.fansModule?.setAsleep(self.macAsleep)
                 // A tap waiting for a second one never fires after sleep (#55). The flag first: from now on no
                 // tap begins to wait, and the drop, queued after it, takes the one that may just have begun.
                 self.asleep.set(true)
@@ -435,6 +440,7 @@ public final class Engine {
                 guard let self else { return }
                 condition.set(self, false)
                 self.macLoadModule?.setAsleep(self.macAsleep)
+                self.fansModule?.setAsleep(self.macAsleep)
                 self.asleep.set(self.systemAsleep || self.screensAsleep || self.sessionInactive)
                 self.updateTouchVisualizer()
             })
@@ -469,6 +475,7 @@ public final class Engine {
         slider.waitForKeys()
         touchVisualizerWanted = false
         macSectionOnScreen = false
+        fansOnScreen = false
         updateTouchVisualizer()
         // The gesture check ends with the window (#79): nothing is held back or armed after Quit.
         endGestureCheck()
@@ -654,6 +661,14 @@ public final class Engine {
 
         case .releaseAwake:
             return changeHold { $0.releaseHold() }
+
+        case .getFans:
+            return .fans(fansState())
+
+        case .setFansOnScreen(let active):
+            fansOnScreen = active
+            fansModule?.setOnScreen(active)
+            return .ok
 
         case .getMacLoad:
             return .macLoad(macLoadState())
@@ -2633,6 +2648,11 @@ public final class Engine {
     /// Nobody sees a reading: asleep, or another user's session is on the screen.
     private var macAsleep: Bool { systemAsleep || screensAsleep || sessionInactive }
 
+    private func fansState() -> FansState {
+        guard let module = fansModule else { return FansState() }
+        return FansState(enabled: isEnabled(module), reading: module.latest)
+    }
+
     private func macLoadState() -> MacLoadState {
         guard let module = macLoadModule else { return MacLoadState() }
         if module.isRunning {
@@ -3394,6 +3414,10 @@ public final class Engine {
             self?.refreshStatus()
         })
         context.macLoad = macLoadHost()
+        context.fans = FansHost(onScreen: fansOnScreen, asleep: macAsleep, changed: { [weak self] in
+            guard let self else { return }
+            self.onFans?(self.fansState())
+        })
         context.typingEnvironment = { [weak self] in self?.typingEnvironment() ?? TypingEnvironment() }
         context.touchRules = { [weak self] in self?.touchRules() }
         context.keyTriggerSession = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }

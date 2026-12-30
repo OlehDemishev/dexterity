@@ -153,9 +153,9 @@ let settingsSectionChecks: [Check] = [
         }
         h.window.windowClosed()
     },
-    Check(name: "system section: three pages, and the chosen one is remembered") { h in
-        h.expect(SystemPage.allCases == [.keepAwake, .macLoad, .quickActions], "pages: \(SystemPage.allCases)")
-        h.expect(Set(SystemPage.allCases.map(\.title)).count == 3, "two pages with one name")
+    Check(name: "system section: every page, and the chosen one is remembered") { h in
+        h.expect(SystemPage.allCases == [.keepAwake, .macLoad, .fans, .quickActions], "pages: \(SystemPage.allCases)")
+        h.expect(Set(SystemPage.allCases.map(\.title)).count == 4, "two pages with one name")
         h.expect(h.app.systemSection.page == .keepAwake, "it does not begin with Keep Awake")
         h.window.showSystem(.quickActions)
         h.window.showOverview()

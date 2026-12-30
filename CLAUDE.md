@@ -386,6 +386,10 @@ the click check, `releaseSnippet` lets the text go `snippetMenuDelay` later; aft
 panel closing) and never started again; with none held the insertion ends by itself 1 s after the panel should be gone. Escape between
 the choice and the text takes it back and is swallowed with its up. A composing input method selected at the choice: pasted, never typed. With no abbreviation armed a controller with no patterns exists for that one insertion only.
 
+Fans (ADR-0065), reading only so far: `CSMC` (C, copied from MacFanOverride, never writes), `DexterityCore/Fans` (the reading types),
+`System/FanSystem.swift` (default reads nothing; `LiveFanReading` only in `.live`), `Modules/FansModule.swift` (off by default; a 2 s timer
+on its own queue only while the page is on screen and the Mac awake). App: `App/Sources/Fans`, the rotor in `Look/FanRotor.swift`.
+
 Mac load (#172, ADR-0062 point 5): `MacLoad/` (pure: `MacSampler` turns two raw readings into numbers, `MacAlerts` decides the
 notifications, `MacLoadRhythm` says how often to read: 2 s with the menu's section on screen, 30 s for menu bar numbers or
 notifications, else never; `MacProcessList` reads `ps`; settings are the module option `macLoad`). `Modules/MacLoadModule.swift`

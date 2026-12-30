@@ -120,7 +120,9 @@ struct EngineDependencies {
             KeepAwakeModule(system: MacKeepAwakeSystem()),
             // Reads the Mac's counters and runs `ps` only here; every other MacLoadModule reads nothing.
             MacLoadModule(system: LiveMacLoadSystem()),
-            QuickActionsModule()
+            QuickActionsModule(),
+            // Reads AppleSMC only here; every other FansModule reads nothing.
+            FansModule(system: LiveFanReading())
         ] },
         makeActionHandlers: { showHUD in
             [

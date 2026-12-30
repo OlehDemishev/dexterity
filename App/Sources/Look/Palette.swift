@@ -29,6 +29,11 @@ enum Look {
     static let button = dynamic(light: 0xE8EDF0, dark: 0x1F2730)
     static let warningFill = dynamic(light: 0xFFF6DC, dark: 0x2A1F08)
     static let warningLine = dynamic(light: 0xE8CF86, dark: 0x5C4410)
+    /// The drawn fan (`FanRotor`), MacFanOverride's graphite and light themes.
+    static let fanTrack = dynamic(light: 0xDCDCE1, dark: 0x3A3A40)
+    static let fanWell = dynamic(light: 0xF4F4F6, dark: 0x1E1E21)
+    static let fanBlade = dynamic(light: 0x8C8C94, dark: 0xC9C9CE)
+    static let fanHub = dynamic(light: 0xE5E5EA, dark: 0x2E2E33)
     static let warningText = dynamic(light: 0x7A5200, dark: 0xFCD34D)
 
     static func color(_ hex: Int) -> NSColor {

@@ -33,6 +33,13 @@
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
 <!-- summary:end -->
 
+## 2026-12-30 — Fans: speeds and temperatures (branch `feat/fans-reading`)
+
+Done: the module Fans (ADR-0065), reading half: System → Fans shows fan speeds (MacFanOverride's rotor and gauge) and temperatures.
+Off by default, no permission, nothing written to a fan. ADR-0065 set to Accepted under CLAUDE.md rule 11.
+Checked: `./scripts/check.sh` green, CI on PR 198. Not tried by hand: values against MacFanOverride on the Mac mini.
+Left: fan control and the helper (own PR, stays open).
+
 ## 2026-12-30 — Timers of the input thread on time (branch `fix/strict-timers`)
 
 Done: #181. Tap-hold, Hyper, keys together, double presses, waiting taps, holds, the ⌘Q protection and the watchdogs of clicks and of typing used timers

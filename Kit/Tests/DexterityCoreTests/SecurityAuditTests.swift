@@ -28,6 +28,7 @@ final class SecurityAuditTests: XCTestCase {
         case getLayoutSettings, saveLayoutSettings
         case getKeepAwake, saveKeepAwake, holdAwake, releaseAwake
         case getMacLoad, saveMacLoad, setMacSectionOnScreen
+        case getFans, setFansOnScreen
         case getQuickActions, saveQuickActions, performQuickAction, dismissQuickNotice, confirmEmptyTrash, cancelEmptyTrash
         case startMacroRecording, stopMacroRecording, cancelMacroRecording, getMacroRecording
     }
@@ -103,6 +104,8 @@ final class SecurityAuditTests: XCTestCase {
         case .getMacLoad: return .getMacLoad
         case .saveMacLoad: return .saveMacLoad
         case .setMacSectionOnScreen: return .setMacSectionOnScreen
+        case .getFans: return .getFans
+        case .setFansOnScreen: return .setFansOnScreen
         case .getQuickActions: return .getQuickActions
         case .saveQuickActions: return .saveQuickActions
         case .performQuickAction: return .performQuickAction
@@ -171,6 +174,7 @@ final class SecurityAuditTests: XCTestCase {
             .releaseAwake, .runActions(actions: [.keepAwake(request: .untilOff)]),
             .getMacLoad, .saveMacLoad(settings: MacLoadSettings(notifications: true)), .setMacSectionOnScreen(active: true),
             .setMacSectionOnScreen(active: false),
+            .getFans, .setFansOnScreen(active: true),
             .getQuickActions, .saveQuickActions(settings: QuickActionsSettings(hidden: [.emptyTrash])), .dismissQuickNotice,
             .performQuickAction(action: .emptyTrash), .performQuickAction(action: .ejectDisks), .confirmEmptyTrash(question: 1),
             .cancelEmptyTrash(question: 1), .runActions(actions: [.system(command: .emptyTrash)]),
@@ -201,6 +205,7 @@ final class SecurityAuditTests: XCTestCase {
                                          .startMacroRecording, .stopMacroRecording, .cancelMacroRecording, .getMacroRecording,
                                          .getKeepAwake, .saveKeepAwake,
                                          .getMacLoad, .saveMacLoad, .setMacSectionOnScreen,
+                                         .getFans, .setFansOnScreen,
                                          .getQuickActions, .saveQuickActions, .performQuickAction, .dismissQuickNotice,
                                          .confirmEmptyTrash, .cancelEmptyTrash]
 
