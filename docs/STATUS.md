@@ -45,6 +45,9 @@ adapted here; PR 147 has to adapt when it merges main: a new tile needs a `size`
 `OverviewModel.Keyboard` now has `changed`, `Trackpad` the two edge levels; section pages use `lookForm()`, `lookNote()` and the measures in `Look/`.
 Checked: check.sh; pictures of the sections in ru, de and en (dark; light and the smallest window too) compared with the drawings. Pictures before
 and after are in `~/Projects/_orchestrator/briefs/dexterity-look/`.
+CI: green on an earlier commit (before PR 200 was merged in). On the head `f38c43d` two attempts each failed one engine timing test that this
+change does not touch (issue 203; both classes passed 20 times in a row here), and GitHub gave the third no machine. `./scripts/check.sh` green
+on `f38c43d` counts instead (`~/Projects/CLAUDE.md`, CI).
 Left: not tried on a real Mac: hover, the animations, Increase Contrast and Reduce Motion (pictures cannot show them).
 
 ## 2026-12-30 — Hyper after a lost key-up (branch `feat/hyper-lost-up`)
