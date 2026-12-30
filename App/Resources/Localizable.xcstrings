@@ -7960,6 +7960,47 @@
         }
       }
     },
+    "Fast" : {
+      "comment" : "Section Mouse: right end of the speed slider.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnell"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapide"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидко"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybko"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rápida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстро"
+          }
+        }
+      }
+    },
     "Faster" : {
       "comment" : "Section Mouse: picker of the key held to scroll faster.",
       "localizations" : {
@@ -8217,6 +8258,47 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "For every mouse; trackpads stay as they are. What a mouse had comes back when you switch this off or quit Dexterity." : {
+      "comment" : "Section Mouse: under the pointer settings.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für jede Maus; Trackpads bleiben, wie sie sind. Die alten Werte kommen zurück, wenn du dies ausschaltest oder Dexterity beendest."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour toutes les souris ; les trackpads ne changent pas. Les anciens réglages reviennent quand vous désactivez ceci ou quittez Dexterity."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для всіх мишей; трекпади не змінюються. Попередні значення повертаються, коли ви це вимкнете або завершите Dexterity."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla każdej myszy; gładziki pozostają bez zmian. Poprzednie wartości wracają po wyłączeniu tej opcji lub zamknięciu Dexterity."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para todos los ratones; los trackpads no cambian. Los valores anteriores vuelven al desactivarlo o salir de Dexterity."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для всех мышей; трекпады не меняются. Прежние значения возвращаются, когда вы это выключите или завершите Dexterity."
           }
         }
       }
@@ -10394,6 +10476,88 @@
         }
       }
     },
+    "No mouse could be changed. Connect one, or it does not let macOS read its speed." : {
+      "comment" : "Section Mouse: shown when the pointer settings reached no mouse.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Maus konnte geändert werden. Schließe eine an, oder ihre Geschwindigkeit lässt sich nicht lesen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune souris n’a pu être modifiée. Connectez-en une, ou macOS ne peut pas lire sa vitesse."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося змінити жодну мишу. Під’єднайте мишу, або macOS не може прочитати її швидкість."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zmienić żadnej myszy. Podłącz mysz albo macOS nie może odczytać jej szybkości."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cambiar ningún ratón. Conecta uno, o macOS no puede leer su velocidad."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось изменить ни одну мышь. Подключите мышь, или macOS не может прочитать её скорость."
+          }
+        }
+      }
+    },
+    "No pointer acceleration" : {
+      "comment" : "Section Mouse: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Zeigerbeschleunigung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans accélération du pointeur"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без прискорення вказівника"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez przyspieszenia wskaźnika"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin aceleración del puntero"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без ускорения указателя"
+          }
+        }
+      }
+    },
     "No rules found" : {
       "comment" : "In the list of rules when the search or the filter leaves none.",
       "localizations" : {
@@ -11050,6 +11214,47 @@
         }
       }
     },
+    "Pointer" : {
+      "comment" : "Section Mouse: heading of the pointer's speed settings.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeiger"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pointeur"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вказівник"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wskaźnik"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntero"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Указатель"
+          }
+        }
+      }
+    },
     "Press it again to go on, add ⇧ to go back, let go to pick, Escape ends. ⌘Tab stays as it is." : {
       "comment" : "Section Windows: under the shortcut picker.",
       "localizations" : {
@@ -11374,6 +11579,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранить окна как есть"
+          }
+        }
+      }
+    },
+    "Set the tracking speed" : {
+      "comment" : "Section Mouse: switch over the slider of the pointer's speed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigerbewegung festlegen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Régler la vitesse de déplacement"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задати швидкість руху вказівника"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw szybkość śledzenia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustar la velocidad de desplazamiento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задать скорость движения указателя"
           }
         }
       }
@@ -13428,6 +13674,47 @@
         }
       }
     },
+    "Slow" : {
+      "comment" : "Section Mouse: left end of the speed slider.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langsam"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lente"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повільно"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wolno"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lenta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Медленно"
+          }
+        }
+      }
+    },
     "Slower" : {
       "comment" : "Section Mouse: picker of the key held to scroll slower.",
       "localizations" : {
@@ -14285,6 +14572,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Страница скользит, а не прыгает от шага к шагу."
+          }
+        }
+      }
+    },
+    "The pointer goes as far as the hand does, however fast it moves." : {
+      "comment" : "Section Mouse: under “No pointer acceleration”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Zeiger legt so viel Weg zurück wie die Hand, egal wie schnell sie sich bewegt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le pointeur va aussi loin que la main, quelle que soit sa vitesse."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вказівник проходить стільки ж, скільки рука, хоч як швидко вона рухається."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wskaźnik przebywa taką drogę jak ręka, niezależnie od tego, jak szybko się porusza."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El puntero recorre lo mismo que la mano, por rápido que se mueva."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Указатель проходит столько же, сколько рука, как бы быстро она ни двигалась."
           }
         }
       }
@@ -23853,6 +24181,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Коснитесь трекпада."
+          }
+        }
+      }
+    },
+    "Tracking speed" : {
+      "comment" : "Section Mouse: slider of the pointer's speed (macOS's own term).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigerbewegung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vitesse de déplacement"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидкість руху"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybkość śledzenia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidad de desplazamiento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорость движения"
           }
         }
       }
