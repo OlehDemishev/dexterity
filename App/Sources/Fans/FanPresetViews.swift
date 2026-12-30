@@ -93,7 +93,7 @@ private struct FanPresetEditor: View {
                 } header: {
                     Text("Curve", comment: "Fan profile editor: heading of the points.")
                 } footer: {
-                    Text("0 % is the slowest speed of the fan, 100 % the fastest. Speeds never fall as it gets warmer.", comment: "Fan profile editor: under the points.")
+                    Text("Speeds run from 0 (the fan’s slowest) to 100 (its fastest). They never fall as it gets warmer.", comment: "Fan profile editor: under the points.")
                         .lookNote()
                 }
             }

@@ -2257,47 +2257,6 @@
         }
       }
     },
-    "0 % is the slowest speed of the fan, 100 % the fastest. Speeds never fall as it gets warmer." : {
-      "comment" : "Fan profile editor: under the points.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0 % ist die niedrigste Drehzahl des Lüfters, 100 % die höchste. Bei Wärme wird er nie langsamer."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0 % est la vitesse la plus basse du ventilateur, 100 % la plus haute. La vitesse ne baisse jamais quand la température monte."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0 % — найменша швидкість вентилятора, 100 % — найбільша. З нагріванням швидкість ніколи не падає."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0 % to najniższa prędkość wentylatora, 100 % najwyższa. Gdy robi się cieplej, prędkość nigdy nie spada."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0 % es la velocidad mínima del ventilador y 100 % la máxima. La velocidad nunca baja al subir la temperatura."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0 % — наименьшая скорость вентилятора, 100 % — наибольшая. С нагревом скорость никогда не падает."
-          }
-        }
-      }
-    },
     "1 h" : {
       "comment" : "Menu, Keep Awake: button that keeps the Mac awake for 1 hour.",
       "localizations" : {
@@ -11702,6 +11661,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тихо"
+          }
+        }
+      }
+    },
+    "Speeds run from 0 (the fan’s slowest) to 100 (its fastest). They never fall as it gets warmer." : {
+      "comment" : "Fan profile editor: under the points.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Drehzahl reicht von 0 (niedrigste des Lüfters) bis 100 (höchste). Bei Wärme wird er nie langsamer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vitesse va de 0 (la plus basse du ventilateur) à 100 (la plus haute). Elle ne baisse jamais quand la température monte."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидкість — від 0 (найменша для вентилятора) до 100 (найбільша). З нагріванням вона ніколи не падає."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prędkość od 0 (najniższa dla wentylatora) do 100 (najwyższa). Gdy robi się cieplej, nigdy nie spada."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La velocidad va de 0 (la mínima del ventilador) a 100 (la máxima). Nunca baja al subir la temperatura."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорость — от 0 (наименьшая для вентилятора) до 100 (наибольшая). С нагревом она никогда не падает."
           }
         }
       }
