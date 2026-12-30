@@ -75,6 +75,6 @@ code from outside contributors get the `security` label and an explicit note to 
 
 - No secrets in the repo, in PRs or in CI. Ever.
 - Never skip, delete or weaken tests to get green.
-- Do not contradict an ADR silently: propose a new ADR in the PR and ask Oleh.
+- Do not contradict an ADR silently: write a new or changed ADR in the PR, set it to Accepted and go on without asking Oleh (`CLAUDE.md`, rule 11).
 - Keep `CLAUDE.md`, `ROADMAP.md` and the issue list true to reality.
 - Weekly: a short Russian status comment on the pinned issue "Status": done, next, blocked, needs Oleh.

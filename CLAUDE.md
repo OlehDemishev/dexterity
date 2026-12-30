@@ -460,7 +460,9 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
    sentences with positional placeholders, counts as plural variations; never glue translated words.
    Not translated: file formats, command summaries, logs (`dexLog`), the problem report text, rule names.
    Tests run in English or in a language they set with `Loc.$override`; never on the Mac's language.
-11. **Decisions.** Do not silently contradict an ADR. Propose a new ADR in the PR and ask the owner.
+11. **Decisions.** Do not silently contradict an ADR: write a new or changed ADR in the PR, set it to Accepted and go on.
+   No yes from the owner is needed for an ADR (Oleh, 2026-12-30). It is still needed for releases, money, deleting
+   the user's data, and installing or running anything with root rights on their Macs.
 
 ## Pitfalls
 
