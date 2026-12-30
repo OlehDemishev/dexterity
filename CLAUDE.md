@@ -17,7 +17,7 @@ Reports and questions to the owner (Oleh) in **Russian**, short and concrete.
   `Tools/PanelCheck` (builds the real HUD, leader hint and window switcher views, measures every kind of content in English and
   German, fails on an empty or implausible size, #130; `--render DIR` draws them into PNGs off screen), `Tools/AppCheck` (the app's real `RuleEditorModel` on an `AppModel` with `EngineForChecks`: fakes, a temp folder, no window or key; a recursion shows as a failure; add a case in a file of that folder and its list to `allChecks`, #134), the app's string catalog
   against the texts the compiler extracted (`scripts/tests/app_catalog_test.py`).
-  Must be green before a PR is opened and before it is merged.
+  Run it once, when the module is complete, before its PR is marked ready; not after every step.
 - `./scripts/render-snippets.sh DIR [en de ru]` — after check.sh: draws the section Snippets of the main window, the import
   sheet and the other views into PNGs off screen (AppCheck `--render`, made-up data), to look for cut-off text.
 - `make run` — build and launch the app locally (signed with the team's Apple Development certificate,
@@ -229,7 +229,7 @@ Kit/                        Swift package
                             HIDRemapController (ADR-0008):
                             hidutil off the main thread, a marker so a crash cannot leave remaps on (D5);
                             TrackpadModule: button state into frames while 1-2 finger taps, holds or taps beside
-                            resting fingers are armed, one CFRunLoopTimer per device for a waiting tap (ADR-0039)
+                            resting fingers are armed, one InputTimer per device for a waiting tap (ADR-0039)
                             and one for the resting fingers of a hold (ADR-0043);
                             PointerHold: keeps the pointer still by repeated warps (ADR-0036);
                             TouchVisualizerFeed: input thread → main, newest only, 60/s (ADR-0037);
@@ -460,7 +460,9 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
    sentences with positional placeholders, counts as plural variations; never glue translated words.
    Not translated: file formats, command summaries, logs (`dexLog`), the problem report text, rule names.
    Tests run in English or in a language they set with `Loc.$override`; never on the Mac's language.
-11. **Decisions.** Do not silently contradict an ADR. Propose a new ADR in the PR and ask the owner.
+11. **Decisions.** Do not silently contradict an ADR: write a new or changed ADR in the PR, set it to Accepted and go on.
+   No yes from the owner is needed for an ADR (Oleh, 2026-12-30). It is still needed for releases, money, deleting
+   the user's data, and installing or running anything with root rights on their Macs.
 
 ## Pitfalls
 
@@ -555,6 +557,8 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   A click fails recognizers other than taps only if a click rule applies. Trigger recording arms everything; the
   visualizer takes the reason from `TouchDiagnostics.ruled` (armed with exactly the rules' gestures) and
   `TouchRules.whyNot`. The engine still asks again when a gesture fires.
+- Timers of the input thread are `InputTimer`s (Core/InputTimer.swift, #181), never `CFRunLoopTimer`: macOS fires those about 0.1 s late
+  for an app in the background. On another queue use `makeTimerSource(flags: .strict)`.
 - macOS disables an event tap whose callback is slow; `KeyEventTap` re-enables it, but don't be slow.
 - The Accessibility permission (#156): never name the pane in a text, use `AccessibilityPane.current.name` (tests and
   pictures pin it with `$override`; macOS 27.3's "Accessibility" pane is another one). On 27.3 `AXIsProcessTrusted()` is
@@ -904,7 +908,9 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
 
 ## Definition of done
 
-- Acceptance criteria of the issue met; `./scripts/check.sh` green; CI green.
+- Acceptance criteria of the issue met; `./scripts/check.sh` green; CI green. Both once per finished module, not per step: the PR
+  stays a draft while the module is being written, and `gh pr ready <n>` starts CI. After a fix: `gh workflow run ci.yml --ref <branch>`.
+  Documents only: neither is needed.
 - New logic in DexterityCore has tests; new gestures have fixtures.
 - Every feature and update ends with translations: each new or changed user-visible text is in the
   catalogs in all supported languages (de, fr, uk, pl, es, ru), with macOS's own terms, in the same PR.
