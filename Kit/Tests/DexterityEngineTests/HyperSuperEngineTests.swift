@@ -415,6 +415,24 @@ final class HyperSuperEngineTests: XCTestCase {
         assertLetGo("tap disabled")
     }
 
+    /// #127: the up of Hyper's key is lost (a Bluetooth keyboard went away). The next press lets go of the old hold at once,
+    /// with no Escape, and Pause or Quit after it leave nothing down.
+    func testALostUpHealsAtTheNextPressAndEndsAfterwards() {
+        start()
+        save(hyperOn)
+        holdHyper()
+        // No up. The key is pressed again.
+        guard case .replace(let events)? = tap.deliver(.down(f19, at: now())) else { return XCTFail("the old hold was not let go") }
+        XCTAssertEqual(events.map(\.code), [55, 56, 58, 59], "up before the new press waits, and no Escape")
+        XCTAssertTrue(events.allSatisfy { $0.isDown == false })
+        // The new press is Hyper as ever, and Pause after it lets go of everything.
+        guard case .passAfter(let again, _)? = tap.deliver(.down(4, at: now())) else { return XCTFail("Hyper did not take hold again") }
+        XCTAssertEqual(again.map(\.code), [59, 58, 56, 55])
+        XCTAssertEqual(h.engine.execute(.setPaused(paused: true), from: .ui), .ok)
+        h.engine.inputThread.performSync {}
+        assertLetGo("pause after a lost up")
+    }
+
     func testQuitEnds() {
         start()
         save(hyperOn)

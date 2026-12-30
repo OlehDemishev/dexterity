@@ -633,8 +633,8 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   end, pruned by every real event whose flags show the key up and by Dexterity putting that modifier down itself, and trusted at a
   holder's up only if that up's own flags show it too; an idle blind interval can hide an up. Every end lets go of everything
   Dexterity put down): never from `Environment.modifierFlags`, which also shows what Dexterity posted (a carried modifier would look like the
-  user's and stay down). A key code has one hold: another keyboard's press of a holder's key is counted (`extraDowns`) and the LAST
-  up lets go. When a match is taken, the consumed ups are decided first and the recognizer is asked again with the modifiers as
+  user's and stay down). A key code has one hold: a new press of a holder's key closes the old
+  one (`closeOpenPress`, without its tap action; nothing is counted, so a lost up heals, ADR-0050 point 7). When a match is taken, the consumed ups are decided first and the recognizer is asked again with the modifiers as
   they are then, so a tap or a press goes out with what is really down; a user's modifier that decides a Hyper goes on first. The Hyper recognizer needs no clock of its own:
   it decides on the next key or the key's up, and the arbiter's `timedOut` hook asks it at its `holdTime`. Keep `timedOut`
   returning nil for every recognizer that has no use for it. Model test: `KeyModelTests` arms Hyper and Super (random sets).

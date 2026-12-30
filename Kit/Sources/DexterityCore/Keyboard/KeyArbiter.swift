@@ -206,9 +206,6 @@ public struct KeyArbiter {
     private var held: [(code: UInt16, kind: KeyEvent.Kind, carried: Bool)] = []
     /// The matches that hold modifiers for the user, by the code of the key that is held down, with the modifiers they stand for.
     private var holds: [Hold] = []
-    /// More downs of a holder's key while it holds (another keyboard sends the same key): swallowed and counted, so the LAST of
-    /// their ups lets go. A key code has one hold and one fate whatever the keyboards do.
-    private var extraDowns: [UInt16: Int] = [:]
     /// The modifier keys the user holds, from the real modifier changes seen (never from the system's state, which also has what
     /// Dexterity posted). Forgotten by every end: the tap may have been blind.
     private var userDown: Set<UInt16> = []
@@ -488,7 +485,6 @@ public struct KeyArbiter {
         // No key holds anything any more: every mouse key that was on ends.
         syncMouse()
         // The waiting ups above are decided with the counts still there; only now are they forgotten.
-        extraDowns = [:]
         nextExpiry = 0
         return out
     }
@@ -569,14 +565,7 @@ public struct KeyArbiter {
             if mode != nil { mode?.userModifiers.formIntersection(head.flags.modifierKeys) }
             // A modifier change is never part of a sequence: it goes on and never ends it.
             if mode != nil, head.kind == .flagsChanged, head.isDown == true {
-                // Never an open fate overwritten (a holder's hold would be orphaned): a key that holds modifiers is counted as
-                // everywhere, any other open press is closed first.
-                if holds.contains(where: { $0.code == head.code && !$0.flags.isEmpty }) {
-                    dropWaiting()
-                    remembered = [:]
-                    extraDowns[head.code, default: 0] += 1
-                    continue
-                }
+                // Never an open fate overwritten (a holder's hold would be orphaned): any open press of this code closes first.
                 out += closeOpenPress(head)
                 typed(head, out: &out)
                 continue
@@ -588,18 +577,10 @@ public struct KeyArbiter {
                 if head.isDown == false { out += decideUp(head) } else { out.append(head) }
                 continue
             }
-            // A key that holds modifiers (Hyper, Super, a tap-hold key) pressed again on another keyboard: counted, the LAST up lets go
-            // (ADR-0050 point 7). A layer key is not counted (ADR-0052 point 3): an up that never came would leave its layer on, and
-            // the keys it maps useless, whatever the user pressed.
-            if head.kind == .down, !head.isRepeat, holds.contains(where: { $0.code == head.code && !$0.flags.isEmpty }) {
-                dropWaiting()
-                remembered = [:]
-                extraDowns[head.code, default: 0] += 1
-                continue
-            }
             // **A new press closes the old one first.** A code that still has a fate that its up was to settle (turned into another key,
             // swallowed, replaced) when it is pressed again: the old press is let go with exactly what its up would have posted, and
-            // this one is decided like any fresh press. Nothing is counted, so an up that never came heals at the next press, and the
+            // this one is decided like any fresh press. A key that holds (Hyper, Super, tap-hold, a layer) is let go as its up would do it,
+            // without its tap action (ADR-0050 point 7). Nothing is counted, so an up that never came heals at the next press, and the
             // other keyboard's up that comes later finds no fate and goes on as typed (an orphan up is harmless).
             if head.kind == .down, !head.isRepeat { out += closeOpenPress(head) }
             // A leader sequence is on: this key is matched, never typed (its up is stopped too). Or this key is a leader and starts one.
@@ -785,11 +766,6 @@ public struct KeyArbiter {
     /// An up goes the way its down went; an up with no known down (the key was down before the engine looked) goes on.
     private mutating func decideUp(_ event: KeyEvent, flags current: KeyFlags? = nil) -> [KeyEvent] {
         noteSwitchedKey(event)
-        // The up of another keyboard's press of a key that holds: only the last one lets go.
-        if event.kind == .up, let extra = extraDowns[event.code], extra > 0, holds.contains(where: { $0.code == event.code }) {
-            extraDowns[event.code] = extra == 1 ? nil : extra - 1
-            return []
-        }
         let fate = fates.removeValue(forKey: event.code)
         switch fate {
         case nil, .passed?:
@@ -828,7 +804,6 @@ public struct KeyArbiter {
     private mutating func closeOpenPress(_ down: KeyEvent) -> [KeyEvent] {
         guard let fate = fates[down.code] else { return [] }
         if case .passed = fate { return [] }
-        extraDowns[down.code] = nil
         return decideUp(KeyEvent(code: down.code, kind: .up, flags: down.flags, time: down.time))
     }
 
