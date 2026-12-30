@@ -2749,6 +2749,47 @@
         }
       }
     },
+    "Adaptive" : {
+      "comment" : "Fan profile that follows the temperature.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptiv"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptatif"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адаптивно"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptacyjny"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptativo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адаптивно"
+          }
+        }
+      }
+    },
     "Add Action…" : {
       "comment" : "Button under a rule's actions: opens the action list.",
       "localizations" : {
@@ -4948,6 +4989,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ранее"
+          }
+        }
+      }
+    },
+    "Boost" : {
+      "comment" : "The fans at full speed for five minutes.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boost"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boost"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Буст"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boost"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boost"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Буст"
           }
         }
       }
@@ -7274,6 +7356,47 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Full speed for five minutes, then back to the profile." : {
+      "comment" : "Under the switch “Boost”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fünf Minuten volle Drehzahl, danach zurück zum Profil."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vitesse maximale pendant cinq minutes, puis retour au profil."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "П’ять хвилин на повній швидкості, потім повернення до профілю."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pięć minut pełnej prędkości, potem powrót do profilu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cinco minutos a máxima velocidad y vuelta al perfil."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пять минут на полной скорости, затем снова профиль."
           }
         }
       }
@@ -11333,6 +11456,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показать…"
+          }
+        }
+      }
+    },
+    "Silent" : {
+      "comment" : "Fan profile that stays quiet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leise"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silencieux"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тихо"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cichy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silencioso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тихо"
           }
         }
       }

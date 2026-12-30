@@ -16,12 +16,21 @@ public enum SystemCommand: String, Codable, CaseIterable, Sendable {
     case missionControl, lockScreen, sleepDisplay
     /// Quick actions (#172, ADR-0062 point 6). A file of this version with one of them is unreadable (kept) for an older one.
     case toggleDarkMode, ejectDisks, emptyTrash
+    /// The fans (ADR-0065 point 7). Unreadable (kept) for an older version too.
+    case fanBoost, fansMacOS, fansSilent, fansAdaptive, fansTurbo
+
+    public var isFanCommand: Bool {
+        switch self {
+        case .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo: return true
+        case .missionControl, .lockScreen, .sleepDisplay, .toggleDarkMode, .ejectDisks, .emptyTrash: return false
+        }
+    }
 
     /// One of those three: the engine performs them itself, and they stop while Dexterity is paused.
     public var isQuickAction: Bool {
         switch self {
         case .toggleDarkMode, .ejectDisks, .emptyTrash: return true
-        case .missionControl, .lockScreen, .sleepDisplay: return false
+        case .missionControl, .lockScreen, .sleepDisplay, .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo: return false
         }
     }
 }

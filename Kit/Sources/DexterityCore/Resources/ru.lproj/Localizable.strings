@@ -480,12 +480,22 @@
 	<string>Escape сам по себе не может быть лидером: Escape выходит из последовательности. Выберите другую клавишу или добавьте модификатор.</string>
 	<key>Every keyboard</key>
 	<string>Все клавиатуры</string>
+	<key>Fan Boost for 5 minutes</key>
+	<string>Ускорение вентиляторов на 5 минут</string>
 	<key>Fan ownership changed during control.</key>
 	<string>Во время управления вентиляторами стало управлять что-то другое.</string>
 	<key>Fan speeds did not reach the targets within 30 seconds.</key>
 	<string>Вентиляторы не набрали заданную скорость за 30 секунд.</string>
 	<key>Fans</key>
 	<string>Вентиляторы</string>
+	<key>Fans: Adaptive</key>
+	<string>Вентиляторы: адаптивно</string>
+	<key>Fans: Silent</key>
+	<string>Вентиляторы: тихо</string>
+	<key>Fans: Turbo</key>
+	<string>Вентиляторы: турбо</string>
+	<key>Fans: macOS</key>
+	<string>Вентиляторы: macOS</string>
 	<key>Fill</key>
 	<string>Заполнить</string>
 	<key>Finder did not answer in time. The Trash may still be emptying.</key>

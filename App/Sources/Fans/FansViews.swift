@@ -140,11 +140,18 @@ private struct FanControlSection: View {
     @ViewBuilder private var profiles: some View {
         Picker(selection: Binding(get: { control.profile }, set: { model.choose($0) })) {
             Text("macOS", comment: "Fan profile: macOS decides how fast the fans turn. A product name.").tag(FanProfile.system)
+            Text("Silent", comment: "Fan profile that stays quiet.").tag(FanProfile.silent)
+            Text("Adaptive", comment: "Fan profile that follows the temperature.").tag(FanProfile.adaptive)
             Text("Turbo", comment: "Fan profile: the fans at full speed.").tag(FanProfile.turbo)
         } label: {
             Text("Profile", comment: "Section System → Fans: which fan profile is used.")
         }
         .pickerStyle(.segmented)
+        .disabled([.connecting, .needsCheck, .checking, .unavailable].contains(control.phase))
+        Toggle(isOn: Binding(get: { control.boost }, set: { _ in model.toggleBoost() })) {
+            Text("Boost", comment: "The fans at full speed for five minutes.")
+            Text("Full speed for five minutes, then back to the profile.", comment: "Under the switch “Boost”.")
+        }
         .disabled([.connecting, .needsCheck, .checking, .unavailable].contains(control.phase))
         Text(verbatim: Self.status(control.phase)).foregroundStyle(.secondary)
         if control.phase == .needsCheck {
