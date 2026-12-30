@@ -19,6 +19,14 @@ let package = Package(
         // Reading fans and temperatures through AppleSMC, copied from MacFanOverride (ADR-0065). Reads only.
         .target(name: "CSMC", path: "Sources/CSMC"),
 
+        // The root helper of the fans (ADR-0065), copied from MacFanOverride. Built and tested; nothing installs, registers or
+        // runs it, and the app does not link it.
+        .target(name: "FanContract", path: "Sources/FanContract"),
+        .target(name: "CFanActuator", dependencies: ["CSMC"], path: "Sources/CFanActuator"),
+        .executableTarget(name: "DexterityFanHelper", dependencies: ["FanContract", "CFanActuator"],
+                          path: "Sources/DexterityFanHelper"),
+        .testTarget(name: "FanHelperCoreTests", dependencies: ["DexterityFanHelper", "FanContract"], path: "Tests/FanHelperCoreTests"),
+
         // Pure logic, no AppKit: models, commands, gesture recognizers, touch recordings, rule index.
         // Fast tests with `swift test`.
         // Texts the user sees come from Resources/Localizable.xcstrings through `Loc` (#41). SwiftPM compiles a

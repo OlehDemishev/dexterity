@@ -43,6 +43,12 @@ sizes have their own heavier drawing.
 Checked: `./scripts/check.sh`; looked at from 16 to 512 points on light and dark.
 Left: a layered Icon Composer version for the tinted and clear looks of macOS.
 
+## 2026-12-30 — Fan helper, built and not used (branch `feat/fans-helper`)
+
+Done: the root helper's code from MacFanOverride with its tests against fakes; self-review in `docs/SECURITY-AUDIT.md`.
+Checked: `./scripts/check.sh`, CI. Nothing installed, registered or run; no fan written.
+Merged after a second security reading (PR 201). Control in the app, the bundle target, signing and registration are not written.
+
 ## 2026-12-30 — More window places (branch `feat/window-places`)
 
 Done: the Move window action has thirds, two thirds, sixths, next and previous display, and back to the previous place (ADR-0066 point 1,

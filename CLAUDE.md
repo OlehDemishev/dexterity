@@ -394,6 +394,9 @@ the choice and the text takes it back and is swallowed with its up. A composing 
 Fans (ADR-0065), reading only so far: `CSMC` (C, copied from MacFanOverride, never writes), `DexterityCore/Fans` (the reading types),
 `System/FanSystem.swift` (default reads nothing; `LiveFanReading` only in `.live`), `Modules/FansModule.swift` (off by default; a 2 s timer
 on its own queue only while the page is on screen and the Mac awake). App: `App/Sources/Fans`, the rotor in `Look/FanRotor.swift`.
+The root helper (not used yet: nothing installs, registers or runs it, the app does not link it): `FanContract` (XPC),
+`DexterityFanHelper` (engine, hardware, daemon), `CFanActuator` (the only code that writes), all copied from MacFanOverride. Checked
+against fakes: `FanHelperCoreTests` and `scripts/tests/fan_actuator_test.sh`. Never run it, and never call `MFControl*` outside them.
 
 Mac load (#172, ADR-0062 point 5): `MacLoad/` (pure: `MacSampler` turns two raw readings into numbers, `MacAlerts` decides the
 notifications, `MacLoadRhythm` says how often to read: 2 s with the menu's section on screen, 30 s for menu bar numbers or
