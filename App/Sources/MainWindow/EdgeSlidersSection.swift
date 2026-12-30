@@ -7,7 +7,7 @@ struct EdgeSlidersSection: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        Section("Edge sliders") {
+        SettingsCard(title: Text("Edge sliders")) {
             ForEach(TrackpadEdge.allCases, id: \.self) { edge in
                 row(edge)
             }

@@ -10,53 +10,62 @@ extension AppModel {
     }
 }
 
-/// Section Trackpad → Sensitivity: how easy each kind of gesture is to make (five steps) and how long a double tap may pause
-/// (#62, ADR-0047). The steps are applied once, in the core.
-struct SensitivitySections: View {
+/// Section Trackpad → Sensitivity: how easy each kind of gesture is to make (five steps), one card a kind (#62, ADR-0047).
+/// The steps are applied once, in the core.
+struct SensitivityCards: View {
+    let kinds: [SensitivityKind]
     @EnvironmentObject var model: AppModel
 
-    private func change(_ edit: (inout GestureSettings) -> Void) { model.changeGestures(edit) }
-
     var body: some View {
-        Section {
-            ForEach(SensitivityKind.allCases, id: \.self) { kind in
-                SensitivityRow(kind: kind,
-                               step: Binding(get: { model.gestures.sensitivity[kind] },
-                                             set: { value in change { $0.sensitivity[kind] = value } }))
-            }
-            Button {
-                change { $0.sensitivity = GestureSensitivity() }
-            } label: {
-                Text("Reset to Normal", comment: "Trackpad section: button that puts every sensitivity step back to the middle one.")
-            }
-            .disabled(model.gestures.sensitivity.isNormal)
-        } header: {
-            Text(verbatim: TrackpadPage.sensitivity.title)
-        } footer: {
-            Text("More makes a gesture easier to make; Less makes it harder. Normal is how Dexterity worked before these steps existed.", comment: "Trackpad section → Sensitivity: what the steps mean.")
-        }
-
-        Section {
-            Slider(value: Binding(get: { model.gestures.doubleTapInterval },
-                                  set: { value in change { $0.doubleTapInterval = value } }), in: 0.2...0.6) {
-                Text("Longest pause between the two taps: \(model.gestures.doubleTapInterval, specifier: "%.2f") s",
-                     comment: "Trackpad section: slider label for how long a double tap may pause between its taps. The value is in seconds.")
-            }
-            .accessibilityValue(Text("\(model.gestures.doubleTapInterval, specifier: "%.2f") s", comment: "Trackpad section: VoiceOver value of the double tap pause slider, in seconds."))
-        } header: {
-            Text("Double tap", comment: "Trackpad section: heading of the double tap pause slider.")
+        ForEach(kinds, id: \.self) { kind in
+            SensitivityRow(kind: kind,
+                           step: Binding(get: { model.gestures.sensitivity[kind] },
+                                         set: { value in model.changeGestures { $0.sensitivity[kind] = value } }))
         }
     }
 }
 
-/// Section Trackpad → Palm and Haptics: what is left out as a palm, when the trackpad taps back, and macOS's three-finger drag.
-struct PalmAndHapticsSections: View {
+struct SensitivityResetCard: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        SettingsCard(title: Text(verbatim: TrackpadPage.sensitivity.title),
+                     note: Text("More makes a gesture easier to make; Less makes it harder. Normal is how Dexterity worked before these steps existed.", comment: "Trackpad section → Sensitivity: what the steps mean.")) {
+            Button {
+                model.changeGestures { $0.sensitivity = GestureSensitivity() }
+            } label: {
+                Text("Reset to Normal", comment: "Trackpad section: button that puts every sensitivity step back to the middle one.")
+            }
+            .disabled(model.gestures.sensitivity.isNormal)
+        }
+    }
+}
+
+/// How long a double tap may pause.
+struct DoubleTapCard: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        SettingsCard(title: Text("Double tap", comment: "Trackpad section: heading of the double tap pause slider.")) {
+            Slider(value: Binding(get: { model.gestures.doubleTapInterval },
+                                  set: { value in model.changeGestures { $0.doubleTapInterval = value } }), in: 0.2...0.6) {
+                Text("Longest pause between the two taps: \(model.gestures.doubleTapInterval, specifier: "%.2f") s",
+                     comment: "Trackpad section: slider label for how long a double tap may pause between its taps. The value is in seconds.")
+            }
+            .accessibilityValue(Text("\(model.gestures.doubleTapInterval, specifier: "%.2f") s", comment: "Trackpad section: VoiceOver value of the double tap pause slider, in seconds."))
+        }
+    }
+}
+
+/// Section Trackpad → Palm and Haptics: what is left out as a palm.
+struct PalmCard: View {
     @EnvironmentObject var model: AppModel
 
     private func change(_ edit: (inout GestureSettings) -> Void) { model.changeGestures(edit) }
 
     var body: some View {
-        Section {
+        SettingsCard(title: Text("Palm rejection", comment: "Trackpad section: picker for leaving large contacts out of gestures."),
+                     note: Text("A contact much bigger than a fingertip, such as a resting palm, is left out of gestures, so it does not count as another finger. Strong leaves out smaller ones too. Clicks still see every contact. The Touch Visualizer shows what was left out.", comment: "Trackpad section → Palm rejection: what it does and does not do.")) {
             Picker(selection: Binding(get: { model.gestures.palmRejection },
                                       set: { value in change { $0.palmRejection = value } })) {
                 Text("Off", comment: "Trackpad section → Palm rejection: no contact is left out.").tag(PalmRejection.off)
@@ -65,12 +74,21 @@ struct PalmAndHapticsSections: View {
             } label: {
                 Text("Palm rejection", comment: "Trackpad section: picker for leaving large contacts out of gestures.")
             }
-            Text("A contact much bigger than a fingertip, such as a resting palm, is left out of gestures, so it does not count as another finger. Strong leaves out smaller ones too. Clicks still see every contact. The Touch Visualizer shows what was left out.", comment: "Trackpad section → Palm rejection: what it does and does not do.")
-                .font(Look.noteFont)
-                .foregroundStyle(.secondary)
+            .labelsHidden()
+            .pickerStyle(.segmented)
         }
+    }
+}
 
-        Section {
+/// When the trackpad taps back.
+struct HapticsCard: View {
+    @EnvironmentObject var model: AppModel
+
+    private func change(_ edit: (inout GestureSettings) -> Void) { model.changeGestures(edit) }
+
+    var body: some View {
+        SettingsCard(title: Text("Haptic feedback", comment: "Trackpad section: picker for the trackpad tapping back."),
+                     note: Text("The trackpad taps back when a rule ran, and with Rules and steps also for each window while switching windows and when a volume or brightness slide reaches its end. macOS plays it only while a finger rests on a Force Touch trackpad, so a gesture that fires as you lift your fingers may stay silent.", comment: "Trackpad section → Haptic feedback: what it does, and the limit macOS sets.")) {
             Picker(selection: Binding(get: { model.gestures.haptics },
                                       set: { value in change { $0.haptics = value } })) {
                 Text("Off", comment: "Trackpad section → Haptic feedback: the trackpad never taps back.").tag(HapticFeedbackMode.off)
@@ -79,19 +97,21 @@ struct PalmAndHapticsSections: View {
             } label: {
                 Text("Haptic feedback", comment: "Trackpad section: picker for the trackpad tapping back.")
             }
-            Text("The trackpad taps back when a rule ran, and with Rules and steps also for each window while switching windows and when a volume or brightness slide reaches its end. macOS plays it only while a finger rests on a Force Touch trackpad, so a gesture that fires as you lift your fingers may stay silent.", comment: "Trackpad section → Haptic feedback: what it does, and the limit macOS sets.")
-                .font(Look.noteFont)
-                .foregroundStyle(.secondary)
+            .labelsHidden()
+            .pickerStyle(.segmented)
         }
+    }
+}
 
-        Section {
-            LabeledContent {
-                Text(threeFingerDragIsOn ? String(localized: "On", comment: "Trackpad section: a macOS setting is on.")
-                                         : String(localized: "Off", comment: "Trackpad section: a macOS setting is off."))
-                    .foregroundStyle(.secondary)
-            } label: {
-                Text("Three-finger drag", comment: "Trackpad section: the macOS setting of this name, shown read-only. Use the macOS name.")
-            }
+/// macOS's three-finger drag, read only.
+struct ThreeFingerDragCard: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        SettingsCard(title: Text("Three-finger drag", comment: "Trackpad section: the macOS setting of this name, shown read-only. Use the macOS name.")) {
+            Text(threeFingerDragIsOn ? String(localized: "On", comment: "Trackpad section: a macOS setting is on.")
+                                     : String(localized: "Off", comment: "Trackpad section: a macOS setting is off."))
+                .font(.system(size: 13, weight: .semibold))
             Text("This is a macOS setting, and Dexterity never changes it. While it is on, three fingers moving are a drag in macOS, and Dexterity does not keep clicks back.", comment: "Trackpad section: why the three-finger drag row is read-only and what it does to Dexterity.")
                 .font(Look.noteFont)
                 .foregroundStyle(.secondary)
@@ -120,7 +140,7 @@ struct ExactValuesSection: View {
 
     var body: some View {
         let g = model.gestures
-        Section {
+        Group {
             DisclosureGroup {
                 Slider(value: binding(\.tapMaxDuration), in: 0.1...0.6) {
                     Text("Max duration: \(g.tapMaxDuration, specifier: "%.2f") s")
@@ -143,7 +163,12 @@ struct ExactValuesSection: View {
                     .foregroundStyle(.secondary)
             } label: {
                 Text("Exact Values", comment: "Trackpad section: collapsed group with the raw sliders (tap time and movement, swipe distance, pinch threshold).")
+                    .font(Look.cardTitleFont)
             }
+            .font(Look.textFont)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .lookCard()
         }
     }
 }
@@ -154,7 +179,7 @@ private struct SensitivityRow: View {
     @Binding var step: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        SettingsCard(title: title, note: explanation) {
             Slider(value: Binding(get: { Double(step) }, set: { step = GestureSensitivity.step(from: $0) }),
                    in: -2...2, step: 1) {
                 title
@@ -165,10 +190,8 @@ private struct SensitivityRow: View {
                 Text("More", comment: "Trackpad section → Sensitivity: the right end of a slider, the gesture is easier to make.")
                     .foregroundStyle(Look.quiet)
             }
+            .labelsHidden()
             .accessibilityValue(stepName)
-            explanation
-                .font(Look.noteFont)
-                .foregroundStyle(.secondary)
             if kind == .pinches || kind == .rotations {
                 Text("With two fingers the steps change only a little, because a two-finger scroll would be taken for it; with three to five fingers they go further.", comment: "Trackpad section → Sensitivity: under the rows for pinches and for rotations. Two-finger scrolling looks like a small pinch or rotation, so the recordings allow easier two-finger gestures only a little.")
                     .font(Look.noteFont)
