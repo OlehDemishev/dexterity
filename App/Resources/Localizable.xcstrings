@@ -9738,6 +9738,47 @@
         }
       }
     },
+    "Only the windows of the app in front" : {
+      "comment" : "Section Windows: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur die Fenster der vordersten App"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement les fenêtres de l’app au premier plan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише вікна активної програми"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko okna aplikacji na wierzchu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo las ventanas de la app en primer plano"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только окна активной программы"
+          }
+        }
+      }
+    },
     "Only these apps" : {
       "comment" : "Keyboard section → Quit and close protection: only the listed apps are protected.",
       "localizations" : {
@@ -9939,6 +9980,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ладонь и отклик"
+          }
+        }
+      }
+    },
+    "Press it again to go on, add ⇧ to go back, let go to pick, Escape ends. ⌘Tab stays as it is." : {
+      "comment" : "Section Windows: under the shortcut picker.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut drücken geht weiter, mit ⇧ zurück, Loslassen wählt, Escape beendet. ⌘Tab bleibt unverändert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyez encore pour avancer, avec ⇧ pour reculer, relâchez pour choisir, Échap annule. ⌘Tab ne change pas."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натисніть ще раз, щоб перейти далі, з ⇧ — назад, відпустіть, щоб вибрати, Escape скасовує. ⌘Tab не змінюється."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciśnij ponownie, aby przejść dalej, z ⇧ wstecz, puść, aby wybrać, Escape kończy. ⌘Tab bez zmian."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Púlsalo otra vez para avanzar, con ⇧ para retroceder, suelta para elegir, Escape termina. ⌘Tab no cambia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите ещё раз, чтобы перейти дальше, с ⇧ — назад, отпустите, чтобы выбрать, Escape отменяет. ⌘Tab не меняется."
           }
         }
       }
@@ -12235,6 +12317,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Щоб заборонити це, вимкніть і збережіть правило. Знову дозволити можна буде лише у файлі правил."
+          }
+        }
+      }
+    },
+    "Switch windows with" : {
+      "comment" : "Section Windows: picker of the shortcut that shows the open windows.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster wechseln mit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer de fenêtre avec"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемикати вікна за допомогою"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełączaj okna skrótem"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar de ventana con"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключать окна сочетанием"
           }
         }
       }

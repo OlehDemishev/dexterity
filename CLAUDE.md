@@ -341,6 +341,8 @@ thread that waits for Accessibility, at most 0.1 s; a taken press has its releas
 `Windows/WindowDragGeometry.swift`. `Engine.updateWindowDrag` follows the module and the settings. Defaults tap and find nothing.
 Drag to an edge (point 3): `Input/EdgeSnap.swift` (only watches; a drag counts once the window moved at the same size), zones in
 `Windows/SnapZones.swift`, `Engine.onSnapPreview` → `App/Sources/Windows/SnapPreview.swift`; off while macOS tiles by itself.
+Switcher (point 4): `Windows/SwitcherMachine.swift` (pure: what each key does), `Input/WindowSwitcherKeys.swift`
+(`WindowSwitcherController`: own key tap and thread, own `WindowListing`), the panel of ADR-0044 through `Engine.onWindowSwitch`.
 
 Mouse keys (#114, ADR-0061 part 1): a layer's remap whose `to` is a `MouseKeyTarget` (`Keyboard/MouseKeys.swift`, with the pure
 movement, button state, screen clamp and the sign's state). The arbiter turns it at the layer keys' place (`layerEntry`, `Fate.mouse`)

@@ -28,6 +28,24 @@ struct WindowsSectionView: View {
                         .lookNote()
                 }
                 Section {
+                    Picker(selection: Binding(get: { settings.switcher }, set: { value in change { $0.switcher = value } })) {
+                        ForEach(SwitcherShortcut.allCases, id: \.self) { shortcut in
+                            if shortcut == .off {
+                                Text("Off", comment: "Section Windows: the switcher of windows has no shortcut.").tag(shortcut)
+                            } else {
+                                Text(verbatim: shortcut.label).tag(shortcut)
+                            }
+                        }
+                    } label: {
+                        Text("Switch windows with", comment: "Section Windows: picker of the shortcut that shows the open windows.")
+                        Text("Press it again to go on, add ⇧ to go back, let go to pick, Escape ends. ⌘Tab stays as it is.", comment: "Section Windows: under the shortcut picker.")
+                    }
+                    Toggle(isOn: Binding(get: { settings.switcherFrontApp }, set: { value in change { $0.switcherFrontApp = value } })) {
+                        Text("Only the windows of the app in front", comment: "Section Windows: switch.")
+                    }
+                    .disabled(settings.switcher == .off)
+                }
+                Section {
                     Toggle(isOn: Binding(get: { settings.edges }, set: { value in change { $0.edges = value } })) {
                         Text("Drag a window to an edge or a corner", comment: "Section Windows: switch.")
                         Text("The sides give halves, the top the whole screen, the corners quarters. You see the place before you let go.", comment: "Section Windows: under the switch.")

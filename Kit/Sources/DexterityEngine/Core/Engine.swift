@@ -469,6 +469,10 @@ public final class Engine {
         closeSnippetMenu()
         windowDrag?.close()
         windowDrag = nil
+        switcher?.end()
+        switcher?.configure(.off)
+        switcher = nil
+        onWindowSwitch?(.closed)
         edgeSnap?.configure(enabled: false)
         edgeSnap = nil
         onSnapPreview?(nil)
@@ -3707,6 +3711,24 @@ public final class Engine {
         windowDrag?.configure(keys: keys)
     }
 
+    private var switcher: WindowSwitcherController?
+
+    /// The switcher of windows (ADR-0066): on while the module runs and a shortcut is chosen.
+    private func updateSwitcher() {
+        let shortcut = windowsModule?.isRunning == true ? windowSettings().switcher : .off
+        if switcher == nil {
+            if shortcut == .off { return }
+            let paused = self.paused, asleep = self.asleep, excluded = excludedApps, front = frontApp.bundleID
+            let held = dependencies.switcherHeld, secure = dependencies.secureInputIsOn
+            switcher = WindowSwitcherController(tap: dependencies.switcherTap(), windows: dependencies.switcherWindows(), environment: .init(
+                mayOpen: { !paused.value && !asleep.value && !excluded.value.contains(front.value ?? "") && !secure() },
+                frontAppOnly: { [weak self] in DispatchQueue.main.sync { self?.windowSettings().switcherFrontApp ?? false } },
+                panel: { [weak self] state in DispatchQueue.main.async { self?.onWindowSwitch?(state) } },
+                held: held))
+        }
+        switcher?.configure(shortcut)
+    }
+
     private var edgeSnap: EdgeSnapController?
 
     /// Dragging to an edge (ADR-0066): on while the module runs, it is switched on and macOS does not tile by itself.
@@ -3728,6 +3750,7 @@ public final class Engine {
     private func refreshStatus() {
         updateWindowDrag()
         updateEdgeSnap()
+        updateSwitcher()
         updateStatusFields()
         publish()
     }
