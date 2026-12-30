@@ -8,6 +8,7 @@
 - v0.1.0-beta.542 is on the owner's Mac mini and works (2026-12-29); the detailed hand checks below are open
 - #180 (ADR-0064): one window with sections is complete; the Settings window is gone. For the next beta: the sections Trackpad, Snippets, Keyboard
   Shortcuts, System, General and Permissions
+- the main window's new look (graphite, live tiles on Overview, one grid) is for the next beta (branch `feat/window-look`)
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
 - #113: the front app's menu shortcuts while Command is held: approved (ADR-0057), being built (PR 147); merged only after a try on a real Mac; the list of all shortcuts is in main
 
@@ -31,7 +32,21 @@
 - #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
 - SSH host `air` for the MacBook Air (community PRs)
 - hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
+- next beta: look through the main window, light and dark, and say what still looks wrong (hover, switches, the drawn pictures on Overview)
 <!-- summary:end -->
+
+## 2026-12-30 — The main window looks finished (branch `feat/window-look`)
+
+Done: graphite surfaces with the one teal accent (values after MacFanOverride, credited); one type scale and one grid for every section; hover and
+short animations on switches and chips, none with Reduce Motion. Overview: every tile has a picture or live content, dimmed in place while its
+feature is off, one short line; the trackpad's tile is the largest, shortcuts and windows are strips, the page fits a window. No feature, format or
+engine change; no new texts. The English "Keyboard" in the Russian pictures was only the made-up module of the checks.
+Decided without asking: started from main, not from `feat/menu-shortcuts` (PR 147 waits for a try on a real Mac). PR 147 and `feat/fans-reading`
+have to adapt when they merge main: a new tile needs a `size`, an `about`, content with `.tilePicture()` and `TileFoot` (or `StripContent`);
+`OverviewModel.Keyboard` now has `changed`, `Trackpad` the two edge levels; section pages use `lookForm()`, `lookNote()` and the measures in `Look/`.
+Checked: check.sh; pictures of the sections in ru, de and en (dark; light and the smallest window too) compared with the drawings. Pictures before
+and after are in `~/Projects/_orchestrator/briefs/dexterity-look/`.
+Left: not tried on a real Mac: hover, the animations, Increase Contrast and Reduce Motion (pictures cannot show them).
 
 ## 2026-12-30 — Timers of the input thread on time (branch `fix/strict-timers`)
 
