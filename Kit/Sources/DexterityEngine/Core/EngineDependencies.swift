@@ -109,6 +109,8 @@ struct EngineDependencies {
     var switcherTap: () -> SwitcherKeyTapping = { NoSwitcherKeyTap() }
     var switcherWindows: () -> WindowListing = { NoWindowList() }
     var switcherHeld: () -> Set<KeyModifier>? = { nil }
+    /// The displays, asked on main. The default has none.
+    var displays: () -> SnapGeometry.Displays = { SnapGeometry.Displays(screens: [], main: nil) }
     /// Whether macOS itself tiles a window dragged to an edge; then Dexterity stays off. Read only, never written.
     var macOSTilesByDrag: () -> Bool = { false }
 
@@ -177,6 +179,7 @@ struct EngineDependencies {
         switcherTap: { SwitcherKeyTap() },
         switcherWindows: { LiveWindowList.make() },
         switcherHeld: { SwitcherKeyTap.held(CGEventSource.flagsState(.combinedSessionState)) },
+        displays: { WindowManager.currentDisplays() },
         macOSTilesByDrag: {
             guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 15 else { return false }
             return CFPreferencesCopyAppValue("EnableTilingByEdgeDrag" as CFString, "com.apple.WindowManager" as CFString) as? Bool ?? true

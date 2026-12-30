@@ -362,6 +362,8 @@
 	<string>Не вдалося зберегти параметри розкладок клавіатури.</string>
 	<key>Could not save the layer settings.</key>
 	<string>Не вдалося зберегти налаштування шарів.</string>
+	<key>Could not save the layout. Check that windows are open and that Dexterity has the Accessibility permission.</key>
+	<string>Не вдалося зберегти розташування. Перевірте, чи відкриті вікна та чи має Dexterity дозвіл «Спеціальні можливості».</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Не вдалося зберегти параметри модуля, тому нічого не змінено.</string>
 	<key>Could not save the quick actions settings.</key>
@@ -892,6 +894,8 @@
 	<string>Покладіть долоню й пальці на трекпед на кілька секунд, а потім підніміть їх.</string>
 	<key>Resting on a window picks it</key>
 	<string>Коротка зупинка на вікні вибирає його</string>
+	<key>Restore window layout</key>
+	<string>Відновити розташування вікон</string>
 	<key>Return</key>
 	<string>Return</string>
 	<key>Return to Previous Size</key>
@@ -1818,6 +1822,8 @@
 	<string>вбити примусово завершити активна</string>
 	<key>launch start application</key>
 	<string>запустити старт застосунок</string>
+	<key>layout windows restore arrange saved</key>
+	<string>розташування вікна відновити впорядкувати збережене</string>
 	<key>leader sequence key then keys hyper hint</key>
 	<string>лідер послідовність клавіша потім клавіші hyper підказка</string>
 	<key>left</key>

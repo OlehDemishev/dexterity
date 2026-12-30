@@ -362,6 +362,8 @@
 	<string>No se han podido guardar los ajustes de las distribuciones de teclado.</string>
 	<key>Could not save the layer settings.</key>
 	<string>No se pudieron guardar los ajustes de las capas.</string>
+	<key>Could not save the layout. Check that windows are open and that Dexterity has the Accessibility permission.</key>
+	<string>No se pudo guardar la disposición. Comprueba que haya ventanas abiertas y que Dexterity tenga el permiso de Accesibilidad.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>No se han podido guardar los ajustes del módulo, así que no se ha cambiado nada.</string>
 	<key>Could not save the quick actions settings.</key>
@@ -892,6 +894,8 @@
 	<string>Apoya la palma y los dedos en el trackpad unos segundos y luego levántalos.</string>
 	<key>Resting on a window picks it</key>
 	<string>Detenerse un momento en una ventana la elige</string>
+	<key>Restore window layout</key>
+	<string>Restaurar la disposición de ventanas</string>
 	<key>Return</key>
 	<string>Retorno</string>
 	<key>Return to Previous Size</key>
@@ -1818,6 +1822,8 @@
 	<string>matar terminar forzar activa</string>
 	<key>launch start application</key>
 	<string>lanzar iniciar aplicación</string>
+	<key>layout windows restore arrange saved</key>
+	<string>disposición ventanas restaurar ordenar guardada</string>
 	<key>leader sequence key then keys hyper hint</key>
 	<string>líder secuencia tecla luego teclas hyper pista</string>
 	<key>left</key>

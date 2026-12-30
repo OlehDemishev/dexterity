@@ -69,6 +69,8 @@ final class RuleEditorModel: ObservableObject {
     @Published private(set) var systemGestures: [SystemGestureUse] = []
     /// The keyboard layouts switched on (#110), for the action's picker and the rule sentence. Read with the system gestures.
     @Published private(set) var layouts: [KeyboardLayoutInfo] = []
+    /// The names of the saved window layouts, for the action that puts one back.
+    @Published private(set) var windowLayoutNames: [String] = []
     /// The Rules window is in front and the app is active. See `windowActivityChanged`.
     private var windowActive = true
 
@@ -229,6 +231,7 @@ final class RuleEditorModel: ObservableObject {
         // Trackpad settings may have changed since the window was last open (#7).
         refreshSystemGestures()
         refreshLayouts()
+        if case .windowLayouts(let list) = app.engine.execute(.getWindowLayouts, from: .ui) { windowLayoutNames = list.map(\.name) }
     }
 
     /// Reads the switched-on layouts again through the engine (`listKeyboardLayouts`): the user may have added one.

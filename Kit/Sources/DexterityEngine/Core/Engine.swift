@@ -406,6 +406,9 @@ public final class Engine {
         ) { [weak self] _ in
             self?.trackpad?.restartDevices()
         }
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.displaysChanged() }
         // A slide never outlives the screen or the session: sleep, display sleep, a switch to another user.
         // The touch visualizer stops reading too, until that same condition ends (#54).
         let center = NSWorkspace.shared.notificationCenter
@@ -467,6 +470,9 @@ public final class Engine {
         endCleaning(.quit)
         quickActions.close()
         closeSnippetMenu()
+        displayChange?.cancel()
+        if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
+        screenObserver = nil
         windowDrag?.close()
         windowDrag = nil
         // Only a switcher that was made has a panel of its own to take away.
@@ -698,6 +704,24 @@ public final class Engine {
 
         case .saveWindowSettings(let settings):
             return saveWindowSettings(settings)
+
+        case .getWindowLayouts:
+            return .windowLayouts(windowLayouts())
+
+        case .saveWindowLayout(let name):
+            return saveWindowLayout(name)
+
+        case .deleteWindowLayout(let name):
+            return writeWindowLayouts(windowLayouts().filter { $0.name != name })
+
+        case .setWindowLayoutAutomatic(let name, let on):
+            var layouts = windowLayouts()
+            for index in layouts.indices where layouts[index].name == name { layouts[index].automatic = on }
+            return writeWindowLayouts(layouts)
+
+        case .restoreWindowLayout(let name):
+            restoreWindowLayout(name)
+            return .ok
 
         case .toggleFanBoost:
             return fansModule?.toggleBoost() == true ? .ok : fanFailure
@@ -3566,7 +3590,9 @@ public final class Engine {
 
     private func updateActionHandlers() {
         // The engine's own first: the panel of snippets is the engine's, not a module's.
-        var handlers: [ActionHandler] = [SnippetMenuActionHandler { [weak self] in
+        var handlers: [ActionHandler] = [WindowLayoutActionHandler { [weak self] name in
+            DispatchQueue.main.async { self?.restoreWindowLayout(name) }
+        }, SnippetMenuActionHandler { [weak self] in
             DispatchQueue.main.async { self?.showSnippetMenu() }
         }]
         handlers.append(CleaningActionHandler { [weak self] in
@@ -3713,6 +3739,97 @@ public final class Engine {
         windowDrag?.configure(keys: keys)
     }
 
+    // MARK: - Window layouts (ADR-0066 point 5)
+
+    /// Where windows are read and moved for layouts: never on main, the apps may be slow to answer.
+    private let layoutQueue = DispatchQueue(label: "app.dexterity.window-layouts", qos: .userInitiated)
+
+    private func windowLayouts() -> [WindowLayout] {
+        moduleSettings["windows"].map(WindowLayout.read(settings:)) ?? []
+    }
+
+    private static func layoutDisplays(_ displays: SnapGeometry.Displays) -> [WindowLayout.Display] {
+        displays.screens.map {
+            WindowLayout.Display(frame: SnapGeometry.axRect(fromCocoa: $0.frame, primaryHeight: displays.primaryHeight),
+                                 visible: SnapGeometry.axRect(fromCocoa: $0.visibleFrame, primaryHeight: displays.primaryHeight))
+        }
+    }
+
+    private func saveWindowLayout(_ asked: String) -> CommandResult {
+        let name = WindowLayout.cleaned(asked)
+        let failed = CommandResult.failed(message: Loc.string("Could not save the layout. Check that windows are open and that Dexterity has the Accessibility permission.", comment: "Error when saving a window layout."))
+        var layouts = windowLayouts()
+        guard !name.isEmpty, windowsModule?.isRunning == true,
+              layouts.contains(where: { $0.name == name }) || layouts.count < WindowLayout.most else { return failed }
+        let displays = Self.layoutDisplays(dependencies.displays())
+        let windows = dependencies.dragWindows
+        // The user asked and waits: each app answers within its time limit.
+        let open = layoutQueue.sync { windows.all().map { (app: $0.bundleID ?? "", frame: $0.frame) } }
+        var layout = WindowLayout.capture(name: name, windows: open.filter { !$0.app.isEmpty }, displays: displays)
+        guard !layout.windows.isEmpty else { return failed }
+        if let index = layouts.firstIndex(where: { $0.name == name }) {
+            layout.automatic = layouts[index].automatic
+            layouts[index] = layout
+        } else {
+            layouts.append(layout)
+        }
+        return writeWindowLayouts(layouts)
+    }
+
+    private func writeWindowLayouts(_ layouts: [WindowLayout]) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the window settings.", comment: "Error when saving the settings of the feature Windows."))
+        guard let module = windowsModule else { return failed }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return failed
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        WindowLayout.write(layouts, into: &settings)
+        guard store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        return .ok
+    }
+
+    /// Main thread. Puts the open windows where the layout has them; does nothing while the module is off or paused.
+    private func restoreWindowLayout(_ name: String) {
+        guard windowsModule?.isRunning == true, !paused.value, !asleep.value,
+              let layout = windowLayouts().first(where: { $0.name == name }) else { return }
+        let displays = Self.layoutDisplays(dependencies.displays())
+        let windows = dependencies.dragWindows, paused = self.paused, asleep = self.asleep, excluded = excludedApps.value
+        layoutQueue.async {
+            let open = windows.all().filter { !excluded.contains($0.bundleID ?? "") }
+            for placement in layout.placements(for: open.map { $0.bundleID ?? "" }, displays: displays) {
+                if paused.value || asleep.value { return }
+                let window = open[placement.window]
+                window.move(to: placement.frame.origin)
+                window.resize(to: placement.frame.size)
+                window.move(to: placement.frame.origin)
+            }
+        }
+    }
+
+    /// Waits for a restore under way. Tests only.
+    func flushWindowLayouts() { layoutQueue.sync {} }
+
+    private var displayChange: DispatchWorkItem?
+
+    /// Displays were connected or taken away: the first automatic layout saved with exactly these is put back, once they
+    /// have settled.
+    func displaysChanged() {
+        displayChange?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            let displays = Self.layoutDisplays(self.dependencies.displays())
+            if let layout = self.windowLayouts().first(where: { $0.automatic && $0.matches(displays) }) {
+                self.restoreWindowLayout(layout.name)
+            }
+        }
+        displayChange = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: work)
+    }
+
+    private var screenObserver: NSObjectProtocol?
     private var switcher: WindowSwitcherController?
 
     /// The switcher of windows (ADR-0066): on while the module runs and a shortcut is chosen.
@@ -3742,7 +3859,7 @@ public final class Engine {
             let tap = dependencies.windowDragTap()
             edgeSnap = EdgeSnapController(tap: tap, windows: dependencies.dragWindows, environment: .init(
                 allowed: { !paused.value && !asleep.value }, excluded: { excluded.value }, ownUI: { ownUI.value },
-                displays: { DispatchQueue.main.sync { WindowManager.currentDisplays() } },
+                displays: { [weak self] in DispatchQueue.main.sync { self?.dependencies.displays() ?? SnapGeometry.Displays(screens: [], main: nil) } },
                 settings: { [weak self] in DispatchQueue.main.sync { self?.windowSettings() ?? WindowSettings() } },
                 preview: { [weak self] frame in DispatchQueue.main.async { self?.onSnapPreview?(frame) } }))
         }

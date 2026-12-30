@@ -362,6 +362,8 @@
 	<string>Nie udało się zapisać ustawień układów klawiatury.</string>
 	<key>Could not save the layer settings.</key>
 	<string>Nie udało się zapisać ustawień warstw.</string>
+	<key>Could not save the layout. Check that windows are open and that Dexterity has the Accessibility permission.</key>
+	<string>Nie udało się zapisać układu. Sprawdź, czy okna są otwarte i czy Dexterity ma uprawnienie Dostępność.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Nie udało się zachować ustawień modułu, więc nic nie zmieniono.</string>
 	<key>Could not save the quick actions settings.</key>
@@ -892,6 +894,8 @@
 	<string>Połóż dłoń i palce na gładziku na kilka sekund, a potem je unieś.</string>
 	<key>Resting on a window picks it</key>
 	<string>Chwilowe zatrzymanie na oknie wybiera je</string>
+	<key>Restore window layout</key>
+	<string>Przywróć układ okien</string>
 	<key>Return</key>
 	<string>Return</string>
 	<key>Return to Previous Size</key>
@@ -1818,6 +1822,8 @@
 	<string>zabij wymuś zakończ aktywna</string>
 	<key>launch start application</key>
 	<string>uruchom start program</string>
+	<key>layout windows restore arrange saved</key>
+	<string>układ okna przywróć ułóż zapisany</string>
 	<key>leader sequence key then keys hyper hint</key>
 	<string>leader sekwencja klawisz potem klawisze hyper podpowiedź</string>
 	<key>left</key>

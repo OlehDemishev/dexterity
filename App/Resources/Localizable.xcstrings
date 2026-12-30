@@ -2544,6 +2544,47 @@
         }
       }
     },
+    "A layout remembers which app’s window was where, never a title. A window that is not open is left out. A rule can restore one." : {
+      "comment" : "Section Windows: how layouts work.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Anordnung merkt sich, wo welches Fenster welcher App war, nie einen Titel. Ein nicht geöffnetes Fenster wird ausgelassen. Eine Regel kann sie wiederherstellen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une disposition retient où se trouvait la fenêtre de quelle app, jamais un titre. Une fenêtre non ouverte est ignorée. Une règle peut la restaurer."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розташування пам’ятає, де було вікно якої програми, але ніколи не назву. Не відкрите вікно пропускається. Правило може його відновити."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Układ pamięta, gdzie było okno której aplikacji, nigdy tytuł. Nieotwarte okno jest pomijane. Reguła może go przywrócić."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una disposición recuerda dónde estaba la ventana de cada app, nunca un título. Una ventana que no está abierta se omite. Una regla puede restaurarla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расположение запоминает, где было окно какой программы, но никогда не заголовок. Неоткрытое окно пропускается. Правило может его восстановить."
+          }
+        }
+      }
+    },
     "A recording holds finger positions and times, never keys. To record without running rules, turn on Pause in the menu first." : {
       "comment" : "Touch Visualizer: under the recording controls. Pause is the menu's Pause switch.",
       "localizations" : {
@@ -5936,6 +5977,47 @@
         }
       }
     },
+    "Choose a layout" : {
+      "comment" : "Editor of the action that restores a window layout: none is chosen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anordnung wählen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir une disposition"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть розташування"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz układ"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una disposición"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите расположение"
+          }
+        }
+      }
+    },
     "Choose a variable your rules already use" : {
       "comment" : "Help tag of the menu of variable names in the rule editor.",
       "localizations" : {
@@ -8672,6 +8754,47 @@
         }
       }
     },
+    "Layout" : {
+      "comment" : "Editor of the action that restores a window layout: picker label.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anordnung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disposition"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розташування"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Układ"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disposición"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расположение"
+          }
+        }
+      }
+    },
     "Layouts" : {
       "comment" : "Keyboard section: the page about keyboard layouts (input sources).",
       "localizations" : {
@@ -10066,6 +10189,47 @@
         }
       }
     },
+    "Put back when these displays are connected" : {
+      "comment" : "Section Windows: switch of a saved layout.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederherstellen, wenn diese Bildschirme verbunden werden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer quand ces écrans sont connectés"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відновлювати, коли підключено ці дисплеї"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywracaj po podłączeniu tych monitorów"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar al conectar estas pantallas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстанавливать при подключении этих мониторов"
+          }
+        }
+      }
+    },
     "Put one finger on the very edge of the trackpad and slide it up or down. Turn the edges on, or choose what they change, in the section Rules." : {
       "comment" : "Trackpad section → Edge sliders: how to use them. Rules is the name of a section in the window's sidebar.",
       "localizations" : {
@@ -10107,6 +10271,47 @@
         }
       }
     },
+    "Restore" : {
+      "comment" : "Section Windows: button that puts windows back as a saved layout has them.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederherstellen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відновити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановить"
+          }
+        }
+      }
+    },
     "Rows: %lld" : {
       "comment" : "Editor of a window area: how many rows the grid has.",
       "localizations" : {
@@ -10144,6 +10349,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Строк: %lld"
+          }
+        }
+      }
+    },
+    "Save a layout in the section Windows first." : {
+      "comment" : "Editor of the action that restores a window layout: there is none yet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuerst im Bereich „Fenster“ eine Anordnung speichern."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrez d’abord une disposition dans la section Fenêtres."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спочатку збережіть розташування в розділі «Вікна»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw zapisz układ w sekcji Okna."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero guarda una disposición en la sección Ventanas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала сохраните расположение в разделе «Окна»."
+          }
+        }
+      }
+    },
+    "Save Windows as They Are" : {
+      "comment" : "Section Windows: button that saves a layout.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster so speichern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer les fenêtres telles quelles"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зберегти вікна як є"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz okna tak, jak są"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar las ventanas como están"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить окна как есть"
           }
         }
       }

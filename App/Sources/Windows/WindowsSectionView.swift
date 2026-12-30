@@ -6,6 +6,8 @@ struct WindowsSectionView: View {
     let app: AppModel
     @State private var settings = WindowSettings()
     @State private var macOSTiles = false
+    @State private var layouts: [WindowLayout] = []
+    @State private var newName = ""
 
     var body: some View {
         VStack(spacing: 0) {
@@ -25,6 +27,39 @@ struct WindowsSectionView: View {
                     Text("Moving windows", comment: "Section Windows: heading of the settings of the action “Move window”.")
                 } footer: {
                     Text("Choose where a window goes in a rule, with the action “Move window” or “Move window to an area”.", comment: "Section Windows: how to use it.")
+                        .lookNote()
+                }
+                Section {
+                    ForEach(layouts, id: \.name) { layout in
+                        LabeledContent {
+                            Button { run(.restoreWindowLayout(name: layout.name)) } label: {
+                                Text("Restore", comment: "Section Windows: button that puts windows back as a saved layout has them.")
+                            }
+                            Button(role: .destructive) { run(.deleteWindowLayout(name: layout.name)) } label: { Text("Delete") }
+                        } label: {
+                            Text(verbatim: layout.name)
+                            Toggle(isOn: Binding(get: { layout.automatic }, set: { run(.setWindowLayoutAutomatic(name: layout.name, on: $0)) })) {
+                                Text("Put back when these displays are connected", comment: "Section Windows: switch of a saved layout.")
+                            }
+                            .toggleStyle(.checkbox)
+                        }
+                    }
+                    HStack {
+                        TextField(text: $newName) {
+                            Text("Name", comment: "Section Windows: field for the name of a new layout.")
+                        }
+                        Button {
+                            run(.saveWindowLayout(name: newName))
+                            newName = ""
+                        } label: {
+                            Text("Save Windows as They Are", comment: "Section Windows: button that saves a layout.")
+                        }
+                        .disabled(WindowLayout.cleaned(newName).isEmpty)
+                    }
+                } header: {
+                    Text("Layouts", comment: "Section Windows: heading of the saved window layouts.")
+                } footer: {
+                    Text("A layout remembers which app’s window was where, never a title. A window that is not open is left out. A rule can restore one.", comment: "Section Windows: how layouts work.")
                         .lookNote()
                 }
                 Section {
@@ -88,7 +123,13 @@ struct WindowsSectionView: View {
         save(next)
     }
 
+    private func run(_ command: Command) {
+        app.run(command)
+        load()
+    }
+
     private func load() {
+        if case .windowLayouts(let current) = app.run(.getWindowLayouts) { layouts = current }
         if case .windowSettings(let current, let tiles) = app.run(.getWindowSettings) {
             settings = current
             macOSTiles = tiles

@@ -15,11 +15,14 @@ protocol DraggedWindow: AnyObject {
 /// Finds the window under the pointer. Called on the drag's own queue, never on main or the input thread.
 protocol DragWindows {
     func window(at point: CGPoint) -> DraggedWindow?
+    /// The windows of regular apps that can be placed (not minimized, not full screen), each app's front to back.
+    func all() -> [DraggedWindow]
 }
 
 /// Finds nothing: the default outside `EngineDependencies.live`.
 struct NoDragWindows: DragWindows {
     func window(at point: CGPoint) -> DraggedWindow? { nil }
+    func all() -> [DraggedWindow] { [] }
 }
 
 /// Move and resize a window from anywhere in it, with chosen modifier keys held (ADR-0066 point 2).
@@ -229,6 +232,21 @@ struct SystemDragWindows: DragWindows {
               let frame = Self.frame(element) else { return nil }
         return SystemDraggedWindow(element: element, frame: frame,
                                    bundleID: NSRunningApplication(processIdentifier: pid)?.bundleIdentifier)
+    }
+
+    func all() -> [DraggedWindow] {
+        var found: [DraggedWindow] = []
+        for app in NSWorkspace.shared.runningApplications where app.activationPolicy == .regular && app.processIdentifier != getpid() {
+            let element = AXUIElementCreateApplication(app.processIdentifier)
+            AXUIElementSetMessagingTimeout(element, Float(WindowDragController.answerWithin))
+            for window in Self.attribute(element, kAXWindowsAttribute) as? [AXUIElement] ?? [] {
+                AXUIElementSetMessagingTimeout(window, Float(WindowDragController.answerWithin))
+                guard Self.string(window, kAXSubroleAttribute) == kAXStandardWindowSubrole, !Self.isFullScreen(window),
+                      Self.attribute(window, kAXMinimizedAttribute) as? Bool != true, let frame = Self.frame(window) else { continue }
+                found.append(SystemDraggedWindow(element: window, frame: frame, bundleID: app.bundleIdentifier))
+            }
+        }
+        return found
     }
 
     private static func attribute(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
