@@ -536,6 +536,10 @@
 	<string>Durchschnitt der GPU-Cluster</string>
 	<key>Game Overlay</key>
 	<string>Spielüberlagerung</string>
+	<key>Go to the Space on the left</key>
+	<string>Zum Space links wechseln</string>
+	<key>Go to the Space on the right</key>
+	<string>Zum Space rechts wechseln</string>
 	<key>Hide app</key>
 	<string>App ausblenden</string>
 	<key>Hide or show phrases</key>
@@ -1600,6 +1604,8 @@
 	<string>„Auf Bildschirm behalten“ aktivieren oder deaktivieren</string>
 	<key>Turn keyboard access on or off</key>
 	<string>Tastatursteuerung ein- oder ausschalten</string>
+	<key>Turn on “Move left or right a space” in System Settings → Keyboard → Keyboard Shortcuts → Mission Control.</key>
+	<string>„Einen Space nach links/rechts bewegen“ in den Systemeinstellungen unter Tastatur → Tastaturkurzbefehle → Mission Control aktivieren.</string>
 	<key>Turn speak item under the pointer on or off</key>
 	<string>„Objekt unter dem Zeiger sprechen“ aktivieren oder deaktivieren</string>
 	<key>Turn speak selection on or off</key>

@@ -536,6 +536,10 @@
 	<string>Średnia klastrów GPU</string>
 	<key>Game Overlay</key>
 	<string>Nakładka gry</string>
+	<key>Go to the Space on the left</key>
+	<string>Przejdź do biurka po lewej</string>
+	<key>Go to the Space on the right</key>
+	<string>Przejdź do biurka po prawej</string>
 	<key>Hide app</key>
 	<string>Ukryj aplikację</string>
 	<key>Hide or show phrases</key>
@@ -1600,6 +1604,8 @@
 	<string>Włącz lub wyłącz Utrzymuj na ekranie</string>
 	<key>Turn keyboard access on or off</key>
 	<string>Włącz lub wyłącz dostęp z klawiatury</string>
+	<key>Turn on “Move left or right a space” in System Settings → Keyboard → Keyboard Shortcuts → Mission Control.</key>
+	<string>Włącz „Przejdź o jedno biurko w lewo/prawo” w Ustawieniach systemowych → Klawiatura → Skróty klawiszowe → Mission Control.</string>
 	<key>Turn speak item under the pointer on or off</key>
 	<string>Włącz lub wyłącz Czytaj rzecz pod wskaźnikiem</string>
 	<key>Turn speak selection on or off</key>

@@ -536,6 +536,10 @@
 	<string>Середнє по кластерах ГП</string>
 	<key>Game Overlay</key>
 	<string>Шар гри</string>
+	<key>Go to the Space on the left</key>
+	<string>Перейти до простору ліворуч</string>
+	<key>Go to the Space on the right</key>
+	<string>Перейти до простору праворуч</string>
 	<key>Hide app</key>
 	<string>Сховати програму</string>
 	<key>Hide or show phrases</key>
@@ -1600,6 +1604,8 @@
 	<string>Увімкнути або вимкнути функцію «Залишити на екрані»</string>
 	<key>Turn keyboard access on or off</key>
 	<string>Увімкнути чи вимкнути доступ із клавіатури</string>
+	<key>Turn on “Move left or right a space” in System Settings → Keyboard → Keyboard Shortcuts → Mission Control.</key>
+	<string>Увімкніть «Перейти на простір ліворуч/праворуч» у Системних параметрах → Клавіатура → Клавіатурні скорочення → Mission Control.</string>
 	<key>Turn speak item under the pointer on or off</key>
 	<string>Увімкнути чи вимкнути функцію «Промовляти елемент під вказівником»</string>
 	<key>Turn speak selection on or off</key>

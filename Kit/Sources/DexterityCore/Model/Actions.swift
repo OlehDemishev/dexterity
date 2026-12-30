@@ -18,11 +18,15 @@ public enum SystemCommand: String, Codable, CaseIterable, Sendable {
     case toggleDarkMode, ejectDisks, emptyTrash
     /// The fans (ADR-0065 point 7). Unreadable (kept) for an older version too.
     case fanBoost, fansMacOS, fansSilent, fansAdaptive, fansTurbo
+    /// The Space to the left or right, by macOS's own shortcut (ADR-0066 point 8). Unreadable (kept) for an older version too.
+    case previousSpace, nextSpace
+
+    public var isSpaceCommand: Bool { self == .previousSpace || self == .nextSpace }
 
     public var isFanCommand: Bool {
         switch self {
         case .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo: return true
-        case .missionControl, .lockScreen, .sleepDisplay, .toggleDarkMode, .ejectDisks, .emptyTrash: return false
+        case .missionControl, .lockScreen, .sleepDisplay, .toggleDarkMode, .ejectDisks, .emptyTrash, .previousSpace, .nextSpace: return false
         }
     }
 
@@ -30,7 +34,7 @@ public enum SystemCommand: String, Codable, CaseIterable, Sendable {
     public var isQuickAction: Bool {
         switch self {
         case .toggleDarkMode, .ejectDisks, .emptyTrash: return true
-        case .missionControl, .lockScreen, .sleepDisplay, .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo: return false
+        case .missionControl, .lockScreen, .sleepDisplay, .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo, .previousSpace, .nextSpace: return false
         }
     }
 }
