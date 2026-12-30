@@ -115,6 +115,8 @@ struct EngineDependencies {
     var scrollTap: () -> ScrollTapping = { NoScrollTap() }
     /// The tap of the other mouse buttons (ADR-0067). The default sees nothing; `live` taps.
     var buttonTap: () -> ButtonTapping = { NoButtonTap() }
+    /// Listens to the pointer for corners and edges (ADR-0067). The default hears nothing.
+    var pointerListener: () -> PointerListening = { NoPointerListener() }
     /// Whether macOS itself tiles a window dragged to an edge; then Dexterity stays off. Read only, never written.
     var macOSTilesByDrag: () -> Bool = { false }
 
@@ -187,6 +189,7 @@ struct EngineDependencies {
         displays: { WindowManager.currentDisplays() },
         scrollTap: { ScrollTap() },
         buttonTap: { ButtonTap() },
+        pointerListener: { PointerListener() },
         macOSTilesByDrag: {
             guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 15 else { return false }
             return CFPreferencesCopyAppValue("EnableTilingByEdgeDrag" as CFString, "com.apple.WindowManager" as CFString) as? Bool ?? true

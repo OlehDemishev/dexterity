@@ -15,6 +15,14 @@
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
+## 2026-12-30 — Screen corners and edges (branch `feat/screen-corners`)
+
+Done: ADR-0067 point 6: a rule can start when the pointer rests in a corner or at an edge (0.2 s), or the wheel turns there.
+The pointer is only listened to, and only while such a rule exists. No edge where the next screen goes on.
+Checked: `./scripts/check.sh` on the head commit; `ScreenEdgeTests` (pure). No tap was made.
+Left: the time cannot be chosen; the wheel's step still reaches the app under the pointer; the editor names macOS's hot
+corners in general, not which one is set. Not tried with a real mouse.
+
 ## 2026-12-30 — Mouse buttons (branch `feat/mouse-buttons`)
 
 Done: ADR-0067 points 1 and 2 in one change: a rule can start from mouse button 3 and up: click, double click, hold, or hold

@@ -144,6 +144,8 @@
 	<string>Правило для этой клавиши ждёт вашего одобрения.</string>
 	<key>A rule for this key works only in some apps or modes.</key>
 	<string>Правило для этой клавиши действует только в некоторых приложениях или режимах.</string>
+	<key>A screen corner or edge</key>
+	<string>Угол или край экрана</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Коснулся второй палец, поэтому это не было скольжением вдоль края.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
@@ -856,6 +858,8 @@
 	<string>Сводите или разводите пальцы небрежно, позволяя им немного поворачиваться.</string>
 	<key>Play macro</key>
 	<string>Воспроизвести макрос</string>
+	<key>Pointer at the %@</key>
+	<string>Указатель: %@</string>
 	<key>Pointer’s place at the start</key>
 	<string>Место указателя в начале</string>
 	<key>Power manager average</key>
@@ -1678,6 +1682,10 @@
 	<string>Подождать %@ с</string>
 	<key>Wait between %1$@ and %2$@ seconds</key>
 	<string>Ожидание — от %1$@ до %2$@ с</string>
+	<key>Wheel down at the %@</key>
+	<string>Колесо вниз: %@</string>
+	<key>Wheel up at the %@</key>
+	<string>Колесо вверх: %@</string>
 	<key>When %1$@ in %2$@ while %4$@, do %3$@</key>
 	<string>Когда %1$@ в %2$@, пока %4$@, выполнить: %3$@</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
@@ -1908,6 +1916,8 @@
 	<string>правый край</string>
 	<key>right turn twist</key>
 	<string>вправо повернуть крутить</string>
+	<key>screen corner edge hot pointer wheel</key>
+	<string>экран угол край активный указатель колесо</string>
 	<key>script osascript</key>
 	<string>скрипт сценарий osascript</string>
 	<key>shortcut send keyboard combo</key>

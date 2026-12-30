@@ -9861,43 +9861,84 @@
         }
       }
     },
-    "Make a rule in Rules and choose “A mouse button” as its trigger: click, double click, hold, or hold and move." : {
-      "comment" : "Section Mouse: where the buttons are set up.",
+    "macOS’s own hot corners still act as well. The Mouse feature must be on." : {
+      "comment" : "Rule editor: note under a trigger of a screen corner. “hot corners”: macOS's name for them.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erstelle unter „Regeln“ eine Regel und wähle „Eine Maustaste“ als Auslöser: Klick, Doppelklick, Halten oder Halten und Bewegen."
+            "value" : "Die aktiven Ecken von macOS wirken weiterhin. Die Funktion „Maus“ muss eingeschaltet sein."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Créez une règle dans Règles et choisissez « Un bouton de souris » comme déclencheur : clic, double-clic, maintien, ou maintien et mouvement."
+            "value" : "Les coins actifs de macOS agissent toujours. La fonction Souris doit être activée."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Створіть правило в «Правилах» і виберіть тригер «Кнопка миші»: клацання, подвійне клацання, утримання або утримання з рухом."
+            "value" : "Активні кути macOS теж діють. Функцію «Миша» має бути ввімкнено."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utwórz regułę w Regułach i wybierz wyzwalacz „Przycisk myszy”: kliknięcie, dwukrotne kliknięcie, przytrzymanie lub przytrzymanie z ruchem."
+            "value" : "Aktywne rogi macOS nadal działają. Funkcja Mysz musi być włączona."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crea una regla en Reglas y elige «Un botón del ratón» como activador: clic, doble clic, mantener, o mantener y mover."
+            "value" : "Las esquinas activas de macOS siguen funcionando. La función Ratón debe estar activada."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Создайте правило в «Правилах» и выберите триггер «Кнопка мыши»: щелчок, двойной щелчок, удержание или удержание с движением."
+            "value" : "Активные углы macOS тоже срабатывают. Функция «Мышь» должна быть включена."
+          }
+        }
+      }
+    },
+    "Make a rule in Rules and choose “A mouse button” as its trigger: click, double click, hold, or hold and move. “A screen corner or edge” works too." : {
+      "comment" : "Section Mouse: where the buttons are set up.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstelle unter „Regeln“ eine Regel und wähle „Eine Maustaste“ als Auslöser: Klick, Doppelklick, Halten oder Halten und Bewegen. „Eine Bildschirmecke oder ein Rand“ geht auch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créez une règle dans Règles et choisissez « Un bouton de souris » comme déclencheur : clic, double-clic, maintien, ou maintien et mouvement. « Un coin ou un bord de l’écran » fonctionne aussi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створіть правило в «Правилах» і виберіть тригер «Кнопка миші»: клацання, подвійне клацання, утримання або утримання з рухом. Підійде й «Кут або край екрана»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utwórz regułę w Regułach i wybierz wyzwalacz „Przycisk myszy”: kliknięcie, dwukrotne kliknięcie, przytrzymanie lub przytrzymanie z ruchem. Działa też „Róg lub krawędź ekranu”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea una regla en Reglas y elige «Un botón del ratón» como activador: clic, doble clic, mantener, o mantener y mover. También sirve «Una esquina o un borde de la pantalla»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создайте правило в «Правилах» и выберите триггер «Кнопка мыши»: щелчок, двойной щелчок, удержание или удержание с движением. Подойдёт и «Угол или край экрана»."
           }
         }
       }
@@ -14043,6 +14084,47 @@
         }
       }
     },
+    "The pointer rests there" : {
+      "comment" : "Rule editor: what starts a rule at a corner of the screen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Zeiger ruht dort"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le pointeur y reste"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вказівник затримується там"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wskaźnik tam spoczywa"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El puntero se queda ahí"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Указатель задерживается там"
+          }
+        }
+      }
+    },
     "The recorded steps are waiting in Dexterity’s window." : {
       "comment" : "Short note on screen when the recording of a macro ended by itself, after the sentence that says why. The list of steps is open in the Rules or Keyboard section.",
       "localizations" : {
@@ -14244,6 +14326,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Боковые края дают половины, верхний — весь экран, углы — четверти. Место видно до того, как отпустить."
+          }
+        }
+      }
+    },
+    "The wheel turns down there" : {
+      "comment" : "Rule editor: what starts a rule at a corner of the screen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Rad dreht sich dort nach unten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La molette tourne vers le bas"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там крутять коліщатко вниз"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam kółko obraca się w dół"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rueda gira ahí hacia abajo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там крутят колесо вниз"
+          }
+        }
+      }
+    },
+    "The wheel turns up there" : {
+      "comment" : "Rule editor: what starts a rule at a corner of the screen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Rad dreht sich dort nach oben"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La molette tourne vers le haut"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там крутять коліщатко вгору"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam kółko obraca się w górę"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rueda gira ahí hacia arriba"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там крутят колесо вверх"
           }
         }
       }

@@ -144,6 +144,8 @@
 	<string>Правило для цієї клавіші чекає на ваше схвалення.</string>
 	<key>A rule for this key works only in some apps or modes.</key>
 	<string>Правило для цієї клавіші діє лише в деяких програмах або режимах.</string>
+	<key>A screen corner or edge</key>
+	<string>Кут або край екрана</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Торкнувся другий палець, тож це не було ковзання вздовж краю.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
@@ -856,6 +858,8 @@
 	<string>Зводьте чи розводьте пальці недбало, дозволяючи їм трохи повертатися.</string>
 	<key>Play macro</key>
 	<string>Відтворити макрос</string>
+	<key>Pointer at the %@</key>
+	<string>Вказівник: %@</string>
 	<key>Pointer’s place at the start</key>
 	<string>Місце вказівника на початку</string>
 	<key>Power manager average</key>
@@ -1678,6 +1682,10 @@
 	<string>Зачекати %@ с</string>
 	<key>Wait between %1$@ and %2$@ seconds</key>
 	<string>Очікування — від %1$@ до %2$@ с</string>
+	<key>Wheel down at the %@</key>
+	<string>Коліщатко вниз: %@</string>
+	<key>Wheel up at the %@</key>
+	<string>Коліщатко вгору: %@</string>
 	<key>When %1$@ in %2$@ while %4$@, do %3$@</key>
 	<string>Коли %1$@ у %2$@, поки %4$@, виконати: %3$@</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
@@ -1908,6 +1916,8 @@
 	<string>правий край</string>
 	<key>right turn twist</key>
 	<string>вправо повернути крутити</string>
+	<key>screen corner edge hot pointer wheel</key>
+	<string>екран кут край активний вказівник коліщатко</string>
 	<key>script osascript</key>
 	<string>скрипт osascript</string>
 	<key>shortcut send keyboard combo</key>

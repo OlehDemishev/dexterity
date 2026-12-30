@@ -144,6 +144,8 @@
 	<string>Eine Regel für diese Taste wartet auf deine Bestätigung.</string>
 	<key>A rule for this key works only in some apps or modes.</key>
 	<string>Eine Regel für diese Taste gilt nur in manchen Apps oder Modi.</string>
+	<key>A screen corner or edge</key>
+	<string>Eine Bildschirmecke oder ein Rand</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Ein zweiter Finger hat berührt, daher war es kein Streichen am Rand.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
@@ -856,6 +858,8 @@
 	<string>Ziehe die Finger beiläufig zusammen oder auseinander und lass sie sich dabei ein wenig drehen.</string>
 	<key>Play macro</key>
 	<string>Makro abspielen</string>
+	<key>Pointer at the %@</key>
+	<string>Zeiger: %@</string>
 	<key>Pointer’s place at the start</key>
 	<string>Position des Zeigers beim Start</string>
 	<key>Power manager average</key>
@@ -1678,6 +1682,10 @@
 	<string>%@ s warten</string>
 	<key>Wait between %1$@ and %2$@ seconds</key>
 	<string>Zwischen %1$@ und %2$@ Sekunden warten</string>
+	<key>Wheel down at the %@</key>
+	<string>Rad nach unten: %@</string>
+	<key>Wheel up at the %@</key>
+	<string>Rad nach oben: %@</string>
 	<key>When %1$@ in %2$@ while %4$@, do %3$@</key>
 	<string>Wenn %1$@ in %2$@, solange %4$@, dann %3$@</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
@@ -1908,6 +1916,8 @@
 	<string>rechter Rand</string>
 	<key>right turn twist</key>
 	<string>rechts drehen Uhrzeigersinn</string>
+	<key>screen corner edge hot pointer wheel</key>
+	<string>bildschirm ecke rand aktive zeiger rad</string>
 	<key>script osascript</key>
 	<string>skript osascript</string>
 	<key>shortcut send keyboard combo</key>

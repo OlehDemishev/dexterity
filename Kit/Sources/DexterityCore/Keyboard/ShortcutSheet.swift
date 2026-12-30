@@ -150,7 +150,7 @@ public enum ShortcutSheet {
     static func isKeyboard(_ trigger: Trigger) -> Bool {
         switch trigger {
         case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText, .modifierTap: return true
-        case .mouseButton: return false
+        case .mouseButton, .screenEdge: return false
         default: return false
         }
     }

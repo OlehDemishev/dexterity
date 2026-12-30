@@ -144,6 +144,8 @@
 	<string>Reguła dla tego klawisza czeka na Twoje zatwierdzenie.</string>
 	<key>A rule for this key works only in some apps or modes.</key>
 	<string>Reguła dla tego klawisza działa tylko w niektórych aplikacjach lub trybach.</string>
+	<key>A screen corner or edge</key>
+	<string>Róg lub krawędź ekranu</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Dotknął drugi palec, więc nie było to przesunięcie wzdłuż krawędzi.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
@@ -856,6 +858,8 @@
 	<string>Szczypaj niedbale, pozwalając palcom trochę się obracać.</string>
 	<key>Play macro</key>
 	<string>Odtwórz makro</string>
+	<key>Pointer at the %@</key>
+	<string>Wskaźnik: %@</string>
 	<key>Pointer’s place at the start</key>
 	<string>Położenie wskaźnika na początku</string>
 	<key>Power manager average</key>
@@ -1678,6 +1682,10 @@
 	<string>Czekaj %@ s</string>
 	<key>Wait between %1$@ and %2$@ seconds</key>
 	<string>Czekaj od %1$@ do %2$@ s</string>
+	<key>Wheel down at the %@</key>
+	<string>Kółko w dół: %@</string>
+	<key>Wheel up at the %@</key>
+	<string>Kółko w górę: %@</string>
 	<key>When %1$@ in %2$@ while %4$@, do %3$@</key>
 	<string>Kiedy %1$@ w %2$@, dopóki %4$@, wykonaj: %3$@</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
@@ -1908,6 +1916,8 @@
 	<string>prawa krawędź</string>
 	<key>right turn twist</key>
 	<string>prawo obrót przekręć</string>
+	<key>screen corner edge hot pointer wheel</key>
+	<string>ekran róg krawędź aktywny wskaźnik kółko</string>
 	<key>script osascript</key>
 	<string>skrypt osascript</string>
 	<key>shortcut send keyboard combo</key>

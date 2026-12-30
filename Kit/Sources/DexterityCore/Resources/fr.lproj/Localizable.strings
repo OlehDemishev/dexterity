@@ -144,6 +144,8 @@
 	<string>Une règle de cette touche attend votre approbation.</string>
 	<key>A rule for this key works only in some apps or modes.</key>
 	<string>Une règle de cette touche ne s’applique que dans certaines apps ou certains modes.</string>
+	<key>A screen corner or edge</key>
+	<string>Un coin ou un bord de l’écran</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Un deuxième doigt a touché, ce n’était donc pas un glissement sur un bord.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
@@ -856,6 +858,8 @@
 	<string>Pincez sans soin, en laissant les doigts tourner un peu.</string>
 	<key>Play macro</key>
 	<string>Exécuter une macro</string>
+	<key>Pointer at the %@</key>
+	<string>Pointeur : %@</string>
 	<key>Pointer’s place at the start</key>
 	<string>Position du pointeur au départ</string>
 	<key>Power manager average</key>
@@ -1678,6 +1682,10 @@
 	<string>Attendre %@ s</string>
 	<key>Wait between %1$@ and %2$@ seconds</key>
 	<string>Attendre entre %1$@ et %2$@ secondes</string>
+	<key>Wheel down at the %@</key>
+	<string>Molette vers le bas : %@</string>
+	<key>Wheel up at the %@</key>
+	<string>Molette vers le haut : %@</string>
 	<key>When %1$@ in %2$@ while %4$@, do %3$@</key>
 	<string>Quand %1$@ dans %2$@, tant que %4$@ : %3$@</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
@@ -1908,6 +1916,8 @@
 	<string>bord droit</string>
 	<key>right turn twist</key>
 	<string>droite tourner horaire</string>
+	<key>screen corner edge hot pointer wheel</key>
+	<string>écran coin bord actif pointeur molette</string>
 	<key>script osascript</key>
 	<string>script osascript</string>
 	<key>shortcut send keyboard combo</key>
