@@ -52,6 +52,11 @@ struct OverviewTileView: View {
         case .snippets: SnippetsTile(overview: overview)
         case .keepAwake: KeepAwakeTile(model: model.keepAwake, apps: model.editor.apps, overview: overview)
         case .macLoad: MacLoadTile(overview: overview)
+        case .fans:
+            StripContent(foot: Text("Speeds and temperatures are on the page System → Fans.", comment: "Overview, Fans tile. Use the names of the section System and its page Fans.")) {
+                // Still: nothing is read for this tile.
+                SpinningFan(rpm: 0, size: 30, hub: Look.quiet).accessibilityHidden(true)
+            }
         case .quickActions: QuickActionsTile(model: model.quickActions)
         case .protection: ProtectionTile(overview: overview, protection: model.quitProtection, cleaning: model.cleaning)
         case .shortcuts: ShortcutsTile(overview: overview)

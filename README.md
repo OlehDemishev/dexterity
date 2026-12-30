@@ -687,6 +687,11 @@ Decisions and their reasons: [`docs/adr`](docs/adr/README.md).
 Every feature and fix ends with translations: a new or changed text is added in all supported languages
 in the same pull request, or `./scripts/check.sh` fails.
 
+### Fans and temperatures
+
+Off by default. Switch it on in System → Fans to see how fast the fans turn and how warm the Mac is. Dexterity only reads: it
+needs no permission and changes nothing.
+
 ### Translations
 
 Texts live in three string catalogs, keyed by the English text, with a comment for translators on each:
@@ -716,6 +721,7 @@ change to the Kit's catalog and commit both (`./scripts/check.sh` tells you when
 
 - Ideas and, where noted in file headers, adapted code from [Vorssaint](https://github.com/vorssaint/vorssaint-utils) (GPL-3.0).
 - The MultitouchSupport struct layout comes from the work of the MiddleClick and OpenMultitouchSupport projects.
+- The reading of fans and temperatures is taken from [MacFanOverride](https://github.com/huntly-digital/MacFanOverride) (MIT, Copyright (c) 2026 Huntly Digital).
 - Keep Awake, Mac load and Quick actions are adapted from AI Hub Bar (MIT, Copyright (c) 2026 Oleh Demishev).
 - Updates by [Sparkle](https://github.com/sparkle-project/Sparkle) (MIT); licence notices in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 - Inspired by BetterTouchTool, Karabiner-Elements and Rectangle.

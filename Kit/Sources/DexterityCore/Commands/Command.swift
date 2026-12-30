@@ -187,6 +187,13 @@ public enum Command: Codable, Hashable, Sendable {
     /// `Engine.onMacLoad`. The app's windows only.
     case setMacSectionOnScreen(active: Bool)
 
+    // Fans (ADR-0065)
+    /// The newest reading of fans and temperatures, as `CommandResult.fans`. The app's windows only.
+    case getFans
+    /// The page that shows them appeared or went: while it is there, they are read every 2 s and `Engine.onFans` is called.
+    /// The app's windows only.
+    case setFansOnScreen(active: Bool)
+
     // The Accessibility permission (#156)
     /// Asks macOS for the permission and watches for it. The app's windows and menu only: no other program makes macOS prompt.
     case requestAccessibility
@@ -248,6 +255,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
              .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers, .getQuitProtection, .getCleaningLock,
              .getVariables, .listSnippets, .listShortcuts, .getMacroRecording, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings, .getKeepAwake, .getMacLoad, .setMacSectionOnScreen,
+             .getFans, .setFansOnScreen,
              .getQuickActions:
             return .read
         case .requestAccessibility:
@@ -347,6 +355,8 @@ public enum Command: Codable, Hashable, Sendable {
             return duration.seconds.map { "Keep the Mac awake for \(Int($0 / 60)) minutes" } ?? "Keep the Mac awake until switched off"
         case .releaseAwake: return "Stop keeping the Mac awake by hand"
         case .getMacLoad: return "Read the Mac load settings and readings"
+        case .getFans: return "Read the fans and temperatures"
+        case .setFansOnScreen(let active): return active ? "Read the fans while they are shown" : "Stop reading the fans"
         case .getQuickActions: return "Read the quick actions"
         case .saveQuickActions: return "Save the quick actions settings"
         case .performQuickAction(let action): return "Quick action: \(action.rawValue)"
@@ -440,7 +450,7 @@ public enum Command: Codable, Hashable, Sendable {
 
     /// Only the app's own windows may send it: approvals (ADR-0034), the touch visualizer (ADR-0037) and its
     /// gesture check (ADR-0045), own shapes (ADR-0046) and key remaps (#103).
-    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest || isCleaningCommand || isMacroRecordingCommand || isKeepAwakeSettings || isMacLoadCommand || isQuickActionsCommand }
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest || isCleaningCommand || isMacroRecordingCommand || isKeepAwakeSettings || isMacLoadCommand || isQuickActionsCommand || isFansCommand }
 
     /// Recording a macro writes down what the user types (ADR-0061 part 2): never for a link, a script, a local program or
     /// an agent.
@@ -486,6 +496,14 @@ public enum Command: Codable, Hashable, Sendable {
     public var isMacLoadCommand: Bool {
         switch self {
         case .getMacLoad, .saveMacLoad, .setMacSectionOnScreen: return true
+        default: return false
+        }
+    }
+
+    /// The Mac's fans and temperatures: for the app's windows (ADR-0065).
+    public var isFansCommand: Bool {
+        switch self {
+        case .getFans, .setFansOnScreen: return true
         default: return false
         }
     }
@@ -804,6 +822,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case keepAwake(KeepAwakeState)
     /// `getMacLoad`.
     case macLoad(MacLoadState)
+    /// `getFans`.
+    case fans(FansState)
     /// `getQuickActions`.
     case quickActions(QuickActionsState)
     /// `listSystemLevels`: every level, with why it cannot be changed if it cannot.

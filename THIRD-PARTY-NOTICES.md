@@ -3,6 +3,35 @@
 Dexterity is free software under the GNU General Public License v3.0 or later (see `LICENSE`).
 It includes the following third-party code, whose licences are compatible with the GPL.
 
+## MacFanOverride (parts)
+
+Reading fans and temperatures (module “Fans”, ADR-0065). https://github.com/huntly-digital/MacFanOverride, commit 47c92f1:
+`Kit/Sources/CSMC` (copied), `App/Sources/Look/FanRotor.swift` (copied), `App/Sources/Fans` (the fan gauge, adapted), `DexterityCore/Fans` and `DexterityEngine/System/FanSystem.swift` (adapted). The neutral graphite colours of the app's windows (`App/Sources/Look/Palette.swift`) follow its "Graphite" theme. Name, logo and views are not used.
+
+```text
+MIT License
+
+Copyright (c) 2026 Huntly Digital
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Sparkle 2.11.0
 
 Software updates. https://github.com/sparkle-project/Sparkle — bundled as `Sparkle.framework`.
@@ -143,33 +172,4 @@ HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
 STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING
 IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
-```
-
-## MacFanOverride (commit 47c92f1)
-
-https://github.com/huntly-digital/MacFanOverride — no code is bundled. The neutral graphite colours of the app's windows
-(`App/Sources/Look/Palette.swift`) follow its "Graphite" theme. Its MIT licence follows verbatim.
-
-```text
-MIT License
-
-Copyright (c) 2026 Huntly Digital
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
 ```

@@ -231,6 +231,7 @@ final class OverviewModel: ObservableObject {
         case .layouts: app.layoutSettings.setEnabled(enabled)
         case .keepAwake: app.keepAwake.setEnabled(enabled)
         case .macLoad: app.macLoad.setEnabled(enabled)
+        case .fans: app.fans.setEnabled(enabled)
         case .quickActions: app.quickActions.setEnabled(enabled)
         default:
             guard let id = tile.moduleID else { return }

@@ -41,12 +41,19 @@ Done: graphite surfaces with the one teal accent (values after MacFanOverride, c
 short animations on switches and chips, none with Reduce Motion. Overview: every tile has a picture or live content, dimmed in place while its
 feature is off, one short line; the trackpad's tile is the largest, shortcuts and windows are strips, the page fits a window. No feature, format or
 engine change; no new texts. The English "Keyboard" in the Russian pictures was only the made-up module of the checks.
-Decided without asking: started from main, not from `feat/menu-shortcuts` (PR 147 waits for a try on a real Mac). PR 147 and `feat/fans-reading`
-have to adapt when they merge main: a new tile needs a `size`, an `about`, content with `.tilePicture()` and `TileFoot` (or `StripContent`);
+Decided without asking: started from main, not from `feat/menu-shortcuts` (PR 147 waits for a try on a real Mac). The fans tile and page of PR 198 are
+adapted here; PR 147 has to adapt when it merges main: a new tile needs a `size`, an `about`, content with `.tilePicture()` and `TileFoot` (or `StripContent`);
 `OverviewModel.Keyboard` now has `changed`, `Trackpad` the two edge levels; section pages use `lookForm()`, `lookNote()` and the measures in `Look/`.
 Checked: check.sh; pictures of the sections in ru, de and en (dark; light and the smallest window too) compared with the drawings. Pictures before
 and after are in `~/Projects/_orchestrator/briefs/dexterity-look/`.
 Left: not tried on a real Mac: hover, the animations, Increase Contrast and Reduce Motion (pictures cannot show them).
+
+## 2026-12-30 — Fans: speeds and temperatures (branch `feat/fans-reading`)
+
+Done: the module Fans (ADR-0065), reading half: System → Fans shows fan speeds (MacFanOverride's rotor and gauge) and temperatures.
+Off by default, no permission, nothing written to a fan. ADR-0065 set to Accepted under CLAUDE.md rule 11.
+Checked: `./scripts/check.sh` green, CI on PR 198. Not tried by hand: values against MacFanOverride on the Mac mini.
+Left: fan control and the helper (own PR, stays open).
 
 ## 2026-12-30 — Timers of the input thread on time (branch `fix/strict-timers`)
 
