@@ -36,6 +36,17 @@
 - next beta: look through the main window, light and dark, and say what still looks wrong (hover, switches, the drawn pictures on Overview)
 <!-- summary:end -->
 
+## 2026-12-30 — Windows: the green button fills the screen (branch `feat/window-green`)
+
+Done: ADR-0066 point 6, first half (off by default): a plain click on a green button makes the window fill its screen.
+Checked: `./scripts/check.sh` on the head commit; `WindowDragTests` with fakes.
+Left, and why:
+- Quitting chosen apps when their last window closes (point 6): Accessibility lists only the current Space's windows, so
+  "no window left" cannot be told safely yet; it needs a trial on a real Mac. Not shown in the window.
+- Dock previews and click to minimize (point 7): previews need Screen Recording and pictures of windows (also open from
+  point 4). Not started, not shown.
+- Not tried on a real Mac: whether the green button is recognised in common apps.
+
 ## 2026-12-30 — Windows: go to the next or previous Space (branch `feat/window-spaces`)
 
 Done: ADR-0066 point 8: two system commands for rules that press macOS's own "move left or right a space" shortcut; if it is off,
