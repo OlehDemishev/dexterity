@@ -251,7 +251,10 @@ final class AppModel: ObservableObject {
             self?.touchVisualizer.receive(update)
         }
         engine.start()
-        if system.dex.isOn() { MainActor.assumeIsolated { system.dex.set(true, engine) } }
+        MainActor.assumeIsolated {
+            system.serveShortcuts(engine)
+            if system.dex.isOn() { system.dex.set(true, engine) }
+        }
         refreshLists()
         system.receiveLinks { [weak self] url in self?.openLink(url) }
         // Quitting stops the engine: the key tap and devices close, and hidutil remaps, which would
