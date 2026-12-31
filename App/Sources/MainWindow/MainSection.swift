@@ -74,6 +74,18 @@ enum MainSection: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
+    /// Its colour in the styles that give each section one (ADR-0070).
+    var hue: LookHue {
+        switch self {
+        case .overview, .trackpad, .mouse: return .blue
+        case .rules, .shortcuts: return .purple
+        case .keyboard, .windows: return .indigo
+        case .snippets: return .pink
+        case .system: return .orange
+        case .general, .permissions: return .gray
+        }
+    }
+
     /// The help tag, the one the toolbar button of the Rules window had.
     var help: String? {
         switch self {

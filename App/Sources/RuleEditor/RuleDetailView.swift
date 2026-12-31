@@ -35,7 +35,7 @@ struct RuleDetailView: View {
                     .padding(.vertical, 12)
             }
         }
-        .background(Look.page)
+        .background(Look.pageGround)
         .navigationTitle(editor.displayName(ruleID))
         .sheet(isPresented: $showJSON) {
             RuleJSONView(draft: draft, saved: editor.session.savedRule(ruleID), state: state)

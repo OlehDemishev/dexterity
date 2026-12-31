@@ -8,20 +8,24 @@ enum MenuLook {
     static let size = CGSize(width: 360, height: 480)
     static let stripWidth: CGFloat = 52
     static let padding: CGFloat = 14
-    static let cardRadius: CGFloat = 12
-    static let controlRadius: CGFloat = 8
+    static var cardRadius: CGFloat { min(Look.cardRadius, 16) }
+    static var controlRadius: CGFloat { min(Look.controlRadius + 1, 12) }
+    /// The style's own surfaces; Graphite keeps the system's colours in the menu.
+    private static var own: Bool { Look.style.choice != .graphite }
+    static var page: Color { own ? Look.page : .clear }
 
     /// 11 pt: nothing in the menu is smaller (`.caption` is 10).
     static let small = Font.subheadline
 
     /// The accent as a fill, with white text, in light and dark.
-    static let accentFill = Look.accentFill
+    static var accentFill: Color { Look.accentFill }
+    static var onAccent: Color { Look.onAccent }
     /// The accent as text or a line.
-    static let accentText = Look.accentText
+    static var accentText: Color { Look.accentText }
     /// Quiet text that still has a contrast of 4.5 to 1 on the window and the cards (`.secondary` does not in light).
-    static let quiet = Color.primary.opacity(0.7)
+    static var quiet: Color { own ? Look.quiet : Color.primary.opacity(0.7) }
     /// A tint, so that a card stands off whatever the window's material is.
-    static let card = Color.primary.opacity(0.06)
+    static var card: Color { own ? Look.card : Color.primary.opacity(0.06) }
     static let hover = Color.primary.opacity(0.08)
     static let pressed = Color.primary.opacity(0.14)
 }
@@ -29,15 +33,13 @@ enum MenuLook {
 /// A rounded card; with Increase Contrast it also has an outline.
 private struct MenuCard: ViewModifier {
     var fill: Color
-    @Environment(\.colorSchemeContrast) private var contrast
 
     func body(content: Content) -> some View {
         content
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: MenuLook.cardRadius).fill(fill))
-            .overlay(RoundedRectangle(cornerRadius: MenuLook.cardRadius)
-                .strokeBorder(Color(nsColor: .separatorColor), lineWidth: contrast == .increased ? 1 : 0))
+            .lookCard(fill: fill, line: Look.style.choice == .graphite ? .clear : Look.edge,
+                      radius: MenuLook.cardRadius)
     }
 }
 

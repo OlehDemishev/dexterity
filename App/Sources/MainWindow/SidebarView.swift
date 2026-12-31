@@ -26,6 +26,7 @@ struct SidebarView: View {
         .padding(.horizontal, 10)
         .frame(width: Self.width)
         .background(Look.sidebar)
+        .background { if Look.style.translucentSidebar { LookBackdrop(material: .sidebar) } }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Sections", comment: "Read by VoiceOver for the sidebar of the main window."))
     }
@@ -35,7 +36,7 @@ struct SidebarView: View {
         if let title = group.title {
             Text(verbatim: title)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(Look.quiet)
+                .foregroundStyle(Look.sidebarQuiet)
                 .padding(.horizontal, 10)
                 .padding(.top, 16)
                 .padding(.bottom, 5)
@@ -50,7 +51,7 @@ struct SidebarView: View {
             window.choose(section)
         } label: {
             LookSidebarRow(symbol: section.symbol, title: section.title, selected: selected,
-                           count: section == .rules ? model.rules.count : nil)
+                           count: section == .rules ? model.rules.count : nil, hue: section.hue)
         }
         .buttonStyle(.plain)
         .focusable()

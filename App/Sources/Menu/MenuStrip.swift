@@ -40,7 +40,7 @@ struct MenuStrip: View {
         } label: {
             Image(systemName: section.symbol)
                 .font(.system(size: 16))
-                .foregroundStyle(chosen ? Color.white : Color.primary)
+                .foregroundStyle(chosen ? MenuLook.onAccent : Color.primary)
                 .frame(width: 40, height: 38)
                 .overlay(alignment: .topTrailing) {
                     if dot {

@@ -44,7 +44,7 @@ struct NowSection: View {
             model.setPaused(!paused)
         } label: {
             Image(systemName: paused ? "play.fill" : "pause.fill")
-                .foregroundStyle(paused ? Color.white : Color.primary)
+                .foregroundStyle(paused ? MenuLook.onAccent : Color.primary)
                 .frame(width: 30, height: 30)
         }
         .buttonStyle(MenuButtonStyle(fill: paused ? MenuLook.accentFill : MenuLook.card, radius: 15, overFill: paused))
@@ -64,7 +64,7 @@ struct NowSection: View {
                 model.setPaused(false)
             } label: {
                 AttentionContent.resumeText
-                    .foregroundStyle(.white)
+                    .foregroundStyle(MenuLook.onAccent)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
             }

@@ -16,6 +16,7 @@ struct DexterityApp: App {
         #if DEXTERITY_KEYCHAIN_PROBE
         KeychainProbe.runIfRequested()  // ADR-0034 proof builds only; exits before the model is made
         #endif
+        LookStore.shared.attach()  // the chosen style, before the first view
     }
 
     var body: some Scene {

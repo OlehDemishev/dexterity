@@ -15,7 +15,7 @@ let allChecks: [Check] = ([
     recordingChecks, complexRulesChecks, snippetChecks, shortcutChecks, shortcutSectionChecks, layoutChecks, keyboardChecks,
     keyboardReviewChecks, keyboardSectionChecks, accessChecks, cleaningChecks, mouseLayerChecks, macroChecks, keepAwakeChecks, macLoadChecks,
     quickActionsChecks, menuChecks, mainWindowChecks, overviewChecks, trackpadSectionChecks, snippetSectionChecks,
-    settingsSectionChecks, outsideRunChecks, menuShortcutsChecks
+    settingsSectionChecks, outsideRunChecks, menuShortcutsChecks, lookStyleChecks
 ] as [[Check]]).flatMap { $0 }
 
 @MainActor
@@ -33,6 +33,8 @@ func runAll() -> Int32 {
         return 1
     }
     if arguments.first == "--render", arguments.count > 1 {
+        // `--render DIR styles` draws Overview, Rules, Trackpad, General and the menu in every style (ADR-0070).
+        if arguments.dropFirst(2).first == "styles" { return renderStyles(into: arguments[1]) }
         // `--render DIR snippets` draws the section Snippets and the import sheet alone.
         if arguments.dropFirst(2).first == "snippets" {
             for dark in [false, true] { _ = renderSnippetWindows(into: arguments[1], dark: dark) }
