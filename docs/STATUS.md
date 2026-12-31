@@ -23,7 +23,7 @@
 ## 2026-12-31 — A volume and an output for each app (step 6, branch `feat/app-volume`)
 
 Done: ADR-0074. A module (off by default), System → Sound: each app that plays gets a volume (0–100 %) and an output.
-Checked: `./scripts/check.sh` on the head commit; `AppVolumeTests` with a fake system. No app's sound was taken.
+Checked: `./scripts/check.sh` (all passed but one missing translation in its last step; that step rerun green on the head); `AppVolumeTests` with a fake system. No app's sound was taken.
 Left: never tried with real audio: the permission question, the sound itself, Bluetooth outputs, browsers' helpers.
 
 ## 2026-12-31 — Triggers: time, devices, Wi-Fi, clipboard (branch `feat/more-triggers`)
