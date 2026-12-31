@@ -20,6 +20,12 @@
   copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
 <!-- summary:end -->
 
+## 2026-12-31 — Brightness over DDC (step 6, branch `feat/ddc-brightness`)
+
+Done: ADR-0075. The brightness slide now reaches a monitor over DDC when macOS cannot change it and BetterDisplay is not running. Only with one such monitor.
+Checked: `./scripts/check.sh` on the head commit; `DDCPacketTests` (bytes and checksums). Nothing was sent to a monitor.
+Left: never tried on the LG: quit BetterDisplay, slide on the edge, watch the monitor.
+
 ## 2026-12-31 — Screenshots, text from the screen, colour picker, recording (step 6, branch `feat/screen-tools`)
 
 Done: five system actions for rules: screenshot to clipboard or Desktop, record the screen (macOS’s own panel), copy text from the screen (Vision, on this Mac), pick a colour. The permission is asked at first use only.

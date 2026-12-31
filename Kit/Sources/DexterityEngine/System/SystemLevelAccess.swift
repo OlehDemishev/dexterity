@@ -87,11 +87,8 @@ final class SystemBrightness {
 
         static func live() -> System {
             let services = DisplayServicesBrightness()
-            return System(
-                displays: { services.displays() },
-                getBrightness: { services.get($0) },
-                setBrightness: { services.set($0, $1) },
-                keyApp: {
+            let ddc = DDCMonitor()
+            func keyApp() -> BrightnessKeyApp? {
                     // Thread-safe (NSRunningApplication returns its properties atomically): read on the levels queue.
                     for known in BrightnessKeyApp.known {
                         if let app = NSRunningApplication.runningApplications(withBundleIdentifier: known.bundleID)
@@ -100,7 +97,22 @@ final class SystemBrightness {
                         }
                     }
                     return nil
+            }
+            return System(
+                displays: {
+                    var displays = services.displays()
+                    // DDC last (ADR-0075): only where neither macOS nor an app that answers the keys can.
+                    let others = displays.filter { !$0.isBuiltIn && !$0.isAsleep && !$0.canChangeBrightness }
+                    if !displays.contains(where: { !$0.isAsleep && $0.canChangeBrightness }), keyApp() == nil,
+                       let id = ddc.display(among: others.map(\.id)),
+                       let index = displays.firstIndex(where: { $0.id == id }) {
+                        displays[index].canChangeBrightness = true
+                    }
+                    return displays
                 },
+                getBrightness: { services.get($0) ?? ddc.get($0) },
+                setBrightness: { services.set($0, $1) || ddc.set($0, $1) },
+                keyApp: keyApp,
                 mayPressKeys: { Permissions.isAccessibilityTrusted },
                 pressKey: { KeySender.press(keyCode: $0.keyCode) }
             )
@@ -156,7 +168,7 @@ final class SystemBrightness {
 
 /// Display brightness through the private DisplayServices framework, opened with `dlopen`. Every symbol is
 /// optional: one that is missing after a macOS update makes brightness unavailable, never a crash. Only what
-/// macOS itself offers: no DDC.
+/// macOS itself offers: DDC is `DDCMonitor`.
 final class DisplayServicesBrightness {
     private typealias CanChange = @convention(c) (CGDirectDisplayID) -> Bool
     private typealias Get = @convention(c) (CGDirectDisplayID, UnsafeMutablePointer<Float>) -> Int32
