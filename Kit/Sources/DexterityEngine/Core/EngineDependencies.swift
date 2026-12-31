@@ -1,6 +1,5 @@
 import AppKit
 import CoreGraphics
-import AppKit
 import Foundation
 import DexterityCore
 
