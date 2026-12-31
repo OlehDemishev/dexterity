@@ -20,10 +20,29 @@
 
 Done: General → Appearance → Scale: 100, 110, 125, 150 %. The main window with every section, sheets, popovers, the menu
 under the icon and the other windows grow together, at once, and the choice is kept. ADR-0070 point 7.
-Checked: `./scripts/check.sh`; a probe window for clicks, shortcuts, sheet, popover and sharpness at 150 %;
-`AppCheck --render DIR scale` in English and German.
+Checked: `./scripts/check.sh` and CI; a probe window for clicks, shortcuts, sheet, popover and sharpness at 150 %;
+`AppCheck --render DIR scale` in English and German. After bringing in the importers (their sheet now scaled): the
+app and AppCheck built, AppCheck and the catalog test run.
 Left: by hand on the Mac: try each step, the menu under the icon, a sheet. macOS's own menus and alerts and Dexterity's
 floating panels keep their size. At 150 % the smallest main window is 1410 × 810 points.
+
+## 2026-12-31 — Import from other apps (branch `feat/importers`)
+
+Done: ADR-0072. General → Import from Another App: BetterTouchTool presets, karabiner.json and Rectangle's settings
+export, with a preview, a list of what was left out and why, and no approval given by the import.
+Checked: `./scripts/check.sh`; `AppImportTests` with hand-written files. On the final head, after main moved: a Kit build and
+the import, security audit, Hyper and key model tests.
+Left: never tried on a real export (none of the three apps is installed on the Mac mini), the sheet was not seen on screen.
+
+## 2026-12-31 — The last two key model seeds, and #127 (#223, branch `fix/key-model-seeds`)
+
+Done: seed 4272212921566968224 was the test model's mistake: its healing tap held Super long enough to become a hold; it now
+taps every holder key briefly. Seed 14712953060732556961 is settled in the engine: a tap typed by an up that still showed a
+Shift whose release had just been sent is now typed without it (`testATapAfterTheUsersShiftReleaseIsTypedWithoutShift`).
+#127 (Hyper held after a lost up) was already fixed on 2026-12-30; only its try with a Bluetooth keyboard is open.
+Checked: `./scripts/check.sh` on the head commit; both seeds at 60,000 rounds.
+Left: #203: the second shaky test has not failed again since it was made to say what the engine saw, and it does not fail
+here; it stays open.
 
 ## 2026-12-31 — No outline round a sidebar row (branch `fix/sidebar-outline`)
 
@@ -797,6 +816,7 @@ recorded key in the wrong row, a crash while recording; all fixed with tests, th
 files without conditions read, written, matched and fingerprinted as on main; v0.1.0-beta.237 leaves conditional rules unread and
 unchanged.
 Left: nothing tried on a real Mac; #132 (gestures) before the next beta; Gemini has not read it (#129).
+
 ## 2026-12-22 — A crash while a shortcut is recorded (branch `fix/recording-crash`)
 
 (Merged on the local check of c7da61c, no CI runner for two hours: ADR-0023, exception. The older Xcode of CI then could not start

@@ -74,3 +74,4 @@ Decided on 2026-12-16. One page per decision: what we decided and why. Change a 
 - [0069. The dex command line is as weak as a link](0069-the-dex-command-line.md)
 - [0070. Six styles to choose from](0070-selectable-styles.md)
 - [0071. Rules started by things that happen on the Mac](0071-rules-started-by-system-events.md)
+- [0072. Import from BetterTouchTool, Karabiner-Elements and Rectangle](0072-importers.md)

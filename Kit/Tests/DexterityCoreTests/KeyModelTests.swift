@@ -804,6 +804,20 @@ final class KeyModelTests: XCTestCase {
                 receive(call { arbiter.timeUp(now: now) }, isTimer: true)
             }
         }
+        // Hyper, Super and a layer key may type nothing at all, so such a press (typed, forgotten by an end, its up never sent) is let go
+        // only once nothing is armed on the key: it is pressed once more then. Only keys whose up this round dropped (#223).
+        let neverTyping = lostCodes.intersection([KeyTest.hyperKey, KeyTest.superKey, Self.layerKey, Self.secondLayerKey])
+        if !neverTyping.isEmpty {
+            ending = true
+            receive(call { arbiter.configure([], watchers: [], sequences: .none, modifierTaps: [], flags: []) }, isTimer: false)
+            ending = false
+            for code in neverTyping.sorted() {
+                cursor += 2
+                give(.down(code, at: nextTime(&cursor), flags: []))
+                cursor += 0.05
+                give(.up(code, at: nextTime(&cursor), flags: []))
+            }
+        }
         if !plainPending.isEmpty { failures.append("a key of no recognizer was lost: \(plainPending.count) press(es) never reached the world") }
         if arbiter.waitingCount != 0 { failures.append("a key still waits after everything was let go and time passed") }
         if arbiter.isInSequence { failures.append("a leader sequence is still on after everything was let go and time passed") }
