@@ -391,6 +391,10 @@ Other programs (ADR-0069, ADR-0073): `dex` (socket), `Dexterity mcp` (stdio, `MC
 each off by default. `mcp` and `http` may send only getStatus, runRule, holdAwake, releaseAwake (`Transport.decision`); an
 agent's request that runs or changes something is asked of the user first. A new verb is a decision of an ADR.
 
+Utilities (ADR-0074): small panels of the app (`App/Sources/Utilities`, `UtilityWindows`), opened from General → Utilities or by
+a system command (`SystemCommand.utility` → `Engine.onUtility`). Pure parts in `DexterityCore/Utilities`; what they touch on the
+Mac is a value in `AppSystem` that does nothing by default. Clipboard history: off by default, memory only, never logged.
+
 Rules started by the Mac (ADR-0071): `Trigger.systemEvent` (`Model/SystemEvents.swift`), `System/SystemEventSource.swift` (default
 sees nothing; `LiveSystemEvents` only in `.live`), watched by the engine only for the kinds armed rules use (also times, USB,
 Bluetooth, Wi-Fi, clipboard: never the contents); fired through `fire`. Device and network names are private: never logged.

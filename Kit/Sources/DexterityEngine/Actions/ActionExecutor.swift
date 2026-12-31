@@ -173,7 +173,7 @@ final class SystemActionHandler: ActionHandler {
         case .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo:
             // The engine's own handler (`FanActionHandler`), which comes first.
             break
-        case .previousSpace, .nextSpace, .toggleMicrophone, .cleanLink:
+        case .previousSpace, .nextSpace, .toggleMicrophone, .cleanLink, .showClipboardHistory:
             // The engine's own handlers (`SpaceActionHandler`, `EngineCommandHandler`), which come first.
             break
         case .toggleDarkMode, .ejectDisks, .emptyTrash:

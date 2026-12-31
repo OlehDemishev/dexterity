@@ -98,6 +98,9 @@ final class AppModel: ObservableObject {
     @MainActor private(set) lazy var language = LanguageModel(store: system.language)
     /// What goes past the engine to the Mac itself; nothing in the checks.
     let system: AppSystem
+    /// The panels of the utilities (ADR-0074).
+    lazy var utilityWindows = UtilityWindows()
+    lazy var clipboardHistory = ClipboardHistoryModel(access: system.clipboard, defaults: system.utilityDefaults)
     /// Keyboard section: Hyper and Super (#105).
     private(set) lazy var hyperSuper = HyperSuperModel(app: self)
     /// Keyboard section: tap-hold keys and the times of double presses and keys together (#106).
@@ -250,7 +253,12 @@ final class AppModel: ObservableObject {
         engine.onTouchVisualizer = { [weak self] update in
             self?.touchVisualizer.receive(update)
         }
+        engine.onUtility = { [weak self] utility in
+            MainActor.assumeIsolated { self?.show(utility) }
+        }
         engine.start()
+        // Switched on before: it keeps the history from the start.
+        MainActor.assumeIsolated { _ = clipboardHistory }
         MainActor.assumeIsolated {
             system.serveShortcuts(engine)
             system.dex.open(engine)

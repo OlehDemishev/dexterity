@@ -24,13 +24,15 @@ public enum SystemCommand: String, Codable, CaseIterable, Sendable {
     case toggleMicrophone
     /// Takes the tracking parameters off the link on the clipboard. Unreadable (kept) for an older version too.
     case cleanLink
+    /// Opens a utility's window (ADR-0074). Unreadable (kept) for an older version too.
+    case showClipboardHistory
 
     public var isSpaceCommand: Bool { self == .previousSpace || self == .nextSpace }
 
     public var isFanCommand: Bool {
         switch self {
         case .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo: return true
-        case .missionControl, .lockScreen, .sleepDisplay, .toggleDarkMode, .ejectDisks, .emptyTrash, .previousSpace, .nextSpace, .toggleMicrophone, .cleanLink: return false
+        case .missionControl, .lockScreen, .sleepDisplay, .toggleDarkMode, .ejectDisks, .emptyTrash, .previousSpace, .nextSpace, .toggleMicrophone, .cleanLink, .showClipboardHistory: return false
         }
     }
 
@@ -38,7 +40,7 @@ public enum SystemCommand: String, Codable, CaseIterable, Sendable {
     public var isQuickAction: Bool {
         switch self {
         case .toggleDarkMode, .ejectDisks, .emptyTrash: return true
-        case .missionControl, .lockScreen, .sleepDisplay, .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo, .previousSpace, .nextSpace, .toggleMicrophone, .cleanLink: return false
+        case .missionControl, .lockScreen, .sleepDisplay, .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo, .previousSpace, .nextSpace, .toggleMicrophone, .cleanLink, .showClipboardHistory: return false
         }
     }
 }

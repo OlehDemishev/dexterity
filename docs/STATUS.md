@@ -20,6 +20,14 @@
   copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
 <!-- summary:end -->
 
+## 2026-12-31 — Utility windows and clipboard history (branch `feat/clipboard-history`)
+
+Done: ADR-0074. General → Utilities opens small panels that leave the app in front where it is; a rule can open them too.
+First one: a clipboard history, off by default, text only, in memory only, 20/50/200 entries, search, remove, Clear; what is
+marked transient or concealed is not read.
+Checked: `./scripts/check.sh`; `ClipboardHistoryTests`.
+Left: the window was not seen on screen; not tried with a real password manager.
+
 ## 2026-12-31 — Triggers: time, devices, Wi-Fi, clipboard (branch `feat/more-triggers`)
 
 Done: rules can start at a time of day, when a named USB or Bluetooth device connects or leaves, when a named Wi-Fi network is

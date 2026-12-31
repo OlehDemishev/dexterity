@@ -14,6 +14,9 @@ struct AppSystem {
     var language = LanguageStore.inMemory()
     /// The socket of the `dex` command line (ADR-0069).
     var dex = DexAccess()
+    /// What the clipboard history reads and writes (ADR-0074).
+    var clipboard = ClipboardAccess()
+    var utilityDefaults: UserDefaults?
     /// Lets the Shortcuts actions reach the engine.
     var serveShortcuts: @MainActor (Engine) -> Void = { _ in }
     var restart: @MainActor (AppModel) -> Void = { _ in }
@@ -29,6 +32,8 @@ struct AppSystem {
                   openLoginItemsSettings: { SMAppService.openSystemSettingsLoginItems() },
                   language: .live,
                   dex: .live,
+                  clipboard: .live,
+                  utilityDefaults: .standard,
                   serveShortcuts: { DexterityIntents.engine = $0 },
                   restart: { AppRestart.now(model: $0) },
                   receiveLinks: { take in MainActor.assumeIsolated { LinkDelegate.receive(take) } })

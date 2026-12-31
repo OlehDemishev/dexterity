@@ -60,6 +60,8 @@ public final class Engine {
     /// Return where it is shown, or nil if it cannot be: a recording starts only after that, and without a handler it never
     /// does.
     public var onMacroSign: ((MacroSignState) -> MacroSignShown?)?
+    /// A rule asks for a utility's window (ADR-0074). Main thread.
+    public var onUtility: ((Utility) -> Void)?
     /// What a recording of a macro made: once for every accepted `startMacroRecording` that was not cancelled, discarded
     /// or ended by Quit. Main thread. It holds what the user typed: it goes only here, never to a status or a log (ADR-0015).
     public var onMacroRecording: ((MacroRecordingFinished) -> Void)?
@@ -3752,6 +3754,8 @@ public final class Engine {
             DispatchQueue.main.async { self?.toggleMicrophone() }
         }, EngineCommandHandler(.cleanLink) { [weak self] in
             DispatchQueue.main.async { self?.cleanCopiedLink() }
+        }, EngineCommandHandler(.showClipboardHistory) { [weak self] in
+            DispatchQueue.main.async { self?.onUtility?(.clipboardHistory) }
         }, SnippetMenuActionHandler { [weak self] in
             DispatchQueue.main.async { self?.showSnippetMenu() }
         }]

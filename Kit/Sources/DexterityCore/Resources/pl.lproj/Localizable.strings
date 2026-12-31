@@ -1090,6 +1090,8 @@
 	<string>Pokaż tekst</string>
 	<key>Show the Desktop</key>
 	<string>Pokaż Biurko</string>
+	<key>Show the clipboard history</key>
+	<string>Pokaż historię schowka</string>
 	<key>Show “%@”</key>
 	<string>Pokaż „%@”</string>
 	<key>Show/Hide Trackpad Handwriting</key>
