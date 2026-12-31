@@ -5,14 +5,13 @@
 **Updated:** 2026-12-31
 
 **Now:**
-- six styles in General → Appearance; Graphite stays the default until Oleh names another
+- six styles in General → Appearance; Glass is the default (Oleh, 2026-12-31)
 - the key model failure of seed 14568892244071287940 is settled (the test model, not the engine)
 
 **Next:**
 - #112, #114, PR 147; automation (CLI, App Intents, MCP, HTTP); utilities; step 7
 
 **Needs Oleh:**
-- try the styles in a build and name the default one
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
@@ -25,6 +24,21 @@ Shift whose release had just been sent is now typed without it (`testATapAfterTh
 Checked: `./scripts/check.sh` on the head commit; both seeds at 60,000 rounds.
 Left: #203: the second shaky test has not failed again since it was made to say what the engine saw, and it does not fail
 here; it stays open.
+
+## 2026-12-31 — Glass is the default style (branch `feat/glass-default`)
+
+Done: Glass is the default and first in the row; an unknown stored value means Glass. Every choice is now stored, also the
+default one, so a later change of default changes nobody's choice. ADR-0070 updated.
+Checked: `./scripts/check.sh`.
+Left: the version before this one stored nothing for Graphite, so a Graphite chosen there now shows as Glass; choose it once
+more. Glass over a real wallpaper has not been checked by hand.
+
+## 2026-12-31 — Rules started by the Mac (branch `feat/event-triggers`)
+
+Done: ADR-0071. A rule can start when an app opens or quits, the power adapter is connected or disconnected, or the Mac
+wakes. The Mac is watched only while such a rule is on.
+Checked: `./scripts/check.sh` on the head commit; `SystemEventTests` with a fake source.
+Left: never tried with the Mac's real events (needs a build). Time, devices, Wi-Fi and clipboard triggers are not built.
 
 ## 2026-12-31 — Five more styles to choose from (branch `feat/styles`)
 

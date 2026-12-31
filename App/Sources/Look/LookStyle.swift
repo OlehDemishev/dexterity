@@ -81,7 +81,10 @@ struct LookColors: Equatable {
 }
 
 enum LookStyleChoice: String, CaseIterable, Hashable {
-    case graphite, glass, system, air, instrument, sections
+    case glass, graphite, system, air, instrument, sections
+
+    /// With nothing stored, or a value this version does not know.
+    static let fallback = LookStyleChoice.glass
 }
 
 struct LookStyle: Equatable {
@@ -194,7 +197,7 @@ extension LookStyle {
         }
     }
 
-    /// The look of ADR-0064, unchanged, and the default.
+    /// The look of ADR-0064, unchanged.
     private static var graphite: LookStyle {
         let light = LookColors(
             page: LookRGB(0xF5F5F7), sidebar: LookRGB(0xEAEAEE), card: LookRGB(0xFFFFFF), edge: LookRGB(0xE1E1E6),

@@ -1026,6 +1026,88 @@
         }
       }
     },
+    "%@ opens" : {
+      "comment" : "Trigger: an app is started. %@ is the app's identifier. A short phrase: it also stands first in the rule sentence.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wird geöffnet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ s’ouvre"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ відкривається"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ się otwiera"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se abre"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ открывается"
+          }
+        }
+      }
+    },
+    "%@ quits" : {
+      "comment" : "Trigger: an app is quit. %@ is the app's identifier. A short phrase. Use macOS's own word for Quit.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wird beendet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ quitte"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ завершується"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kończy działanie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se cierra"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ завершается"
+          }
+        }
+      }
+    },
     "%@: Dexterity waited for a second tap, but none came, and no rule uses this tap alone." : {
       "comment" : "Touch Visualizer: a tap (e.g. “2-finger tap on the upper part”) waited for a second one because a double-tap rule uses it; no second tap came in time, and no rule uses the single tap, so nothing ran.",
       "localizations" : {
@@ -15449,6 +15531,47 @@
         }
       }
     },
+    "app opens quits launch power adapter battery charger wake sleep event" : {
+      "comment" : "Search words for triggers that happen on the Mac itself, separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "app öffnen beenden start netzteil batterie ladegerät aufwachen ruhezustand ereignis"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "app ouvrir quitter lancer alimentation adaptateur batterie chargeur réveil veille événement"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "програма відкрити завершити запуск живлення адаптер акумулятор зарядка пробудження сон подія"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aplikacja otwarcie zakończenie start zasilanie zasilacz bateria ładowarka wybudzenie uśpienie zdarzenie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "app abrir salir iniciar corriente adaptador batería cargador activar reposo evento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "программа открыть завершить запуск питание адаптер аккумулятор зарядка пробуждение сон событие"
+          }
+        }
+      }
+    },
     "awake sleep caffeine insomnia display battery" : {
       "comment" : "Search words for the Keep awake action, separated by spaces. Not shown. Add the words people use for stopping a computer from sleeping.",
       "localizations" : {
@@ -18930,6 +19053,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Указатель: %@"
+          }
+        }
+      }
+    },
+    "Power adapter connected" : {
+      "comment" : "Trigger: the Mac starts charging from its power adapter. A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netzteil angeschlossen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptateur secteur branché"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адаптер живлення під’єднано"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podłączono zasilacz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptador de corriente conectado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адаптер питания подключён"
+          }
+        }
+      }
+    },
+    "Power adapter disconnected" : {
+      "comment" : "Trigger: the Mac goes over to its battery. A noun phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netzteil getrennt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptateur secteur débranché"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адаптер живлення від’єднано"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odłączono zasilacz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptador de corriente desconectado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адаптер питания отключён"
           }
         }
       }
@@ -24743,6 +24948,47 @@
         }
       }
     },
+    "Something happens on the Mac" : {
+      "comment" : "Entry of the list of triggers: an app opens or quits, the power is connected, the Mac wakes. A short phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas geschieht auf dem Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un événement sur le Mac"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щось стається на Mac"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coś się dzieje na Macu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocurre algo en el Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что-то происходит на Mac"
+          }
+        }
+      }
+    },
     "Switch Dark Mode on or off" : {
       "comment" : "System command: the Mac's appearance goes from light to dark or back. Use the macOS name for Dark Mode.",
       "localizations" : {
@@ -25440,6 +25686,47 @@
         }
       }
     },
+    "The Mac" : {
+      "comment" : "Section of the trigger list: things that happen on the Mac itself, such as an app opening or the power being connected. A noun.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Mac"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac"
+          }
+        }
+      }
+    },
     "The Mac is above 85 °C. Let it cool down, then check the fans again." : {
       "comment" : "Why the control of the Mac's fans ended. Shown under the fan profile.",
       "localizations" : {
@@ -25477,6 +25764,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mac горячее 85 °C. Дайте ему остыть и проверьте вентиляторы ещё раз."
+          }
+        }
+      }
+    },
+    "The Mac wakes" : {
+      "comment" : "Trigger: the Mac wakes from sleep. A short phrase.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mac wacht auf"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Mac sort de veille"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac прокидається"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac się wybudza"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Mac se activa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac пробуждается"
           }
         }
       }
@@ -58765,6 +59093,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "мышь кнопка средняя назад вперед боковая"
+          }
+        }
+      }
+    },
+    "Choose the app that opens or quits." : {
+      "comment" : "Why a rule cannot be saved: its trigger is an app opening or quitting and no app is chosen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle die App, die geöffnet oder beendet wird."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez l’app qui s’ouvre ou se ferme."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть програму, яка відкривається або закривається."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz aplikację, która się otwiera lub kończy działanie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige la app que se abre o se cierra."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите программу, которая открывается или завершается."
           }
         }
       }

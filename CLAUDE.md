@@ -52,7 +52,7 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
   Look/                     the one place of the look (#180, ADR-0064, ADR-0070): LookStyle (the six styles as pure values; the
                             contrast test is AppCheck's LookStyleChecks), Palette (`Look` reads the chosen one from the
                             `@Observable` LookStore; a new colour goes into `LookColors` of every style, no `switch` over styles
-                            in views; `--render DIR styles` draws them), LookStylePicker. Graphite (the default) is graphite and
+                            in views; `--render DIR styles` draws them), LookStylePicker. Glass is the default; Graphite is graphite and
                             teal; MenuLook uses it too; the type scale and the measures: nothing under 12, `pageMargin`,
                             `contentWidth`, `formWidth`) and LookParts (card, buttons, chip, switch, key cap, sidebar row,
                             `lookForm()`, `lookNote()`; Increase Contrast outlines, no motion with Reduce Motion).
@@ -382,6 +382,9 @@ takes. `System/MacroSystem.swift` (default posts and reads nothing; `SystemMacro
 its title). `KeyboardModule.beginMacro` ends what the key engine holds and widens the tap to modifier changes (`KeyTapping.onUserPress`).
 Clicks of the user are noticed from the system's click count and time (no mouse tap). The editor: `App/Sources/RuleEditor/MacroViews.swift`
 and `MacroEditing.swift`.
+
+Rules started by the Mac (ADR-0071): `Trigger.systemEvent` (`Model/SystemEvents.swift`), `System/SystemEventSource.swift` (default
+sees nothing; `LiveSystemEvents` only in `.live`), watched by the engine only while such a rule is armed; fired through `fire`.
 
 Keep awake (#172, ADR-0062 point 4): `DexterityCore/KeepAwake` (the pure rules, the hold by hand and its clock checks, settings =
 option `keepAwake` of modules/keepawake.json, state and status; adapted from AI Hub Bar), `Modules/KeepAwakeModule.swift` (off by
