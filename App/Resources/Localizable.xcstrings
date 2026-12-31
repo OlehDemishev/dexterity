@@ -7084,6 +7084,47 @@
         }
       }
     },
+    "Clear" : {
+      "comment" : "Button: forget the whole list.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leeren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyczyść"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить"
+          }
+        }
+      }
+    },
     "Clear Search" : {
       "comment" : "Read by VoiceOver for the button that empties the search field.",
       "localizations" : {
@@ -7207,6 +7248,47 @@
         }
       }
     },
+    "Click an entry to copy it again. The history stays in memory on this Mac and is gone after Quit. What password managers mark as secret is left out." : {
+      "comment" : "Clipboard History window: note at the bottom.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke auf einen Eintrag, um ihn erneut zu kopieren. Der Verlauf bleibt im Speicher dieses Mac und ist nach dem Beenden weg. Was Passwortmanager als geheim markieren, wird ausgelassen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur une entrée pour la copier à nouveau. L’historique reste en mémoire sur ce Mac et disparaît quand vous quittez. Ce que les gestionnaires de mots de passe marquent comme secret est ignoré."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клацніть запис, щоб скопіювати його знову. Історія лишається в пам’яті цього Mac і зникає після завершення програми. Те, що менеджери паролів позначають як секретне, пропускається."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij wpis, aby skopiować go ponownie. Historia pozostaje w pamięci tego Maca i znika po zakończeniu aplikacji. To, co menedżery haseł oznaczają jako poufne, jest pomijane."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic en una entrada para copiarla de nuevo. El historial queda en la memoria de este Mac y se borra al salir. Lo que los gestores de contraseñas marcan como secreto se omite."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите запись, чтобы скопировать её снова. История остаётся в памяти этого Mac и пропадает после завершения программы. То, что менеджеры паролей помечают как секретное, пропускается."
+          }
+        }
+      }
+    },
     "Click the Dock icon of the app in front and its window goes into the Dock." : {
       "comment" : "Section Windows: under the switch.",
       "localizations" : {
@@ -7244,6 +7326,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Щёлкните значок активной программы в Dock, и её окно уйдёт в Dock."
+          }
+        }
+      }
+    },
+    "Clipboard History" : {
+      "comment" : "Name of a small tool, on its window and in the list of utilities.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf der Zwischenablage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historique du presse-papiers"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Історія буфера обміну"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historia schowka"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historial del portapapeles"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "История буфера обмена"
           }
         }
       }
@@ -10226,6 +10349,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прибор"
+          }
+        }
+      }
+    },
+    "Keep a clipboard history" : {
+      "comment" : "Clipboard History window: the switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf der Zwischenablage führen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder un historique du presse-papiers"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зберігати історію буфера обміну"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisuj historię schowka"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar un historial del portapapeles"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вести историю буфера обмена"
+          }
+        }
+      }
+    },
+    "Keep at most" : {
+      "comment" : "Clipboard History window: picker of how many entries are kept.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höchstens behalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder au plus"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зберігати не більше"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przechowuj najwyżej"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar como máximo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранить не больше"
           }
         }
       }
@@ -26641,6 +26846,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Використати збережену версію"
+          }
+        }
+      }
+    },
+    "Utilities" : {
+      "comment" : "General: heading of the list of small tools.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dienstprogramme"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilitaires"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утиліти"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Narzędzia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilidades"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утилиты"
           }
         }
       }
@@ -49038,248 +49284,453 @@
         }
       }
     },
-    "Keep a clipboard history" : {
-      "comment" : "Clipboard History window: the switch.",
+    "This needs macOS 14.2 or later." : {
+      "comment" : "Section System, page Sound: warning.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verlauf der Zwischenablage führen"
+            "value" : "Dafür ist macOS 14.2 oder neuer nötig."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Garder un historique du presse-papiers"
+            "value" : "Nécessite macOS 14.2 ou ultérieur."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зберігати історію буфера обміну"
+            "value" : "Потрібна macOS 14.2 або новіша."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapisuj historię schowka"
+            "value" : "Wymaga macOS 14.2 lub nowszego."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guardar un historial del portapapeles"
+            "value" : "Requiere macOS 14.2 o posterior."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вести историю буфера обмена"
+            "value" : "Нужна macOS 14.2 или новее."
           }
         }
       }
     },
-    "Keep at most" : {
-      "comment" : "Clipboard History window: picker of how many entries are kept.",
+    "macOS asks to record system audio when you first change an app. Nothing is kept or sent. If an app goes silent, allow Dexterity in System Settings → Privacy & Security → Screen & System Audio Recording." : {
+      "comment" : "Section System, page Sound: under the switch. Use macOS's names.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Höchstens behalten"
+            "value" : "macOS fragt nach der Aufnahme von Systemaudio, wenn du erstmals eine App änderst. Nichts wird gespeichert oder gesendet. Bleibt eine App stumm, erlaube Dexterity unter Systemeinstellungen → Datenschutz & Sicherheit → Aufnahme von Bildschirm und Systemaudio."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Garder au plus"
+            "value" : "macOS demande à enregistrer l’audio du système lors du premier changement d’une app. Rien n’est conservé ni envoyé. Si une app devient muette, autorisez Dexterity dans Réglages Système → Confidentialité et sécurité → Enregistrement de l’écran et audio système."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зберігати не більше"
+            "value" : "macOS попросить дозвіл на запис системного звуку, коли ви вперше змінюєте програму. Нічого не зберігається й не надсилається. Якщо програма замовкла, дозвольте Dexterity в Системні параметри → Приватність і безпека → Запис екрана та системного аудіо."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przechowuj najwyżej"
+            "value" : "macOS poprosi o nagrywanie dźwięku systemu przy pierwszej zmianie aplikacji. Nic nie jest przechowywane ani wysyłane. Jeśli aplikacja ucichnie, zezwól Dexterity w Ustawienia systemowe → Prywatność i ochrona → Nagrywanie ekranu i dźwięku systemowego."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guardar como máximo"
+            "value" : "macOS pide grabar el audio del sistema la primera vez que cambias una app. No se guarda ni se envía nada. Si una app se queda en silencio, permite Dexterity en Ajustes del Sistema → Privacidad y seguridad → Grabación de pantalla y audio del sistema."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Хранить не больше"
+            "value" : "macOS спросит разрешение на запись системного звука, когда вы впервые измените программу. Ничего не сохраняется и не отправляется. Если программа замолчала, разрешите Dexterity в Системные настройки → Конфиденциальность и безопасность → Запись экрана и системного аудио."
           }
         }
       }
     },
-    "Clear" : {
-      "comment" : "Button: forget the whole list.",
+    "Gives each app its own volume and sound output." : {
+      "comment" : "Overview: what the feature does, shown in its tile.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leeren"
+            "value" : "Gibt jeder App eine eigene Lautstärke und Tonausgabe."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Effacer"
+            "value" : "Donne à chaque app son volume et sa sortie audio."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Очистити"
+            "value" : "Дає кожній програмі свою гучність і вихід звуку."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyczyść"
+            "value" : "Daje każdej aplikacji osobną głośność i wyjście dźwięku."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Borrar"
+            "value" : "Da a cada app su volumen y su salida de sonido."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Очистить"
+            "value" : "Даёт каждой программе свою громкость и выход звука."
           }
         }
       }
     },
-    "Click an entry to copy it again. The history stays in memory on this Mac and is gone after Quit. What password managers mark as secret is left out." : {
-      "comment" : "Clipboard History window: note at the bottom.",
+    "Sound" : {
+      "comment" : "Section System: the page with each app's volume.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klicke auf einen Eintrag, um ihn erneut zu kopieren. Der Verlauf bleibt im Speicher dieses Mac und ist nach dem Beenden weg. Was Passwortmanager als geheim markieren, wird ausgelassen."
+            "value" : "Ton"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cliquez sur une entrée pour la copier à nouveau. L’historique reste en mémoire sur ce Mac et disparaît quand vous quittez. Ce que les gestionnaires de mots de passe marquent comme secret est ignoré."
+            "value" : "Son"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Клацніть запис, щоб скопіювати його знову. Історія лишається в пам’яті цього Mac і зникає після завершення програми. Те, що менеджери паролів позначають як секретне, пропускається."
+            "value" : "Звук"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kliknij wpis, aby skopiować go ponownie. Historia pozostaje w pamięci tego Maca i znika po zakończeniu aplikacji. To, co menedżery haseł oznaczają jako poufne, jest pomijane."
+            "value" : "Dźwięk"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haz clic en una entrada para copiarla de nuevo. El historial queda en la memoria de este Mac y se borra al salir. Lo que los gestores de contraseñas marcan como secreto se omite."
+            "value" : "Sonido"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нажмите запись, чтобы скопировать её снова. История остаётся в памяти этого Mac и пропадает после завершения программы. То, что менеджеры паролей помечают как секретное, пропускается."
+            "value" : "Звук"
           }
         }
       }
     },
-    "Utilities" : {
-      "comment" : "General: heading of the list of small tools.",
+    "A volume for each app" : {
+      "comment" : "Section System, page Sound: switch.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dienstprogramme"
+            "value" : "Eigene Lautstärke je App"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utilitaires"
+            "value" : "Un volume pour chaque app"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Утиліти"
+            "value" : "Своя гучність для кожної програми"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Narzędzia"
+            "value" : "Osobna głośność dla każdej aplikacji"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utilidades"
+            "value" : "Un volumen para cada app"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Утилиты"
+            "value" : "Своя громкость для каждой программы"
           }
         }
       }
     },
-    "Clipboard History" : {
-      "comment" : "Name of a small tool, on its window and in the list of utilities.",
+    "Not connected" : {
+      "comment" : "Section System, page Sound: the chosen output is not there.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verlauf der Zwischenablage"
+            "value" : "Nicht verbunden"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Historique du presse-papiers"
+            "value" : "Non connectée"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Історія буфера обміну"
+            "value" : "Не підключено"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Historia schowka"
+            "value" : "Niepodłączone"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Historial del portapapeles"
+            "value" : "No conectada"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "История буфера обмена"
+            "value" : "Не подключено"
+          }
+        }
+      }
+    },
+    "No app is playing sound." : {
+      "comment" : "Section System, page Sound: the list is empty.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine App spielt gerade Ton ab."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune app ne joue de son."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жодна програма не відтворює звук."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Żadna aplikacja nie odtwarza dźwięku."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna app está reproduciendo sonido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ни одна программа не воспроизводит звук."
+          }
+        }
+      }
+    },
+    "The Mac’s output" : {
+      "comment" : "Section System, page Sound: the app plays where the Mac plays.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgabe des Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sortie du Mac"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вихід Mac"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyjście Maca"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salida del Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выход Mac"
+          }
+        }
+      }
+    },
+    "Apps" : {
+      "comment" : "Section System, page Sound: heading of the list of apps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Програми"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacje"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Программы"
+          }
+        }
+      }
+    },
+    "Output" : {
+      "comment" : "Section System, page Sound: picker of where an app plays.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgabe"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sortie"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вихід"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyjście"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выход"
+          }
+        }
+      }
+    },
+    "Refresh" : {
+      "comment" : "Section System, page Sound: button that reads the list of apps again.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualiser"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оновити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odśwież"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновить"
           }
         }
       }

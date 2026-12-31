@@ -216,6 +216,8 @@
 	<string>App Exposé</string>
 	<key>App Exposé shows the app's windows</key>
 	<string>App Exposé показує вікна програми</string>
+	<key>App volume</key>
+	<string>Гучність програм</string>
 	<key>Application windows</key>
 	<string>Вікна програми</string>
 	<key>Apps</key>
@@ -368,6 +370,8 @@
 	<string>Не вдалося зберегти параметри «Не спати».</string>
 	<key>Could not save the Mac load settings.</key>
 	<string>Не вдалося зберегти параметри навантаження Mac.</string>
+	<key>Could not save the app volume settings.</key>
+	<string>Не вдалося зберегти параметри гучності програм.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Не вдалося зберегти параметри блокування для чищення.</string>
 	<key>Could not save the fan profiles.</key>

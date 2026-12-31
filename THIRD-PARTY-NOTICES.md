@@ -32,6 +32,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## AudioCap (approach)
+
+Taking an app's sound with Core Audio process taps (`DexterityEngine/System/AppAudioSystem.swift`, module "App volume") is
+written after Apple's sample and https://github.com/insidegui/AudioCap (BSD-2-Clause, Copyright (c) 2024, Guilherme Rambo).
+No file of it is copied.
+
 ## Sparkle 2.11.0
 
 Software updates. https://github.com/sparkle-project/Sparkle — bundled as `Sparkle.framework`.

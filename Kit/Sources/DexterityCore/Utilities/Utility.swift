@@ -1,6 +1,6 @@
 import Foundation
 
-/// The small windows of ADR-0074: each is opened from General or by a rule.
+/// The small windows of ADR-0075: each is opened from General or by a rule.
 public enum Utility: String, CaseIterable, Sendable {
     case clipboardHistory
 }

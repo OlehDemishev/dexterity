@@ -19,7 +19,7 @@ struct ClipboardAccess {
     }
 }
 
-/// Keeps the history while it is switched on (ADR-0074). Off by default; switching it off forgets everything.
+/// Keeps the history while it is switched on (ADR-0075). Off by default; switching it off forgets everything.
 @MainActor
 final class ClipboardHistoryModel: ObservableObject {
     @Published private(set) var history: ClipboardHistory

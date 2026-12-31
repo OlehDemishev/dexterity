@@ -1,4 +1,4 @@
-# 0074. Small utilities are windows of the app, opened from General or by a rule
+# 0075. Small utilities are windows of the app, opened from General or by a rule
 
 Status: Accepted, 2026-12-31.
 

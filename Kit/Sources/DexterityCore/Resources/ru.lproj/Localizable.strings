@@ -216,6 +216,8 @@
 	<string>Функция Exposé</string>
 	<key>App Exposé shows the app's windows</key>
 	<string>функция Exposé покажет окна приложения</string>
+	<key>App volume</key>
+	<string>Громкость программ</string>
 	<key>Application windows</key>
 	<string>Окна приложения</string>
 	<key>Apps</key>
@@ -368,6 +370,8 @@
 	<string>Не удалось сохранить настройки «Не спать».</string>
 	<key>Could not save the Mac load settings.</key>
 	<string>Не удалось сохранить настройки загрузки Mac.</string>
+	<key>Could not save the app volume settings.</key>
+	<string>Не удалось сохранить настройки громкости программ.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Не удалось сохранить настройки блокировки для чистки.</string>
 	<key>Could not save the fan profiles.</key>

@@ -24,7 +24,7 @@ public enum SystemCommand: String, Codable, CaseIterable, Sendable {
     case toggleMicrophone
     /// Takes the tracking parameters off the link on the clipboard. Unreadable (kept) for an older version too.
     case cleanLink
-    /// Opens a utility's window (ADR-0074). Unreadable (kept) for an older version too.
+    /// Opens a utility's window (ADR-0075). Unreadable (kept) for an older version too.
     case showClipboardHistory
 
     public var isSpaceCommand: Bool { self == .previousSpace || self == .nextSpace }

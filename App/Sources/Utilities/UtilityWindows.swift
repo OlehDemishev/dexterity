@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import DexterityCore
 
-/// The panels of the utilities (ADR-0074): one of each, made when first asked for and gone when closed. A panel that does not
+/// The panels of the utilities (ADR-0075): one of each, made when first asked for and gone when closed. A panel that does not
 /// activate Dexterity, so that the app in front stays in front.
 @MainActor
 final class UtilityWindows: NSObject, NSWindowDelegate {

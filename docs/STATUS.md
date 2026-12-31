@@ -9,7 +9,7 @@
 - keyboard and utilities: the key model seeds (#223), two window points, microphone mute and link cleaning are merged
 
 **Next:**
-- utilities (step 6): per-app volume, clipboard history, Shelf and the rest; step 7
+- utilities (step 6): Shelf and the rest; step 7
 - #112: the built-in keyboard off (needs root or the Karabiner driver)
 
 **Needs Oleh:**
@@ -22,11 +22,17 @@
 
 ## 2026-12-31 — Utility windows and clipboard history (branch `feat/clipboard-history`)
 
-Done: ADR-0074. General → Utilities opens small panels that leave the app in front where it is; a rule can open them too.
+Done: ADR-0075. General → Utilities opens small panels that leave the app in front where it is; a rule can open them too.
 First one: a clipboard history, off by default, text only, in memory only, 20/50/200 entries, search, remove, Clear; what is
 marked transient or concealed is not read.
 Checked: `./scripts/check.sh`; `ClipboardHistoryTests`.
 Left: the window was not seen on screen; not tried with a real password manager.
+
+## 2026-12-31 — A volume and an output for each app (step 6, branch `feat/app-volume`)
+
+Done: ADR-0074. A module (off by default), System → Sound: each app that plays gets a volume (0–100 %) and an output.
+Checked: `./scripts/check.sh` (all passed but one missing translation in its last step; that step rerun green on the head); `AppVolumeTests` with a fake system. No app's sound was taken.
+Left: never tried with real audio: the permission question, the sound itself, Bluetooth outputs, browsers' helpers.
 
 ## 2026-12-31 — Triggers: time, devices, Wi-Fi, clipboard (branch `feat/more-triggers`)
 

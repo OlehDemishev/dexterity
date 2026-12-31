@@ -14,7 +14,7 @@ struct AppSystem {
     var language = LanguageStore.inMemory()
     /// The socket of the `dex` command line (ADR-0069).
     var dex = DexAccess()
-    /// What the clipboard history reads and writes (ADR-0074).
+    /// What the clipboard history reads and writes (ADR-0075).
     var clipboard = ClipboardAccess()
     var utilityDefaults: UserDefaults?
     /// Lets the Shortcuts actions reach the engine.

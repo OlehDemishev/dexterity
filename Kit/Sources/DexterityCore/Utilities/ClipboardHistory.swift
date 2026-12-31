@@ -1,6 +1,6 @@
 import Foundation
 
-/// The texts copied lately, newest first (ADR-0074). Kept in memory only: nothing is written to disk, and Quit forgets it.
+/// The texts copied lately, newest first (ADR-0075). Kept in memory only: nothing is written to disk, and Quit forgets it.
 public struct ClipboardHistory: Equatable, Sendable {
     public struct Entry: Identifiable, Equatable, Sendable {
         public let id: Int

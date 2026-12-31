@@ -76,4 +76,5 @@ Decided on 2026-12-16. One page per decision: what we decided and why. Change a 
 - [0071. Rules started by things that happen on the Mac](0071-rules-started-by-system-events.md)
 - [0072. Import from BetterTouchTool, Karabiner-Elements and Rectangle](0072-importers.md)
 - [0073. The MCP server and the HTTP door offer what `dex` offers](0073-mcp-and-http.md)
-- [0074. Small utilities are windows of the app](0074-utility-windows.md)
+- [0074. A volume and an output for each app](0074-app-volume.md)
+- [0075. Small utilities are windows of the app](0075-utility-windows.md)

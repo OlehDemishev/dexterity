@@ -24907,6 +24907,47 @@
         }
       }
     },
+    "Show the clipboard history" : {
+      "comment" : "System command: opens the window with what was copied lately.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf der Zwischenablage zeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher l’historique du presse-papiers"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати історію буфера обміну"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż historię schowka"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar el historial del portapapeles"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать историю буфера обмена"
+          }
+        }
+      }
+    },
     "Something happens on the Mac" : {
       "comment" : "Entry of the list of triggers: an app opens or quits, the power is connected, the Mac wakes. A short phrase.",
       "localizations" : {
@@ -60081,43 +60122,84 @@
         }
       }
     },
-    "Show the clipboard history" : {
-      "comment" : "System command: opens the window with what was copied lately.",
+    "Could not save the app volume settings." : {
+      "comment" : "Error when saving the settings of the feature App volume.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verlauf der Zwischenablage zeigen"
+            "value" : "Die Einstellungen der App-Lautstärke konnten nicht gesichert werden."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afficher l’historique du presse-papiers"
+            "value" : "Impossible d’enregistrer les réglages du volume par app."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показати історію буфера обміну"
+            "value" : "Не вдалося зберегти параметри гучності програм."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokaż historię schowka"
+            "value" : "Nie udało się zapisać ustawień głośności aplikacji."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar el historial del portapapeles"
+            "value" : "No se pudieron guardar los ajustes de volumen por app."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показать историю буфера обмена"
+            "value" : "Не удалось сохранить настройки громкости программ."
+          }
+        }
+      }
+    },
+    "App volume" : {
+      "comment" : "The name of the feature that gives each app its own volume and sound output.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lautstärke pro App"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume par app"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гучність програм"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Głośność aplikacji"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volumen por app"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Громкость программ"
           }
         }
       }

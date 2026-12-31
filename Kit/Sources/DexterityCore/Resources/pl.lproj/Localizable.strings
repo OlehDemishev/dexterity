@@ -216,6 +216,8 @@
 	<string>Exposé aplikacji</string>
 	<key>App Exposé shows the app's windows</key>
 	<string>Exposé aplikacji pokaże okna aplikacji</string>
+	<key>App volume</key>
+	<string>Głośność aplikacji</string>
 	<key>Application windows</key>
 	<string>Okna aplikacji</string>
 	<key>Apps</key>
@@ -368,6 +370,8 @@
 	<string>Nie udało się zapisać ustawień „Nie usypiaj”.</string>
 	<key>Could not save the Mac load settings.</key>
 	<string>Nie udało się zachować ustawień obciążenia Maca.</string>
+	<key>Could not save the app volume settings.</key>
+	<string>Nie udało się zapisać ustawień głośności aplikacji.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Nie udało się zachować ustawień blokady na czas czyszczenia.</string>
 	<key>Could not save the fan profiles.</key>
