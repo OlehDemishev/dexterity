@@ -494,8 +494,9 @@ public final class Engine {
         screenObserver = nil
         if let screenEdges { inputThread.performSync { screenEdges.stop() } }
         screenEdges = nil
-        systemEvents?.watch(false)
+        systemEvents?.watch([:])
         systemEvents = nil
+        watchedEvents = [:]
         if let buttons { inputThread.performSync { buttons.stop() } }
         buttons = nil
         if let scrollTap { inputThread.performSync { scrollTap.onPress?(); scrollTap.stop() } }
@@ -4072,22 +4073,28 @@ public final class Engine {
     }
 
     private var systemEvents: SystemEventSource?
+    private var watchedEvents: [SystemEventKind: Set<String>] = [:]
     private var eventsRun: [String: TimeInterval] = [:]
 
-    /// The Mac is listened to only while a rule starts from something that happens on it (ADR-0070).
+    /// The Mac is listened to only while a rule starts from something that happens on it, and only for that (ADR-0071).
     private func updateSystemEvents() {
-        let wanted = index.value.activeTriggers.contains {
-            if case .systemEvent = $0 { return true } else { return false }
+        var wanted: [SystemEventKind: Set<String>] = [:]
+        for case .systemEvent(let kind, let detail) in index.value.activeTriggers {
+            wanted[kind, default: []].formUnion(kind.needsDetail ? [detail ?? ""] : [])
         }
-        if wanted, systemEvents == nil {
+        guard wanted != watchedEvents else { return }
+        watchedEvents = wanted
+        if wanted.isEmpty {
+            systemEvents?.watch([:])
+            systemEvents = nil
+            return
+        }
+        if systemEvents == nil {
             let source = dependencies.systemEvents()
             source.onEvent = { [weak self] kind, app in self?.systemEvent(kind, app: app) }
-            source.watch(true)
             systemEvents = source
-        } else if !wanted, let source = systemEvents {
-            source.watch(false)
-            systemEvents = nil
         }
+        systemEvents?.watch(wanted)
     }
 
     private func systemEvent(_ kind: SystemEventKind, app: String?) {
@@ -4108,7 +4115,7 @@ public final class Engine {
         let now = dependencies.monotonicNow()
         if let last = eventsRun[key], now - last < 2 { return }
         eventsRun[key] = now
-        _ = fire(.systemEvent(kind: kind, app: kind.needsApp ? app : nil), reportUnmatched: false)
+        _ = fire(.systemEvent(kind: kind, app: kind.needsDetail ? app : nil), reportUnmatched: false)
     }
 
     private var screenEdges: ScreenEdgeController?

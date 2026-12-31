@@ -8,6 +8,11 @@
     <!-- Hardened runtime (required for notarization) blocks Apple Events without this. -->
     <key>com.apple.security.automation.apple-events</key>
     <true/>
+    <!-- Rules that start from a Wi-Fi network (macOS gives its name only with the location) or a Bluetooth device. -->
+    <key>com.apple.security.personal-information.location</key>
+    <true/>
+    <key>com.apple.security.device.bluetooth</key>
+    <true/>
     <!-- Rule approvals live in the data protection keychain, in the team's group (ADR-0034). The team prefix
          comes from DEVELOPMENT_TEAM at build time. Needs a provisioning profile: builds without a team use
          DexterityNoTeam.entitlements instead (chosen in project.yml, see README). -->

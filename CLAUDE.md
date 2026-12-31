@@ -392,7 +392,8 @@ each off by default. `mcp` and `http` may send only getStatus, runRule, holdAwak
 agent's request that runs or changes something is asked of the user first. A new verb is a decision of an ADR.
 
 Rules started by the Mac (ADR-0071): `Trigger.systemEvent` (`Model/SystemEvents.swift`), `System/SystemEventSource.swift` (default
-sees nothing; `LiveSystemEvents` only in `.live`), watched by the engine only while such a rule is armed; fired through `fire`.
+sees nothing; `LiveSystemEvents` only in `.live`), watched by the engine only for the kinds armed rules use (also times, USB,
+Bluetooth, Wi-Fi, clipboard: never the contents); fired through `fire`. Device and network names are private: never logged.
 
 Import from other apps (ADR-0072): pure readers in `DexterityCore/Import` (an entry is taken whole or not at all), command
 `importRules` (app only, approves nothing), `App/Sources/Import` (General).

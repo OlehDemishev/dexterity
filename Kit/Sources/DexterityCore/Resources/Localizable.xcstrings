@@ -15531,47 +15531,6 @@
         }
       }
     },
-    "app opens quits launch power adapter battery charger wake sleep event" : {
-      "comment" : "Search words for triggers that happen on the Mac itself, separated by spaces. Not shown.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "app öffnen beenden start netzteil batterie ladegerät aufwachen ruhezustand ereignis"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "app ouvrir quitter lancer alimentation adaptateur batterie chargeur réveil veille événement"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "програма відкрити завершити запуск живлення адаптер акумулятор зарядка пробудження сон подія"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "aplikacja otwarcie zakończenie start zasilanie zasilacz bateria ładowarka wybudzenie uśpienie zdarzenie"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "app abrir salir iniciar corriente adaptador batería cargador activar reposo evento"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "программа открыть завершить запуск питание адаптер аккумулятор зарядка пробуждение сон событие"
-          }
-        }
-      }
-    },
     "awake sleep caffeine insomnia display battery" : {
       "comment" : "Search words for the Keep awake action, separated by spaces. Not shown. Add the words people use for stopping a computer from sleeping.",
       "localizations" : {
@@ -59749,6 +59708,375 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Убирать нечего"
+          }
+        }
+      }
+    },
+    "Every day at %@" : {
+      "comment" : "Trigger: a time of day. %@ is the time as 24-hour hours and minutes.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden Tag um %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les jours à %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щодня о %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codziennie o %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los días a las %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждый день в %@"
+          }
+        }
+      }
+    },
+    "USB device “%@” connected" : {
+      "comment" : "Trigger: a device is plugged in. %@ is its name. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USB-Gerät „%@“ verbunden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appareil USB « %@ » branché"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пристрій USB «%@» підключено"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podłączono urządzenie USB „%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivo USB «%@» conectado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройство USB «%@» подключено"
+          }
+        }
+      }
+    },
+    "USB device “%@” disconnected" : {
+      "comment" : "Trigger: a device is unplugged. %@ is its name. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USB-Gerät „%@“ getrennt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appareil USB « %@ » débranché"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пристрій USB «%@» відключено"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odłączono urządzenie USB „%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivo USB «%@» desconectado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройство USB «%@» отключено"
+          }
+        }
+      }
+    },
+    "Bluetooth device “%@” connected" : {
+      "comment" : "Trigger: a Bluetooth device connects. %@ is its name. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth-Gerät „%@“ verbunden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appareil Bluetooth « %@ » connecté"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пристрій Bluetooth «%@» підключено"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połączono urządzenie Bluetooth „%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivo Bluetooth «%@» conectado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройство Bluetooth «%@» подключено"
+          }
+        }
+      }
+    },
+    "Bluetooth device “%@” disconnected" : {
+      "comment" : "Trigger: a Bluetooth device disconnects. %@ is its name. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth-Gerät „%@“ getrennt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appareil Bluetooth « %@ » déconnecté"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пристрій Bluetooth «%@» відключено"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozłączono urządzenie Bluetooth „%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivo Bluetooth «%@» desconectado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройство Bluetooth «%@» отключено"
+          }
+        }
+      }
+    },
+    "Wi-Fi “%@” joined" : {
+      "comment" : "Trigger: the Mac connects to a Wi-Fi network. %@ is its name. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit WLAN „%@“ verbunden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réseau Wi-Fi « %@ » rejoint"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підключення до Wi-Fi «%@»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połączono z Wi-Fi „%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectado a la red Wi-Fi «%@»"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключение к Wi-Fi «%@»"
+          }
+        }
+      }
+    },
+    "Wi-Fi “%@” left" : {
+      "comment" : "Trigger: the Mac leaves a Wi-Fi network. %@ is its name. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WLAN „%@“ verlassen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réseau Wi-Fi « %@ » quitté"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відключення від Wi-Fi «%@»"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozłączono z Wi-Fi „%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desconectado de la red Wi-Fi «%@»"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключение от Wi-Fi «%@»"
+          }
+        }
+      }
+    },
+    "The clipboard changes" : {
+      "comment" : "Trigger: something is copied. A short phrase. Use macOS's word for the clipboard.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zwischenablage ändert sich"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le presse-papiers change"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінюється буфер обміну"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmienia się zawartość schowka"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El portapapeles cambia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменяется буфер обмена"
+          }
+        }
+      }
+    },
+    "app opens quits launch power adapter battery charger wake sleep event time clock usb bluetooth device wifi network clipboard copy" : {
+      "comment" : "Search words for triggers that happen on the Mac itself, separated by spaces. Not shown.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "app öffnen beenden start netzteil batterie ladegerät aufwachen ruhezustand ereignis uhrzeit zeit usb bluetooth gerät wlan netzwerk zwischenablage kopieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "app ouvrir quitter lancer alimentation adaptateur batterie chargeur réveil veille événement heure horloge usb bluetooth appareil wifi réseau presse-papiers copier"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "програма відкрити завершити запуск живлення адаптер акумулятор зарядка пробудження сон подія час годинник usb bluetooth пристрій wifi мережа буфер копіювати"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aplikacja otwarcie zakończenie start zasilanie zasilacz bateria ładowarka wybudzenie uśpienie zdarzenie godzina zegar usb bluetooth urządzenie wifi sieć schowek kopiuj"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "app abrir salir iniciar corriente adaptador batería cargador activar reposo evento hora reloj usb bluetooth dispositivo wifi red portapapeles copiar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "программа открыть завершить запуск питание адаптер аккумулятор зарядка пробуждение сон событие время часы usb bluetooth устройство wifi сеть буфер копировать"
           }
         }
       }
