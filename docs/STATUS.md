@@ -24,9 +24,17 @@ General → Command line and other programs. Both offer what `dex` offers: statu
 such a rule, keeping awake. An agent asks the user before anything runs or changes (no answer in 60 s is a no). HTTP runs
 no code. ADR-0073 settles D2 and D3 of #39: the `mcp` and `http` transports are narrowed to those four commands, and the
 tests that allowed more were changed to say so.
-Checked: `./scripts/check.sh`.
+Checked: `./scripts/check.sh`; on the final head, after main moved again with no shared source file: a Kit build, the security
+audit, policy and remote tests, and the app build.
 Left: nothing was tried on screen: the question window, the switches, a real agent, a request over the network port.
 Not built from step 5: triggers by time, device, Wi-Fi and clipboard. The Karabiner driver is not part of this.
+
+## 2026-12-31 — Microphone mute (step 6, microphone tools, branch `feat/microphone-mute`)
+
+Done: an action for any gesture, key or button: “Mute or unmute the microphone”. It says which way it went. A microphone
+without a mute switch has its input level put to zero and back.
+Checked: `./scripts/check.sh` on the head commit; `MicrophoneEngineTests` with a fake (no microphone touched).
+Left: not tried on a real microphone. Other microphone tools (a sign while muted, hold to talk) are not built.
 
 ## 2026-12-31 — Windows: layouts open missing apps, own areas for edges (branch `feat/window-leftovers`)
 

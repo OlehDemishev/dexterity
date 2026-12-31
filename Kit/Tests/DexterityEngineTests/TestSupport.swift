@@ -311,7 +311,9 @@ final class EngineHarness {
         dockPreviews: DockPreviewSystem = NoDockPreviewSystem(),
         recordingWatchInterval: TimeInterval = 0.005,
         /// What happens on the Mac (ADR-0071): never this one.
-        systemEvents: SystemEventSource = NoSystemEvents()
+        systemEvents: SystemEventSource = NoSystemEvents(),
+        /// Never the real microphone.
+        microphone: @escaping () -> Bool? = { nil }
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -363,6 +365,7 @@ final class EngineHarness {
             followsFrontApp: false
         )
         made.dockPreviews = dockPreviews
+        made.toggleMicrophone = microphone
         made.systemEvents = { systemEvents }
         made.wakeRuleDelay = 0.01
         engine = Engine(store: store, dependencies: made, autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)

@@ -722,6 +722,10 @@
 	<string>Сочетания клавиш из меню</string>
 	<key>Menu shortcuts are switched off. Switch them on in the Keyboard section.</key>
 	<string>Сочетания клавиш из меню выключены. Включите их в разделе «Клавиатура».</string>
+	<key>Microphone off</key>
+	<string>Микрофон выключен</string>
+	<key>Microphone on</key>
+	<string>Микрофон включён</string>
 	<key>Middle Click</key>
 	<string>Нажатие средней кнопкой</string>
 	<key>Middle click</key>
@@ -792,6 +796,8 @@
 	<string>Переместить окно в область</string>
 	<key>Multitouch device</key>
 	<string>Мультисенсорное устройство</string>
+	<key>Mute or unmute the microphone</key>
+	<string>Выключить или включить микрофон</string>
 	<key>Muted</key>
 	<string>Звук выключен</string>
 	<key>Neither the trackpad nor the keyboard module is running</key>
@@ -1580,6 +1586,8 @@
 	<string>Эта клавиша-лидер нужна для набора текста: там, где действует правило, её нельзя будет ввести. Используйте функциональную клавишу, например F13, или клавишу с ⌘ или ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
 	<string>Эта клавиша-лидер уже является клавишей Hyper, Super, клавишей с нажатием и удержанием или слоя, поэтому правило никогда не запустится. Выберите другую клавишу или добавьте модификатор.</string>
+	<key>This microphone cannot be muted</key>
+	<string>Этот микрофон нельзя выключить</string>
 	<key>This name mixes letters of different alphabets.</key>
 	<string>Это имя смешивает буквы разных алфавитов.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>

@@ -722,6 +722,10 @@
 	<string>Atajos de los menús</string>
 	<key>Menu shortcuts are switched off. Switch them on in the Keyboard section.</key>
 	<string>Los atajos de los menús están desactivados. Actívalos en la sección Teclado.</string>
+	<key>Microphone off</key>
+	<string>Micrófono desactivado</string>
+	<key>Microphone on</key>
+	<string>Micrófono activado</string>
 	<key>Middle Click</key>
 	<string>Clic central</string>
 	<key>Middle click</key>
@@ -792,6 +796,8 @@
 	<string>Mover la ventana a una zona</string>
 	<key>Multitouch device</key>
 	<string>Dispositivo multitáctil</string>
+	<key>Mute or unmute the microphone</key>
+	<string>Silenciar o activar el micrófono</string>
 	<key>Muted</key>
 	<string>Silenciado</string>
 	<key>Neither the trackpad nor the keyboard module is running</key>
@@ -1580,6 +1586,8 @@
 	<string>Esta tecla líder sirve para escribir: donde funcione la regla, ya no se podrá escribir. Usa una tecla de función como F13, o una tecla con ⌘ o ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
 	<string>Esta tecla líder ya es la tecla de Hyper, de Super, de una tecla de toque y mantener o de una capa, así que la regla nunca empieza. Elige otra tecla o añade una tecla de modificación.</string>
+	<key>This microphone cannot be muted</key>
+	<string>Este micrófono no se puede silenciar</string>
 	<key>This name mixes letters of different alphabets.</key>
 	<string>Este nombre mezcla letras de distintos alfabetos.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
