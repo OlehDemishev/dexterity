@@ -186,6 +186,8 @@
 	<string>Régler le volume</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Régler le volume en tournant avec 3 doigts</string>
+	<key>Allow Dexterity to record the screen in System Settings, then try again.</key>
+	<string>Autorisez Dexterity à enregistrer l’écran dans Réglages Système, puis réessayez.</string>
 	<key>Allow System &amp; App Protection Override</key>
 	<string>Permettre d’ignorer les protections du système et des apps</string>
 	<key>Also inside a word.</key>
@@ -354,12 +356,16 @@
 	<string>Contrôle</string>
 	<key>Control key</key>
 	<string>Contrôle</string>
+	<key>Copy a screenshot of an area</key>
+	<string>Copier une capture d’une zone</string>
 	<key>Copy picture of screen to the clipboard</key>
 	<string>Copier l’image de l’écran dans le presse-papiers</string>
 	<key>Copy picture of selected area to the clipboard</key>
 	<string>Copier l’image de la zone sélectionnée dans le presse-papiers</string>
 	<key>Copy picture of the Touch Bar to the clipboard</key>
 	<string>Copier l’image de la Touch Bar dans le presse-papiers</string>
+	<key>Copy text from the screen</key>
+	<string>Copier du texte à l’écran</string>
 	<key>Could not change Open at Login: %@</key>
 	<string>Impossible de modifier « Ouvrir avec la session » : %@</string>
 	<key>Could not save %1$@: %2$@</key>
@@ -836,6 +842,8 @@
 	<string>Cette forme n’existe pas.</string>
 	<key>No such snippet</key>
 	<string>Extrait introuvable</string>
+	<key>No text found.</key>
+	<string>Aucun texte trouvé.</string>
 	<key>No tracking to remove</key>
 	<string>Aucun pistage à retirer</string>
 	<key>No trackpad connected now has Force Touch, so this rule cannot run until one is connected.</key>
@@ -896,6 +904,8 @@
 	<string>Mettre en pause ou reprendre l’énonciation</string>
 	<key>Pause or resume transcription</key>
 	<string>Mettre en pause ou reprendre la transcription</string>
+	<key>Pick a colour from the screen</key>
+	<string>Prélever une couleur à l’écran</string>
 	<key>Pinch</key>
 	<string>Pincer</string>
 	<key>Pinch carelessly, letting the fingers turn a little as they go.</key>
@@ -950,6 +960,8 @@
 	<string>Enregistrez chaque touche à presser</string>
 	<key>Record the keys to press</key>
 	<string>Enregistrer les touches à envoyer</string>
+	<key>Record the screen</key>
+	<string>Enregistrer l’écran</string>
 	<key>Recording cancelled.</key>
 	<string>Enregistrement annulé.</string>
 	<key>Remove the spaces before and after the text</key>
@@ -1024,6 +1036,8 @@
 	<string>Exécuter un AppleScript</string>
 	<key>Run shell command</key>
 	<string>Exécuter une commande shell</string>
+	<key>Save a screenshot of an area to the Desktop</key>
+	<string>Enregistrer une capture d’une zone sur le bureau</string>
 	<key>Save picture of screen as a file</key>
 	<string>Enregistrer l’image de l’écran dans un fichier</string>
 	<key>Save picture of selected area as a file</key>
@@ -1206,6 +1220,8 @@
 	<string>Appui court/long sur « %@ » est désactivé : une de vos réaffectations de touches modifie déjà cette touche.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Touchers à un et deux doigts</string>
+	<key>Text copied</key>
+	<string>Texte copié</string>
 	<key>That keyboard layout is not switched on in System Settings.</key>
 	<string>Cette disposition de clavier n’est pas activée dans Réglages Système.</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
