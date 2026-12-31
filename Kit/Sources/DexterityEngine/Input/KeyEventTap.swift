@@ -48,6 +48,8 @@ protocol KeyTapping: AnyObject {
     /// Protection from ⌘Q and ⌘W (ADR-0060). nil (the default): off, and the tap does what it always did. Set: it also sees
     /// key-ups and modifier changes. Input thread only.
     var protection: KeyProtecting? { get set }
+    /// Drops the second press of a bouncing key before anything else sees it (#112). nil: off.
+    var debounce: KeyDebounce? { get set }
     /// The cleaning lock (ADR-0060), asked before everything else. nil (the default): there is none, and the tap does what it
     /// always did. Set: it also sees key-ups and modifier changes. Input thread only.
     var cleaning: KeyCleaning? { get set }
@@ -84,6 +86,12 @@ extension KeyTapping {
 
     /// A tap that reads no typing (the fakes of tests that do not care).
     var typing: TypedKeySink? {
+        get { nil }
+        set {}
+    }
+
+    /// A tap that drops no bouncing key.
+    var debounce: KeyDebounce? {
         get { nil }
         set {}
     }
@@ -134,6 +142,11 @@ final class KeyEventTap: KeyTapping {
         didSet { reinstallIfMaskChanged() }
     }
     /// Sends one event in order with the typed ones, through the tap's proxy. Tests replace it.
+    var debounce: KeyDebounce? {
+        didSet {
+            if (oldValue == nil) != (debounce == nil) { reinstallIfMaskChanged() }
+        }
+    }
     var eventPoster: (CGEventTapProxy?, CGEvent) -> Void = { proxy, event in
         guard let proxy else { return }
         event.tapPostEvent(proxy)
@@ -159,6 +172,7 @@ final class KeyEventTap: KeyTapping {
 
     private var listensToAll: Bool {
         onKeyEvent != nil || typing != nil || protection != nil || cleaning != nil || watchesModifiers || observer != nil
+            || debounce != nil
     }
     /// Whether the installed tap listens to everything.
     private var installedAll = false
@@ -261,6 +275,7 @@ final class KeyEventTap: KeyTapping {
             observer?.tapFailed()
             typing?.tapFailed()
             cleaning?.tapFailed()
+            debounce?.forget()
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
             return Unmanaged.passUnretained(event)
         }
@@ -278,6 +293,14 @@ final class KeyEventTap: KeyTapping {
         }
         if event.getIntegerValueField(.eventSourceUserData) == syntheticEventMarker {
             return Unmanaged.passUnretained(event)
+        }
+        // A bouncing key goes no further (#112). One an insertion gave back was judged when it arrived.
+        if debounce != nil, type != .flagsChanged, event.getIntegerValueField(.eventSourceUserData) != typingGivenBackMarker {
+            let key = KeyEvent(type: type, event: event, time: clock())
+            // The event's own time: events that arrive in a burst after a stall are not a bounce.
+            if debounce?.passes(key.code, down: key.kind == .down, isRepeat: key.isRepeat, at: key.eventTime ?? key.time) == false {
+                return nil
+            }
         }
         // A macro is recorded: the key only goes on (ADR-0061). Not while Command is held for the app switcher: the key
         // would become a shortcut.

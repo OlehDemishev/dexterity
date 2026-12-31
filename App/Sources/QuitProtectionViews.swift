@@ -46,6 +46,20 @@ struct QuitProtectionSections: View {
         } footer: {
             Text("The shortcut is held back until you hold it or press it twice; with Shift, Option or Control added it is left alone. Your own rule for the same keys comes first. Quitting from a menu or a rule is not held back.", comment: "Keyboard section → Quit and close protection: what it does.")
         }
+        Section {
+            Picker(selection: Binding(get: { settings.debounce }, set: { value in model.change { $0.debounce = value } })) {
+                Text("Off", comment: "Keyboard section → Worn keyboard: doubled letters are not dropped.").tag(0.0)
+                ForEach(KeyDebounce.choices, id: \.self) { window in
+                    Text("Within \(Int((window * 1000).rounded())) ms", comment: "Keyboard section → Worn keyboard: a second press this soon is dropped. The value is a number of milliseconds.").tag(window)
+                }
+            } label: {
+                Text("Drop doubled letters", comment: "Keyboard section → Worn keyboard: picker.")
+            }
+        } header: {
+            Text("Worn keyboard", comment: "Keyboard section: heading for dropping repeated letters.")
+        } footer: {
+            Text("A key pressed again this soon after it was let go is ignored, for every keyboard. Choose the shortest time that helps.", comment: "Keyboard section → Worn keyboard: what it does.")
+        }
     }
 
     private func modePicker<Label: View>(_ selection: Binding<QuitProtectionMode>, @ViewBuilder label: () -> Label) -> some View {

@@ -47,12 +47,15 @@ public struct QuitProtectionSettings: Codable, Hashable, Sendable {
     public var close: QuitProtectionMode
     public var holdTime: Double
     public var secondPressTime: Double
+    /// A key pressed again this soon after it was let go is dropped (a worn keyboard, `KeyDebounce`). 0: off.
+    public var debounce: Double
     public var appsRule: QuitProtectionApps
     /// Bundle ids, compared without case.
     public var apps: [String]
 
     public init(quit: QuitProtectionMode = .off, close: QuitProtectionMode = .off, holdTime: Double = defaultHoldTime,
-                secondPressTime: Double = defaultSecondPressTime, appsRule: QuitProtectionApps = .allExceptListed, apps: [String] = []) {
+                secondPressTime: Double = defaultSecondPressTime, appsRule: QuitProtectionApps = .allExceptListed, apps: [String] = [], debounce: Double = 0) {
+        self.debounce = KeyDebounce.choices.contains(debounce) ? debounce : 0
         self.quit = quit
         self.close = close
         self.holdTime = Self.clamp(holdTime, Self.holdTimeRange, Self.defaultHoldTime)
@@ -74,7 +77,7 @@ public struct QuitProtectionSettings: Codable, Hashable, Sendable {
         return appsRule == .onlyListed ? listed : !listed
     }
 
-    private enum CodingKeys: String, CodingKey { case quit, close, holdTime, secondPressTime, appsRule, apps }
+    private enum CodingKeys: String, CodingKey { case quit, close, holdTime, secondPressTime, appsRule, apps, debounce }
 
     private struct Slot: Decodable {
         var id: String?
@@ -88,7 +91,8 @@ public struct QuitProtectionSettings: Codable, Hashable, Sendable {
                   holdTime: (try? c.decodeIfPresent(Double.self, forKey: .holdTime)) ?? Self.defaultHoldTime,
                   secondPressTime: (try? c.decodeIfPresent(Double.self, forKey: .secondPressTime)) ?? Self.defaultSecondPressTime,
                   appsRule: (try? c.decodeIfPresent(QuitProtectionApps.self, forKey: .appsRule)) ?? .allExceptListed,
-                  apps: ((try? c.decodeIfPresent([Slot].self, forKey: .apps)) ?? []).compactMap(\.id))
+                  apps: ((try? c.decodeIfPresent([Slot].self, forKey: .apps)) ?? []).compactMap(\.id),
+                  debounce: (try? c.decodeIfPresent(Double.self, forKey: .debounce)) ?? 0)
     }
 
     public init(settings: ModuleSettings) {
@@ -109,7 +113,8 @@ public struct QuitProtectionSettings: Codable, Hashable, Sendable {
 
     /// The settings as a file would give them back.
     public var normalized: QuitProtectionSettings {
-        QuitProtectionSettings(quit: quit, close: close, holdTime: holdTime, secondPressTime: secondPressTime, appsRule: appsRule, apps: apps)
+        QuitProtectionSettings(quit: quit, close: close, holdTime: holdTime, secondPressTime: secondPressTime, appsRule: appsRule, apps: apps,
+                               debounce: debounce)
     }
 
     /// What is wrong. Shown, never fixed silently (#67).
