@@ -9,8 +9,8 @@ final class LookStore: @unchecked Sendable {
     static let shared = LookStore()
     static let defaultsKey = "lookStyle"
 
-    private(set) var choice = LookStyleChoice.graphite
-    private(set) var theme = LookTheme(LookStyle.make(.graphite))
+    private(set) var choice = LookStyleChoice.fallback
+    private(set) var theme = LookTheme(LookStyle.make(.fallback))
     /// Pictures drawn off screen have no desktop behind them: they give a drawn one.
     @ObservationIgnored var pictureWallpaper: (light: [Int], dark: [Int])?
     @ObservationIgnored private var defaults: UserDefaults?
@@ -19,7 +19,7 @@ final class LookStore: @unchecked Sendable {
     /// The app: reads the stored choice (an unknown one is the default) and follows macOS's accent and accessibility.
     @MainActor func attach(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        choice = defaults.string(forKey: Self.defaultsKey).flatMap(LookStyleChoice.init(rawValue:)) ?? .graphite
+        choice = defaults.string(forKey: Self.defaultsKey).flatMap(LookStyleChoice.init(rawValue:)) ?? .fallback
         rebuild()
         guard observers.isEmpty else { return }
         observers = [
@@ -33,11 +33,8 @@ final class LookStore: @unchecked Sendable {
 
     func choose(_ next: LookStyleChoice) {
         choice = next
-        if next == .graphite {
-            defaults?.removeObject(forKey: Self.defaultsKey)
-        } else {
-            defaults?.set(next.rawValue, forKey: Self.defaultsKey)
-        }
+        // Stored even when it is the default: a later change of default must not change somebody's choice.
+        defaults?.set(next.rawValue, forKey: Self.defaultsKey)
         rebuild()
     }
 

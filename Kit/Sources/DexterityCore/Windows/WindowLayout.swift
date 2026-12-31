@@ -24,6 +24,8 @@ public struct WindowLayout: Codable, Hashable, Sendable {
     public var name: String
     /// Put back when exactly these displays are connected again.
     public var automatic: Bool
+    /// Apps of the layout that are not running are opened when it is put back. Nil: not (also in layouts saved before).
+    public var opens: Bool?
     public var windows: [Window]
 
     public init(name: String, automatic: Bool = false, windows: [Window]) {
@@ -60,6 +62,12 @@ public struct WindowLayout: Codable, Hashable, Sendable {
                                             width: window.frame.width / visible.width, height: window.frame.height / visible.height)))
         }
         return WindowLayout(name: name, windows: kept)
+    }
+
+    /// The layout's apps with no window among `open`, each once.
+    public func missingApps(from open: [String]) -> [String] {
+        var seen = Set(open)
+        return windows.map(\.app).filter { seen.insert($0).inserted }
     }
 
     /// Where each of the open windows (front to back) goes; a window the layout does not know is left out. A display that
