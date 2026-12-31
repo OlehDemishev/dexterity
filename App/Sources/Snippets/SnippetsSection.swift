@@ -36,7 +36,7 @@ struct SnippetsSectionView: View {
             Button("Discard", role: .destructive) { snippets.leave(saving: false) }
             Button("Cancel", role: .cancel) { snippets.pendingSelection = nil }
         }
-        .sheet(isPresented: Binding(get: { importer.isPresented }, set: { if !$0 { importer.cancel() } })) {
+        .scaledSheet(isPresented: Binding(get: { importer.isPresented }, set: { if !$0 { importer.cancel() } })) {
             SnippetImportSheet()
                 .environmentObject(snippets)
                 .environmentObject(importer)

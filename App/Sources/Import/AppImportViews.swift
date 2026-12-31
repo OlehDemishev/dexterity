@@ -14,7 +14,7 @@ struct AppImportSection: View {
                 .foregroundStyle(.secondary)
             Button("Import from Another App…") { importer.chooseFile(app: model) }
         }
-        .sheet(isPresented: $importer.isPresented) {
+        .scaledSheet(isPresented: $importer.isPresented) {
             AppImportSheet(importer: importer).environmentObject(model)
         }
     }

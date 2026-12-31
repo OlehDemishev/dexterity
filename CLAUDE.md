@@ -55,7 +55,10 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             in views; `--render DIR styles` draws them), LookStylePicker. Glass is the default; Graphite is graphite and
                             teal; MenuLook uses it too; the type scale and the measures: nothing under 12, `pageMargin`,
                             `contentWidth`, `formWidth`) and LookParts (card, buttons, chip, switch, key cap, sidebar row,
-                            `lookForm()`, `lookNote()`; Increase Contrast outlines, no motion with Reduce Motion).
+                            `lookForm()`, `lookNote()`; Increase Contrast outlines, no motion with Reduce Motion). InterfaceScale and
+                            InterfaceZoom: General → Appearance → Scale (ADR-0070 point 7). A new window scene takes
+                            `interfaceScaled()`, a new sheet or popover is `scaledSheet` / `scaledPopover` (AppCheck fails
+                            otherwise). `--render DIR scale` draws every section and the menu at 100 % and 150 %.
                             A new section or tile uses these: no local colours or sizes
   MainWindow/               the main window (#180, ADR-0064; scene id `rules`): MainSection (the one enum of the sidebar, pure),
                             MainWindowModel (chosen section, list width), SidebarView, RuleListColumn (search, chips; pure parts

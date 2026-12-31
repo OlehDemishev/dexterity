@@ -56,7 +56,7 @@ struct FanPresetsSection: View {
         } header: {
             Text("Your profiles", comment: "Section System → Fans: heading of the user's own fan profiles.")
         }
-        .sheet(item: $edited) { preset in
+        .scaledSheet(item: $edited) { preset in
             FanPresetEditor(preset: preset) { model.save($0) } close: { edited = nil }
         }
     }
