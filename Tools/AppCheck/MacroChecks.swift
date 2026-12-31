@@ -260,6 +260,8 @@ let macroChecks: [Check] = [
 @MainActor
 private func fakeSigns(_ h: Harness) -> MacroSignWindows {
     let signs = h.app.macroSigns()
+    // One sign per screen: the checks count them, so they give one screen whatever this Mac has connected.
+    signs.screens = { Array(NSScreen.screens.prefix(1)) }
     signs.present = { _ in true }
     signs.announce = { _ in }
     return signs
