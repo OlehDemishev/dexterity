@@ -16,6 +16,14 @@
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
+## 2026-12-31 — Windows: layouts open missing apps, own areas for edges (branch `feat/window-leftovers`)
+
+Done: two points of ADR-0066 that were left out. A saved layout can open its apps that are not running (behind the others,
+then it is put back again after 2, 5 and 10 s). The left, right and top edge of drag-to-snap can each have their own grid area.
+Checked: `./scripts/check.sh` on the head commit; `WindowLayoutTests`, `EdgeSnapTests` with fakes.
+Left: not tried on a real Mac. Still not built from ADR-0066: window pictures in the ⌥Tab switcher, and quitting apps whose
+last window closed (point 6; it needs a try on a real Mac first: a window on another Space must not look closed).
+
 ## 2026-12-31 — Rules started by the Mac (branch `feat/event-triggers`)
 
 Done: ADR-0071. A rule can start when an app opens or quits, the power adapter is connected or disconnected, or the Mac
