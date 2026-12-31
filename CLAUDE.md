@@ -52,7 +52,7 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
   Look/                     the one place of the look (#180, ADR-0064, ADR-0070): LookStyle (the six styles as pure values; the
                             contrast test is AppCheck's LookStyleChecks), Palette (`Look` reads the chosen one from the
                             `@Observable` LookStore; a new colour goes into `LookColors` of every style, no `switch` over styles
-                            in views; `--render DIR styles` draws them), LookStylePicker. Graphite (the default) is graphite and
+                            in views; `--render DIR styles` draws them), LookStylePicker. Glass is the default; Graphite is graphite and
                             teal; MenuLook uses it too; the type scale and the measures: nothing under 12, `pageMargin`,
                             `contentWidth`, `formWidth`) and LookParts (card, buttons, chip, switch, key cap, sidebar row,
                             `lookForm()`, `lookNote()`; Increase Contrast outlines, no motion with Reduce Motion).
