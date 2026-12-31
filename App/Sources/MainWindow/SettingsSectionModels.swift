@@ -30,7 +30,9 @@ final class SystemSectionModel: SectionPages<SystemPage> {
             app.macLoad.refreshPermission()
         case .fans: app.fans.load()
         case .quickActions: app.quickActions.load()
-        case .sound: app.appVolume.load()
+        case .sound:
+            app.appVolume.load()
+            app.microphone.load()
         }
     }
 }

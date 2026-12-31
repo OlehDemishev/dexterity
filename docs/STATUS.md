@@ -28,6 +28,12 @@ marked transient or concealed is not read.
 Checked: `./scripts/check.sh`; `ClipboardHistoryTests`.
 Left: the window was not seen on screen; not tried with a real password manager.
 
+## 2026-12-31 — A sign while the microphone is off, and hold to talk (step 6, branch `feat/mic-tools`)
+
+Done: module “Microphone” (off by default), System → Sound: a sign at the top right while muted; hold right ⌘, right ⌥ or fn to talk. Stopping it gives back the mute as it was.
+Checked: `./scripts/check.sh` on the head commit; `MicrophoneModuleTests` with a fake. This Mac's microphone was not touched.
+Left: never tried on a real microphone or keyboard.
+
 ## 2026-12-31 — A volume and an output for each app (step 6, branch `feat/app-volume`)
 
 Done: ADR-0074. A module (off by default), System → Sound: each app that plays gets a volume (0–100 %) and an output.

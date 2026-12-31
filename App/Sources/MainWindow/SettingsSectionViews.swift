@@ -58,7 +58,9 @@ struct SystemSectionView: View {
         case .macLoad: MacLoadSettingsSections(model: app.macLoad)
         case .fans: FansSettingsSections(model: app.fans)
         case .quickActions: QuickActionsSettingsSections(model: app.quickActions)
-        case .sound: AppVolumeSettingsSections(model: app.appVolume)
+        case .sound:
+            AppVolumeSettingsSections(model: app.appVolume)
+            MicrophoneSettingsSections(model: app.microphone)
         }
     }
 }
