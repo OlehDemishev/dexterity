@@ -9,11 +9,23 @@
 - the key model failure of seed 14568892244071287940 is settled (the test model, not the engine)
 
 **Next:**
-- #112, #114, PR 147; automation (CLI, App Intents, MCP, HTTP); utilities; step 7
+- #112, #114, PR 147; utilities; step 7
 
 **Needs Oleh:**
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
+- try by hand: rules started by the Mac, importing from other apps, `dex`, an AI agent (General)
 <!-- summary:end -->
+
+## 2026-12-31 — AI agents (MCP) and HTTP (branch `feat/mcp-http`)
+
+Done: `Dexterity mcp` (stdio) for AI agents and `POST /dex` on 127.0.0.1:47321 with a token, both off until switched on in
+General → Command line and other programs. Both offer what `dex` offers: status, the names of rules open to links, running
+such a rule, keeping awake. An agent asks the user before anything runs or changes (no answer in 60 s is a no). HTTP runs
+no code. ADR-0073 settles D2 and D3 of #39: the `mcp` and `http` transports are narrowed to those four commands, and the
+tests that allowed more were changed to say so.
+Checked: `./scripts/check.sh`.
+Left: nothing was tried on screen: the question window, the switches, a real agent, a request over the network port.
+Not built from step 5: triggers by time, device, Wi-Fi and clipboard. The Karabiner driver is not part of this.
 
 ## 2026-12-31 — The last two key model seeds, and #127 (#223, branch `fix/key-model-seeds`)
 

@@ -396,9 +396,9 @@ extension CommandPolicyTests {
             XCTAssertEqual(Transport.cli.decision(for: command), .allow)
             XCTAssertEqual(Transport.url.decision(for: command), .deny)
             XCTAssertEqual(Transport.http.decision(for: command), .deny, "a local process must not read or hide it")
-            XCTAssertEqual(Transport.mcp.decision(for: command), .confirm, "over MCP it would leave the Mac")
+            XCTAssertEqual(Transport.mcp.decision(for: command), .deny, "over MCP it would leave the Mac")
         }
-        XCTAssertEqual(Transport.mcp.decision(for: .listRules), .allow, "other reads stay free")
+        XCTAssertEqual(Transport.mcp.decision(for: .listRules), .deny, "nor the rules' text (ADR-0073)")
     }
 
     func testProblemReportCommandsRoundTripAsJSON() throws {

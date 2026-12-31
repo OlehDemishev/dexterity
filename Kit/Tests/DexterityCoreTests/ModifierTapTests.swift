@@ -269,7 +269,7 @@ final class ModifierTapTests: XCTestCase {
         let command = Command.runActions(actions: [.switchLayout(target: .next)])
         XCTAssertEqual(command.risk, .modify)
         XCTAssertEqual(Transport.url.decision(for: command), .deny)
-        XCTAssertEqual(Transport.mcp.decision(for: command), .confirm)
+        XCTAssertEqual(Transport.mcp.decision(for: command), .deny)
         XCTAssertEqual(Command.listKeyboardLayouts.risk, .read)
         for transport in [Transport.cli, .url, .http, .mcp] {
             XCTAssertEqual(transport.decision(for: .listKeyboardLayouts), .deny)

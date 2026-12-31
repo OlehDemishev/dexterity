@@ -26,8 +26,14 @@ public enum DexSocket {
         }
     }
 
-    private static func prepare(_ descriptor: Int32) {
-        var timeout = timeval(tv_sec: 2, tv_usec: 0)
+    /// The first argument of a request an AI agent makes through `Dexterity mcp` (ADR-0073).
+    static let agent = "mcp"
+
+    /// How long the app waits for the user's answer to an agent, at most.
+    static let agentWait = 65
+
+    private static func prepare(_ descriptor: Int32, seconds: Int = 2) {
+        var timeout = timeval(tv_sec: seconds, tv_usec: 0)
         var on: Int32 = 1
         setsockopt(descriptor, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
         setsockopt(descriptor, SOL_SOCKET, SO_SNDTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
@@ -64,12 +70,18 @@ public enum DexSocket {
     public final class Server {
         private let path: String
         private let answer: @MainActor (DexRequest) -> DexReply
+        /// An agent's request: answered when the user has been asked. Nil: agents are not heard.
+        private let agentAnswer: (@MainActor (DexRequest, @escaping (DexReply) -> Void) -> Void)?
         private let queue = DispatchQueue(label: "app.dexterity.dex")
+        /// An agent's request waits here for the user, so `dex` goes on being answered.
+        private let agents = DispatchQueue(label: "app.dexterity.dex-agents", attributes: .concurrent)
         private var source: DispatchSourceRead?
 
-        public init(path: String = DexSocket.defaultPath, answer: @escaping @MainActor (DexRequest) -> DexReply) {
+        public init(path: String = DexSocket.defaultPath, answer: @escaping @MainActor (DexRequest) -> DexReply,
+                    agentAnswer: (@MainActor (DexRequest, @escaping (DexReply) -> Void) -> Void)? = nil) {
             self.path = path
             self.answer = answer
+            self.agentAnswer = agentAnswer
         }
 
         deinit { stop() }
@@ -89,8 +101,8 @@ public enum DexSocket {
                 return false
             }
             let source = DispatchSource.makeReadSource(fileDescriptor: descriptor, queue: queue)
-            let answer = self.answer
-            source.setEventHandler { Self.serve(descriptor, answer: answer) }
+            let answer = self.answer, agentAnswer = self.agentAnswer, agents = self.agents
+            source.setEventHandler { Self.serve(descriptor, answer: answer, agentAnswer: agentAnswer, agents: agents) }
             source.setCancelHandler { close(descriptor) }
             source.resume()
             self.source = source
@@ -104,31 +116,61 @@ public enum DexSocket {
             unlink(path)
         }
 
-        private static func serve(_ listener: Int32, answer: @escaping @MainActor (DexRequest) -> DexReply) {
+        private static func serve(_ listener: Int32, answer: @escaping @MainActor (DexRequest) -> DexReply,
+                                  agentAnswer: (@MainActor (DexRequest, @escaping (DexReply) -> Void) -> Void)?,
+                                  agents: DispatchQueue) {
             let client = accept(listener, nil, nil)
             guard client >= 0 else { return }
-            defer { close(client) }
             DexSocket.prepare(client)
             var user = uid_t.max, group = gid_t.max
             guard getpeereid(client, &user, &group) == 0, user == geteuid(),
-                  let line = DexSocket.readLine(client, limit: DexSocket.limit) else { return }
-            let request = (try? JSONDecoder().decode([String].self, from: line)).flatMap(DexRequest.init(arguments:))
-            let reply = request.map { request in
-                DispatchQueue.main.sync { MainActor.assumeIsolated { answer(request) } }
-            } ?? DexReply(ok: false, text: DexRequest.usage)
-            if let data = try? JSONEncoder().encode(reply) { DexSocket.send(data, to: client) }
+                  let line = DexSocket.readLine(client, limit: DexSocket.limit) else {
+                close(client)
+                return
+            }
+            var arguments = (try? JSONDecoder().decode([String].self, from: line)) ?? []
+            let fromAgent = arguments.first == DexSocket.agent
+            if fromAgent { arguments.removeFirst() }
+            func finish(_ reply: DexReply) {
+                if let data = try? JSONEncoder().encode(reply) { DexSocket.send(data, to: client) }
+                close(client)
+            }
+            guard let request = DexRequest(arguments: arguments) else { return finish(DexReply(ok: false, text: DexRequest.usage)) }
+            guard fromAgent else {
+                return finish(DispatchQueue.main.sync { MainActor.assumeIsolated { answer(request) } })
+            }
+            guard let agentAnswer else { return finish(DexReply(ok: false, text: DexSocket.agentsOff)) }
+            agents.async {
+                let done = DispatchSemaphore(value: 0)
+                var reply = DexReply(ok: false, text: "The user did not answer.")
+                let lock = NSLock()
+                // Not `sync`: the question stays open while the main queue goes on.
+                DispatchQueue.main.async {
+                    MainActor.assumeIsolated {
+                        agentAnswer(request) { given in
+                            lock.withLock { reply = given }
+                            done.signal()
+                        }
+                    }
+                }
+                _ = done.wait(timeout: .now() + .seconds(DexSocket.agentWait))
+                finish(lock.withLock { reply })
+            }
         }
     }
 
+    static let agentsOff = "Dexterity does not answer AI agents: switch it on in General."
+
     /// The command line's side: asks the running app.
-    public static func ask(_ arguments: [String], path: String = defaultPath) -> DexReply {
+    public static func ask(_ arguments: [String], path: String = defaultPath, asAgent: Bool = false) -> DexReply {
         let gone = DexReply(ok: false, text: "Dexterity is not running, or the dex command is switched off (General).")
         guard DexRequest(arguments: arguments) != nil else { return DexReply(ok: false, text: DexRequest.usage) }
-        guard var address = address(path), let line = try? JSONEncoder().encode(arguments), line.count < limit else { return gone }
+        let sent = asAgent ? [agent] + arguments : arguments
+        guard var address = address(path), let line = try? JSONEncoder().encode(sent), line.count < limit else { return gone }
         let descriptor = socket(AF_UNIX, SOCK_STREAM, 0)
         guard descriptor >= 0 else { return gone }
         defer { close(descriptor) }
-        prepare(descriptor)
+        prepare(descriptor, seconds: asAgent ? agentWait + 5 : 2)
         guard with(&address, { connect(descriptor, $0, $1) }) == 0 else { return gone }
         send(line, to: descriptor)
         guard let answer = readLine(descriptor, limit: 1 << 20),

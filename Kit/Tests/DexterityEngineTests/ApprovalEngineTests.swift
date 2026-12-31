@@ -269,7 +269,7 @@ final class ApprovalEngineTests: XCTestCase {
 
     func testSavingFromAnyOtherTransportSavesAndWaits() throws {
         try start(with: [])
-        for transport in [Transport.cli, .mcp] {
+        for transport in [Transport.cli] {
             var rule = outside
             rule.id = UUID()
             rule.name = "\(transport)"
@@ -277,8 +277,10 @@ final class ApprovalEngineTests: XCTestCase {
             XCTAssertEqual(engine.execute(.upsertRule(rule: rule), from: transport, confirmed: true), .ok)
             XCTAssertTrue(engine.ruleFile.rules.contains(rule), "saved")
         }
+        // MCP saves nothing at all (ADR-0073).
+        guard case .denied = engine.execute(.upsertRule(rule: outside), from: .mcp, confirmed: true) else { return XCTFail("mcp saved") }
         XCTAssertEqual(approvals.stored, [])
-        XCTAssertEqual(status().waitingRules, 2)
+        XCTAssertEqual(status().waitingRules, 1)
         XCTAssertEqual(fireTap(), false)
     }
 

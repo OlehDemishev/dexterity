@@ -74,12 +74,12 @@ final class SystemGestureEngineTests: XCTestCase {
         XCTAssertFalse(list().contains { $0.gesture == .lookUp }, "a change in Trackpad settings shows up at once")
     }
 
-    func testAllowedOverMCPWithoutConfirmation() {
-        guard case .systemGestures = harness.engine.execute(.listSystemGestures, from: .mcp) else {
-            return XCTFail("a read needs no confirmation")
-        }
-        guard case .denied = harness.engine.execute(.listSystemGestures, from: .url) else {
-            return XCTFail("links may only run rules")
+    /// ADR-0073: an agent gets only what `dex` offers, not even this read.
+    func testNotOfferedOverMCPOrLinks() {
+        for transport in [Transport.mcp, .url] {
+            guard case .denied = harness.engine.execute(.listSystemGestures, from: transport) else {
+                return XCTFail("\(transport)")
+            }
         }
     }
 }

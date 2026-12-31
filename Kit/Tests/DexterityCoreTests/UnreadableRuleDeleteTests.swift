@@ -238,10 +238,10 @@ final class UnreadableRuleDeleteTests: XCTestCase {
             XCTAssertEqual(Transport.cli.decision(for: command), .allow)
             XCTAssertEqual(Transport.url.decision(for: command), .deny)
             XCTAssertEqual(Transport.http.decision(for: command), .deny, "the JSON is for the user's eyes")
-            XCTAssertEqual(Transport.mcp.decision(for: command), .confirm, "over MCP it would leave the Mac")
+            XCTAssertEqual(Transport.mcp.decision(for: command), .deny, "over MCP it would leave the Mac")
         }
-        XCTAssertEqual(Transport.mcp.decision(for: .listRules), .allow, "other reads stay free")
-        XCTAssertEqual(Transport.http.decision(for: .listRules), .allow)
+        XCTAssertEqual(Transport.mcp.decision(for: .listRules), .deny, "nor the rules' text (ADR-0073)")
+        XCTAssertEqual(Transport.http.decision(for: .listRules), .deny)
         XCTAssertFalse(Command.listRules.isUnreadableRuleAccess)
         XCTAssertEqual(delete.summary, "Delete rule 1, which could not be read, from the rules file")
     }

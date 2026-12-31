@@ -166,15 +166,15 @@ final class UnreadableRuleDeleteEngineTests: XCTestCase {
         for command in [Command.listUnreadableRules, .deleteUnreadableRule(id: id)] {
             guard case .denied = engine.execute(command, from: .http) else { return XCTFail("http \(command)") }
             guard case .denied = engine.execute(command, from: .url) else { return XCTFail("url \(command)") }
-            guard case .needsConfirmation = engine.execute(command, from: .mcp) else { return XCTFail("mcp \(command)") }
+            guard case .denied = engine.execute(command, from: .mcp, confirmed: true) else { return XCTFail("mcp \(command)") }
         }
         XCTAssertEqual(try savedElements().count, 4, "nothing deleted without a yes")
         XCTAssertEqual(listed(from: .cli).count, 3)
-        guard case .unreadableRules(let overMCP) = engine.execute(.listUnreadableRules, from: .mcp, confirmed: true) else {
-            return XCTFail("confirmed MCP read")
+        guard case .unreadableRules(let listedAgain) = engine.execute(.listUnreadableRules, from: .cli) else {
+            return XCTFail("the user's own read")
         }
-        XCTAssertEqual(overMCP.count, 3)
-        XCTAssertEqual(engine.execute(.deleteUnreadableRule(id: id), from: .mcp, confirmed: true), .ok)
+        XCTAssertEqual(listedAgain.count, 3)
+        XCTAssertEqual(engine.execute(.deleteUnreadableRule(id: id), from: .cli), .ok)
         XCTAssertEqual(try savedElements().count, 3)
     }
 

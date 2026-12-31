@@ -383,6 +383,11 @@ its title). `KeyboardModule.beginMacro` ends what the key engine holds and widen
 Clicks of the user are noticed from the system's click count and time (no mouse tap). The editor: `App/Sources/RuleEditor/MacroViews.swift`
 and `MacroEditing.swift`.
 
+Other programs (ADR-0069, ADR-0073): `dex` (socket), `Dexterity mcp` (stdio, `MCPServer`, the same socket with a first argument
+`mcp`) and HTTP (`DexHTTPServer`, 127.0.0.1, token file), app side in `App/Sources/DexTool.swift` and `App/Sources/Remote`,
+each off by default. `mcp` and `http` may send only getStatus, runRule, holdAwake, releaseAwake (`Transport.decision`); an
+agent's request that runs or changes something is asked of the user first. A new verb is a decision of an ADR.
+
 Rules started by the Mac (ADR-0071): `Trigger.systemEvent` (`Model/SystemEvents.swift`), `System/SystemEventSource.swift` (default
 sees nothing; `LiveSystemEvents` only in `.live`), watched by the engine only while such a rule is armed; fired through `fire`.
 

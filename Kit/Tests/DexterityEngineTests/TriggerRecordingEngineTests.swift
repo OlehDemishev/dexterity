@@ -381,20 +381,19 @@ final class TriggerRecordingEngineTests: XCTestCase {
         XCTAssertFalse(status().recordingTrigger)
         XCTAssertFalse(h.trackpad.recordingTriggers)
 
-        XCTAssertEqual(
-            engine.execute(.startTriggerRecording, from: .mcp),
-            .needsConfirmation(summary: Command.startTriggerRecording.summary)
-        )
-        XCTAssertFalse(status().recordingTrigger, "nothing before the user says yes")
-        XCTAssertEqual(engine.execute(.startTriggerRecording, from: .mcp, confirmed: true), .ok)
-        XCTAssertTrue(status().recordingTrigger)
-        XCTAssertEqual(engine.execute(.cancelTriggerRecording, from: .http), .ok, "anyone may stop it")
+        // ADR-0073: an agent and another program get only what `dex` offers.
+        guard case .denied = engine.execute(.startTriggerRecording, from: .mcp, confirmed: true) else {
+            return XCTFail("an agent must not record")
+        }
+        XCTAssertFalse(status().recordingTrigger)
+        XCTAssertEqual(engine.execute(.startTriggerRecording, from: .ui), .ok)
+        XCTAssertEqual(engine.execute(.cancelTriggerRecording, from: .ui), .ok)
 
         XCTAssertEqual(engine.execute(.startTriggerRecording, from: .cli), .ok)
         guard case .denied = engine.execute(.cancelTriggerRecording, from: .url) else {
             return XCTFail("url may only run rules")
         }
-        XCTAssertEqual(engine.execute(.cancelTriggerRecording, from: .mcp), .needsConfirmation(summary: "Cancel trigger recording"))
+        guard case .denied = engine.execute(.cancelTriggerRecording, from: .mcp) else { return XCTFail("nothing but dex's") }
         XCTAssertEqual(engine.execute(.cancelTriggerRecording, from: .cli), .ok)
         XCTAssertEqual(outcomes, [.cancelled, .cancelled])
     }

@@ -408,24 +408,26 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(drainActions(), [], "nothing ran")
     }
 
-    func testHTTPAllowsWhatIsNotCode() {
-        XCTAssertEqual(engine.execute(.runActions(actions: [.hideFrontApp]), from: .http), .ok)
-        XCTAssertEqual(engine.execute(.upsertRule(rule: rule("Plain")), from: .http), .ok)
-        XCTAssertEqual(engine.execute(.setPaused(paused: true), from: .http), .ok)
-        XCTAssertTrue(status().paused)
-        XCTAssertEqual(drainActions(), [.hideFrontApp])
+    /// ADR-0073: not even what is no code. Nothing is saved, run by hand or paused from outside.
+    func testHTTPOnlyRunsRulesTheUserOpened() {
+        for command in [Command.runActions(actions: [.hideFrontApp]), .upsertRule(rule: rule("Plain")), .setPaused(paused: true),
+                        .listRules] {
+            guard case .denied = engine.execute(command, from: .http) else { return XCTFail(command.summary) }
+        }
+        XCTAssertFalse(status().paused)
+        XCTAssertEqual(drainActions(), [])
     }
 
-    func testHTTPMayNotRunASavedRuleThatRunsCode() throws {
+    func testHTTPMayNotRunASavedRuleThatRunsCodeNorAClosedOne() throws {
         engine.execute(.upsertRule(rule: rule("Shell rule", actions: [.hideFrontApp, shell], allowExternalRun: true)), from: .ui)
-        engine.execute(.upsertRule(rule: rule("Plain rule", actions: [.closeFrontWindow])), from: .ui)
+        engine.execute(.upsertRule(rule: rule("Plain rule", actions: [.closeFrontWindow], allowExternalRun: true)), from: .ui)
+        engine.execute(.upsertRule(rule: rule("Closed rule", actions: [.hideFrontApp])), from: .ui)
 
-        XCTAssertEqual(
-            engine.execute(.runRule(name: "Shell rule"), from: .http),
-            .denied(reason: "http may not run rule “Shell rule”: it runs code")
-        )
+        for name in ["Shell rule", "Closed rule"] {
+            guard case .denied = engine.execute(.runRule(name: name), from: .http) else { return XCTFail(name) }
+        }
         XCTAssertEqual(engine.execute(.runRule(name: "Plain rule"), from: .http), .ok)
-        XCTAssertEqual(drainActions(), [.closeFrontWindow], "the shell rule did not run")
+        XCTAssertEqual(drainActions(), [.closeFrontWindow], "only the open rule without code ran")
     }
 
     func testURLMayRunACodeRuleTheUserOpenedToLinks() {
@@ -439,44 +441,23 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(drainActions(), [shell])
     }
 
-    func testMCPConfirmsNonCodeCommandsToo() {
-        engine.execute(.upsertRule(rule: rule("Plain", actions: [.closeFrontWindow])), from: .ui)
-
-        let pause = Command.setPaused(paused: true)
-        XCTAssertEqual(engine.execute(pause, from: .mcp), .needsConfirmation(summary: "Pause Dexterity"))
-        XCTAssertFalse(status().paused)
-        XCTAssertEqual(engine.execute(pause, from: .mcp, confirmed: true), .ok)
-        XCTAssertTrue(status().paused)
+    func testMCPRunsAnOpenRuleOnlyAfterAYesAndNothingElse() {
+        engine.execute(.upsertRule(rule: rule("Plain", actions: [.closeFrontWindow], allowExternalRun: true)), from: .ui)
+        engine.execute(.upsertRule(rule: rule("Closed", actions: [.hideFrontApp])), from: .ui)
 
         let run = Command.runRule(name: "Plain")
         XCTAssertEqual(engine.execute(run, from: .mcp), .needsConfirmation(summary: "Run rule “Plain”"))
         XCTAssertEqual(drainActions(), [])
         XCTAssertEqual(engine.execute(run, from: .mcp, confirmed: true), .ok)
         XCTAssertEqual(drainActions(), [.closeFrontWindow])
-    }
 
-    func testMCPReadsFreely() {
-        guard case .rules = engine.execute(.listRules, from: .mcp) else { return XCTFail("mcp may read") }
-        guard case .status = engine.execute(.getStatus, from: .mcp) else { return XCTFail("mcp may read") }
-    }
-
-    func testMCPAsksForConfirmationThenProceeds() throws {
-        let r = rule("From Claude", actions: [shell])
-        let command = Command.upsertRule(rule: r)
-
-        XCTAssertEqual(engine.execute(command, from: .mcp), .needsConfirmation(summary: command.summary))
-        XCTAssertFalse(rules().contains(r), "nothing changes before the user says yes")
-        XCTAssertFalse(try rulesOnDisk().rules.contains(r))
-
-        XCTAssertEqual(engine.execute(command, from: .mcp, confirmed: true), .ok)
-        XCTAssertTrue(rules().contains(r))
-        XCTAssertTrue(try rulesOnDisk().rules.contains(r))
-
-        let run = Command.runActions(actions: [shell])
-        XCTAssertEqual(engine.execute(run, from: .mcp), .needsConfirmation(summary: run.summary))
-        XCTAssertEqual(drainActions(), [], "not run before confirmation")
-        XCTAssertEqual(engine.execute(run, from: .mcp, confirmed: true), .ok)
-        XCTAssertEqual(drainActions(), [shell], "the fake handler received it; nothing ran for real")
+        guard case .denied = engine.execute(.runRule(name: "Closed"), from: .mcp, confirmed: true) else { return XCTFail("closed") }
+        for command in [Command.listRules, .setPaused(paused: true), .upsertRule(rule: rule("From Claude", actions: [shell])),
+                        .runActions(actions: [shell])] {
+            guard case .denied = engine.execute(command, from: .mcp, confirmed: true) else { return XCTFail(command.summary) }
+        }
+        guard case .status = engine.execute(.getStatus, from: .mcp) else { return XCTFail("mcp may read the state") }
+        XCTAssertEqual(drainActions(), [])
     }
 
     func testUIAndCLIMayDoEverything() {
