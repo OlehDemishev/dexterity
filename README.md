@@ -751,3 +751,6 @@ GPL-3.0-or-later. See [LICENSE](LICENSE).
 
 `dexterity://run?rule=Name` runs a rule by its name. It works only for a rule you have allowed (in the rule's menu ⋯,
 “Allow Links to Run This Rule”, then Save): any app or web page can open such a link.
+
+The same from a terminal or a script: switch on **General → Command line**, add the alias shown there to your shell, then
+`dex status`, `dex list`, `dex run "Name"`, `dex awake 1h`, `dex sleep`. `dex` can run only the rules that links can.

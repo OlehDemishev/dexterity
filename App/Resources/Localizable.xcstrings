@@ -4102,6 +4102,47 @@
         }
       }
     },
+    "Answer the dex command" : {
+      "comment" : "General → Command line: switch. “dex” is the name of the command and stays as it is.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf den Befehl dex antworten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répondre à la commande dex"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповідати на команду dex"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpowiadaj na polecenie dex"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responder al comando dex"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отвечать на команду dex"
+          }
+        }
+      }
+    },
     "Any display that is not the Mac’s own. On a Mac without a built-in display, every display counts." : {
       "comment" : "Section System → Keep Awake: under the rule about an external display.",
       "localizations" : {
@@ -6875,6 +6916,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Command"
+          }
+        }
+      }
+    },
+    "Command line" : {
+      "comment" : "General: heading of the settings of the dex command.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehlszeile"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne de commande"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Командний рядок"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiersz poleceń"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Línea de comandos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Командная строка"
           }
         }
       }
@@ -11825,6 +11907,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранить окна как есть"
+          }
+        }
+      }
+    },
+    "Scripts can see whether Dexterity is paused, run rules that allow being run from outside and keep the Mac awake. Add the line above to your shell to use it as dex." : {
+      "comment" : "General → Command line: what it does. “dex” is the name of the command.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skripte können sehen, ob Dexterity angehalten ist, Regeln ausführen, die Start von außen erlauben, und den Mac wach halten. Füge die Zeile oben deiner Shell hinzu, um sie als dex zu nutzen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les scripts peuvent voir si Dexterity est en pause, exécuter les règles autorisées à être lancées de l’extérieur et garder le Mac éveillé. Ajoutez la ligne ci-dessus à votre shell pour l’utiliser comme dex."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрипти можуть бачити, чи призупинено Dexterity, запускати правила, яким дозволено запуск іззовні, і не давати Mac засинати. Додайте рядок вище до своєї оболонки, щоб користуватися ним як dex."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrypty mogą sprawdzić, czy Dexterity jest wstrzymane, uruchamiać reguły dozwolone do uruchamiania z zewnątrz i nie pozwalać Macowi zasnąć. Dodaj powyższy wiersz do powłoki, aby używać go jako dex."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los scripts pueden ver si Dexterity está en pausa, ejecutar las reglas que permiten ejecutarse desde fuera y mantener el Mac despierto. Añade la línea de arriba a tu shell para usarla como dex."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрипты могут видеть, приостановлен ли Dexterity, запускать правила, которым разрешён запуск извне, и не давать Mac засыпать. Добавьте строку выше в свою оболочку, чтобы пользоваться ею как dex."
           }
         }
       }

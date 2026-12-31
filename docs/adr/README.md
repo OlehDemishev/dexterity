@@ -71,3 +71,4 @@ Decided on 2026-12-16. One page per decision: what we decided and why. Change a 
 - [0066. Windows: places, dragging, layouts, a switcher](0066-windows.md)
 - [0067. Mouse: buttons, scrolling, pointer, screen corners](0067-mouse.md)
 - [0068. Open source first](0068-open-source-first.md)
+- [0069. The dex command line is as weak as a link](0069-the-dex-command-line.md)
