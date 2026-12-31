@@ -29,6 +29,13 @@ audit, policy and remote tests, and the app build.
 Left: nothing was tried on screen: the question window, the switches, a real agent, a request over the network port.
 Not built from step 5: triggers by time, device, Wi-Fi and clipboard. The Karabiner driver is not part of this.
 
+## 2026-12-31 — Clean the copied link (step 6, clean URLs, branch `feat/clean-link`)
+
+Done: an action: “Remove tracking from the copied link” (utm_, fbclid, gclid and the like, and per-site ones for YouTube,
+Spotify, Instagram and X). The clipboard is read only when the action runs.
+Checked: `./scripts/check.sh` on the head commit; `LinkCleanerTests`, `CleanLinkEngineTests` with a fake clipboard.
+Left: not tried on a real Mac. Cleaning every copied link by itself is not built (it would mean watching the clipboard).
+
 ## 2026-12-31 — Microphone mute (step 6, microphone tools, branch `feat/microphone-mute`)
 
 Done: an action for any gesture, key or button: “Mute or unmute the microphone”. It says which way it went. A microphone

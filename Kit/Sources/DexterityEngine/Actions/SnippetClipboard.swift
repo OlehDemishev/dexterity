@@ -20,6 +20,8 @@ protocol ClipboardAccess: AnyObject {
     func contents(maxBytes: Int) -> ClipboardContents?
     /// Puts `text` on the clipboard, marked as transient and concealed, on this Mac only. False if it could not.
     func put(_ text: String) -> Bool
+    /// Copies `text` as the user's own copy would: it stays, and syncs as usual. False if it could not.
+    func copy(_ text: String) -> Bool
     func restore(_ contents: ClipboardContents)
     /// The key code that types "v" with ⌘ in the layout in use.
     func pasteKeyCode() -> UInt16
@@ -30,6 +32,7 @@ final class NoClipboard: ClipboardAccess {
     func text() -> String { "" }
     func contents(maxBytes: Int) -> ClipboardContents? { nil }
     func put(_ text: String) -> Bool { false }
+    func copy(_ text: String) -> Bool { false }
     func restore(_ contents: ClipboardContents) {}
     func pasteKeyCode() -> UInt16 { 9 }
 }
@@ -186,6 +189,11 @@ final class SystemClipboard: ClipboardAccess {
         guard let item = Self.item(for: text) else { return false }
         board.prepareForNewContents(with: .currentHostOnly)
         return board.writeObjects([item])
+    }
+
+    func copy(_ text: String) -> Bool {
+        board.clearContents()
+        return board.setString(text, forType: .string)
     }
 
     func restore(_ contents: ClipboardContents) {
