@@ -16,6 +16,13 @@
 - look: try each Scale step (window, menu, a sheet, a popover) and click through the sidebar
 <!-- summary:end -->
 
+## 2026-12-31 — Microphone mute (step 6, microphone tools, branch `feat/microphone-mute`)
+
+Done: an action for any gesture, key or button: “Mute or unmute the microphone”. It says which way it went. A microphone
+without a mute switch has its input level put to zero and back.
+Checked: `./scripts/check.sh` on the head commit; `MicrophoneEngineTests` with a fake (no microphone touched).
+Left: not tried on a real microphone. Other microphone tools (a sign while muted, hold to talk) are not built.
+
 ## 2026-12-31 — Windows: layouts open missing apps, own areas for edges (branch `feat/window-leftovers`)
 
 Done: two points of ADR-0066 that were left out. A saved layout can open its apps that are not running (behind the others,

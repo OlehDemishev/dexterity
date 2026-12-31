@@ -722,6 +722,10 @@
 	<string>Skróty z menu</string>
 	<key>Menu shortcuts are switched off. Switch them on in the Keyboard section.</key>
 	<string>Skróty z menu są wyłączone. Włącz je w sekcji Klawiatura.</string>
+	<key>Microphone off</key>
+	<string>Mikrofon wyłączony</string>
+	<key>Microphone on</key>
+	<string>Mikrofon włączony</string>
 	<key>Middle Click</key>
 	<string>Kliknij środkowym</string>
 	<key>Middle click</key>
@@ -792,6 +796,8 @@
 	<string>Przenieś okno do obszaru</string>
 	<key>Multitouch device</key>
 	<string>Urządzenie wielodotykowe</string>
+	<key>Mute or unmute the microphone</key>
+	<string>Wycisz lub włącz mikrofon</string>
 	<key>Muted</key>
 	<string>Wyciszony</string>
 	<key>Neither the trackpad nor the keyboard module is running</key>
@@ -1580,6 +1586,8 @@
 	<string>Ten klawisz leadera służy do pisania: tam, gdzie działa reguła, nie będzie można go wpisać. Użyj klawisza funkcyjnego, np. F13, albo klawisza z ⌘ lub ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
 	<string>Ten klawisz leadera jest już klawiszem Hyper, Super, klawiszem stuknięcia i przytrzymania albo warstwy, więc reguła nigdy się nie zacznie. Wybierz inny klawisz albo dodaj klawisz modyfikujący.</string>
+	<key>This microphone cannot be muted</key>
+	<string>Nie można wyciszyć tego mikrofonu</string>
 	<key>This name mixes letters of different alphabets.</key>
 	<string>Ta nazwa miesza litery różnych alfabetów.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>

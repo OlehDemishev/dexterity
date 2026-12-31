@@ -173,8 +173,8 @@ final class SystemActionHandler: ActionHandler {
         case .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo:
             // The engine's own handler (`FanActionHandler`), which comes first.
             break
-        case .previousSpace, .nextSpace:
-            // The engine's own handler (`SpaceActionHandler`), which comes first.
+        case .previousSpace, .nextSpace, .toggleMicrophone:
+            // The engine's own handlers (`SpaceActionHandler`, `MicrophoneActionHandler`), which come first.
             break
         case .toggleDarkMode, .ejectDisks, .emptyTrash:
             // The engine's own handler (`QuickActionHandler`), which comes first.
@@ -217,6 +217,19 @@ final class SpaceActionHandler: ActionHandler {
     func perform(_ action: Action) {
         if case .system(let command) = action { performCommand(command) }
     }
+}
+
+/// The microphone's mute: the engine's, which says which way it went.
+final class MicrophoneActionHandler: ActionHandler {
+    private let toggle: () -> Void
+
+    init(toggle: @escaping () -> Void) {
+        self.toggle = toggle
+    }
+
+    func handles(_ action: Action) -> Bool { action == .system(command: .toggleMicrophone) }
+
+    func perform(_ action: Action) { toggle() }
 }
 
 /// Dark Mode, ejecting and the Trash (#172): the engine's, which asks before it empties.

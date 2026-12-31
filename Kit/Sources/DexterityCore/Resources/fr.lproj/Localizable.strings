@@ -722,6 +722,10 @@
 	<string>Raccourcis des menus</string>
 	<key>Menu shortcuts are switched off. Switch them on in the Keyboard section.</key>
 	<string>Les raccourcis des menus sont désactivés. Activez-les dans la section Clavier.</string>
+	<key>Microphone off</key>
+	<string>Micro coupé</string>
+	<key>Microphone on</key>
+	<string>Micro activé</string>
 	<key>Middle Click</key>
 	<string>Clic central</string>
 	<key>Middle click</key>
@@ -792,6 +796,8 @@
 	<string>Placer la fenêtre dans une zone</string>
 	<key>Multitouch device</key>
 	<string>Appareil multitouch</string>
+	<key>Mute or unmute the microphone</key>
+	<string>Couper ou réactiver le micro</string>
 	<key>Muted</key>
 	<string>Muet</string>
 	<key>Neither the trackpad nor the keyboard module is running</key>
@@ -1580,6 +1586,8 @@
 	<string>Cette touche leader sert à taper : là où la règle s’applique, elle ne pourrait plus être tapée. Utilisez une touche de fonction comme F13, ou une touche avec ⌘ ou ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
 	<string>Cette touche leader est déjà la touche de Hyper, de Super, d’une touche appui court/long ou d’une couche : la règle ne démarre donc jamais. Choisissez une autre touche ou ajoutez une touche de modification.</string>
+	<key>This microphone cannot be muted</key>
+	<string>Impossible de couper ce micro</string>
 	<key>This name mixes letters of different alphabets.</key>
 	<string>Ce nom mélange des lettres de différents alphabets.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
