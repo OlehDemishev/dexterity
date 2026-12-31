@@ -822,6 +822,8 @@
 	<string>Такой фигуры нет.</string>
 	<key>No such snippet</key>
 	<string>Такого фрагмента нет</string>
+	<key>No tracking to remove</key>
+	<string>Убирать нечего</string>
 	<key>No trackpad connected now has Force Touch, so this rule cannot run until one is connected.</key>
 	<string>Ни у одного подключённого трекпада нет Force Touch, поэтому правило не сработает, пока такой не будет подключён.</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
@@ -938,6 +940,8 @@
 	<string>Запись отменена.</string>
 	<key>Remove the spaces before and after the text</key>
 	<string>Уберите пробелы перед текстом и после него</string>
+	<key>Remove tracking from the copied link</key>
+	<string>Убрать отслеживание из скопированной ссылки</string>
 	<key>Rest the fingers for a moment, less than half a second, then swipe up.</key>
 	<string>Подержите пальцы мгновение, меньше полсекунды, затем проведите вверх.</string>
 	<key>Rest the fingers still for a moment, then tap once with one more finger on the side named.</key>
@@ -1640,6 +1644,8 @@
 	<string>Правая верхняя четверть</string>
 	<key>Top right sixth</key>
 	<string>Правая верхняя шестая</string>
+	<key>Tracking removed from the link</key>
+	<string>Отслеживание убрано из ссылки</string>
 	<key>Trackpad</key>
 	<string>Трекпад</string>
 	<key>Trackpad &amp; Magic Mouse</key>

@@ -822,6 +822,8 @@
 	<string>Cette forme n’existe pas.</string>
 	<key>No such snippet</key>
 	<string>Extrait introuvable</string>
+	<key>No tracking to remove</key>
+	<string>Aucun pistage à retirer</string>
 	<key>No trackpad connected now has Force Touch, so this rule cannot run until one is connected.</key>
 	<string>Aucun trackpad connecté n’est doté de Force Touch : cette règle ne peut pas s’exécuter avant qu’un tel trackpad soit connecté.</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
@@ -938,6 +940,8 @@
 	<string>Enregistrement annulé.</string>
 	<key>Remove the spaces before and after the text</key>
 	<string>Supprimez les espaces avant et après le texte</string>
+	<key>Remove tracking from the copied link</key>
+	<string>Retirer le pistage du lien copié</string>
 	<key>Rest the fingers for a moment, less than half a second, then swipe up.</key>
 	<string>Laissez les doigts posés un instant, moins d’une demi-seconde, puis balayez vers le haut.</string>
 	<key>Rest the fingers still for a moment, then tap once with one more finger on the side named.</key>
@@ -1640,6 +1644,8 @@
 	<string>Quart supérieur droit</string>
 	<key>Top right sixth</key>
 	<string>Sixième en haut à droite</string>
+	<key>Tracking removed from the link</key>
+	<string>Pistage retiré du lien</string>
 	<key>Trackpad</key>
 	<string>Trackpad</string>
 	<key>Trackpad &amp; Magic Mouse</key>

@@ -22,13 +22,15 @@ public enum SystemCommand: String, Codable, CaseIterable, Sendable {
     case previousSpace, nextSpace
     /// Mutes or unmutes the microphone. Unreadable (kept) for an older version too.
     case toggleMicrophone
+    /// Takes the tracking parameters off the link on the clipboard. Unreadable (kept) for an older version too.
+    case cleanLink
 
     public var isSpaceCommand: Bool { self == .previousSpace || self == .nextSpace }
 
     public var isFanCommand: Bool {
         switch self {
         case .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo: return true
-        case .missionControl, .lockScreen, .sleepDisplay, .toggleDarkMode, .ejectDisks, .emptyTrash, .previousSpace, .nextSpace, .toggleMicrophone: return false
+        case .missionControl, .lockScreen, .sleepDisplay, .toggleDarkMode, .ejectDisks, .emptyTrash, .previousSpace, .nextSpace, .toggleMicrophone, .cleanLink: return false
         }
     }
 
@@ -36,7 +38,7 @@ public enum SystemCommand: String, Codable, CaseIterable, Sendable {
     public var isQuickAction: Bool {
         switch self {
         case .toggleDarkMode, .ejectDisks, .emptyTrash: return true
-        case .missionControl, .lockScreen, .sleepDisplay, .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo, .previousSpace, .nextSpace, .toggleMicrophone: return false
+        case .missionControl, .lockScreen, .sleepDisplay, .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo, .previousSpace, .nextSpace, .toggleMicrophone, .cleanLink: return false
         }
     }
 }

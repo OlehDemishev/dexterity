@@ -822,6 +822,8 @@
 	<string>Diese Form gibt es nicht.</string>
 	<key>No such snippet</key>
 	<string>Kein solcher Textbaustein</string>
+	<key>No tracking to remove</key>
+	<string>Kein Tracking zu entfernen</string>
 	<key>No trackpad connected now has Force Touch, so this rule cannot run until one is connected.</key>
 	<string>Kein verbundenes Trackpad hat Force Touch, deshalb kann diese Regel erst ausgeführt werden, wenn eines verbunden ist.</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
@@ -938,6 +940,8 @@
 	<string>Aufnahme abgebrochen.</string>
 	<key>Remove the spaces before and after the text</key>
 	<string>Leerzeichen vor und nach dem Text entfernen</string>
+	<key>Remove tracking from the copied link</key>
+	<string>Tracking aus dem kopierten Link entfernen</string>
 	<key>Rest the fingers for a moment, less than half a second, then swipe up.</key>
 	<string>Lass die Finger einen Moment ruhen, kürzer als eine halbe Sekunde, und streiche dann nach oben.</string>
 	<key>Rest the fingers still for a moment, then tap once with one more finger on the side named.</key>
@@ -1640,6 +1644,8 @@
 	<string>Viertel oben rechts</string>
 	<key>Top right sixth</key>
 	<string>Sechstel oben rechts</string>
+	<key>Tracking removed from the link</key>
+	<string>Tracking aus dem Link entfernt</string>
 	<key>Trackpad</key>
 	<string>Trackpad</string>
 	<key>Trackpad &amp; Magic Mouse</key>
