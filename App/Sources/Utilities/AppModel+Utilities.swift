@@ -1,7 +1,7 @@
 import SwiftUI
 import DexterityCore
 
-extension AppModel {
+@MainActor extension AppModel {
     func show(_ utility: Utility) {
         switch utility {
         case .clipboardHistory:

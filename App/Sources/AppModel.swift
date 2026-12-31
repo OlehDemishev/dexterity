@@ -99,8 +99,8 @@ final class AppModel: ObservableObject {
     /// What goes past the engine to the Mac itself; nothing in the checks.
     let system: AppSystem
     /// The panels of the utilities (ADR-0074).
-    lazy var utilityWindows = UtilityWindows()
-    lazy var clipboardHistory = ClipboardHistoryModel(access: system.clipboard, defaults: system.utilityDefaults)
+    @MainActor lazy var utilityWindows = UtilityWindows()
+    @MainActor lazy var clipboardHistory = ClipboardHistoryModel(access: system.clipboard, defaults: system.utilityDefaults)
     /// Keyboard section: Hyper and Super (#105).
     private(set) lazy var hyperSuper = HyperSuperModel(app: self)
     /// Keyboard section: tap-hold keys and the times of double presses and keys together (#106).
