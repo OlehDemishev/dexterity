@@ -126,6 +126,7 @@ final class AppModel: ObservableObject {
     }
     /// Keyboard section: keyboard layouts per app and the label (#110).
     private(set) lazy var layoutSettings = LayoutSettingsModel(app: self)
+    private(set) lazy var menuShortcuts = MenuShortcutsModel(app: self)
     /// Keep awake (#172): the menu and the section System.
     private(set) lazy var keepAwake = KeepAwakeModel(app: self)
     /// Mac load (#172): the menu, the menu bar and the section System.
@@ -218,6 +219,9 @@ final class AppModel: ObservableObject {
         // Where a window dragged to an edge would go (ADR-0066).
         engine.onSnapPreview = { frame in MainActor.assumeIsolated { SnapPreview.show(frame) } }
         // The label with the layout's short name (#110, ADR-0055): drawn only.
+        engine.onMenuShortcuts = { state in
+            MainActor.assumeIsolated { MenuShortcutsPanel.show(state) }
+        }
         engine.onLayoutLabel = { state in
             MainActor.assumeIsolated { LayoutLabelPanel.show(state) }
         }

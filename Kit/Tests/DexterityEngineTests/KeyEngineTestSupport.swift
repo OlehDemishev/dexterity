@@ -129,6 +129,7 @@ final class ArmedFakeKeyTap: KeyTapping {
     var onDelayedKey: (() -> Void)?
     /// What the protection from ⌘Q and ⌘W arrives as (the real tap listens to more then).
     var protection: KeyProtecting?
+    var observer: KeyObserving?
     private(set) var isRunning = false
     private(set) var stopCount = 0
     private(set) var reinstalls = 0
@@ -162,7 +163,15 @@ final class ArmedFakeKeyTap: KeyTapping {
 
     /// macOS disabled the tap.
     func disable() {
-        run { self.onDisabled?() }
+        run {
+            self.onDisabled?()
+            self.observer?.tapFailed()
+        }
+    }
+
+    /// The event as the real tap shows it to the one who only looks (#113), before anything is decided.
+    func show(_ event: KeyEvent) {
+        run { self.observer?.saw(event) }
     }
 
     private func run<T>(_ block: @escaping () -> T) -> T {

@@ -370,6 +370,8 @@
 	<string>Die Einstellungen für die Ebenen konnten nicht gesichert werden.</string>
 	<key>Could not save the layout. Check that windows are open and that Dexterity has the Accessibility permission.</key>
 	<string>Die Anordnung konnte nicht gespeichert werden. Prüfen, ob Fenster geöffnet sind und Dexterity die Berechtigung für Bedienungshilfen hat.</string>
+	<key>Could not save the menu shortcut settings.</key>
+	<string>Die Einstellungen für die Menü-Kurzbefehle konnten nicht gesichert werden.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Die Einstellungen des Moduls konnten nicht gesichert werden, daher wurde nichts geändert.</string>
 	<key>Could not save the mouse settings.</key>
@@ -700,6 +702,10 @@
 	<string>Maximieren</string>
 	<key>Maximize window</key>
 	<string>Fenster maximieren</string>
+	<key>Menu shortcuts</key>
+	<string>Menü-Kurzbefehle</string>
+	<key>Menu shortcuts are switched off. Switch them on in the Keyboard section.</key>
+	<string>Menü-Kurzbefehle sind ausgeschaltet. Schalte sie im Bereich „Tastatur“ ein.</string>
 	<key>Middle Click</key>
 	<string>Mittelklick</string>
 	<key>Middle click</key>
@@ -1038,6 +1044,8 @@
 	<string>Spotlight-Suche anzeigen</string>
 	<key>Show contextual menu</key>
 	<string>Kontextmenü einblenden</string>
+	<key>Show menu shortcuts</key>
+	<string>Menü-Kurzbefehle anzeigen</string>
 	<key>Show snippets</key>
 	<string>Textbausteine anzeigen</string>
 	<key>Show text</key>
@@ -1366,6 +1374,8 @@
 	<string>Makro angehalten: Es gibt kein Fenster, in dem geklickt werden kann.</string>
 	<key>The macro stopped: you pressed a key or clicked.</key>
 	<string>Makro angehalten: Sie haben eine Taste gedrückt oder geklickt.</string>
+	<key>The menu shortcut settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Die Datei mit den Einstellungen für die Menü-Kurzbefehle wurde auf dem Volume geändert, deshalb wurde nichts gesichert. Die Einstellungen zeigen jetzt die Datei, wie sie ist. Prüfe sie und versuche es erneut.</string>
 	<key>The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.</key>
 	<string>Das Modul ist jetzt ausgeschaltet, aber die Wahl konnte nicht gesichert werden: Nach dem Neustart von Dexterity ist es wieder eingeschaltet.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -1476,6 +1486,8 @@
 	<string>Das Trackpad wurde geklickt, daher war es kein Tippen.</string>
 	<key>There are no disks to eject.</key>
 	<string>Es gibt keine Volumes zum Auswerfen.</string>
+	<key>There are no menu shortcuts to show here.</key>
+	<string>Hier gibt es keine Menü-Kurzbefehle anzuzeigen.</string>
 	<key>There is no previous keyboard layout yet.</key>
 	<string>Es gibt noch keine vorherige Tastaturbelegung.</string>
 	<key>There is no shape “%@”, so this rule never runs.</key>
@@ -1894,6 +1906,8 @@
 	<string>macOS verwendet diese Geste für „%1$@“. Beides passiert: %2$@, und diese Regel wird ausgeführt.</string>
 	<key>macro record replay automate steps clicks</key>
 	<string>makro aufnehmen wiedergeben automatisieren schritte klicks</string>
+	<key>menu shortcuts keys cheat sheet list commands help</key>
+	<string>menü kurzbefehle tasten tastenkürzel spickzettel liste befehle hilfe</string>
 	<key>missing</key>
 	<string>fehlt</string>
 	<key>missing value</key>

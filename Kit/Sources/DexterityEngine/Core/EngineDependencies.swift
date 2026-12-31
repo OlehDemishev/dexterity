@@ -146,7 +146,9 @@ struct EngineDependencies {
             MacLoadModule(system: LiveMacLoadSystem()),
             QuickActionsModule(),
             // Reads AppleSMC and reaches the root helper only here; every other FansModule does neither.
-            FansModule(system: LiveFanReading(), control: LiveFanControl())
+            FansModule(system: LiveFanReading(), control: LiveFanControl()),
+            // Asks apps for their menus only here; every other MenuShortcutsModule reads nothing.
+            MenuShortcutsModule(system: .live)
         ] },
         makeActionHandlers: { showHUD in
             [
@@ -268,6 +270,8 @@ protocol KeyTapModule: DexterityModule {
     func retireCleaning()
     /// Another app came to the front: what the protection waits for is over. Main thread.
     func frontAppChanged()
+    /// Hands the keyboard's events to `observer` while the module runs; nil: to nobody (#113). Main thread.
+    func observeKeys(_ observer: KeyObserving?)
     /// Begins inserting a snippet picked in the "Show snippets" panel into `front` (ADR-0054 point 9): the user's keys are
     /// held from now on. The text waits for `releaseSnippet`; `panelStays` is how long the panel is still there. `allowed`
     /// is asked again as the text goes. `keyTyped` is called on the input thread for a key taken while the panel stays
@@ -291,6 +295,7 @@ extension KeyTapModule {
     func beginCleaning(_ lock: KeyCleaning, begin: @escaping () -> Void) -> Bool { false }
     func retireCleaning() {}
     func frontAppChanged() {}
+    func observeKeys(_ observer: KeyObserving?) {}
     func insertSnippet(_ snippet: Snippet, front: String, panelStays: TimeInterval,
                        keyTyped: @escaping (_ escape: Bool) -> Void, allowed: @escaping () -> Bool) -> Bool { false }
     func snippetPanelClosed() {}

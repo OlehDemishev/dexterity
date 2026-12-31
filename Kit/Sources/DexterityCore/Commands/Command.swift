@@ -165,6 +165,10 @@ public enum Command: Codable, Hashable, Sendable {
     case getLayoutSettings
     /// Replaces those settings and applies them. The app's windows only.
     case saveLayoutSettings(settings: LayoutModuleSettings)
+    /// `CommandResult.menuShortcutsSettings` (#113, ADR-0057). The app's windows only: the list of apps is the user's own.
+    case getMenuShortcutsSettings
+    /// Writes and applies the settings of "Menu shortcuts". The app's windows only.
+    case saveMenuShortcutsSettings(settings: MenuShortcutsSettings)
 
     // Keep awake (#172, ADR-0062)
     /// The settings of the module "Keep Awake" and what holds the Mac awake now, as `CommandResult.keepAwake`. The app's windows
@@ -280,7 +284,7 @@ public enum Command: Codable, Hashable, Sendable {
         switch self {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
              .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers, .getQuitProtection, .getCleaningLock,
-             .getVariables, .listSnippets, .listShortcuts, .getMacroRecording, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings, .getKeepAwake, .getMacLoad, .setMacSectionOnScreen,
+             .getVariables, .listSnippets, .listShortcuts, .getMacroRecording, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings, .getMenuShortcutsSettings, .getKeepAwake, .getMacLoad, .setMacSectionOnScreen,
              .getFans, .setFansOnScreen, .getWindowSettings, .getWindowLayouts, .getScrollSettings, .getPointerSettings,
              .getQuickActions:
             return .read
@@ -311,7 +315,7 @@ public enum Command: Codable, Hashable, Sendable {
              .setLaunchAtLogin, .startTriggerRecording, .cancelTriggerRecording, .markCrashReportShown,
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
              .startMacroRecording, .stopMacroRecording, .cancelMacroRecording,
-             .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveQuitProtection, .saveLayoutSettings,
+             .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveQuitProtection, .saveLayoutSettings, .saveMenuShortcutsSettings,
              .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper, .saveWindowSettings, .saveWindowLayout, .deleteWindowLayout, .setWindowLayoutAutomatic, .restoreWindowLayout, .saveScrollSettings, .savePointerSettings,
              .saveQuickActions, .performQuickAction, .dismissQuickNotice, .confirmEmptyTrash, .cancelEmptyTrash,
              .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
@@ -375,6 +379,8 @@ public enum Command: Codable, Hashable, Sendable {
         case .listKeyboardLayouts: return "Read which keyboard layouts are switched on"
         case .getLayoutSettings: return "Read the settings of keyboard layouts per app"
         case .saveLayoutSettings: return "Save the settings of keyboard layouts per app"
+        case .getMenuShortcutsSettings: return "Read the settings of the menu shortcuts"
+        case .saveMenuShortcutsSettings: return "Save the settings of the menu shortcuts"
         case .getKeepAwake: return "Read the Keep Awake settings and what holds the Mac awake"
         case .saveKeepAwake: return "Save the Keep Awake settings"
         case .holdAwake(let duration):
@@ -494,7 +500,7 @@ public enum Command: Codable, Hashable, Sendable {
 
     /// Only the app's own windows may send it: approvals (ADR-0034), the touch visualizer (ADR-0037) and its
     /// gesture check (ADR-0045), own shapes (ADR-0046) and key remaps (#103).
-    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest || isCleaningCommand || isMacroRecordingCommand || isKeepAwakeSettings || isMacLoadCommand || isQuickActionsCommand || isFansCommand || isWindowsCommand }
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest || isCleaningCommand || isMacroRecordingCommand || isKeepAwakeSettings || isMacLoadCommand || isQuickActionsCommand || isFansCommand || isWindowsCommand || isMenuShortcutsCommand }
 
     /// Recording a macro writes down what the user types (ADR-0061 part 2): never for a link, a script, a local program or
     /// an agent.
@@ -566,6 +572,14 @@ public enum Command: Codable, Hashable, Sendable {
     public var isLayoutList: Bool {
         switch self {
         case .listKeyboardLayouts, .getLayoutSettings, .saveLayoutSettings: return true
+        default: return false
+        }
+    }
+
+    /// The settings of "Menu shortcuts" name apps of the user's (ADR-0057).
+    public var isMenuShortcutsCommand: Bool {
+        switch self {
+        case .getMenuShortcutsSettings, .saveMenuShortcutsSettings: return true
         default: return false
         }
     }
@@ -874,6 +888,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case keyboardLayouts([KeyboardLayoutInfo])
     /// `getLayoutSettings` (ADR-0055).
     case layoutSettings(LayoutSettingsState)
+    /// `getMenuShortcutsSettings`.
+    case menuShortcutsSettings(MenuShortcutsSettingsState)
     /// `getKeepAwake`.
     case keepAwake(KeepAwakeState)
     /// `getMacLoad`.

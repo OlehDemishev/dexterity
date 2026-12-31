@@ -1107,6 +1107,12 @@ final class KeyboardModule: KeyTapModule {
         self.snippets = snippets
     }
 
+    func observeKeys(_ observer: KeyObserving?) {
+        guard isRunning, let input = context?.inputThread else { return }
+        let tap = self.tap
+        input.performSync { tap.observer = observer }
+    }
+
     /// Input thread. Without an abbreviation there is no controller, and the tap looks at no character.
     private func armTyping(_ targets: [TypingTarget]) {
         guard !targets.isEmpty, let context else {
@@ -1338,6 +1344,7 @@ final class KeyboardModule: KeyTapModule {
                 tap.onDelayedKey = nil
                 tap.swallowsKey = nil
                 tap.onUserPress = nil
+                tap.observer = nil
                 tap.watchesModifiers = false
                 tap.recording = nil
             }

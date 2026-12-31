@@ -370,6 +370,8 @@
 	<string>Не вдалося зберегти налаштування шарів.</string>
 	<key>Could not save the layout. Check that windows are open and that Dexterity has the Accessibility permission.</key>
 	<string>Не вдалося зберегти розташування. Перевірте, чи відкриті вікна та чи має Dexterity дозвіл «Спеціальні можливості».</string>
+	<key>Could not save the menu shortcut settings.</key>
+	<string>Не вдалося зберегти параметри скорочень меню.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Не вдалося зберегти параметри модуля, тому нічого не змінено.</string>
 	<key>Could not save the mouse settings.</key>
@@ -700,6 +702,10 @@
 	<string>Розгорнути</string>
 	<key>Maximize window</key>
 	<string>Розгорнути вікно</string>
+	<key>Menu shortcuts</key>
+	<string>Скорочення меню</string>
+	<key>Menu shortcuts are switched off. Switch them on in the Keyboard section.</key>
+	<string>Скорочення меню вимкнено. Увімкніть їх у розділі «Клавіатура».</string>
 	<key>Middle Click</key>
 	<string>Клацання середньою кнопкою</string>
 	<key>Middle click</key>
@@ -1038,6 +1044,8 @@
 	<string>Показати пошук Spotlight</string>
 	<key>Show contextual menu</key>
 	<string>Показати контекстне меню</string>
+	<key>Show menu shortcuts</key>
+	<string>Показати скорочення меню</string>
 	<key>Show snippets</key>
 	<string>Показати фрагменти</string>
 	<key>Show text</key>
@@ -1366,6 +1374,8 @@
 	<string>Макрос зупинено: немає вікна, у якому клацнути.</string>
 	<key>The macro stopped: you pressed a key or clicked.</key>
 	<string>Макрос зупинено: ви натиснули клавішу або клацнули.</string>
+	<key>The menu shortcut settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Файл параметрів скорочень меню змінився на диску, тому нічого не збережено. Параметри тепер показують файл таким, яким він є. Перевірте його та спробуйте ще раз.</string>
 	<key>The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.</key>
 	<string>Модуль вимкнено, але вибір не вдалося зберегти: після перезапуску Dexterity він знову буде увімкнений.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -1476,6 +1486,8 @@
 	<string>Трекпед було натиснуто, тож це не дотик.</string>
 	<key>There are no disks to eject.</key>
 	<string>Немає дисків, які можна вийняти.</string>
+	<key>There are no menu shortcuts to show here.</key>
+	<string>Тут немає скорочень меню, які можна показати.</string>
 	<key>There is no previous keyboard layout yet.</key>
 	<string>Попередньої розкладки клавіатури ще немає.</string>
 	<key>There is no shape “%@”, so this rule never runs.</key>
@@ -1894,6 +1906,8 @@
 	<string>macOS використовує цей жест для функції «%1$@». Відбувається і те, і те: %2$@, і спрацьовує це правило.</string>
 	<key>macro record replay automate steps clicks</key>
 	<string>макрос записати повторити автоматизувати кроки клацання</string>
+	<key>menu shortcuts keys cheat sheet list commands help</key>
+	<string>меню скорочення клавіші шпаргалка список команди довідка</string>
 	<key>missing</key>
 	<string>відсутнє</string>
 	<key>missing value</key>

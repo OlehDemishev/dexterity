@@ -138,6 +138,16 @@ struct LayoutsTile: View {
     }
 }
 
+struct MenuShortcutsTile: View {
+    @ObservedObject var model: MenuShortcutsModel
+
+    var body: some View {
+        if model.state.enabled, !model.state.keyboardRunning { KeyboardOffWarning() }
+        TileLine(Text("Hold Command to see the shortcuts of the app in front.", comment: "Overview, Menu shortcuts tile. Command is the ⌘ key."))
+        TileFoot(model.settings.exceptions.isEmpty ? nil : Text("Not by holding in \(model.settings.exceptions.count) apps", comment: "Overview, Menu shortcuts tile: in how many apps holding Command does nothing. Plural."))
+    }
+}
+
 struct SnippetsTile: View {
     @ObservedObject var overview: OverviewModel
     @EnvironmentObject var model: AppModel

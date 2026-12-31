@@ -15,7 +15,7 @@ let allChecks: [Check] = ([
     recordingChecks, complexRulesChecks, snippetChecks, shortcutChecks, shortcutSectionChecks, layoutChecks, keyboardChecks,
     keyboardReviewChecks, keyboardSectionChecks, accessChecks, cleaningChecks, mouseLayerChecks, macroChecks, keepAwakeChecks, macLoadChecks,
     quickActionsChecks, menuChecks, mainWindowChecks, overviewChecks, trackpadSectionChecks, snippetSectionChecks,
-    settingsSectionChecks, outsideRunChecks
+    settingsSectionChecks, outsideRunChecks, menuShortcutsChecks
 ] as [[Check]]).flatMap { $0 }
 
 @MainActor
@@ -58,6 +58,11 @@ func runAll() -> Int32 {
             for dark in [false, true] { _ = renderSettingsSections(into: arguments[1], dark: dark) }
             return 0
         }
+        // `--render DIR menushortcuts` draws the page and the panel of menu shortcuts alone.
+        if arguments.dropFirst(2).first == "menushortcuts" {
+            for dark in [false, true] { _ = renderMenuShortcuts(into: arguments[1], dark: dark) }
+            return 0
+        }
         // `--render DIR window` draws the main window's pictures alone (#180).
         if arguments.dropFirst(2).first == "window" {
             for dark in [false, true] {
@@ -89,6 +94,7 @@ func runAll() -> Int32 {
             _ = renderOverview(into: arguments[1], dark: dark)
             _ = renderTrackpadViews(into: arguments[1], dark: dark)
             _ = renderSettingsSections(into: arguments[1], dark: dark)
+            _ = renderMenuShortcuts(into: arguments[1], dark: dark)
         }
         return 0
     }

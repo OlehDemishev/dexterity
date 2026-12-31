@@ -267,6 +267,19 @@ final class SnippetMenuActionHandler: ActionHandler {
     func perform(_ action: Action) { show() }
 }
 
+/// "Show menu shortcuts" (#113): the engine's, since the panel is not a module's to open while it may not.
+final class MenuShortcutsActionHandler: ActionHandler {
+    private let show: () -> Void
+
+    init(show: @escaping () -> Void) {
+        self.show = show
+    }
+
+    func handles(_ action: Action) -> Bool { action == .showMenuShortcuts }
+
+    func perform(_ action: Action) { show() }
+}
+
 /// "Lock for cleaning" (#112): the engine's, since it shows windows and ends what is under way.
 final class CleaningActionHandler: ActionHandler {
     private let start: () -> Void

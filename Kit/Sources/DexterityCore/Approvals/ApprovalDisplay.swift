@@ -109,7 +109,7 @@ public enum ApprovalDisplay {
                             mixesAlphabets: VariableRules.mixesAlphabets(name))
             case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
                  .openApp, .snapWindow, .snapToArea, .restoreLayout, .system, .showHUD, .delay, .adjustLevel, .switchWindows, .showSnippets,
-                 .keepAwake:
+                 .keepAwake, .showMenuShortcuts:
                 return nil
             case .switchLayout(let target):
                 // The identifier as it stands in the file, in one line; next and previous as the editor says them.

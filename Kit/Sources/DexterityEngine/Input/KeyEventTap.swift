@@ -38,6 +38,9 @@ protocol KeyTapping: AnyObject {
     var recording: MacroKeySink? { get set }
     /// While set, the tap also sees modifier changes, so `onUserPress` hears of a modifier. Input thread only.
     var watchesModifiers: Bool { get set }
+    /// Told of each of the user's key events as it arrives and never asked for a decision (#113). nil (the default): nobody.
+    /// Set: the tap also sees key-ups and modifier changes. Input thread only.
+    var observer: KeyObserving? { get set }
     /// The abbreviations (ADR-0054). nil (the default): no character is looked at and the tap does what it always did.
     /// Set: it also sees key-ups and modifier changes, so that what must wait while a text is inserted keeps its order.
     /// Input thread only.
@@ -70,6 +73,12 @@ extension KeyTapping {
     }
     var watchesModifiers: Bool {
         get { false }
+        set {}
+    }
+
+    /// A tap nobody can look at.
+    var observer: KeyObserving? {
+        get { nil }
         set {}
     }
 
@@ -115,6 +124,9 @@ final class KeyEventTap: KeyTapping {
     var watchesModifiers = false {
         didSet { reinstallIfMaskChanged() }
     }
+    var observer: KeyObserving? {
+        didSet { reinstallIfMaskChanged() }
+    }
     var typing: TypedKeySink? {
         didSet { reinstallIfMaskChanged() }
     }
@@ -146,7 +158,7 @@ final class KeyEventTap: KeyTapping {
     var onCleaningIdle: (() -> Void)?
 
     private var listensToAll: Bool {
-        onKeyEvent != nil || typing != nil || protection != nil || cleaning != nil || watchesModifiers
+        onKeyEvent != nil || typing != nil || protection != nil || cleaning != nil || watchesModifiers || observer != nil
     }
     /// Whether the installed tap listens to everything.
     private var installedAll = false
@@ -246,6 +258,7 @@ final class KeyEventTap: KeyTapping {
         // keys were missed meanwhile.
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             onDisabled?()
+            observer?.tapFailed()
             typing?.tapFailed()
             cleaning?.tapFailed()
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
@@ -305,6 +318,9 @@ final class KeyEventTap: KeyTapping {
                 if cleaning.isLocked { return Unmanaged.passUnretained(event) }
             }
         }
+        // Looked at before anything below can take it, and only looked at. Never while the keyboard is locked for cleaning or a macro
+        // is recorded. Not what an insertion gives back: it was seen as typed.
+        if let observer, !givenBack { observer.saw(KeyEvent(type: type, event: event, time: clock())) }
         // Told of the key at once, also one that waits for an insertion or that something else takes: another key, or ⌘ let
         // go, ends what the protection waits for.
         if let protection { protection.saw(KeyEvent(type: type, event: event, time: clock())) }

@@ -131,6 +131,7 @@ targets:
       - path: App/Sources/PanelSizing.swift
       - path: App/Sources/HUD.swift
       - path: App/Sources/LayoutLabel.swift
+      - path: App/Sources/MenuShortcutsPanel.swift
       - path: App/Sources/SequenceHint.swift
       - path: App/Sources/LayerSign.swift
       - path: App/Sources/QuitHint.swift

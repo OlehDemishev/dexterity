@@ -299,6 +299,16 @@ A layout per app and the label (#110, ADR-0055 points 5 to 9): `Modules/LayoutsM
 default asks nothing), `App/Sources/LayoutLabel.swift` (the panel) and `LayoutSettingsViews.swift` (Keyboard → Layouts).
 `frontApp.onChange` → `appCameToFront`; `engine.onLayoutLabel` → the panel. Commands `getLayoutSettings` / `saveLayoutSettings`
 (app only).
+Menu shortcuts (#113, ADR-0057): the module `menushortcuts` (off by default, `Modules/MenuShortcutsModule.swift`). Pure parts in
+`DexterityCore/MenuShortcuts`: settings (option `menuShortcuts` of modules/menushortcuts.json), `MenuHoldMachine` (events and times
+in, never a clock), `MenuKeyFacts` (keys as text or left out), `MenuWalker` over a `MenuSource` (titles asked only for items with a
+shortcut and the menus that lead to them), `MenuColumns` (whole menus per screen). `Input/MenuShortcuts.swift`:
+`MenuShortcutsController` (the machine under a lock, one one-shot timer, the reading, what is on screen) is a `KeyObserving` of the
+keyboard module's key tap (`KeyTapping.observer`: sees events, returns no decision), and `AXMenuReader` (own queue, 0.25 s a
+question, 1 s in all; the default reads nothing, only `.live` is real). Clicks are noticed from `PointerActivityReading`, asked at
+the deadline and every 0.1 s while open; there is no mouse tap. Engine: `onMenuShortcuts`, `closeMenuShortcuts()`, the action
+`showMenuShortcuts`, commands `getMenuShortcutsSettings` / `saveMenuShortcutsSettings` (app only). App: `MenuShortcutsPanel.swift`
+(PanelCheck builds it), `MenuShortcutsSettingsViews.swift` (Keyboard → Menus).
 Quit and close protection (#112, ADR-0060 point 1): `Keyboard/QuitProtection.swift` (option `quitProtection`, `ProtectedKeys` = which
 key types q and w with ⌘, the pure `QuitProtection` machine: given events and times, `deadline`, never a clock), `Input/KeyProtection`
 (its one timer and hint, `ProtectedKeyPosting` for the key engine's late keys), armed by `KeyboardModule.start` while one kind is on
@@ -780,6 +790,12 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   always pass. No rule runs while locked (`cleaningHoldsRules`, never the user's Pause). No key is logged, stored or shown;
   `CleaningLockTests` scans the files; `CleaningLockModelTests` (random, `MODEL_SEED`) must stay green. Tests use fake taps;
   the default `EngineDependencies.cleaningPointer` makes none.
+- **Menu shortcuts (#113, ADR-0057) only look.** No key is held back, swallowed or posted and no menu item is pressed. The panel must
+  not stay: every end goes through `Engine.closeMenuShortcuts()` or the machine, and a new way the engine can stop, go blind or
+  change what is in front calls it and gets a case in `MenuShortcutsEngineTests`. A reading carries the machine's generation; an
+  answer for another one is dropped. Accessibility is never asked about Dexterity's own process. Menu titles, app names and keys are
+  never in `dexLog`, the status, `lastEvent`, a file, a recording or a report (a test scans the files). `MenuHoldTests.testRandomStreams`
+  (`MODEL_SEED`) must stay green. Tests use a fake reader and timer; none asks a real app for its menus.
 - **Complex rules (#108, ADR-0053).** A rule whose conditions do not hold does not exist: a new place that asks "is there a rule for this
   trigger?" must take the `RuleContext` (never the bare bundle id) from the same snapshot as the decision that follows. `VariableRules.problem` is the one rule for names and values (ADR-0053 point 2: letters and digits, 2 marks per letter at most, single inner spaces, `- _ . : / +`, apostrophes between letters, nothing `VisibleText` shows as a code point; compared and fingerprinted in NFC; `Rule.hasMisplacedConditionKey` refuses the word `conditions` anywhere but `trigger.conditional.conditions`): quotation marks and invisible characters
   in a name once let a name pass for two conditions in the approval list; `ApprovalDisplay` also escapes each part alone (`oneLine`). Every clash warning goes through

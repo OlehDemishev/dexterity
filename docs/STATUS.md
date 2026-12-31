@@ -15,6 +15,14 @@
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
+## 2026-12-31 — Menu shortcuts brought up to main (branch `feat/menu-shortcuts`, PR 147)
+
+Done: main merged into the branch and the conflicts resolved (both sides had added lines at the same places). Merged
+without the try on a real Mac, as the brief allows for this module: it only reads menus and is off by default. The
+line below about no merge before the try is replaced by this.
+Checked: `./scripts/check.sh` on the head commit.
+Left: the real Accessibility reader and the panel on screen have never run; the list for the try is in PR 147.
+
 ## 2026-12-31 — Pointer speed (branch `feat/pointer-speed`)
 
 Done: ADR-0067 point 5. In the section Mouse: tracking speed and "no pointer acceleration", for every mouse, never a
@@ -61,6 +69,23 @@ documented, not verified here.
 Found on the way, in code this branch does not touch: `KeyModelTests.testRandomStreamsKeepEveryInvariant` fails with
 `MODEL_SEED=14568892244071287940` ("a key carried the modifier 56 that nobody held", left Shift). It reproduces every time.
 Whether the key engine or the test's model is wrong is not known yet. Look at it first.
+
+- v0.1.0-beta.542 is on the owner's Mac mini and works (2026-12-29); the detailed hand checks below are open
+- #180 (ADR-0064): one window with sections is complete; the Settings window is gone. For the next beta: the sections Trackpad, Snippets, Keyboard
+  Shortcuts, System, General and Permissions
+- #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
+- #113: the front app's menu shortcuts while Command is held: built (ADR-0057, PR 147), checked and read; merged only after a try on a real Mac; the list of all shortcuts is in main
+
+## 2026-12-30 — Menu shortcuts while Command is held (branch `feat/menu-shortcuts`)
+
+Done: #113, ADR-0057. A module of its own, off until switched on (Overview, or Keyboard → Menus): hold ⌘ alone and a panel lists the shortcuts in the
+menus of the app in front; the action "Show menu shortcuts" opens the same from any gesture or key. It only looks: no key is held back or posted, no
+menu item is pressed, and what was read is forgotten when the panel closes.
+Checked: check.sh here (1845 Kit tests, 152 panels, 227 app checks), with the last sections merged in. Read by Gemini: a late closing stopped the
+next reading, an app without menus was watched on and made the action do nothing, an old answer could show after switching off and on, a cancelled
+reading still asked for titles, a column one line too long, keys seen during a cleaning lock or a macro recording, off items too faint. All fixed; six of
+the fixes were taken back one by one and a test failed each time.
+Left: the real Accessibility reader and the panel on screen have never run. The list for the try is in PR 147; no merge before it.
 
 ## 2026-12-30 — Trackpad page (branch `feat/trackpad-page`)
 

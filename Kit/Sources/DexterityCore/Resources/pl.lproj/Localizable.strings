@@ -370,6 +370,8 @@
 	<string>Nie udało się zapisać ustawień warstw.</string>
 	<key>Could not save the layout. Check that windows are open and that Dexterity has the Accessibility permission.</key>
 	<string>Nie udało się zapisać układu. Sprawdź, czy okna są otwarte i czy Dexterity ma uprawnienie Dostępność.</string>
+	<key>Could not save the menu shortcut settings.</key>
+	<string>Nie udało się zachować ustawień skrótów z menu.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Nie udało się zachować ustawień modułu, więc nic nie zmieniono.</string>
 	<key>Could not save the mouse settings.</key>
@@ -700,6 +702,10 @@
 	<string>Maksymalizuj</string>
 	<key>Maximize window</key>
 	<string>Maksymalizuj okno</string>
+	<key>Menu shortcuts</key>
+	<string>Skróty z menu</string>
+	<key>Menu shortcuts are switched off. Switch them on in the Keyboard section.</key>
+	<string>Skróty z menu są wyłączone. Włącz je w sekcji Klawiatura.</string>
 	<key>Middle Click</key>
 	<string>Kliknij środkowym</string>
 	<key>Middle click</key>
@@ -1038,6 +1044,8 @@
 	<string>Pokaż wyszukiwanie Spotlight</string>
 	<key>Show contextual menu</key>
 	<string>Pokaż menu kontekstowe</string>
+	<key>Show menu shortcuts</key>
+	<string>Pokaż skróty z menu</string>
 	<key>Show snippets</key>
 	<string>Pokaż fragmenty</string>
 	<key>Show text</key>
@@ -1366,6 +1374,8 @@
 	<string>Makro zatrzymane: brak okna, w którym można kliknąć.</string>
 	<key>The macro stopped: you pressed a key or clicked.</key>
 	<string>Makro zatrzymane: naciśnięto klawisz lub kliknięto.</string>
+	<key>The menu shortcut settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
+	<string>Plik ustawień skrótów z menu zmienił się na dysku, więc nic nie zostało zachowane. Ustawienia pokazują teraz plik taki, jaki jest. Sprawdź go i spróbuj ponownie.</string>
 	<key>The module is switched off now, but the choice could not be saved: it will be on again after Dexterity is restarted.</key>
 	<string>Moduł jest teraz wyłączony, ale nie udało się zachować wyboru: po ponownym uruchomieniu Dexterity będzie znów włączony.</string>
 	<key>The nearest finger landed %1$.0f mm from an edge a rule uses; a swipe in from the edge starts within %2$.0f mm of it.</key>
@@ -1476,6 +1486,8 @@
 	<string>Gładzik został kliknięty, więc to nie było stuknięcie.</string>
 	<key>There are no disks to eject.</key>
 	<string>Nie ma dysków do wysunięcia.</string>
+	<key>There are no menu shortcuts to show here.</key>
+	<string>Nie ma tu skrótów z menu do pokazania.</string>
 	<key>There is no previous keyboard layout yet.</key>
 	<string>Nie ma jeszcze poprzedniego układu klawiatury.</string>
 	<key>There is no shape “%@”, so this rule never runs.</key>
@@ -1894,6 +1906,8 @@
 	<string>macOS używa tego gestu do funkcji „%1$@”. Stanie się jedno i drugie: %2$@, a ta reguła zadziała.</string>
 	<key>macro record replay automate steps clicks</key>
 	<string>makro nagrać powtórzyć automatyzować kroki kliknięcia</string>
+	<key>menu shortcuts keys cheat sheet list commands help</key>
+	<string>menu skróty klawisze ściąga lista polecenia pomoc</string>
 	<key>missing</key>
 	<string>brak</string>
 	<key>missing value</key>

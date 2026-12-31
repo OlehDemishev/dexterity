@@ -309,6 +309,21 @@ final class CommandPolicyTests: XCTestCase {
         }
     }
 
+    /// #113: the settings name apps of the user's: the app's windows only. The action runs no code and presses no key.
+    func testMenuShortcutsSettingsAreTheAppsOwn() {
+        let commands: [Command] = [.getMenuShortcutsSettings,
+                                   .saveMenuShortcutsSettings(settings: MenuShortcutsSettings(exceptions: ["com.example.app"]))]
+        XCTAssertEqual(commands[0].risk, .read)
+        XCTAssertEqual(commands[1].risk, .modify)
+        for command in commands {
+            XCTAssertEqual(Transport.ui.decision(for: command), .allow, command.summary)
+            for transport: Transport in [.cli, .url, .http, .mcp] {
+                XCTAssertEqual(transport.decision(for: command), .deny, "\(transport) \(command.summary)")
+            }
+        }
+        XCTAssertEqual(Command.runActions(actions: [.showMenuShortcuts]).risk, .run)
+    }
+
     func testTransportCeilings() {
         let shell = Command.runActions(actions: [.runShell(command: "echo hi")])
         let modify = Command.setPaused(paused: true)

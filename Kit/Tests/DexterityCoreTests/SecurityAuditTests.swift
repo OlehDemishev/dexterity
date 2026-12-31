@@ -26,6 +26,7 @@ final class SecurityAuditTests: XCTestCase {
         case insertSnippetFromMenu, closeSnippetMenu
         case listShortcuts, listKeyboardLayouts, getFunctionKeys, requestAccessibility
         case getLayoutSettings, saveLayoutSettings
+        case getMenuShortcutsSettings, saveMenuShortcutsSettings
         case getKeepAwake, saveKeepAwake, holdAwake, releaseAwake
         case getMacLoad, saveMacLoad, setMacSectionOnScreen
         case getFans, setFansOnScreen, setFanControl, setFanProfile, checkFans, allowFanHelper, toggleFanBoost, saveFanPresets, getWindowSettings, saveWindowSettings, getWindowLayouts, saveWindowLayout, deleteWindowLayout, setWindowLayoutAutomatic, restoreWindowLayout, getScrollSettings, saveScrollSettings
@@ -103,6 +104,8 @@ final class SecurityAuditTests: XCTestCase {
         case .holdAwake: return .holdAwake
         case .releaseAwake: return .releaseAwake
         case .getMacLoad: return .getMacLoad
+        case .getMenuShortcutsSettings: return .getMenuShortcutsSettings
+        case .saveMenuShortcutsSettings: return .saveMenuShortcutsSettings
         case .saveMacLoad: return .saveMacLoad
         case .setMacSectionOnScreen: return .setMacSectionOnScreen
         case .getFans: return .getFans
@@ -190,6 +193,7 @@ final class SecurityAuditTests: XCTestCase {
          .turnAllVariablesOff,
             .getKeepAwake, .saveKeepAwake(settings: KeepAwakeSettings(whileApps: ["com.example.app"])), .holdAwake(duration: .hour),
             .releaseAwake, .runActions(actions: [.keepAwake(request: .untilOff)]),
+            .getMenuShortcutsSettings, .saveMenuShortcutsSettings(settings: MenuShortcutsSettings(exceptions: ["com.example.app"])),
             .getMacLoad, .saveMacLoad(settings: MacLoadSettings(notifications: true)), .setMacSectionOnScreen(active: true),
             .setMacSectionOnScreen(active: false),
             .getFans, .setFansOnScreen(active: true),
@@ -216,6 +220,7 @@ final class SecurityAuditTests: XCTestCase {
                                          .listShapes, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
                                          .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps, .getHyperSuper, .saveHyperSuper,
                                          .getKeyPresses, .saveKeyPresses, .getLayers, .saveLayers, .getQuitProtection, .saveQuitProtection, .getLayoutSettings, .saveLayoutSettings,
+                                         .getMenuShortcutsSettings, .saveMenuShortcutsSettings,
                                          .getVariables, .turnAllVariablesOff,
                                          .listSnippets, .saveSnippet, .deleteSnippet, .setSnippetEnabled, .approveSnippets, .importSnippets,
                                          .insertSnippetFromMenu, .closeSnippetMenu,

@@ -32,6 +32,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
     case lockForCleaning
     case playMacro
     case keepAwake
+    case showMenuShortcuts
 
     /// What the editor shows inline to edit the action.
     public enum Parameter: Hashable, Sendable {
@@ -111,6 +112,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .lockForCleaning: return Loc.string("Lock for cleaning", comment: "Action: lock the keyboard (and if set the trackpad and mouse) for a while, so the Mac can be wiped. Also the action's title in rules.")
         case .playMacro: return Loc.string("Play macro", comment: "Action: play a macro, a list of key presses, clicks and pauses, one after the other.")
         case .keepAwake: return Loc.string("Keep awake", comment: "Action: keep the Mac from going to sleep by itself, for a time or until switched off. Also the feature's name. Use the macOS word for sleep.")
+        case .showMenuShortcuts: return Loc.string("Show menu shortcuts", comment: "Action: show a panel with the keyboard shortcuts that are in the menus of the app in front. Also the action's title in rules.")
         case .middleClick: return Loc.string("Middle click", comment: "Action: click the middle mouse button (the wheel) where the pointer is. Opens a link in a new tab in browsers. Also a default rule name.")
         }
     }
@@ -151,6 +153,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .lockForCleaning: words = Loc.string("clean wipe lock keyboard trackpad screen", comment: "Search words for the Lock for cleaning action, separated by spaces. Not shown. Add the words people use for cleaning a keyboard or screen.")
         case .playMacro: words = Loc.string("macro record replay automate steps clicks", comment: "Search words for the Play macro action, separated by spaces. Not shown. Add the words people use for automating keys and clicks.")
         case .keepAwake: words = Loc.string("awake sleep caffeine insomnia display battery", comment: "Search words for the Keep awake action, separated by spaces. Not shown. Add the words people use for stopping a computer from sleeping.")
+        case .showMenuShortcuts: words = Loc.string("menu shortcuts keys cheat sheet list commands help", comment: "Search words for the Show menu shortcuts action, separated by spaces. Not shown. Add the words people use for a list of keyboard shortcuts.")
         case .middleClick: words = Loc.string("mouse button wheel third tab", comment: "Search words for the Middle click action, separated by spaces. Not shown.")
         }
         return words.split(separator: " ").map(String.init)
@@ -186,6 +189,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .lockForCleaning: return "sparkles"
         case .playMacro: return "play.rectangle"
         case .keepAwake: return "cup.and.saucer"
+        case .showMenuShortcuts: return "command.square"
         }
     }
 
@@ -193,7 +197,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         switch self {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .openApp: return .apps
         case .closeFrontWindow, .minimizeFrontWindow, .snapWindow, .snapToArea, .restoreLayout, .switchWindows: return .windows
-        case .sendShortcut, .pressKeys, .playMacro, .showSnippets, .switchLayout, .lockForCleaning: return .keyboard
+        case .sendShortcut, .pressKeys, .playMacro, .showSnippets, .switchLayout, .lockForCleaning, .showMenuShortcuts: return .keyboard
         case .middleClick: return .mouse
         case .setVariable, .toggleVariable: return .modes
         case .openURL, .system, .adjustLevel, .keepAwake: return .system
@@ -204,7 +208,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
 
     public var parameter: Parameter {
         switch self {
-        case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow, .middleClick, .showSnippets, .lockForCleaning:
+        case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow, .middleClick, .showSnippets, .lockForCleaning, .showMenuShortcuts:
             return .none
         case .snapWindow: return .snapPosition
         case .snapToArea: return .gridArea
@@ -266,6 +270,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         // No step yet: the editor asks for one before the rule can be saved.
         case .playMacro: return .playMacro(macro: Macro())
         case .keepAwake: return .keepAwake(request: .untilOff)
+        case .showMenuShortcuts: return .showMenuShortcuts
         }
     }
 }
@@ -429,6 +434,7 @@ extension Action {
         case .lockForCleaning: return .lockForCleaning
         case .playMacro: return .playMacro
         case .keepAwake: return .keepAwake
+        case .showMenuShortcuts: return .showMenuShortcuts
         }
     }
 
