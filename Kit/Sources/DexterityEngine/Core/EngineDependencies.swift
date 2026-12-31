@@ -216,7 +216,7 @@ struct EngineDependencies {
             guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 15 else { return false }
             return CFPreferencesCopyAppValue("EnableTilingByEdgeDrag" as CFString, "com.apple.WindowManager" as CFString) as? Bool ?? true
         },
-        toggleMicrophone: Microphone.toggle
+        toggleMicrophone: Microphone.toggle,
         openAppIfNotRunning: { bundleID in
             guard NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty,
                   let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return false }
