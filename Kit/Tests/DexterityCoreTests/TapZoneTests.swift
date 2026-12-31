@@ -152,7 +152,7 @@ final class TapZoneTests: XCTestCase {
         XCTAssertEqual(Command.runActions(actions: [.minimizeFrontWindow]).risk, .run)
         let rule = Rule(name: "m", trigger: tap4(.lower), actions: [.minimizeFrontWindow])
         XCTAssertEqual(Command.upsertRule(rule: rule).risk, .modify)
-        XCTAssertEqual(Transport.http.decision(for: .runActions(actions: [.minimizeFrontWindow])), .allow)
+        XCTAssertEqual(Transport.http.decision(for: .runActions(actions: [.minimizeFrontWindow])), .deny)
         var linked = rule
         linked.allowExternalRun = true
         XCTAssertTrue(Transport.http.mayRun(linked))

@@ -235,7 +235,7 @@ final class CrashReportEngineTests: XCTestCase {
     func testOnlyTheUserCanReadOrHideTheReport() {
         let (engine, _) = launch()
         XCTAssertEqual(engine.execute(.getProblemReport, from: .http), .denied(reason: "http may not: \(Command.getProblemReport.summary)"))
-        if case .needsConfirmation = engine.execute(.getProblemReport, from: .mcp) {} else { XCTFail("mcp must ask") }
+        if case .denied = engine.execute(.getProblemReport, from: .mcp, confirmed: true) {} else { XCTFail("mcp must not read it") }
         let mark = Command.markCrashReportShown(crashDate: clock.now)
         if case .denied = engine.execute(mark, from: .http) {} else { XCTFail("http must not hide crashes") }
         if case .denied = engine.execute(mark, from: .url) {} else { XCTFail("url must not hide crashes") }
@@ -263,7 +263,7 @@ final class CrashReportEngineTests: XCTestCase {
         try writeText("{}\n", to: root.appendingPathComponent("recordings/b.dexterity-touches.jsonl"))
         let (engine, _) = launch(root: root)
         waitForPending(engine)
-        let result = engine.execute(.getProblemReport, from: .mcp, confirmed: true)
+        let result = engine.execute(.getProblemReport, from: .cli)
         guard case .problemReport(let report, _) = result else { return XCTFail("no report") }
         XCTAssertNotNil(report.crash)
         let encoder = JSONEncoder()

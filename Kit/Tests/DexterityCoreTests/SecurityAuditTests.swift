@@ -208,11 +208,6 @@ final class SecurityAuditTests: XCTestCase {
         ]
     }
 
-    /// The commands MCP may run without asking: plain reads that return no script text, report or key.
-    /// `listWaitingRules` returns the same rules `listRules` does, only fewer.
-    /// `listSystemLevels` says only whether brightness and volume can be changed here.
-    private let mcpFreeReads: Set<CaseName> = [.getStatus, .listRules, .listModules, .listSystemGestures, .listWaitingRules,
-                                               .listSystemLevels]
     /// Only the user in the Rules window approves rules (ADR-0034): denied everywhere else, never "confirm".
     /// Live finger positions go to the Touch Visualizer window only (ADR-0037).
     /// The gesture check lives in the Touch Visualizer window (ADR-0045).
@@ -271,11 +266,15 @@ final class SecurityAuditTests: XCTestCase {
         }
     }
 
-    func testMCPDoesNothingButPlainReadsWithoutTheUsersYes() {
+    /// ADR-0073 (D2, D3 of #39): no rule contents, nothing saved, no keys; an agent asks before anything runs or changes.
+    func testHTTPAndMCPGetOnlyWhatDexOffers() {
         for command in everyCommand {
+            let offered: Set<CaseName> = [.getStatus, .runRule, .holdAwake, .releaseAwake]
             let name = caseName(command)
-            let expected: Transport.Decision = isUIOnly(command) ? .deny : mcpFreeReads.contains(name) ? .allow : .confirm
-            XCTAssertEqual(Transport.mcp.decision(for: command), expected, command.summary)
+            let http: Transport.Decision = offered.contains(name) ? .allow : .deny
+            let mcp: Transport.Decision = name == .getStatus ? .allow : offered.contains(name) ? .confirm : .deny
+            XCTAssertEqual(Transport.http.decision(for: command), http, command.summary)
+            XCTAssertEqual(Transport.mcp.decision(for: command), mcp, command.summary)
         }
     }
 

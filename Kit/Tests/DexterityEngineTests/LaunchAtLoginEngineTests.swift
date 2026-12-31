@@ -179,11 +179,11 @@ final class LaunchAtLoginEngineTests: XCTestCase {
         XCTAssertEqual(h.engine.execute(on, from: .url), .denied(reason: "url may not: \(on.summary)"))
         XCTAssertEqual(h.loginItem.registerCount, 0)
 
-        XCTAssertEqual(h.engine.execute(on, from: .mcp), .needsConfirmation(summary: on.summary))
+        XCTAssertEqual(h.engine.execute(on, from: .mcp, confirmed: true), .denied(reason: "mcp may not: \(on.summary)"))
+        XCTAssertEqual(h.engine.execute(on, from: .http), .denied(reason: "http may not: \(on.summary)"))
         XCTAssertEqual(h.loginItem.registerCount, 0)
 
-        XCTAssertEqual(h.engine.execute(.setLaunchAtLogin(enabled: false), from: .http), .ok)
-        XCTAssertEqual(h.engine.execute(on, from: .http), .ok)
+        XCTAssertEqual(h.engine.execute(on, from: .cli), .ok)
         XCTAssertEqual(h.loginItem.registerCount, 1)
     }
 }

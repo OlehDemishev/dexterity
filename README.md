@@ -664,8 +664,6 @@ These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:
   backlight, external monitors over DDC).
 - Leader sequences (designed, ADR-0052), layout switching, ⌘Q protection, a shortcut cheat sheet (step 3, under way).
 - Window layouts, Alt-Tab, mouse buttons and scrolling.
-- A command line tool, a URL scheme, an MCP server, imports from BetterTouchTool, Karabiner-Elements and
-  Rectangle.
 - Utilities such as clipboard history and per-app volume.
 - Homebrew install, more languages.
 
@@ -752,5 +750,12 @@ GPL-3.0-or-later. See [LICENSE](LICENSE).
 `dexterity://run?rule=Name` runs a rule by its name. It works only for a rule you have allowed (in the rule's menu ⋯,
 “Allow Links to Run This Rule”, then Save): any app or web page can open such a link.
 
-The same from a terminal or a script: switch on **General → Command line**, add the alias shown there to your shell, then
+The same from a terminal or a script: switch on **General → Command line and other programs**, add the alias shown there to your shell, then
 `dex status`, `dex list`, `dex run "Name"`, `dex awake 1h`, `dex sleep`. `dex` can run only the rules that links can.
+
+The same for AI agents and over HTTP, each off until switched on there (ADR-0073):
+
+- **AI agents (MCP):** the section shows the `claude mcp add …` line. Dexterity asks you before an agent runs a rule or
+  keeps the Mac awake; no answer in a minute is a no.
+- **HTTP**, this Mac only: `POST http://127.0.0.1:47321/dex` with `Authorization: Bearer <token>` (**Copy Token**) and a body
+  such as `["run","Name"]`. Rules that run code never run this way.

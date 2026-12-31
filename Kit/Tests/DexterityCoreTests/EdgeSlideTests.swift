@@ -396,8 +396,9 @@ final class EdgeRuleTests: XCTestCase {
         XCTAssertEqual(Transport.ui.decision(for: list), .allow)
         XCTAssertEqual(Transport.cli.decision(for: list), .allow)
         XCTAssertEqual(Transport.url.decision(for: list), .deny)
-        XCTAssertEqual(Transport.http.decision(for: list), .allow)
-        XCTAssertEqual(Transport.mcp.decision(for: list), .allow)
+        // ADR-0073: other programs and agents get only what `dex` offers.
+        XCTAssertEqual(Transport.http.decision(for: list), .deny)
+        XCTAssertEqual(Transport.mcp.decision(for: list), .deny)
         XCTAssertEqual(list.summary, "Read which levels (brightness, volume) edge slides can change")
         let result = CommandResult.systemLevels([SystemLevelInfo(level: .brightness, unavailable: .noAdjustableDisplay),
                                                  SystemLevelInfo(level: .volume, unavailable: nil)])

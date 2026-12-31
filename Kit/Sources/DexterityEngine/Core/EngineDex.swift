@@ -2,8 +2,10 @@ import Foundation
 import DexterityCore
 
 extension Engine {
-    /// What the `dex` command line gets (ADR-0069). A rule is run as a `dexterity://` link would run it.
-    @MainActor public func answer(_ request: DexRequest) -> DexReply {
+    /// What the `dex` command line gets (ADR-0069). A rule is run as a `dexterity://` link would run it. `http` and `mcp`
+    /// (ADR-0073) ask the same things; a request of an agent comes here only after the user's yes, so it runs as a link too.
+    @MainActor public func answer(_ request: DexRequest, from origin: Transport = .cli) -> DexReply {
+        let http = origin == .http
         func reply(_ result: CommandResult, _ done: String) -> DexReply {
             switch result {
             case .failed(let message): return DexReply(ok: false, text: message)
@@ -23,11 +25,11 @@ extension Engine {
                 .map { $0.name.components(separatedBy: .controlCharacters).joined(separator: " ") }
             return DexReply(ok: true, text: names.joined(separator: "\n"))
         case .run(let name):
-            return reply(execute(.runRule(name: name), from: .url), "ok")
+            return reply(execute(.runRule(name: name), from: http ? .http : .url), "ok")
         case .awake(let duration):
-            return reply(execute(.holdAwake(duration: duration), from: .cli), "awake")
+            return reply(execute(.holdAwake(duration: duration), from: http ? .http : .cli), "awake")
         case .sleep:
-            return reply(execute(.releaseAwake, from: .cli), "ok")
+            return reply(execute(.releaseAwake, from: http ? .http : .cli), "ok")
         }
     }
 }

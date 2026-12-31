@@ -673,24 +673,14 @@ public enum Transport: String, Codable, Sendable {
             // Any web page can open a URL: only rules marked allowExternalRun (checked by the engine).
             if case .runRule = command { return .allow }
             return .deny
-        case .http:
-            // Off by default, localhost + token when on. Never arbitrary code.
-            // Never trigger recording either: it hands over the next key press, so a local process
-            // could read the keyboard one key at a time (ADR-0015).
-            if case .startTriggerRecording = command { return .deny }
-            // Nor problem reports: the user reads them first, then decides where they go (ADR-0015).
-            if command.isProblemReport { return .deny }
-            // Nor rules that could not be read: their JSON is for the user's eyes (ADR-0033).
-            if command.isUnreadableRuleAccess { return .deny }
-            return risk <= .modify ? .allow : .deny
-        case .mcp:
-            // A problem report read over MCP leaves the Mac for the AI service: only with the user's yes,
-            // although reading is otherwise free (ADR-0015).
-            if command.isProblemReport { return .confirm }
-            // The JSON of an unreadable rule would leave the Mac too: only with the user's yes (ADR-0033).
-            if command.isUnreadableRuleAccess { return .confirm }
-            // Reading is free; anything that changes or runs needs the user's yes.
-            return risk == .read ? .allow : .confirm
+        case .http, .mcp:
+            // Another program or an AI agent gets what `dex` offers and no more (ADR-0073): no rule contents (D2), nothing
+            // saved and no keys (D3). An agent asks the user before anything runs or changes.
+            switch command {
+            case .getStatus: return .allow
+            case .runRule, .holdAwake, .releaseAwake: return self == .http ? .allow : .confirm
+            default: return .deny
+            }
         }
     }
 
@@ -708,11 +698,11 @@ public enum Transport: String, Codable, Sendable {
             // The user opted in per rule, code included.
             return rule.allowExternalRun
         case .http:
-            // Never code, not even through a saved rule.
-            return !rule.executesCode
+            // Opened to the outside by the user, and never code, not even through a saved rule.
+            return rule.allowExternalRun && !rule.executesCode
         case .mcp:
-            // `decision(for:)` already required the user's confirmation.
-            return true
+            // `decision(for:)` already required the user's confirmation; still only a rule opened to the outside.
+            return rule.allowExternalRun
         }
     }
 }

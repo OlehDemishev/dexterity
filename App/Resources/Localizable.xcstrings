@@ -3938,6 +3938,47 @@
         }
       }
     },
+    "Allow" : {
+      "comment" : "Button: let an AI agent's request be done. Use macOS's words.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlauben"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозволити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozwól"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить"
+          }
+        }
+      }
+    },
     "Allow Dexterity in System Settings → General → Login Items & Extensions." : {
       "comment" : "Section System → Fans: macOS waits for the user's approval of the helper. Use macOS's names of the panes.",
       "localizations" : {
@@ -4184,6 +4225,129 @@
         }
       }
     },
+    "An AI agent asks to keep your Mac awake." : {
+      "comment" : "Question before an AI agent's request is done.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein KI-Agent möchte deinen Mac wach halten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agent IA demande à empêcher la mise en veille de votre Mac."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ШІ-агент просить не давати вашому Mac засинати."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent AI prosi, aby nie usypiać Twojego Maca."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agente de IA pide mantener tu Mac activo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИИ-агент просит не давать вашему Mac засыпать."
+          }
+        }
+      }
+    },
+    "An AI agent asks to run the rule “%@”." : {
+      "comment" : "Question before an AI agent's request is done. The value is the rule's name. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein KI-Agent möchte die Regel „%@“ ausführen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agent IA demande à exécuter la règle « %@ »."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ШІ-агент просить виконати правило «%@»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent AI prosi o uruchomienie reguły „%@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agente de IA pide ejecutar la regla «%@»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИИ-агент просит выполнить правило «%@»."
+          }
+        }
+      }
+    },
+    "An AI agent asks to stop keeping your Mac awake." : {
+      "comment" : "Question before an AI agent's request is done.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein KI-Agent möchte deinen Mac nicht länger wach halten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agent IA demande à autoriser de nouveau la mise en veille de votre Mac."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ШІ-агент просить більше не утримувати ваш Mac від сну."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent AI prosi, aby przestać podtrzymywać działanie Twojego Maca."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agente de IA pide dejar de mantener tu Mac activo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИИ-агент просит больше не удерживать ваш Mac от сна."
+          }
+        }
+      }
+    },
     "An app opens" : {
       "comment" : "Rule editor: what on the Mac starts a rule.",
       "localizations" : {
@@ -4344,6 +4508,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Другое значение"
+          }
+        }
+      }
+    },
+    "Answer AI agents (MCP)" : {
+      "comment" : "General → Command line: switch. MCP is the name of a protocol and stays as it is.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI-Agenten antworten (MCP)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répondre aux agents IA (MCP)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповідати ШІ-агентам (MCP)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpowiadaj agentom AI (MCP)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responder a agentes de IA (MCP)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отвечать ИИ-агентам (MCP)"
+          }
+        }
+      }
+    },
+    "Answer HTTP requests on this Mac" : {
+      "comment" : "General → Command line: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTP-Anfragen auf diesem Mac beantworten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répondre aux requêtes HTTP sur ce Mac"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповідати на HTTP-запити на цьому Mac"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpowiadaj na żądania HTTP na tym Macu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responder a peticiones HTTP en este Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отвечать на HTTP-запросы на этом Mac"
           }
         }
       }
@@ -7207,43 +7453,43 @@
         }
       }
     },
-    "Command line" : {
-      "comment" : "General: heading of the settings of the dex command.",
+    "Command line and other programs" : {
+      "comment" : "General: heading of the settings of the dex command, AI agents and HTTP.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Befehlszeile"
+            "value" : "Befehlszeile und andere Programme"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligne de commande"
+            "value" : "Ligne de commande et autres programmes"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Командний рядок"
+            "value" : "Командний рядок та інші програми"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wiersz poleceń"
+            "value" : "Wiersz poleceń i inne programy"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Línea de comandos"
+            "value" : "Línea de comandos y otros programas"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Командная строка"
+            "value" : "Командная строка и другие программы"
           }
         }
       }
@@ -7367,6 +7613,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скопировать ссылку"
+          }
+        }
+      }
+    },
+    "Copy Token" : {
+      "comment" : "Button: copy the secret token every HTTP request must carry.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token kopieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier le jeton"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопіювати токен"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiuj token"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar token"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать токен"
           }
         }
       }
@@ -7669,6 +7956,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Темна"
+          }
+        }
+      }
+    },
+    "Dexterity asks you before an agent runs a rule or changes anything." : {
+      "comment" : "Note under the switch for AI agents.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity fragt dich, bevor ein Agent eine Regel ausführt oder etwas ändert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity vous demande avant qu’un agent exécute une règle ou modifie quoi que ce soit."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity запитає вас, перш ніж агент виконає правило або щось змінить."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity pyta Cię, zanim agent uruchomi regułę lub coś zmieni."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity te pregunta antes de que un agente ejecute una regla o cambie algo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity спросит вас, прежде чем агент выполнит правило или что-то изменит."
           }
         }
       }
@@ -7997,6 +8325,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ничего не делает в полях пароля и пока Dexterity на паузе."
+          }
+        }
+      }
+    },
+    "Don’t Allow" : {
+      "comment" : "Button: refuse an AI agent's request. Use macOS's words.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht erlauben"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refuser"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не дозволяти"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie pozwalaj"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No permitir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не разрешать"
           }
         }
       }
@@ -12772,47 +13141,6 @@
         }
       }
     },
-    "Scripts can see whether Dexterity is paused, run rules that allow being run from outside and keep the Mac awake. Add the line above to your shell to use it as dex." : {
-      "comment" : "General → Command line: what it does. “dex” is the name of the command.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skripte können sehen, ob Dexterity angehalten ist, Regeln ausführen, die Start von außen erlauben, und den Mac wach halten. Füge die Zeile oben deiner Shell hinzu, um sie als dex zu nutzen."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les scripts peuvent voir si Dexterity est en pause, exécuter les règles autorisées à être lancées de l’extérieur et garder le Mac éveillé. Ajoutez la ligne ci-dessus à votre shell pour l’utiliser comme dex."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Скрипти можуть бачити, чи призупинено Dexterity, запускати правила, яким дозволено запуск іззовні, і не давати Mac засинати. Додайте рядок вище до своєї оболонки, щоб користуватися ним як dex."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skrypty mogą sprawdzić, czy Dexterity jest wstrzymane, uruchamiać reguły dozwolone do uruchamiania z zewnątrz i nie pozwalać Macowi zasnąć. Dodaj powyższy wiersz do powłoki, aby używać go jako dex."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los scripts pueden ver si Dexterity está en pausa, ejecutar las reglas que permiten ejecutarse desde fuera y mantener el Mac despierto. Añade la línea de arriba a tu shell para usarla como dex."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Скрипты могут видеть, приостановлен ли Dexterity, запускать правила, которым разрешён запуск извне, и не давать Mac засыпать. Добавьте строку выше в свою оболочку, чтобы пользоваться ею как dex."
-          }
-        }
-      }
-    },
     "Set the tracking speed" : {
       "comment" : "Section Mouse: switch over the slider of the pointer's speed.",
       "localizations" : {
@@ -16294,6 +16622,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Там крутят колесо вверх"
+          }
+        }
+      }
+    },
+    "They can see whether Dexterity is paused, run rules that allow being run from outside and keep the Mac awake, and no more. Rules that run code never run over HTTP." : {
+      "comment" : "General → Command line: what they can do.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie können sehen, ob Dexterity pausiert ist, Regeln ausführen, die einen Start von außen erlauben, und den Mac wach halten – mehr nicht. Regeln, die Code ausführen, laufen nie über HTTP."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ils peuvent voir si Dexterity est en pause, exécuter les règles qui autorisent un lancement externe et empêcher le Mac de se mettre en veille, rien de plus. Les règles qui exécutent du code ne s’exécutent jamais via HTTP."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вони можуть бачити, чи призупинено Dexterity, запускати правила, яким дозволено запуск ззовні, і не давати Mac засинати — і більше нічого. Правила, що виконують код, ніколи не запускаються через HTTP."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mogą sprawdzić, czy Dexterity jest wstrzymany, uruchamiać reguły, które na to pozwalają, i nie pozwalać Macowi zasnąć — i nic więcej. Reguły uruchamiające kod nigdy nie działają przez HTTP."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pueden ver si Dexterity está en pausa, ejecutar las reglas que permiten ejecutarse desde fuera y mantener el Mac activo, y nada más. Las reglas que ejecutan código nunca se ejecutan por HTTP."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Они могут видеть, приостановлена ли Dexterity, запускать правила, которым разрешён запуск извне, и не давать Mac засыпать — и ничего больше. Правила, выполняющие код, никогда не запускаются по HTTP."
           }
         }
       }

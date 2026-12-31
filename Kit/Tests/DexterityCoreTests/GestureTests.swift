@@ -333,11 +333,12 @@ final class CommandPolicyTests: XCTestCase {
         XCTAssertEqual(Transport.url.decision(for: .runRule(name: "x")), .allow)
         XCTAssertEqual(Transport.url.decision(for: modify), .deny)
         XCTAssertEqual(Transport.url.decision(for: shell), .deny)
-        XCTAssertEqual(Transport.http.decision(for: modify), .allow)
+        XCTAssertEqual(Transport.http.decision(for: modify), .deny)
         XCTAssertEqual(Transport.http.decision(for: shell), .deny)
-        XCTAssertEqual(Transport.mcp.decision(for: .listRules), .allow)
-        XCTAssertEqual(Transport.mcp.decision(for: modify), .confirm)
-        XCTAssertEqual(Transport.mcp.decision(for: shell), .confirm)
+        XCTAssertEqual(Transport.mcp.decision(for: .listRules), .deny)
+        XCTAssertEqual(Transport.mcp.decision(for: modify), .deny)
+        XCTAssertEqual(Transport.mcp.decision(for: shell), .deny)
+        XCTAssertEqual(Transport.mcp.decision(for: .runRule(name: "x")), .confirm)
     }
 
     /// #113: the list holds rule names and macOS's settings: the app's windows only.
@@ -373,11 +374,11 @@ final class CommandPolicyTests: XCTestCase {
                 XCTAssertEqual(transport.decision(for: command), .deny, "\(transport)")
             }
         }
-        // Listing what waits is a read like listRules; it approves nothing.
+        // Listing what waits approves nothing; its text stays on this side of HTTP and MCP (ADR-0073).
         XCTAssertEqual(Command.listWaitingRules.risk, .read)
         XCTAssertFalse(Command.listWaitingRules.isApproval)
         XCTAssertEqual(Transport.url.decision(for: .listWaitingRules), .deny)
-        XCTAssertEqual(Transport.mcp.decision(for: .listWaitingRules), .allow)
+        XCTAssertEqual(Transport.mcp.decision(for: .listWaitingRules), .deny)
     }
 
     /// ADR-0037: live finger positions are for the Touch Visualizer window only. Denied on every other
@@ -444,18 +445,23 @@ final class CommandPolicyTests: XCTestCase {
         var codeLink = code
         codeLink.allowExternalRun = true
 
-        for transport in [Transport.ui, .cli, .mcp] {
+        for transport in [Transport.ui, .cli] {
             for rule in [plain, code, plainLink, codeLink] {
                 XCTAssertTrue(transport.mayRun(rule), "\(transport) \(rule.name)")
             }
         }
+        // mcp (after the user's yes, ADR-0073): only rules opened to the outside.
+        XCTAssertFalse(Transport.mcp.mayRun(plain))
+        XCTAssertFalse(Transport.mcp.mayRun(code))
+        XCTAssertTrue(Transport.mcp.mayRun(plainLink))
+        XCTAssertTrue(Transport.mcp.mayRun(codeLink))
         // url: only rules the user opened to links, code included (the user opted in).
         XCTAssertFalse(Transport.url.mayRun(plain))
         XCTAssertFalse(Transport.url.mayRun(code))
         XCTAssertTrue(Transport.url.mayRun(plainLink))
         XCTAssertTrue(Transport.url.mayRun(codeLink))
-        // http: never code, even with allowExternalRun.
-        XCTAssertTrue(Transport.http.mayRun(plain))
+        // http: only opened rules, and never code.
+        XCTAssertFalse(Transport.http.mayRun(plain))
         XCTAssertTrue(Transport.http.mayRun(plainLink))
         XCTAssertFalse(Transport.http.mayRun(code))
         XCTAssertFalse(Transport.http.mayRun(codeLink))
@@ -478,8 +484,8 @@ final class CommandPolicyTests: XCTestCase {
             XCTAssertEqual(Transport.ui.decision(for: command), .allow)
             XCTAssertEqual(Transport.cli.decision(for: command), .allow)
             XCTAssertEqual(Transport.url.decision(for: command), .deny)
-            XCTAssertEqual(Transport.http.decision(for: command), .allow)
-            XCTAssertEqual(Transport.mcp.decision(for: command), .confirm)
+            XCTAssertEqual(Transport.http.decision(for: command), .deny)
+            XCTAssertEqual(Transport.mcp.decision(for: command), .deny)
         }
         XCTAssertEqual(Command.setLaunchAtLogin(enabled: true).summary, "Open Dexterity at login")
         XCTAssertEqual(Command.setLaunchAtLogin(enabled: false).summary, "Do not open Dexterity at login")
@@ -497,7 +503,7 @@ final class CommandPolicyTests: XCTestCase {
         XCTAssertEqual(Transport.cli.decision(for: start), .allow)
         XCTAssertEqual(Transport.url.decision(for: start), .deny)
         XCTAssertEqual(Transport.http.decision(for: start), .deny, "would let a local process read keys")
-        XCTAssertEqual(Transport.mcp.decision(for: start), .confirm)
+        XCTAssertEqual(Transport.mcp.decision(for: start), .deny)
     }
 
     func testCancelRecordingPolicyOnEveryTransport() {
@@ -505,8 +511,8 @@ final class CommandPolicyTests: XCTestCase {
         XCTAssertEqual(Transport.ui.decision(for: cancel), .allow)
         XCTAssertEqual(Transport.cli.decision(for: cancel), .allow)
         XCTAssertEqual(Transport.url.decision(for: cancel), .deny)
-        XCTAssertEqual(Transport.http.decision(for: cancel), .allow, "cancelling reveals nothing")
-        XCTAssertEqual(Transport.mcp.decision(for: cancel), .confirm)
+        XCTAssertEqual(Transport.http.decision(for: cancel), .deny, "not one of dex's verbs (ADR-0073)")
+        XCTAssertEqual(Transport.mcp.decision(for: cancel), .deny)
     }
 
     // System gesture conflicts (#7): reading the trackpad settings changes nothing.
@@ -516,8 +522,8 @@ final class CommandPolicyTests: XCTestCase {
         XCTAssertEqual(Transport.ui.decision(for: list), .allow)
         XCTAssertEqual(Transport.cli.decision(for: list), .allow)
         XCTAssertEqual(Transport.url.decision(for: list), .deny)
-        XCTAssertEqual(Transport.http.decision(for: list), .allow)
-        XCTAssertEqual(Transport.mcp.decision(for: list), .allow)
+        XCTAssertEqual(Transport.http.decision(for: list), .deny)
+        XCTAssertEqual(Transport.mcp.decision(for: list), .deny)
         XCTAssertEqual(list.summary, "List macOS trackpad gestures")
     }
 

@@ -253,7 +253,7 @@ final class AppModel: ObservableObject {
         engine.start()
         MainActor.assumeIsolated {
             system.serveShortcuts(engine)
-            if system.dex.isOn() { system.dex.set(true, engine) }
+            system.dex.open(engine)
         }
         refreshLists()
         system.receiveLinks { [weak self] url in self?.openLink(url) }
