@@ -48,6 +48,53 @@
         }
       }
     },
+    "NSBluetoothAlwaysUsageDescription" : {
+      "comment" : "Shown by macOS when the first rule that needs this appears. Source: Info.plist.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity bemerkt, wenn sich deine Bluetooth-Geräte verbinden oder trennen, für die Regeln, die davon ausgehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity notices your Bluetooth devices connecting and disconnecting for the rules that start from them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity detecta cuándo tus dispositivos Bluetooth se conectan o desconectan para las reglas que empiezan así."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity détecte la connexion et la déconnexion de vos appareils Bluetooth pour les règles qu’elles déclenchent."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity wykrywa łączenie i rozłączanie Twoich urządzeń Bluetooth na potrzeby reguł, które od tego zaczynają."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity замечает подключение и отключение ваших устройств Bluetooth для правил, которые с этого начинаются."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity помічає підключення та відключення ваших пристроїв Bluetooth для правил, які з цього запускаються."
+          }
+        }
+      }
+    },
     "NSHumanReadableCopyright" : {
       "comment" : "Shown in the app's Get Info window. Source: Info.plist.",
       "localizations" : {
@@ -91,6 +138,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dexterity — вільне програмне забезпечення за ліцензією GNU GPL v3."
+          }
+        }
+      }
+    },
+    "NSLocationUsageDescription" : {
+      "comment" : "Shown by macOS when the first rule that needs this appears. Source: Info.plist.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS zeigt den Namen eines WLAN-Netzwerks nur mit Zugriff auf deinen Standort. Dexterity braucht den Namen für deine Regeln, die von einem Netzwerk ausgehen, und speichert keinen Standort."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS shows the name of a Wi-Fi network only with access to your location. Dexterity needs the name for your rules that start from a network, and keeps no location."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS solo muestra el nombre de una red Wi-Fi con acceso a tu ubicación. Dexterity necesita el nombre para tus reglas que empiezan con una red y no guarda ninguna ubicación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS n’affiche le nom d’un réseau Wi-Fi qu’avec l’accès à votre position. Dexterity a besoin de ce nom pour vos règles déclenchées par un réseau et ne conserve aucune position."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS pokazuje nazwę sieci Wi-Fi tylko z dostępem do Twojego położenia. Dexterity potrzebuje nazwy dla reguł uruchamianych przez sieć i nie zapisuje położenia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS показывает имя сети Wi-Fi только при доступе к вашей геопозиции. Dexterity нужно имя для правил, запускаемых сетью; геопозиция не сохраняется."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS показує назву мережі Wi-Fi лише з доступом до вашої геопозиції. Dexterity потрібна назва для правил, що запускаються мережею; геопозиція не зберігається."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "comment" : "Shown by macOS when the first rule that needs this appears. Source: Info.plist.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS zeigt den Namen eines WLAN-Netzwerks nur mit Zugriff auf deinen Standort. Dexterity braucht den Namen für deine Regeln, die von einem Netzwerk ausgehen, und speichert keinen Standort."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS shows the name of a Wi-Fi network only with access to your location. Dexterity needs the name for your rules that start from a network, and keeps no location."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS solo muestra el nombre de una red Wi-Fi con acceso a tu ubicación. Dexterity necesita el nombre para tus reglas que empiezan con una red y no guarda ninguna ubicación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS n’affiche le nom d’un réseau Wi-Fi qu’avec l’accès à votre position. Dexterity a besoin de ce nom pour vos règles déclenchées par un réseau et ne conserve aucune position."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS pokazuje nazwę sieci Wi-Fi tylko z dostępem do Twojego położenia. Dexterity potrzebuje nazwy dla reguł uruchamianych przez sieć i nie zapisuje położenia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS показывает имя сети Wi-Fi только при доступе к вашей геопозиции. Dexterity нужно имя для правил, запускаемых сетью; геопозиция не сохраняется."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS показує назву мережі Wi-Fi лише з доступом до вашої геопозиції. Dexterity потрібна назва для правил, що запускаються мережею; геопозиція не зберігається."
           }
         }
       }
