@@ -15,6 +15,16 @@
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
+## 2026-12-31 — The last two key model seeds, and #127 (#223, branch `fix/key-model-seeds`)
+
+Done: seed 4272212921566968224 was the test model's mistake: its healing tap held Super long enough to become a hold; it now
+taps every holder key briefly. Seed 14712953060732556961 is settled in the engine: a tap typed by an up that still showed a
+Shift whose release had just been sent is now typed without it (`testATapAfterTheUsersShiftReleaseIsTypedWithoutShift`).
+#127 (Hyper held after a lost up) was already fixed on 2026-12-30; only its try with a Bluetooth keyboard is open.
+Checked: `./scripts/check.sh` on the head commit; both seeds at 60,000 rounds.
+Left: #203: the second shaky test has not failed again since it was made to say what the engine saw, and it does not fail
+here; it stays open.
+
 ## 2026-12-31 — No outline round a sidebar row (branch `fix/sidebar-outline`)
 
 Done: the sidebar of the main window no longer draws the system focus ring, which showed for a moment at a click before the
@@ -787,6 +797,7 @@ recorded key in the wrong row, a crash while recording; all fixed with tests, th
 files without conditions read, written, matched and fingerprinted as on main; v0.1.0-beta.237 leaves conditional rules unread and
 unchanged.
 Left: nothing tried on a real Mac; #132 (gestures) before the next beta; Gemini has not read it (#129).
+
 ## 2026-12-22 — A crash while a shortcut is recorded (branch `fix/recording-crash`)
 
 (Merged on the local check of c7da61c, no CI runner for two hours: ADR-0023, exception. The older Xcode of CI then could not start
