@@ -161,6 +161,7 @@ struct EngineDependencies {
             MacLoadModule(system: LiveMacLoadSystem()),
             QuickActionsModule(),
             AppVolumeModule(system: LiveAppAudio()),
+            RadialMenuModule(),
             MicrophoneModule(system: LiveMicrophone()),
             // Reads AppleSMC and reaches the root helper only here; every other FansModule does neither.
             FansModule(system: LiveFanReading(), control: LiveFanControl()),

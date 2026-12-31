@@ -398,6 +398,8 @@
 	<string>Nie udało się zachować ustawień szybkich czynności.</string>
 	<key>Could not save the quit and close protection settings.</key>
 	<string>Nie udało się zachować ustawień ochrony przed zakończeniem i zamknięciem.</string>
+	<key>Could not save the radial menu.</key>
+	<string>Nie udało się zapisać menu kołowego.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Nie udało się zachować pliku reguł, więc nic nie usunięto.</string>
 	<key>Could not save the rules file, so nothing was imported.</key>
@@ -948,6 +950,8 @@
 	<string>Szybkie czynności</string>
 	<key>Quit app</key>
 	<string>Zakończ aplikację</string>
+	<key>Radial menu</key>
+	<string>Menu kołowe</string>
 	<key>Recently Requested</key>
 	<string>Ostatnie prośby</string>
 	<key>Record every key to press</key>
@@ -1106,6 +1110,8 @@
 	<string>Pokaż tekst</string>
 	<key>Show the Desktop</key>
 	<string>Pokaż Biurko</string>
+	<key>Show the radial menu</key>
+	<string>Pokaż menu kołowe</string>
 	<key>Show “%@”</key>
 	<string>Pokaż „%@”</string>
 	<key>Show/Hide Trackpad Handwriting</key>
@@ -1618,6 +1624,8 @@
 	<string>Nie można wyciszyć tego mikrofonu</string>
 	<key>This name mixes letters of different alphabets.</key>
 	<string>Ta nazwa miesza litery różnych alfabetów.</string>
+	<key>This rule cannot run now.</key>
+	<string>Tej reguły nie można teraz uruchomić.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Ta reguła uruchamia kod z Twoimi uprawnieniami. Używaj tylko zaufanego kodu.</string>
 	<key>This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.</key>

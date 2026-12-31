@@ -20,6 +20,12 @@
   copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
 <!-- summary:end -->
 
+## 2026-12-31 — Radial menu (step 6, branch `feat/radial-menu`)
+
+Done: module “Radial menu” (off by default), System → Radial menu: up to eight rules in a circle at the pointer, opened by a rule with “Show the radial menu”. A choice runs like any rule (approval included).
+Checked: `./scripts/check.sh` on the head commit; `RadialMenuEngineTests`.
+Left: never tried on screen: the circle’s look, Escape, a click outside, focus going back to the app.
+
 ## 2026-12-31 — Brightness over DDC (step 6, branch `feat/ddc-brightness`)
 
 Done: ADR-0075. The brightness slide now reaches a monitor over DDC when macOS cannot change it and BetterDisplay is not running. Only with one such monitor.
