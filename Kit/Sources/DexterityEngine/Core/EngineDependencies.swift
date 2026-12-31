@@ -158,6 +158,7 @@ struct EngineDependencies {
             // Reads the Mac's counters and runs `ps` only here; every other MacLoadModule reads nothing.
             MacLoadModule(system: LiveMacLoadSystem()),
             QuickActionsModule(),
+            AppVolumeModule(system: LiveAppAudio()),
             // Reads AppleSMC and reaches the root helper only here; every other FansModule does neither.
             FansModule(system: LiveFanReading(), control: LiveFanControl()),
             // Asks apps for their menus only here; every other MenuShortcutsModule reads nothing.

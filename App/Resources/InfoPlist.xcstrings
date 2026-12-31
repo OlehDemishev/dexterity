@@ -94,6 +94,53 @@
           }
         }
       }
+    },
+    "NSAudioCaptureUsageDescription" : {
+      "comment" : "Shown by macOS when Dexterity first records system audio, to change an app's volume.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity übernimmt den Ton einer App, um ihn mit der gewählten Lautstärke und Ausgabe wiederzugeben. Nichts wird gespeichert oder gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity takes an app’s sound to play it at the volume and output you chose for it. Nothing is kept or sent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity toma el sonido de una app para reproducirlo con el volumen y la salida que elegiste. No se guarda ni se envía nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity reprend le son d’une app pour le jouer au volume et à la sortie choisis. Rien n’est conservé ni envoyé."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity przejmuje dźwięk aplikacji, aby odtwarzać go z wybraną głośnością i na wybranym wyjściu. Nic nie jest przechowywane ani wysyłane."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity берёт звук программы, чтобы воспроизвести его с выбранной громкостью и на выбранном выходе. Ничего не сохраняется и не отправляется."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity бере звук програми, щоб відтворити його з вибраною гучністю та на вибраному виході. Нічого не зберігається й не надсилається."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

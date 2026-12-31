@@ -216,6 +216,8 @@
 	<string>App-Exposé</string>
 	<key>App Exposé shows the app's windows</key>
 	<string>App-Exposé zeigt die Fenster der App</string>
+	<key>App volume</key>
+	<string>Lautstärke pro App</string>
 	<key>Application windows</key>
 	<string>Programmfenster</string>
 	<key>Apps</key>
@@ -364,6 +366,8 @@
 	<string>Die Einstellungen für „Wach halten“ konnten nicht gesichert werden.</string>
 	<key>Could not save the Mac load settings.</key>
 	<string>Die Einstellungen der Mac-Auslastung konnten nicht gesichert werden.</string>
+	<key>Could not save the app volume settings.</key>
+	<string>Die Einstellungen der App-Lautstärke konnten nicht gesichert werden.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Die Einstellungen der Reinigungssperre konnten nicht gesichert werden.</string>
 	<key>Could not save the fan profiles.</key>

@@ -216,6 +216,8 @@
 	<string>App Exposé</string>
 	<key>App Exposé shows the app's windows</key>
 	<string>App Exposé muestra las ventanas de la app</string>
+	<key>App volume</key>
+	<string>Volumen por app</string>
 	<key>Application windows</key>
 	<string>Ventanas de la aplicación</string>
 	<key>Apps</key>
@@ -364,6 +366,8 @@
 	<string>No se han podido guardar los ajustes de «No entrar en reposo».</string>
 	<key>Could not save the Mac load settings.</key>
 	<string>No se han podido guardar los ajustes de la carga del Mac.</string>
+	<key>Could not save the app volume settings.</key>
+	<string>No se pudieron guardar los ajustes de volumen por app.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>No se han podido guardar los ajustes del bloqueo para limpiar.</string>
 	<key>Could not save the fan profiles.</key>

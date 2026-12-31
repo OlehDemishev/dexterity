@@ -59,6 +59,13 @@ struct OverviewTileView: View {
         case .quickActions: QuickActionsTile(model: model.quickActions)
         case .protection: ProtectionTile(overview: overview, protection: model.quitProtection, cleaning: model.cleaning)
         case .shortcuts: ShortcutsTile(overview: overview)
+        case .appVolume:
+            StripContent(foot: tile.about) {
+                Image(systemName: "speaker.wave.2")
+                    .font(.system(size: 22))
+                    .foregroundStyle(Look.quiet)
+                    .accessibilityHidden(true)
+            }
         case .windows:
             StripContent(foot: tile.about) { WindowsDrawing() }
         case .mouse:

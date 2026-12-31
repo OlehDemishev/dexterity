@@ -20,6 +20,12 @@
   copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
 <!-- summary:end -->
 
+## 2026-12-31 — A volume and an output for each app (step 6, branch `feat/app-volume`)
+
+Done: ADR-0074. A module (off by default), System → Sound: each app that plays gets a volume (0–100 %) and an output.
+Checked: `./scripts/check.sh` on the head commit; `AppVolumeTests` with a fake system. No app's sound was taken.
+Left: never tried with real audio: the permission question, the sound itself, Bluetooth outputs, browsers' helpers.
+
 ## 2026-12-31 — What part C did not reach (keyboard, bugs, utilities)
 
 Done: PRs 236 (#223), 238 (two points of ADR-0066), 240 (microphone mute), 241 (clean the copied link); #114 closed.

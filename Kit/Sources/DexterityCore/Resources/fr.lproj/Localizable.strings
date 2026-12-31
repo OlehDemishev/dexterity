@@ -216,6 +216,8 @@
 	<string>App Exposé</string>
 	<key>App Exposé shows the app's windows</key>
 	<string>App Exposé affiche les fenêtres de l’app</string>
+	<key>App volume</key>
+	<string>Volume par app</string>
 	<key>Application windows</key>
 	<string>Fenêtres de l’application</string>
 	<key>Apps</key>
@@ -364,6 +366,8 @@
 	<string>Impossible d’enregistrer les réglages de « Garder éveillé ».</string>
 	<key>Could not save the Mac load settings.</key>
 	<string>Impossible d’enregistrer les réglages de la charge du Mac.</string>
+	<key>Could not save the app volume settings.</key>
+	<string>Impossible d’enregistrer les réglages du volume par app.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Impossible d’enregistrer les réglages du verrouillage pour le nettoyage.</string>
 	<key>Could not save the fan profiles.</key>
