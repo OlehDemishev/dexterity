@@ -760,6 +760,11 @@ public final class Engine {
             for index in layouts.indices where layouts[index].name == name { layouts[index].automatic = on }
             return writeWindowLayouts(layouts)
 
+        case .setWindowLayoutOpensApps(let name, let on):
+            var layouts = windowLayouts()
+            for index in layouts.indices where layouts[index].name == name { layouts[index].opens = on ? true : nil }
+            return writeWindowLayouts(layouts)
+
         case .restoreWindowLayout(let name):
             restoreWindowLayout(name)
             return .ok
@@ -4180,6 +4185,7 @@ public final class Engine {
         guard !layout.windows.isEmpty else { return failed }
         if let index = layouts.firstIndex(where: { $0.name == name }) {
             layout.automatic = layouts[index].automatic
+            layout.opens = layouts[index].opens
             layouts[index] = layout
         } else {
             layouts.append(layout)
@@ -4203,19 +4209,35 @@ public final class Engine {
     }
 
     /// Main thread. Puts the open windows where the layout has them; does nothing while the module is off or paused.
-    private func restoreWindowLayout(_ name: String) {
+    private func restoreWindowLayout(_ name: String, openApps: Bool = true) {
         guard windowsModule?.isRunning == true, !paused.value, !asleep.value,
               let layout = windowLayouts().first(where: { $0.name == name }) else { return }
         let displays = Self.layoutDisplays(dependencies.displays())
         let windows = dependencies.dragWindows, paused = self.paused, asleep = self.asleep, excluded = excludedApps.value
-        layoutQueue.async {
+        layoutQueue.async { [weak self] in
             let open = windows.all().filter { !excluded.contains($0.bundleID ?? "") }
+            if openApps, layout.opens == true {
+                let missing = layout.missingApps(from: open.map { $0.bundleID ?? "" }).filter { !excluded.contains($0) }
+                DispatchQueue.main.async { self?.openForLayout(missing, name: name) }
+            }
             for placement in layout.placements(for: open.map { $0.bundleID ?? "" }, displays: displays) {
                 if paused.value || asleep.value { return }
                 let window = open[placement.window]
                 window.move(to: placement.frame.origin)
                 window.resize(to: placement.frame.size)
                 window.move(to: placement.frame.origin)
+            }
+        }
+    }
+
+    /// Opens the apps a layout misses, and puts it back again as their windows appear.
+    private func openForLayout(_ apps: [String], name: String) {
+        guard windowsModule?.isRunning == true, !paused.value, !asleep.value else { return }
+        let opened = apps.map(dependencies.openAppIfNotRunning).contains(true)
+        guard opened else { return }
+        for delay in dependencies.layoutRetryDelays {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                self?.restoreWindowLayout(name, openApps: false)
             }
         }
     }

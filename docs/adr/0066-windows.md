@@ -47,6 +47,9 @@ Point 7's pictures as built: ScreenCaptureKit, one still per window on the curre
 pointer (0.4 s) is found through Accessibility; a click raises that window. macOS is asked for Screen Recording only when the
 switch is turned on. Minimized windows and windows on other Spaces are not shown.
 
+As built, 2026-12-31: a layout opens its missing apps only when chosen for it; the edges with an area of one's own are
+the left, the right and the top (corners stay quarters).
+
 ## To try on a real Mac first
 
 How smoothly windows follow in point 2 (Xcode, a browser, an Electron app); two displays with different scales; whether the green button's click can be
