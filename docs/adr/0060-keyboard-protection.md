@@ -49,3 +49,10 @@ One pull request each: ⌘Q and ⌘W; the cleaning lock; then, after the trial, 
 - Turning the built-in keyboard off is no security feature: in password fields and on the lock screen it types.
 - A worn key that lets go in the middle of a long press still ends the press for the app; mending that would delay every release.
 - The tap has to see key-ups while any of this is on.
+
+## Addition 2026-12-31: a worn keyboard
+
+A press of a key that comes within 20, 30, 50 or 80 ms of that key's release is dropped together with its up (`KeyDebounce`),
+for every keyboard, in the key tap before anything else. Off by default. Times are the events' own, so a burst after a stall is
+not taken for a bounce. Turning the built-in keyboard off while an external one is connected is not built: keeping its keys
+away from macOS means seizing the device, which needs root or the Karabiner driver.

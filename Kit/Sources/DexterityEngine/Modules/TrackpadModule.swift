@@ -1048,6 +1048,7 @@ final class KeyboardModule: KeyTapModule {
         let protection = self.protection
         let started = input.performSync {
             tap.protection = protection
+            tap.debounce = protectionSettings.debounce > 0 ? KeyDebounce(window: protectionSettings.debounce) : nil
             return tap.start(on: CFRunLoopGetCurrent())
         }
 
@@ -1337,6 +1338,7 @@ final class KeyboardModule: KeyTapModule {
                 tap.stop()
                 tap.typing = nil
                 tap.protection = nil
+                tap.debounce = nil
                 tap.cleaning = nil
                 tap.onCleaningIdle = nil
                 tap.onKeyEvent = nil

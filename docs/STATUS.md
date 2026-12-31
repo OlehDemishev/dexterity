@@ -14,6 +14,14 @@
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
+## 2026-12-31 — Doubled letters of a worn keyboard (#112, branch `feat/key-debounce`)
+
+Done: a setting in Keyboard, beside quit protection (off by default): a key pressed again within 20 to 80 ms of its release
+is dropped with its up.
+Checked: `./scripts/check.sh` on the head commit; `KeyDebounceTests` with made events (none posted).
+Left: never tried on a real keyboard. Built-in keyboard off while an external one is connected (the last part of #112) is
+not built: it needs root or the Karabiner driver, so Oleh's yes first.
+
 ## 2026-12-31 — Pictures of windows in the Dock (branch `feat/dock-previews`)
 
 Done: ADR-0066 point 7, the rest. A switch in the section Windows (off by default): rest the pointer on an app's Dock icon

@@ -2544,6 +2544,47 @@
         }
       }
     },
+    "A key pressed again this soon after it was let go is ignored, for every keyboard. Choose the shortest time that helps." : {
+      "comment" : "Keyboard section → Worn keyboard: what it does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Taste, die so kurz nach dem Loslassen erneut gedrückt wird, wird ignoriert – bei jeder Tastatur. Wähle die kürzeste Zeit, die hilft."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une touche enfoncée à nouveau aussi vite après avoir été relâchée est ignorée, sur tous les claviers. Choisissez la durée la plus courte qui suffit."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавіша, натиснута знову так швидко після відпускання, ігнорується на всіх клавіатурах. Оберіть найкоротший час, який допомагає."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawisz naciśnięty ponownie tak szybko po puszczeniu jest ignorowany, na każdej klawiaturze. Wybierz najkrótszy czas, który pomaga."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una tecla pulsada de nuevo tan pronto después de soltarla se ignora, en todos los teclados. Elige el tiempo más corto que sirva."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клавиша, нажатая снова так скоро после отпускания, игнорируется на всех клавиатурах. Выберите самое короткое время, которое помогает."
+          }
+        }
+      }
+    },
     "A key that switches the language or runs an action is set up on the Keys page." : {
       "comment" : "Key Remaps sheet: a line that leads back to the page Keys of the Keyboard section. “Keys” is the name of that page.",
       "localizations" : {
@@ -7669,6 +7710,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перетащить окно к краю или в угол"
+          }
+        }
+      }
+    },
+    "Drop doubled letters" : {
+      "comment" : "Keyboard section → Worn keyboard: picker.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppelte Buchstaben verwerfen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer les lettres doublées"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкидати подвоєні літери"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odrzucaj podwójne litery"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar letras duplicadas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отбрасывать двойные буквы"
           }
         }
       }
@@ -25907,6 +25989,47 @@
         }
       }
     },
+    "Within %lld ms" : {
+      "comment" : "Keyboard section → Worn keyboard: a second press this soon is dropped. The value is a number of milliseconds.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Innerhalb von %lld ms"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans les %lld ms"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Протягом %lld мс"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W ciągu %lld ms"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En menos de %lld ms"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В течение %lld мс"
+          }
+        }
+      }
+    },
     "Without this only the Mac stays awake, and its display still turns off." : {
       "comment" : "Section System → Keep Awake: under “Keep the display on too”.",
       "localizations" : {
@@ -26149,6 +26272,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Працює на цьому Mac."
+          }
+        }
+      }
+    },
+    "Worn keyboard" : {
+      "comment" : "Keyboard section: heading for dropping repeated letters.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgenutzte Tastatur"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clavier usé"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зношена клавіатура"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zużyta klawiatura"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teclado desgastado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изношенная клавиатура"
           }
         }
       }
