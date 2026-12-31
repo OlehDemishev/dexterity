@@ -388,6 +388,8 @@
 	<string>Не вдалося зберегти параметри захисту від завершення та закриття.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Не вдалося зберегти файл правил, тому нічого не видалено.</string>
+	<key>Could not save the rules file, so nothing was imported.</key>
+	<string>Не вдалося зберегти файл правил, тому нічого не імпортовано.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
 	<string>Не вдалося зберегти файл правил, тому правило не змінено.</string>
 	<key>Could not save the rules file, so the rule was not saved.</key>
@@ -424,6 +426,10 @@
 	<string>Dexterity не може гарантувати, що клавішу Command буде відпущено, тому програми не перемикаються.</string>
 	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
 	<string>Dexterity не зміг визначити, чи було натиснуто трекпед, тож це не вважається малюнком.</string>
+	<key>Dexterity has no such action.</key>
+	<string>У Dexterity немає такої дії.</string>
+	<key>Dexterity has no such trigger.</key>
+	<string>У Dexterity немає такого тригера.</string>
 	<key>Dexterity is paused or the Mac is asleep, so nothing was done.</key>
 	<string>Dexterity призупинено або Mac у режимі сну, тому нічого не зроблено.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
@@ -598,8 +604,12 @@
 	<string>Вбудований накопичувач</string>
 	<key>Invert colors</key>
 	<string>Обернути кольори</string>
+	<key>It has a condition that cannot be taken over.</key>
+	<string>Має умову, яку не можна перенести.</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Жест пішов у напрямку, який не використовує жодне правило.</string>
+	<key>Its keys cannot be read.</key>
+	<string>Не вдається прочитати клавіші.</string>
 	<key>Keep Awake is off. Switch it on in Dexterity’s window, under System.</key>
 	<string>«Не спати» вимкнено. Увімкніть у вікні Dexterity, у розділі «Система».</string>
 	<key>Keep awake</key>
@@ -1036,6 +1046,8 @@
 	<string>Вибрати попереднє джерело вводу</string>
 	<key>Sequence: %1$@, then %2$@</key>
 	<string>Послідовність: %1$@, потім %2$@</string>
+	<key>Set this up as Hyper in the section Keyboard.</key>
+	<string>Налаштуйте це як Hyper у розділі «Клавіатура».</string>
 	<key>Set variable</key>
 	<string>Встановити змінну</string>
 	<key>Set “%1$@” to “%2$@”</key>
@@ -1212,6 +1224,8 @@
 	<string>Скорочення «%@» — це частина цього, тож воно спрацює першим.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>Скорочення «%@» — це початок цього, тож воно спрацює першим.</string>
+	<key>The app it names was not found on this Mac.</key>
+	<string>Названу програму не знайдено на цьому Mac.</string>
 	<key>The app “%@” is in the list more than once.</key>
 	<string>Програма «%@» є у списку більше одного разу.</string>
 	<key>The built-in keyboard</key>
@@ -1524,6 +1538,8 @@
 	<string>Ці умови ніколи не можуть виконуватися разом, тому це правило ніколи не спрацює.</string>
 	<key>These keys cannot be used here (a modifier key, Caps Lock, Fn or an unknown key), so this rule never runs. Choose other keys.</key>
 	<string>Ці клавіші тут не можна використати (клавіша-модифікатор, Caps Lock, Fn або невідома клавіша), тож правило ніколи не спрацює. Виберіть інші клавіші.</string>
+	<key>These rules cannot be saved.</key>
+	<string>Ці правила не можна зберегти.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>У цього Mac немає дисплея, яскравість якого може змінювати macOS.</string>
 	<key>This abbreviation ends with the abbreviation of “%@”: typing this one inserts this one.</key>

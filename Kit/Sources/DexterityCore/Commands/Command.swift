@@ -28,6 +28,9 @@ public enum Command: Codable, Hashable, Sendable {
     /// made from, or nil for a rule started empty. Only the Rules window sends it; a save from `ui`
     /// approves the rule only if what it was made from is still in the file and allowed to run (ADR-0034).
     case upsertRule(rule: Rule, basedOn: String? = nil)
+    /// Adds rules read from another app's export (ADR-0072), each under a new id. None is approved: what runs code or presses
+    /// keys waits like a rule from a file. The app's windows only.
+    case importRules(rules: [Rule])
     case deleteRule(id: UUID)
     case setRuleEnabled(id: UUID, enabled: Bool)
     case setModuleEnabled(moduleID: String, enabled: Bool)
@@ -311,6 +314,8 @@ public enum Command: Codable, Hashable, Sendable {
             return .modify
         case .upsertRule(let rule, _):
             return rule.executesCode ? .execute : .modify
+        case .importRules(let rules):
+            return rules.contains(where: \.executesCode) ? .execute : .modify
         case .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings,
              .setPaused, .reloadConfig, .startTouchRecording, .stopTouchRecording,
              .setLaunchAtLogin, .startTriggerRecording, .cancelTriggerRecording, .markCrashReportShown,
@@ -341,6 +346,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .runRule(let name): return "Run rule “\(name)”"
         case .runActions(let actions): return "Run: " + actions.map(\.title).joined(separator: ", ")
         case .upsertRule(let rule, _): return "Save rule: " + rule.sentence
+        case .importRules(let rules): return "Import \(rules.count) rule(s)"
         case .deleteRule(let id): return "Delete rule \(id.uuidString)"
         case .setRuleEnabled(let id, let enabled): return (enabled ? "Enable" : "Disable") + " rule \(id.uuidString)"
         case .setModuleEnabled(let id, let enabled): return (enabled ? "Enable" : "Disable") + " module \(id)"
@@ -501,7 +507,12 @@ public enum Command: Codable, Hashable, Sendable {
 
     /// Only the app's own windows may send it: approvals (ADR-0034), the touch visualizer (ADR-0037) and its
     /// gesture check (ADR-0045), own shapes (ADR-0046) and key remaps (#103).
-    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest || isCleaningCommand || isMacroRecordingCommand || isKeepAwakeSettings || isMacLoadCommand || isQuickActionsCommand || isFansCommand || isWindowsCommand || isMenuShortcutsCommand }
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest || isCleaningCommand || isMacroRecordingCommand || isKeepAwakeSettings || isMacLoadCommand || isQuickActionsCommand || isFansCommand || isWindowsCommand || isMenuShortcutsCommand || isImport }
+
+    private var isImport: Bool {
+        if case .importRules = self { return true }
+        return false
+    }
 
     /// Recording a macro writes down what the user types (ADR-0061 part 2): never for a link, a script, a local program or
     /// an agent.

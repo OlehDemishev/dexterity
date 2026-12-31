@@ -128,7 +128,7 @@ private struct MenuShortcutsExceptionSection: View {
                 }
             }
             Button("Add App…") { showPicker = true }
-                .popover(isPresented: $showPicker, arrowEdge: .bottom) {
+                .scaledPopover(isPresented: $showPicker, arrowEdge: .bottom) {
                     AppPicker(excluding: Set(exceptions)) { bundleID in
                         model.change { $0.exceptions.append(bundleID) }
                         showPicker = false

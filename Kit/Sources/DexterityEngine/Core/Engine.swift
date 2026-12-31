@@ -880,6 +880,9 @@ public final class Engine {
         case .upsertRule(let rule, let basedOn):
             return upsertRule(rule, basedOn: basedOn, from: transport)
 
+        case .importRules(let rules):
+            return importRules(rules)
+
         case .deleteRule(let id):
             // Ids are unique once read (`Rule.withUniqueIDs`): this is the one rule the window showed.
             let before = ruleFile.rules
@@ -1301,7 +1304,7 @@ public final class Engine {
     /// The commands that write a file or change what runs.
     private static func isSave(_ command: Command) -> Bool {
         switch command {
-        case .upsertRule, .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings, .reloadConfig,
+        case .upsertRule, .importRules, .deleteRule, .setRuleEnabled, .setModuleEnabled, .updateGestureSettings, .reloadConfig,
              .deleteUnreadableRule, .approveRules, .saveShape, .deleteShape, .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses,
              .saveLayers, .saveQuitProtection, .saveLayoutSettings, .saveMenuShortcutsSettings, .saveCleaningLock, .saveKeepAwake, .saveMacLoad, .saveQuickActions, .saveSnippet, .deleteSnippet,
              .setSnippetEnabled, .approveSnippets, .importSnippets:
@@ -3505,6 +3508,25 @@ public final class Engine {
         if let old, old.fingerprint != fingerprint {
             revokeUnlessStillUsed([old.fingerprint])
         }
+        return .ok
+    }
+
+    /// `importRules` (ADR-0072): appended under new ids and not approved.
+    private func importRules(_ rules: [Rule]) -> CommandResult {
+        guard rules.count <= AppImport.maxEntries, rules.allSatisfy(\.canBeStored) else {
+            return .failed(message: Loc.string("These rules cannot be saved.", comment: "Error when importing rules from another app."))
+        }
+        let before = ruleFile.rules
+        ruleFile.rules += rules.map { rule in
+            var copy = rule
+            copy.id = UUID()
+            return copy
+        }
+        guard saveRules() else {
+            rollBack(to: before)
+            return .failed(message: Loc.string("Could not save the rules file, so nothing was imported.", comment: "Error when importing rules from another app."))
+        }
+        publishRules()
         return .ok
     }
 

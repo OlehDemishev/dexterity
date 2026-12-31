@@ -388,6 +388,8 @@
 	<string>Impossible d’enregistrer les réglages de la protection contre la fermeture.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Impossible d’enregistrer le fichier des règles, rien n’a donc été supprimé.</string>
+	<key>Could not save the rules file, so nothing was imported.</key>
+	<string>Impossible d’enregistrer le fichier des règles : rien n’a été importé.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
 	<string>Impossible d’enregistrer le fichier des règles, la règle n’a donc pas été modifiée.</string>
 	<key>Could not save the rules file, so the rule was not saved.</key>
@@ -424,6 +426,10 @@
 	<string>Dexterity ne peut pas garantir que la touche Commande sera relâchée, donc il ne change pas d’app.</string>
 	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
 	<string>Dexterity n’a pas pu savoir si le trackpad était enfoncé : ce n’est donc pas pris pour un dessin.</string>
+	<key>Dexterity has no such action.</key>
+	<string>Dexterity n’a pas d’action de ce type.</string>
+	<key>Dexterity has no such trigger.</key>
+	<string>Dexterity n’a pas de déclencheur de ce type.</string>
 	<key>Dexterity is paused or the Mac is asleep, so nothing was done.</key>
 	<string>Dexterity est en pause ou le Mac est en veille, donc rien n’a été fait.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
@@ -598,8 +604,12 @@
 	<string>Disque interne</string>
 	<key>Invert colors</key>
 	<string>Inverser les couleurs</string>
+	<key>It has a condition that cannot be taken over.</key>
+	<string>Elle comporte une condition qui ne peut pas être reprise.</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Le geste est allé dans une direction qu’aucune règle n’utilise.</string>
+	<key>Its keys cannot be read.</key>
+	<string>Ses touches sont illisibles.</string>
 	<key>Keep Awake is off. Switch it on in Dexterity’s window, under System.</key>
 	<string>« Garder éveillé » est désactivé. Activez-le dans la fenêtre de Dexterity, section Système.</string>
 	<key>Keep awake</key>
@@ -1036,6 +1046,8 @@
 	<string>Sélectionner la méthode de saisie précédente</string>
 	<key>Sequence: %1$@, then %2$@</key>
 	<string>Séquence : %1$@, puis %2$@</string>
+	<key>Set this up as Hyper in the section Keyboard.</key>
+	<string>Configurez-la comme touche Hyper dans la section Clavier.</string>
 	<key>Set variable</key>
 	<string>Définir une variable</string>
 	<key>Set “%1$@” to “%2$@”</key>
@@ -1212,6 +1224,8 @@
 	<string>L’abréviation de « %@ » fait partie de celle-ci et se déclenche en premier.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>L’abréviation de « %@ » est le début de celle-ci et se déclenche en premier.</string>
+	<key>The app it names was not found on this Mac.</key>
+	<string>L’app indiquée est introuvable sur ce Mac.</string>
 	<key>The app “%@” is in the list more than once.</key>
 	<string>L’app « %@ » figure plusieurs fois dans la liste.</string>
 	<key>The built-in keyboard</key>
@@ -1524,6 +1538,8 @@
 	<string>Ces conditions ne peuvent jamais être remplies en même temps, donc cette règle ne s’exécute jamais.</string>
 	<key>These keys cannot be used here (a modifier key, Caps Lock, Fn or an unknown key), so this rule never runs. Choose other keys.</key>
 	<string>Ces touches ne peuvent pas être utilisées ici (une touche de modification, Verrouillage majuscules, Fn ou une touche inconnue) : la règle ne s’exécute donc jamais. Choisissez d’autres touches.</string>
+	<key>These rules cannot be saved.</key>
+	<string>Ces règles ne peuvent pas être enregistrées.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>Ce Mac n’a aucun écran dont macOS peut régler la luminosité.</string>
 	<key>This abbreviation ends with the abbreviation of “%@”: typing this one inserts this one.</key>

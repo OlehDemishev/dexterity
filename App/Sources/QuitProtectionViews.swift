@@ -95,7 +95,7 @@ struct QuitProtectionSections: View {
             }
         }
         Button("Add App…") { showPicker = true }
-            .popover(isPresented: $showPicker, arrowEdge: .bottom) {
+            .scaledPopover(isPresented: $showPicker, arrowEdge: .bottom) {
                 AppPicker(excluding: Set(settings.apps)) { bundleID in
                     model.change { $0.apps.append(bundleID) }
                     showPicker = false
