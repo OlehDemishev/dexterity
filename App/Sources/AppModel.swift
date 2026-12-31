@@ -131,6 +131,7 @@ final class AppModel: ObservableObject {
     private(set) lazy var keepAwake = KeepAwakeModel(app: self)
     /// Mac load (#172): the menu, the menu bar and the section System.
     private(set) lazy var macLoad = MacLoadModel(app: self, notifications: notifications)
+    private(set) lazy var fans = FansModel(app: self)
     private let notifications: NotificationSending
     /// Quick actions (#172): the menu, the section System and the question about the Trash.
     private(set) lazy var quickActions = QuickActionsModel(app: self)
@@ -165,6 +166,9 @@ final class AppModel: ObservableObject {
         }
         engine.onMacLoad = { [weak self] state in
             self?.macLoad.receive(state)
+        }
+        engine.onFans = { [weak self] state in
+            self?.fans.receive(state)
         }
         engine.onMacAlert = { [weak self] alert in
             self?.macLoad.alert(alert)
@@ -212,6 +216,8 @@ final class AppModel: ObservableObject {
         engine.onCleaningScreen = { [weak self] state in
             MainActor.assumeIsolated { self?.cleaningWindows().handle(state) ?? false }
         }
+        // Where a window dragged to an edge would go (ADR-0066).
+        engine.onSnapPreview = { frame in MainActor.assumeIsolated { SnapPreview.show(frame) } }
         // The label with the layout's short name (#110, ADR-0055): drawn only.
         engine.onMenuShortcuts = { state in
             MainActor.assumeIsolated { MenuShortcutsPanel.show(state) }
@@ -241,6 +247,7 @@ final class AppModel: ObservableObject {
         }
         engine.start()
         refreshLists()
+        system.receiveLinks { [weak self] url in self?.openLink(url) }
         // Quitting stops the engine: the key tap and devices close, and hidutil remaps, which would
         // otherwise last until the Mac restarts, are cleared (security audit, #11). `queue: nil`: delivered right
         // away on the posting (main) thread, before the app exits. `stop` never waits on the actions queue.
@@ -256,6 +263,12 @@ final class AppModel: ObservableObject {
     /// - Parameter revealRecording: show a saved touch recording in Finder. The Touch Visualizer has its own
     ///   Show in Finder button, so recording one fixture after another does not open a window each time.
     ///   - quiet: no "Recording saved" message: the gesture check saves one recording per step (#79).
+    /// A `dexterity://` link: it can only run a rule that allows links (ADR-0016).
+    func openLink(_ url: URL) {
+        guard let command = DexterityLink.command(for: url) else { return }
+        if case .failed(let text) = engine.execute(command, from: .url) { message = text }
+    }
+
     @discardableResult
     func run(_ command: Command, revealRecording: Bool = true, quiet: Bool = false) -> CommandResult {
         onCommand?(command)

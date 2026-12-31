@@ -11,6 +11,8 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
     case closeFrontWindow
     case minimizeFrontWindow
     case snapWindow
+    case snapToArea
+    case restoreLayout
     case sendShortcut
     case openApp
     case openURL
@@ -41,6 +43,8 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case shellCommand
         case appleScript
         case snapPosition
+        case gridArea
+        case windowLayout
         case systemCommand
         case text
         case seconds
@@ -87,6 +91,8 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .hideFrontApp: return Loc.string("Hide app", comment: "Action: hide the app in front. Like the Hide menu command.")
         case .closeFrontWindow: return Loc.string("Close window", comment: "Action: close the front window.")
         case .minimizeFrontWindow: return Loc.string("Minimize window", comment: "Action: minimize the front window into the Dock. Use the macOS term for Minimize.")
+        case .restoreLayout: return Loc.string("Restore window layout", comment: "Action: put windows back where a saved layout had them.")
+        case .snapToArea: return Loc.string("Move window to an area", comment: "Action: move and resize the front window to an area picked on a grid.")
         case .snapWindow: return Loc.string("Move window", comment: "Action: move and resize the front window to a half, a quarter, maximize or center.")
         case .sendShortcut: return Loc.string("Press keys", comment: "Action: press a key combination, as if typed.")
         case .openApp: return Loc.string("Open app", comment: "Action: open (launch) an app.")
@@ -126,6 +132,8 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .forceQuitFrontApp: words = Loc.string("kill terminate front", comment: "Search words for the Force quit app action, separated by spaces. Not shown.")
         case .hideFrontApp, .closeFrontWindow: words = Loc.string("front", comment: "Search word for actions on the front app or window. Not shown.")
         case .minimizeFrontWindow: words = Loc.string("front dock minimise", comment: "Search words for the Minimize window action, separated by spaces. Not shown.")
+        case .restoreLayout: words = Loc.string("layout windows restore arrange saved", comment: "Search words for the action Restore window layout, separated by spaces. Not shown.")
+        case .snapToArea: words = Loc.string("grid area snap resize place custom", comment: "Search words for the action Move window to an area, separated by spaces. Not shown.")
         case .snapWindow: words = Loc.string("snap half maximize center left right resize", comment: "Search words for the Move window action, separated by spaces. Not shown.")
         case .sendShortcut: words = Loc.string("shortcut send keyboard combo", comment: "Search words for the Press keys action, separated by spaces. Not shown.")
         case .openApp: words = Loc.string("launch start application", comment: "Search words for the Open app action, separated by spaces. Not shown.")
@@ -160,6 +168,8 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .closeFrontWindow: return "xmark.square"
         case .minimizeFrontWindow: return "minus.square"
         case .snapWindow: return "rectangle.split.2x1"
+        case .snapToArea: return "rectangle.split.3x3"
+        case .restoreLayout: return "uiwindow.split.2x1"
         case .sendShortcut: return "command"
         case .openApp: return "app"
         case .openURL: return "link"
@@ -186,7 +196,7 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
     public var category: Category {
         switch self {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .openApp: return .apps
-        case .closeFrontWindow, .minimizeFrontWindow, .snapWindow, .switchWindows: return .windows
+        case .closeFrontWindow, .minimizeFrontWindow, .snapWindow, .snapToArea, .restoreLayout, .switchWindows: return .windows
         case .sendShortcut, .pressKeys, .playMacro, .showSnippets, .switchLayout, .lockForCleaning, .showMenuShortcuts: return .keyboard
         case .middleClick: return .mouse
         case .setVariable, .toggleVariable: return .modes
@@ -201,6 +211,8 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow, .middleClick, .showSnippets, .lockForCleaning, .showMenuShortcuts:
             return .none
         case .snapWindow: return .snapPosition
+        case .snapToArea: return .gridArea
+        case .restoreLayout: return .windowLayout
         case .sendShortcut: return .keyCombo
         case .openApp: return .app
         case .openURL: return .url
@@ -236,6 +248,8 @@ public enum ActionKind: String, CaseIterable, Hashable, Sendable {
         case .closeFrontWindow: return .closeFrontWindow
         case .minimizeFrontWindow: return .minimizeFrontWindow
         case .snapWindow: return .snapWindow(position: .leftHalf)
+        case .snapToArea: return .snapToArea(area: GridArea())
+        case .restoreLayout: return .restoreLayout(name: "")
         case .sendShortcut: return .sendShortcut(combo: KeyCombo(key: "", modifiers: []))
         case .openApp: return .openApp(bundleID: "")
         case .openURL: return .openURL(url: "")
@@ -404,6 +418,8 @@ extension Action {
         case .runShell: return .runShell
         case .runAppleScript: return .runAppleScript
         case .snapWindow: return .snapWindow
+        case .snapToArea: return .snapToArea
+        case .restoreLayout: return .restoreLayout
         case .system: return .system
         case .showHUD: return .showHUD
         case .delay: return .delay
@@ -538,6 +554,26 @@ extension Action {
         return self
     }
 
+    public var layoutName: String? {
+        if case .restoreLayout(let name) = self { return name }
+        return nil
+    }
+
+    public func withLayoutName(_ name: String) -> Action {
+        if case .restoreLayout = self { return .restoreLayout(name: name) }
+        return self
+    }
+
+    public var gridArea: GridArea? {
+        if case .snapToArea(let value) = self { return value }
+        return nil
+    }
+
+    public func withGridArea(_ area: GridArea) -> Action {
+        if case .snapToArea = self { return .snapToArea(area: area) }
+        return self
+    }
+
     public var systemLevel: SystemLevel? {
         if case .adjustLevel(let value) = self { return value }
         return nil
@@ -604,6 +640,14 @@ extension Action {
 }
 
 extension SnapPosition {
+    /// The picker's groups, in its order: a divider goes between them.
+    public static let groups: [[SnapPosition]] = [
+        [.leftHalf, .rightHalf, .topHalf, .bottomHalf], [.topLeft, .topRight, .bottomLeft, .bottomRight],
+        [.leftThird, .centerThird, .rightThird, .leftTwoThirds, .rightTwoThirds],
+        [.topLeftSixth, .topCenterSixth, .topRightSixth, .bottomLeftSixth, .bottomCenterSixth, .bottomRightSixth],
+        [.maximize, .center, .restore], [.nextDisplay, .previousDisplay],
+    ]
+
     /// In action titles, rule sentences and default rule names: "Window left half", "Maximize window".
     public var actionTitle: String {
         switch self {
@@ -617,6 +661,20 @@ extension SnapPosition {
         case .bottomRight: return Loc.string("Window bottom right quarter", comment: "Action title: move the front window to the bottom right quarter of the screen.")
         case .maximize: return Loc.string("Maximize window", comment: "Action title: make the front window fill the screen (not full screen). Also a default rule name.")
         case .center: return Loc.string("Center window", comment: "Action title: move the front window to the middle of the screen. Also a default rule name.")
+        case .leftThird: return Loc.string("Window left third", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .centerThird: return Loc.string("Window center third", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .rightThird: return Loc.string("Window right third", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .leftTwoThirds: return Loc.string("Window left two thirds", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .rightTwoThirds: return Loc.string("Window right two thirds", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .topLeftSixth: return Loc.string("Window top left sixth", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .topCenterSixth: return Loc.string("Window top center sixth", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .topRightSixth: return Loc.string("Window top right sixth", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .bottomLeftSixth: return Loc.string("Window bottom left sixth", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .bottomCenterSixth: return Loc.string("Window bottom center sixth", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .bottomRightSixth: return Loc.string("Window bottom right sixth", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .nextDisplay: return Loc.string("Window to the next display", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .previousDisplay: return Loc.string("Window to the previous display", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
+        case .restore: return Loc.string("Window back to its place", comment: "Action title: move the front window there (the position is in the text). Also a default rule name.")
         }
     }
 
@@ -633,6 +691,20 @@ extension SnapPosition {
         case .bottomRight: return Loc.string("Bottom right quarter", comment: "Window position picker: the bottom right quarter of the screen.")
         case .maximize: return Loc.string("Maximize", comment: "Window position picker: fill the screen (not full screen).")
         case .center: return Loc.string("Center", comment: "Window position picker: the middle of the screen, size unchanged.")
+        case .leftThird: return Loc.string("Left third", comment: "Window position picker: a place or a move on the screen.")
+        case .centerThird: return Loc.string("Center third", comment: "Window position picker: a place or a move on the screen.")
+        case .rightThird: return Loc.string("Right third", comment: "Window position picker: a place or a move on the screen.")
+        case .leftTwoThirds: return Loc.string("Left two thirds", comment: "Window position picker: a place or a move on the screen.")
+        case .rightTwoThirds: return Loc.string("Right two thirds", comment: "Window position picker: a place or a move on the screen.")
+        case .topLeftSixth: return Loc.string("Top left sixth", comment: "Window position picker: a place or a move on the screen.")
+        case .topCenterSixth: return Loc.string("Top center sixth", comment: "Window position picker: a place or a move on the screen.")
+        case .topRightSixth: return Loc.string("Top right sixth", comment: "Window position picker: a place or a move on the screen.")
+        case .bottomLeftSixth: return Loc.string("Bottom left sixth", comment: "Window position picker: a place or a move on the screen.")
+        case .bottomCenterSixth: return Loc.string("Bottom center sixth", comment: "Window position picker: a place or a move on the screen.")
+        case .bottomRightSixth: return Loc.string("Bottom right sixth", comment: "Window position picker: a place or a move on the screen.")
+        case .nextDisplay: return Loc.string("Next display", comment: "Window position picker: a place or a move on the screen.")
+        case .previousDisplay: return Loc.string("Previous display", comment: "Window position picker: a place or a move on the screen.")
+        case .restore: return Loc.string("Previous place", comment: "Window position picker: a place or a move on the screen.")
         }
     }
 }
@@ -640,11 +712,18 @@ extension SnapPosition {
 extension SystemCommand {
     public var title: String {
         switch self {
+        case .previousSpace: return Loc.string("Go to the Space on the left", comment: "System command: show the previous desktop (Space). Use macOS's word for Space.")
+        case .nextSpace: return Loc.string("Go to the Space on the right", comment: "System command: show the next desktop (Space). Use macOS's word for Space.")
         case .missionControl: return Loc.string("Mission Control", comment: "System command and macOS feature name. Use the name macOS uses in your language.")
         case .lockScreen: return Loc.string("Lock screen", comment: "System command: lock the screen, like Lock Screen in the Apple menu.")
         case .sleepDisplay: return Loc.string("Turn display off", comment: "System command: put the display to sleep.")
         case .toggleDarkMode: return Loc.string("Switch Dark Mode on or off", comment: "System command: the Mac's appearance goes from light to dark or back. Use the macOS name for Dark Mode.")
         case .ejectDisks: return Loc.string("Eject disks", comment: "System command: eject every external and removable disk, as Finder's Eject does. Use Finder's word for Eject.")
+        case .fanBoost: return Loc.string("Fan Boost for 5 minutes", comment: "System command: the Mac's fans at full speed for five minutes; again to end it.")
+        case .fansMacOS: return Loc.string("Fans: macOS", comment: "System command: macOS controls the Mac's fans again.")
+        case .fansSilent: return Loc.string("Fans: Silent", comment: "System command: the fan profile that stays quiet.")
+        case .fansAdaptive: return Loc.string("Fans: Adaptive", comment: "System command: the fan profile that follows the temperature.")
+        case .fansTurbo: return Loc.string("Fans: Turbo", comment: "System command: the fans at full speed.")
         case .emptyTrash: return Loc.string("Empty Trash", comment: "System command: empty the Trash; Dexterity asks first. Use Finder's words, as in its menu.")
         }
     }
@@ -653,11 +732,18 @@ extension SystemCommand {
     public var symbol: String {
         switch self {
         case .missionControl: return "rectangle.3.group"
+        case .previousSpace: return "arrow.left.square"
+        case .nextSpace: return "arrow.right.square"
         case .lockScreen: return "lock"
         case .sleepDisplay: return "display"
         case .toggleDarkMode: return "circle.lefthalf.filled"
         case .ejectDisks: return "eject"
         case .emptyTrash: return "trash"
+        case .fanBoost: return "bolt"
+        case .fansMacOS: return "gauge"
+        case .fansSilent: return "leaf"
+        case .fansAdaptive: return "sparkle"
+        case .fansTurbo: return "fanblades"
         }
     }
 }

@@ -96,6 +96,15 @@ struct TriggerField: View {
                 TypedOptions(trigger: $trigger, typed: typed, parts: parts)
             }
 
+            // A mouse button (ADR-0067): which one, what it does, with which keys. Picked, never recorded.
+            if case .mouseButton(let button, let press, let modifiers)? = trigger {
+                MouseButtonOptions(trigger: $trigger, button: button, press: press, modifiers: modifiers ?? [])
+            }
+
+            if case .screenEdge(let place, let action)? = trigger {
+                ScreenEdgeOptions(trigger: $trigger, place: place, action: action)
+            }
+
             // A key pressed twice, or two keys pressed together (#106, ADR-0051): which keys. Picked from the list, never recorded.
             if let keys = trigger, keys.isKeyPress {
                 KeyPressOptions(trigger: $trigger, keys: keys)
@@ -253,7 +262,7 @@ private struct TypedOptions: View {
                 Text("Exact capital and small letters", comment: "Rule editor: a checkbox of a typed abbreviation; on, “Ab” and “ab” are different.")
             }
             Text("When you finish typing it, the abbreviation is deleted and the rule runs. It does not work in password fields or with input methods.", comment: "Rule editor: note under a typed abbreviation. Use the macOS term for input method.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(Look.noteFont).foregroundStyle(.secondary)
         }
     }
 }
@@ -286,7 +295,7 @@ private struct KeyPressOptions: View {
                     Text("Key", comment: "Keyboard section: picker for which key is the Hyper key or the Super key.")
                 }
                 Text("The key works as usual. The rule runs when it is pressed and let go quickly, with no other key, click or scroll in between.", comment: "Rule editor: note under a trigger of a modifier key pressed alone.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(Look.noteFont).foregroundStyle(.secondary)
             case .keyDoublePress(let key):
                 Picker(selection: Binding(get: { key }, set: { trigger = keys.withDoublePressKey($0) })) {
                     ForEach(Trigger.doublePressChoices(including: key), id: \.self) { name in
@@ -297,7 +306,7 @@ private struct KeyPressOptions: View {
                 }
                 if PressedKey.modifier(named: key) == nil {
                     Text("The key waits a moment before it is typed, to see if a second press follows. A modifier key never waits.", comment: "Rule editor: note under a double press of an ordinary key.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(Look.noteFont).foregroundStyle(.secondary)
                 }
             case .keyChord(let chord) where chord.count == 2:
                 HStack(spacing: 12) {
@@ -314,7 +323,7 @@ private struct KeyPressOptions: View {
                     }
                 }
                 Text("Both keys go down within a moment of each other. Typed one after the other, they stay letters. Each key waits a moment before it is typed.", comment: "Rule editor: note under a trigger of two keys pressed together.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(Look.noteFont).foregroundStyle(.secondary)
             case .keySequence(let leader, let keys):
                 sequence(leader: leader, keys: keys)
             default:
@@ -386,7 +395,7 @@ private struct KeyPressOptions: View {
             }
         }
         Text("After the leader, the next keys are not typed: a small panel lists what can follow. Escape, a key that is in no sequence, or the time set in Keyboard → Timing and Layers running out leaves it and types nothing. The leader itself is no longer typed where this rule works.", comment: "Rule editor: note under a leader sequence trigger. Keyboard → Timing and Layers is the section Keyboard of the main window and its page.")
-            .font(.caption).foregroundStyle(.secondary)
+            .font(Look.noteFont).foregroundStyle(.secondary)
     }
 }
 
@@ -405,7 +414,7 @@ struct RecordingStatus: View {
                 TimelineView(.periodic(from: editor.recordingStarted, by: 1)) { context in
                     let left = max(0, Int((TriggerRecording.defaultTimeout - context.date.timeIntervalSince(editor.recordingStarted)).rounded(.up)))
                     Text("Recording… \(left) s left. Press Esc to cancel.")
-                        .font(.caption)
+                        .font(Look.noteFont)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                 }
@@ -478,7 +487,7 @@ struct TriggerPicker: View {
                     Spacer()
                     if entry.followsFingers {
                         Text("Follows fingers", comment: "Rules window, trigger list: marks a gesture whose level (volume, brightness) follows the fingers while they move, instead of acting once.")
-                            .font(.caption)
+                            .font(Look.noteFont)
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -486,6 +495,83 @@ struct TriggerPicker: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+        }
+    }
+}
+
+/// Which mouse button starts the rule, how, and with which keys held (ADR-0067).
+private struct MouseButtonOptions: View {
+    @Binding var trigger: Trigger?
+    let button: Int
+    let press: MousePress
+    let modifiers: ModifierKeys
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Picker(selection: Binding(get: { button }, set: { set($0, press, modifiers) })) {
+                ForEach(Array(2...7) + (button > 7 ? [button] : []), id: \.self) { number in
+                    // Counted from 1, as people do.
+                    Text(verbatim: "\(number + 1)").tag(number)
+                }
+            } label: {
+                Text("Button", comment: "Rule editor: picker of the number of a mouse button.")
+            }
+            Picker(selection: Binding(get: { press }, set: { set(button, $0, modifiers) })) {
+                Text("Click").tag(MousePress.click)
+                Text("Double click", comment: "Rule editor: what a mouse button does. A noun.").tag(MousePress.doubleClick)
+                Text("Hold").tag(MousePress.hold)
+                Text("Hold and move up", comment: "Rule editor: what a mouse button does.").tag(MousePress.up)
+                Text("Hold and move down", comment: "Rule editor: what a mouse button does.").tag(MousePress.down)
+                Text("Hold and move left", comment: "Rule editor: what a mouse button does.").tag(MousePress.left)
+                Text("Hold and move right", comment: "Rule editor: what a mouse button does.").tag(MousePress.right)
+            } label: {
+                Text("Gesture", comment: "Rule editor: picker of what a mouse button does (click, hold, move).")
+            }
+            HStack(spacing: 12) {
+                ForEach(KeyModifier.allCases.sorted(), id: \.self) { key in
+                    Toggle(key.symbol, isOn: Binding(
+                        get: { modifiers.modifiers.contains(key) },
+                        set: { on in
+                            var keys = Set(modifiers.modifiers)
+                            if on { keys.insert(key) } else { keys.remove(key) }
+                            set(button, press, ModifierKeys(Array(keys)))
+                        }))
+                }
+            }
+            Text("Button 3 is the wheel; 4 and 5 are usually Back and Forward. The Mouse feature must be on.",
+                 comment: "Rule editor: note under a trigger of a mouse button. Back and Forward: the usual names of a mouse's side buttons.")
+                .lookNote()
+        }
+    }
+
+    private func set(_ button: Int, _ press: MousePress, _ modifiers: ModifierKeys) {
+        trigger = .mouseButton(button: button, press: press, modifiers: modifiers.isEmpty ? nil : modifiers)
+    }
+}
+
+/// Which corner or edge starts the rule, and what the pointer does there (ADR-0067).
+private struct ScreenEdgeOptions: View {
+    @Binding var trigger: Trigger?
+    let place: ScreenPlace
+    let action: ScreenPlaceAction
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Picker(selection: Binding(get: { place }, set: { trigger = .screenEdge(place: $0, action: action) })) {
+                ForEach(ScreenPlace.allCases, id: \.self) { Text($0.title).tag($0) }
+            } label: {
+                Text("Where", comment: "Rule editor: picker of a corner or edge of the screen.")
+            }
+            Picker(selection: Binding(get: { action }, set: { trigger = .screenEdge(place: place, action: $0) })) {
+                Text("The pointer rests there", comment: "Rule editor: what starts a rule at a corner of the screen.").tag(ScreenPlaceAction.rest)
+                Text("The wheel turns up there", comment: "Rule editor: what starts a rule at a corner of the screen.").tag(ScreenPlaceAction.wheelUp)
+                Text("The wheel turns down there", comment: "Rule editor: what starts a rule at a corner of the screen.").tag(ScreenPlaceAction.wheelDown)
+            } label: {
+                Text("Gesture", comment: "Rule editor: picker of what a mouse button does (click, hold, move).")
+            }
+            Text("macOS’s own hot corners still act as well. The Mouse feature must be on.",
+                 comment: "Rule editor: note under a trigger of a screen corner. “hot corners”: macOS's name for them.")
+                .lookNote()
         }
     }
 }

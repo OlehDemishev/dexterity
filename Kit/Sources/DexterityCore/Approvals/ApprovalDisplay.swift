@@ -108,7 +108,7 @@ public enum ApprovalDisplay {
                             characters: name.unicodeScalars.count, hasHiddenCharacters: n.markedHidden,
                             mixesAlphabets: VariableRules.mixesAlphabets(name))
             case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-                 .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .switchWindows, .showSnippets,
+                 .openApp, .snapWindow, .snapToArea, .restoreLayout, .system, .showHUD, .delay, .adjustLevel, .switchWindows, .showSnippets,
                  .keepAwake, .showMenuShortcuts:
                 return nil
             case .switchLayout(let target):

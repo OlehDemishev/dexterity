@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import DexterityCore
 
@@ -99,6 +100,26 @@ struct EngineDependencies {
     /// never changes the appearance, empties the Trash or ejects a disk; `live` does.
     var quickActions: QuickActionSystem = NoQuickActionSystem()
 
+    /// Moving windows by dragging anywhere (ADR-0066): its click tap and the windows of other apps. The default taps and
+    /// finds nothing; `live` does.
+    var windowDragTap: () -> MouseTapping = { NoMouseTap() }
+    var dragWindows: DragWindows = NoDragWindows()
+    /// The switcher of windows on its own shortcut (ADR-0066): its key tap and its own list. The default sees and lists
+    /// nothing; `live` does.
+    var switcherTap: () -> SwitcherKeyTapping = { NoSwitcherKeyTap() }
+    var switcherWindows: () -> WindowListing = { NoWindowList() }
+    var switcherHeld: () -> Set<KeyModifier>? = { nil }
+    /// The displays, asked on main. The default has none.
+    var displays: () -> SnapGeometry.Displays = { SnapGeometry.Displays(screens: [], main: nil) }
+    /// The tap of a mouse wheel's steps (ADR-0067). The default sees nothing; `live` taps.
+    var scrollTap: () -> ScrollTapping = { NoScrollTap() }
+    /// The tap of the other mouse buttons (ADR-0067). The default sees nothing; `live` taps.
+    var buttonTap: () -> ButtonTapping = { NoButtonTap() }
+    /// Listens to the pointer for corners and edges (ADR-0067). The default hears nothing.
+    var pointerListener: () -> PointerListening = { NoPointerListener() }
+    /// Whether macOS itself tiles a window dragged to an edge; then Dexterity stays off. Read only, never written.
+    var macOSTilesByDrag: () -> Bool = { false }
+
     /// How long after the snippets panel closed the text goes, so the keyboard is back at the app. Tests make it short.
     var snippetMenuDelay: TimeInterval = 0.15
 
@@ -114,6 +135,7 @@ struct EngineDependencies {
                          modifierFlags: { SessionModifierFlags.read() }, typingSystem: SystemTypingSystem(),
                          pointerActivity: SystemPointerActivity(), mouseKeys: SystemMouseKeys()),
             WindowsModule(),
+            MouseModule(),
             // Asks Accessibility where the text cursor is only here; every other LayoutsModule asks nothing.
             LayoutsModule(caret: AXCaretReader()),
             // Takes real power assertions only here; every other KeepAwakeModule holds nothing.
@@ -121,6 +143,8 @@ struct EngineDependencies {
             // Reads the Mac's counters and runs `ps` only here; every other MacLoadModule reads nothing.
             MacLoadModule(system: LiveMacLoadSystem()),
             QuickActionsModule(),
+            // Reads AppleSMC and reaches the root helper only here; every other FansModule does neither.
+            FansModule(system: LiveFanReading(), control: LiveFanControl()),
             // Asks apps for their menus only here; every other MenuShortcutsModule reads nothing.
             MenuShortcutsModule(system: .live)
         ] },
@@ -158,7 +182,20 @@ struct EngineDependencies {
         inputMethods: SystemInputMethods(),
         secureInputIsOn: { SecureInput.isOn },
         keyboardLayouts: SystemKeyboardLayouts(),
-        quickActions: LiveQuickActionSystem()
+        quickActions: LiveQuickActionSystem(),
+        windowDragTap: { MouseEventTap() },
+        dragWindows: SystemDragWindows(),
+        switcherTap: { SwitcherKeyTap() },
+        switcherWindows: { LiveWindowList.make() },
+        switcherHeld: { SwitcherKeyTap.held(CGEventSource.flagsState(.combinedSessionState)) },
+        displays: { WindowManager.currentDisplays() },
+        scrollTap: { ScrollTap() },
+        buttonTap: { ButtonTap() },
+        pointerListener: { PointerListener() },
+        macOSTilesByDrag: {
+            guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 15 else { return false }
+            return CFPreferencesCopyAppValue("EnableTilingByEdgeDrag" as CFString, "com.apple.WindowManager" as CFString) as? Bool ?? true
+        }
     )
 }
 

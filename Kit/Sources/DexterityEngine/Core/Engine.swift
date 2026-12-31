@@ -73,6 +73,8 @@ public final class Engine {
     public var onLayoutLabel: ((LayoutLabelState) -> Void)?
     /// The panel of menu shortcuts (#113, ADR-0057): what to draw. Main thread. Titles go to the panel only.
     public var onMenuShortcuts: ((MenuPanelState) -> Void)?
+    /// Where a window dragged to an edge would go, in Cocoa coordinates; nil takes the picture away (ADR-0066). Main thread.
+    public var onSnapPreview: ((CGRect?) -> Void)?
 
     /// The windows of the cleaning lock (#112, ADR-0060): show them, or close them. Main thread. Return whether they are
     /// shown: the lock takes hold only after that, and without a handler it never starts.
@@ -255,6 +257,11 @@ public final class Engine {
     private var macLoadModule: MacLoadModule? { modules.lazy.compactMap { $0 as? MacLoadModule }.first }
     /// Counts up whenever the settings of "Mac load" change (#172). Never a reading. Main thread.
     private var macLoadRevision = 0
+    private var fansModule: FansModule? { modules.lazy.compactMap { $0 as? FansModule }.first }
+    private var fansOnScreen = false
+    private var lastFanStatus: FanStatus?
+    /// A new reading of the fans, or none any more (`FansModule`). Main thread.
+    public var onFans: ((FansState) -> Void)?
     private var quickActionsModule: QuickActionsModule? { modules.lazy.compactMap { $0 as? QuickActionsModule }.first }
     /// Counts up whenever anything of "Quick actions" changes (#172). Main thread.
     private var quickActionsRevision = 0
@@ -405,6 +412,9 @@ public final class Engine {
         ) { [weak self] _ in
             self?.trackpad?.restartDevices()
         }
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.displaysChanged() }
         // A slide never outlives the screen or the session: sleep, display sleep, a switch to another user.
         // The touch visualizer stops reading too, until that same condition ends (#54).
         let center = NSWorkspace.shared.notificationCenter
@@ -427,6 +437,7 @@ public final class Engine {
                 self.endShapeRecording()
                 condition.set(self, true)
                 self.macLoadModule?.setAsleep(self.macAsleep)
+                self.fansModule?.setAsleep(self.macAsleep, control: self.systemAsleep || self.sessionInactive)
                 // A tap waiting for a second one never fires after sleep (#55). The flag first: from now on no
                 // tap begins to wait, and the drop, queued after it, takes the one that may just have begun.
                 self.asleep.set(true)
@@ -442,6 +453,7 @@ public final class Engine {
                 guard let self else { return }
                 condition.set(self, false)
                 self.macLoadModule?.setAsleep(self.macAsleep)
+                self.fansModule?.setAsleep(self.macAsleep, control: self.systemAsleep || self.sessionInactive)
                 self.asleep.set(self.systemAsleep || self.screensAsleep || self.sessionInactive)
                 self.updateTouchVisualizer()
             })
@@ -466,6 +478,26 @@ public final class Engine {
         quickActions.close()
         closeSnippetMenu()
         closeMenuShortcuts()
+        displayChange?.cancel()
+        if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
+        screenObserver = nil
+        if let screenEdges { inputThread.performSync { screenEdges.stop() } }
+        screenEdges = nil
+        if let buttons { inputThread.performSync { buttons.stop() } }
+        buttons = nil
+        if let scrollTap { inputThread.performSync { scrollTap.onPress?(); scrollTap.stop() } }
+        scrollTap = nil
+        windowDrag?.close()
+        windowDrag = nil
+        // Only a switcher that was made has a panel of its own to take away.
+        if let switcher {
+            switcher.configure(.off)
+            onWindowSwitch?(.closed)
+        }
+        switcher = nil
+        edgeSnap?.configure(enabled: false)
+        edgeSnap = nil
+        onSnapPreview?(nil)
         // End a recording in progress. One the input thread has just finished is still waiting in
         // the slot and is reported below with its own outcome.
         triggerRecording.claim(outcome: .cancelled)
@@ -477,6 +509,7 @@ public final class Engine {
         slider.waitForKeys()
         touchVisualizerWanted = false
         macSectionOnScreen = false
+        fansOnScreen = false
         updateTouchVisualizer()
         // The gesture check ends with the window (#79): nothing is held back or armed after Quit.
         endGestureCheck()
@@ -662,6 +695,62 @@ public final class Engine {
 
         case .releaseAwake:
             return changeHold { $0.releaseHold() }
+
+        case .getFans:
+            return .fans(fansState())
+
+        case .setFansOnScreen(let active):
+            fansOnScreen = active
+            fansModule?.setOnScreen(active)
+            return .ok
+
+        case .setFanControl(let enabled):
+            return setFanControl(enabled)
+
+        case .setFanProfile(let profile):
+            return fansModule?.choose(profile) == true ? .ok : fanFailure
+
+        case .saveFanPresets(let presets):
+            return saveFanPresets(presets)
+
+        case .getWindowSettings:
+            return .windowSettings(windowSettings(), macOSTiles: dependencies.macOSTilesByDrag())
+
+        case .saveWindowSettings(let settings):
+            return saveWindowSettings(settings)
+
+        case .getScrollSettings:
+            return .scrollSettings(scrollSettings.value)
+
+        case .saveScrollSettings(let settings):
+            return saveScrollSettings(settings)
+
+        case .getWindowLayouts:
+            return .windowLayouts(windowLayouts())
+
+        case .saveWindowLayout(let name):
+            return saveWindowLayout(name)
+
+        case .deleteWindowLayout(let name):
+            return writeWindowLayouts(windowLayouts().filter { $0.name != name })
+
+        case .setWindowLayoutAutomatic(let name, let on):
+            var layouts = windowLayouts()
+            for index in layouts.indices where layouts[index].name == name { layouts[index].automatic = on }
+            return writeWindowLayouts(layouts)
+
+        case .restoreWindowLayout(let name):
+            restoreWindowLayout(name)
+            return .ok
+
+        case .toggleFanBoost:
+            return fansModule?.toggleBoost() == true ? .ok : fanFailure
+
+        case .checkFans:
+            return fansModule?.check() == true ? .ok : fanFailure
+
+        case .allowFanHelper:
+            return fansModule?.allowHelper() == true ? .ok : fanFailure
 
         case .getMacLoad:
             return .macLoad(macLoadState())
@@ -2715,6 +2804,85 @@ public final class Engine {
     /// Nobody sees a reading: asleep, or another user's session is on the screen.
     private var macAsleep: Bool { systemAsleep || screensAsleep || sessionInactive }
 
+    private func fansState() -> FansState {
+        guard let module = fansModule else { return FansState() }
+        return FansState(enabled: isEnabled(module), reading: module.shown, control: module.controlState,
+                         presets: FanPreset.list(from: moduleSettings[module.id]?.options[FanPreset.optionKey]))
+    }
+
+    private func saveFanPresets(_ asked: [FanPreset]) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the fan profiles.", comment: "Error when saving the user's own fan profiles."))
+        guard let module = fansModule, asked.count <= FanPreset.maxPresets else { return failed }
+        let presets = asked.compactMap(\.cleaned)
+        guard presets.count == asked.count, Set(presets.map(\.id)).count == presets.count else { return failed }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return failed
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        settings.options[FanPreset.optionKey] = FanPreset.text(of: presets)
+        guard store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        module.setPresets(presets)
+        onFans?(fansState())
+        return .ok
+    }
+
+    private var windowsModule: WindowsModule? { modules.lazy.compactMap { $0 as? WindowsModule }.first }
+
+    private func windowSettings() -> WindowSettings {
+        moduleSettings["windows"].map(WindowSettings.init(settings:)) ?? WindowSettings()
+    }
+
+    private func saveWindowSettings(_ asked: WindowSettings) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the window settings.", comment: "Error when saving the settings of the feature Windows."))
+        guard let module = windowsModule else { return failed }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return failed
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        asked.write(into: &settings)
+        guard store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        module.update(asked)
+        refreshStatus()
+        return .ok
+    }
+
+    /// An action of a rule. Without control of the fans it does nothing.
+    private func performFanCommand(_ command: SystemCommand) {
+        guard !quitting.value, !paused.value, !asleep.value, let module = fansModule else { return }
+        switch command {
+        case .fanBoost: _ = module.toggleBoost()
+        case .fansMacOS: _ = module.choose(.system)
+        case .fansSilent: _ = module.choose(.silent)
+        case .fansAdaptive: _ = module.choose(.adaptive)
+        case .fansTurbo: _ = module.choose(.turbo)
+        default: break
+        }
+    }
+
+    private var fanFailure: CommandResult {
+        .failed(message: Loc.string("The fans cannot be controlled right now.", comment: "Error when choosing a fan profile."))
+    }
+
+    private func setFanControl(_ enabled: Bool) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not switch fan control. Nothing about the fans was changed.", comment: "Error when switching the control of the fans on or off."))
+        guard let module = fansModule else { return failed }
+        // Saving never switches the module on.
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        settings.options[FansModule.controlKey] = enabled ? "true" : nil
+        // Switching off removes the helper even when the file cannot be written.
+        let saved = store.save(settings, id: module.id)
+        if saved { moduleSettings[module.id] = settings }
+        if !saved && enabled { return failed }
+        guard module.setControl(enabled), saved else { return failed }
+        return .ok
+    }
+
     private func macLoadState() -> MacLoadState {
         guard let module = macLoadModule else { return MacLoadState() }
         if module.isRunning {
@@ -3478,6 +3646,15 @@ public final class Engine {
             self?.refreshStatus()
         })
         context.macLoad = macLoadHost()
+        context.fans = FansHost(onScreen: fansOnScreen, asleep: macAsleep, controlAsleep: systemAsleep || sessionInactive, changed: { [weak self] in
+            guard let self else { return }
+            // The menu's card shows the profile and Boost.
+            if self.lastFanStatus != self.fansModule?.status {
+                self.lastFanStatus = self.fansModule?.status
+                self.refreshStatus()
+            }
+            self.onFans?(self.fansState())
+        })
         context.typingEnvironment = { [weak self] in self?.typingEnvironment() ?? TypingEnvironment() }
         context.touchRules = { [weak self] in self?.touchRules() }
         context.keyTriggerSession = { [weak self] in self?.keyTriggerSession() ?? KeyEngine.KeyTriggerSession() }
@@ -3512,7 +3689,11 @@ public final class Engine {
 
     private func updateActionHandlers() {
         // The engine's own first: the panel of snippets is the engine's, not a module's.
-        var handlers: [ActionHandler] = [SnippetMenuActionHandler { [weak self] in
+        var handlers: [ActionHandler] = [SpaceActionHandler { [weak self] command in
+            DispatchQueue.main.async { self?.goToSpace(next: command == .nextSpace) }
+        }, WindowLayoutActionHandler { [weak self] name in
+            DispatchQueue.main.async { self?.restoreWindowLayout(name) }
+        }, SnippetMenuActionHandler { [weak self] in
             DispatchQueue.main.async { self?.showSnippetMenu() }
         }]
         handlers.append(MenuShortcutsActionHandler { [weak self] in
@@ -3531,6 +3712,9 @@ public final class Engine {
             onMain { self?.switchLayout(target) }
         })
         // Before the built-in system commands: these three are done here.
+        handlers.append(FanActionHandler { [weak self] command in
+            onMain { self?.performFanCommand(command) }
+        })
         handlers.append(QuickActionHandler { [weak self] command in
             // Waited for, so the actions that follow in the same rule come after it has begun.
             onMain { self?.performQuickRule(command) }
@@ -3645,7 +3829,314 @@ public final class Engine {
         publish()
     }
 
+    private var windowDrag: WindowDragController?
+
+    /// Moving windows by dragging (ADR-0066): on while the module "Windows" runs and keys are chosen.
+    private func updateWindowDrag() {
+        let keys = windowsModule?.isRunning == true ? windowSettings().drag : []
+        let green = windowsModule?.isRunning == true && windowSettings().greenFills
+        let dock = windowsModule?.isRunning == true && windowSettings().dockMinimizes
+        if windowDrag == nil {
+            if keys.isEmpty && !green && !dock { return }
+            let paused = self.paused, asleep = self.asleep, excluded = excludedApps, ownUI = self.ownUI
+            windowDrag = WindowDragController(tap: dependencies.windowDragTap(), windows: dependencies.dragWindows, environment: .init(
+                mayDrag: { !paused.value && !asleep.value }, excluded: { excluded.value }, ownUI: { ownUI.value },
+                fill: { [weak self] window in
+                    let (displays, settings) = DispatchQueue.main.sync {
+                        (self?.dependencies.displays() ?? SnapGeometry.Displays(screens: [], main: nil), self?.windowSettings() ?? WindowSettings())
+                    }
+                    guard let frame = SnapGeometry.targetFrame(for: .maximize, window: window.frame, displays: displays,
+                                                               settings: settings) else { return }
+                    window.move(to: frame.origin)
+                    window.resize(to: frame.size)
+                    window.move(to: frame.origin)
+                }))
+        }
+        windowDrag?.configure(keys: keys, greenFills: green, minimizes: dock)
+    }
+
+    // MARK: - The mouse (ADR-0067)
+
+    private var scrollTap: ScrollTapping?
+    private let scrollSettings = Atomic(ScrollSettings())
+    private var lastZoom = 0.0
+
+    private var mouseModule: MouseModule? { modules.lazy.compactMap { $0 as? MouseModule }.first }
+
+    private func saveScrollSettings(_ asked: ScrollSettings) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the mouse settings.", comment: "Error when saving the settings of the feature Mouse."))
+        guard let module = mouseModule else { return failed }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return failed
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        asked.write(into: &settings)
+        guard store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        refreshStatus()
+        return .ok
+    }
+
+    /// The wheel's tap exists only while the module runs and something is to be changed.
+    private func updateScrollTap() {
+        let settings = moduleSettings[MouseModule.moduleID].map(ScrollSettings.init(settings:)) ?? ScrollSettings()
+        scrollSettings.set(settings)
+        let wanted = mouseModule?.isRunning == true && settings != ScrollSettings()
+        if wanted, scrollTap == nil {
+            let tap = dependencies.scrollTap()
+            let paused = self.paused, asleep = self.asleep, excluded = excludedApps, ownUI = self.ownUI
+            let front = frontApp.bundleID, current = scrollSettings, ownID = ownBundleID
+            let scroller = SmoothScroller(tap: tap, now: dependencies.monotonicNow, front: {
+                paused.value || asleep.value ? nil : front.value
+            })
+            tap.onPress = { scroller.end() }
+            tap.onStep = { [weak self] step in
+                // Unknown, paused or Dexterity's own: the wheel is macOS's.
+                let settings = current.value
+                if paused.value || asleep.value || ownUI.value.covers(step.windows) || front.value == ownID
+                    || excluded.value.contains(front.value ?? "") || settings.excludedApps.contains(front.value ?? "") {
+                    scroller.end()
+                    return .pass
+                }
+                let change = settings.change(vertical: step.vertical, held: step.held)
+                if case .zoom(let into) = change { DispatchQueue.main.async { self?.zoom(into: into) } }
+                guard settings.smooth, front.value != nil else { return change }
+                var factor = 1.0, sideways = false, held = step.held
+                switch change {
+                case .zoom, .taken: return change
+                case .pass: break
+                case .scroll(let times, let turned, let drop):
+                    (factor, sideways) = (times, turned)
+                    if let drop { held.remove(drop) }
+                }
+                let (x, y) = (step.pointsX * factor, step.pointsY * factor)
+                scroller.add(x: sideways ? y : x, y: sideways ? x : y, held: held)
+                return .taken
+            }
+            if inputThread.performSync({ tap.start(on: CFRunLoopGetCurrent()) }) { scrollTap = tap }
+        } else if !wanted, let tap = scrollTap {
+            inputThread.performSync { tap.onPress?(); tap.stop() }
+            scrollTap = nil
+        }
+    }
+
+    private var buttons: MouseButtonController?
+
+    /// The buttons' tap exists only while the module runs and a rule starts from a button.
+    private func updateButtonTap() {
+        let wanted = mouseModule?.isRunning == true && index.value.activeTriggers.contains {
+            if case .mouseButton = $0 { return true } else { return false }
+        }
+        if wanted, buttons == nil {
+            let paused = self.paused, asleep = self.asleep, excluded = excludedApps, ownUI = self.ownUI
+            let front = frontApp.bundleID, ownID = ownBundleID, index = self.index
+            let controller = MouseButtonController(tap: dependencies.buttonTap(), now: dependencies.monotonicNow, wanted: { [weak self] event in
+                // Unknown, paused or Dexterity's own: the button is the app's.
+                guard let self, !paused.value, !asleep.value, !ownUI.value.covers(event.windows), front.value != ownID,
+                      !excluded.value.contains(front.value ?? "") else { return [] }
+                let rules = index.value, context = self.ruleContext()
+                let keys = event.held.isEmpty ? nil : ModifierKeys(Array(event.held))
+                return Set(MousePress.allCases.filter {
+                    rules.match(.mouseButton(button: event.button, press: $0, modifiers: keys), in: context) != nil
+                })
+            }, fire: { [weak self] trigger in
+                _ = self?.fire(trigger, reportUnmatched: false)
+            })
+            if inputThread.performSync({ controller.start() }) { buttons = controller }
+        } else if let controller = buttons {
+            if !wanted {
+                inputThread.performSync { controller.stop() }
+                buttons = nil
+            } else if paused.value || asleep.value {
+                inputThread.performSync { controller.end() }
+            }
+        }
+    }
+
+    private var screenEdges: ScreenEdgeController?
+
+    /// The pointer is listened to only while the module runs and a rule starts from a corner or an edge.
+    private func updateScreenEdges() {
+        let wanted = mouseModule?.isRunning == true && index.value.activeTriggers.contains {
+            if case .screenEdge = $0 { return true } else { return false }
+        }
+        if wanted, screenEdges == nil {
+            let paused = self.paused, asleep = self.asleep, excluded = excludedApps, ownUI = self.ownUI
+            let front = frontApp.bundleID, ownID = ownBundleID
+            let controller = ScreenEdgeController(listener: dependencies.pointerListener(), now: dependencies.monotonicNow, mayRun: { event in
+                !paused.value && !asleep.value && !ownUI.value.covers(event.windows) && front.value != ownID
+                    && !excluded.value.contains(front.value ?? "")
+            }, fire: { [weak self] trigger in
+                _ = self?.fire(trigger, reportUnmatched: false)
+            })
+            if inputThread.performSync({ controller.start() }) { screenEdges = controller }
+        } else if let controller = screenEdges {
+            if !wanted {
+                inputThread.performSync { controller.stop() }
+                screenEdges = nil
+            } else if paused.value || asleep.value {
+                inputThread.performSync { controller.end() }
+            }
+        }
+    }
+
+    /// ⌘+ or ⌘−, at most ten a second.
+    private func zoom(into: Bool) {
+        let now = dependencies.monotonicNow()
+        guard now - lastZoom >= 0.1 else { return }
+        lastZoom = now
+        _ = dependencies.keySender.press(KeyCombo(key: into ? "=" : "-", modifiers: [.cmd]))
+    }
+
+    // MARK: - Spaces (ADR-0066 point 8)
+
+    /// Main thread. Presses the user's own macOS shortcut; says so if it is switched off. Nothing is written.
+    private func goToSpace(next: Bool) {
+        let preferences = dependencies.systemPreferences.values(domain: SystemShortcutMap.domain, keys: [SystemShortcutMap.key])
+        let shortcuts = SystemShortcutMap.parse(preferences?[SystemShortcutMap.key], macOSMajor: dependencies.macOSMajorVersion())
+        guard let combo = SystemShortcutMap.spaceShortcut(next: next, in: shortcuts) else {
+            onShowHUD?(Loc.string("Turn on “Move left or right a space” in System Settings → Keyboard → Keyboard Shortcuts → Mission Control.", comment: "Shown when a rule should go to another desktop and macOS's shortcut for it is off. Use macOS's own names."))
+            return
+        }
+        _ = dependencies.keySender.press(combo)
+    }
+
+    // MARK: - Window layouts (ADR-0066 point 5)
+
+    /// Where windows are read and moved for layouts: never on main, the apps may be slow to answer.
+    private let layoutQueue = DispatchQueue(label: "app.dexterity.window-layouts", qos: .userInitiated)
+
+    private func windowLayouts() -> [WindowLayout] {
+        moduleSettings["windows"].map(WindowLayout.read(settings:)) ?? []
+    }
+
+    private static func layoutDisplays(_ displays: SnapGeometry.Displays) -> [WindowLayout.Display] {
+        displays.screens.map {
+            WindowLayout.Display(frame: SnapGeometry.axRect(fromCocoa: $0.frame, primaryHeight: displays.primaryHeight),
+                                 visible: SnapGeometry.axRect(fromCocoa: $0.visibleFrame, primaryHeight: displays.primaryHeight))
+        }
+    }
+
+    private func saveWindowLayout(_ asked: String) -> CommandResult {
+        let name = WindowLayout.cleaned(asked)
+        let failed = CommandResult.failed(message: Loc.string("Could not save the layout. Check that windows are open and that Dexterity has the Accessibility permission.", comment: "Error when saving a window layout."))
+        var layouts = windowLayouts()
+        guard !name.isEmpty, windowsModule?.isRunning == true,
+              layouts.contains(where: { $0.name == name }) || layouts.count < WindowLayout.most else { return failed }
+        let displays = Self.layoutDisplays(dependencies.displays())
+        let windows = dependencies.dragWindows
+        // The user asked and waits: each app answers within its time limit.
+        let open = layoutQueue.sync { windows.all().map { (app: $0.bundleID ?? "", frame: $0.frame) } }
+        var layout = WindowLayout.capture(name: name, windows: open.filter { !$0.app.isEmpty }, displays: displays)
+        guard !layout.windows.isEmpty else { return failed }
+        if let index = layouts.firstIndex(where: { $0.name == name }) {
+            layout.automatic = layouts[index].automatic
+            layouts[index] = layout
+        } else {
+            layouts.append(layout)
+        }
+        return writeWindowLayouts(layouts)
+    }
+
+    private func writeWindowLayouts(_ layouts: [WindowLayout]) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the window settings.", comment: "Error when saving the settings of the feature Windows."))
+        guard let module = windowsModule else { return failed }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return failed
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        WindowLayout.write(layouts, into: &settings)
+        guard store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        return .ok
+    }
+
+    /// Main thread. Puts the open windows where the layout has them; does nothing while the module is off or paused.
+    private func restoreWindowLayout(_ name: String) {
+        guard windowsModule?.isRunning == true, !paused.value, !asleep.value,
+              let layout = windowLayouts().first(where: { $0.name == name }) else { return }
+        let displays = Self.layoutDisplays(dependencies.displays())
+        let windows = dependencies.dragWindows, paused = self.paused, asleep = self.asleep, excluded = excludedApps.value
+        layoutQueue.async {
+            let open = windows.all().filter { !excluded.contains($0.bundleID ?? "") }
+            for placement in layout.placements(for: open.map { $0.bundleID ?? "" }, displays: displays) {
+                if paused.value || asleep.value { return }
+                let window = open[placement.window]
+                window.move(to: placement.frame.origin)
+                window.resize(to: placement.frame.size)
+                window.move(to: placement.frame.origin)
+            }
+        }
+    }
+
+    /// Waits for a restore under way. Tests only.
+    func flushWindowLayouts() { layoutQueue.sync {} }
+
+    private var displayChange: DispatchWorkItem?
+
+    /// Displays were connected or taken away: the first automatic layout saved with exactly these is put back, once they
+    /// have settled.
+    func displaysChanged() {
+        displayChange?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            let displays = Self.layoutDisplays(self.dependencies.displays())
+            if let layout = self.windowLayouts().first(where: { $0.automatic && $0.matches(displays) }) {
+                self.restoreWindowLayout(layout.name)
+            }
+        }
+        displayChange = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: work)
+    }
+
+    private var screenObserver: NSObjectProtocol?
+    private var switcher: WindowSwitcherController?
+
+    /// The switcher of windows (ADR-0066): on while the module runs and a shortcut is chosen.
+    private func updateSwitcher() {
+        let shortcut = windowsModule?.isRunning == true ? windowSettings().switcher : .off
+        if switcher == nil {
+            if shortcut == .off { return }
+            let paused = self.paused, asleep = self.asleep, excluded = excludedApps, front = frontApp.bundleID
+            let held = dependencies.switcherHeld, secure = dependencies.secureInputIsOn
+            switcher = WindowSwitcherController(tap: dependencies.switcherTap(), windows: dependencies.switcherWindows(), environment: .init(
+                mayOpen: { !paused.value && !asleep.value && !excluded.value.contains(front.value ?? "") && !secure() },
+                frontAppOnly: { [weak self] in DispatchQueue.main.sync { self?.windowSettings().switcherFrontApp ?? false } },
+                panel: { [weak self] state in DispatchQueue.main.async { self?.onWindowSwitch?(state) } },
+                held: held))
+        }
+        switcher?.configure(shortcut)
+    }
+
+    private var edgeSnap: EdgeSnapController?
+
+    /// Dragging to an edge (ADR-0066): on while the module runs, it is switched on and macOS does not tile by itself.
+    private func updateEdgeSnap() {
+        let enabled = windowsModule?.isRunning == true && windowSettings().edges && !dependencies.macOSTilesByDrag()
+        if edgeSnap == nil {
+            if !enabled { return }
+            let paused = self.paused, asleep = self.asleep, excluded = excludedApps, ownUI = self.ownUI
+            let tap = dependencies.windowDragTap()
+            edgeSnap = EdgeSnapController(tap: tap, windows: dependencies.dragWindows, environment: .init(
+                allowed: { !paused.value && !asleep.value }, excluded: { excluded.value }, ownUI: { ownUI.value },
+                displays: { [weak self] in DispatchQueue.main.sync { self?.dependencies.displays() ?? SnapGeometry.Displays(screens: [], main: nil) } },
+                settings: { [weak self] in DispatchQueue.main.sync { self?.windowSettings() ?? WindowSettings() } },
+                preview: { [weak self] frame in DispatchQueue.main.async { self?.onSnapPreview?(frame) } }))
+        }
+        edgeSnap?.configure(enabled: enabled)
+    }
+
     private func refreshStatus() {
+        updateWindowDrag()
+        updateEdgeSnap()
+        updateSwitcher()
+        updateScrollTap()
+        updateButtonTap()
+        updateScreenEdges()
         updateStatusFields()
         publish()
     }
@@ -3660,6 +4151,7 @@ public final class Engine {
         status.snippetsRevision = snippetsRevision
         status.keepAwake = keepAwakeModule.flatMap { $0.isRunning ? $0.status : nil }
         status.keepAwakeRevision = keepAwakeRevision
+        status.fans = fansModule?.status
         status.macLoadRevision = macLoadRevision
         status.quickActionsRevision = quickActionsRevision
         let access = dependencies.readAccessibility()

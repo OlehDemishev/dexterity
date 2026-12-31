@@ -49,16 +49,21 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             and the dot on Now: a new warning goes there), what the Keep Awake card offers. A module that is
                             off has no section
   SceneWindow.swift         follows a Window scene's NSWindow (open/close), not onAppear/onDisappear (#31)
-  Look/                     the one place of the look (#180, ADR-0064): Palette (every colour once, light and dark; MenuLook uses
-                            it too) and LookParts (card, buttons, chip, switch, key cap, sidebar row; Increase Contrast outlines)
+  Look/                     the one place of the look (#180, ADR-0064): Palette (every colour once, light and dark, graphite and
+                            teal; MenuLook uses it too; the type scale and the measures: nothing under 12, `pageMargin`,
+                            `contentWidth`, `formWidth`) and LookParts (card, buttons, chip, switch, key cap, sidebar row,
+                            `lookForm()`, `lookNote()`; Increase Contrast outlines, no motion with Reduce Motion).
+                            A new section or tile uses these: no local colours or sizes
   MainWindow/               the main window (#180, ADR-0064; scene id `rules`): MainSection (the one enum of the sidebar, pure),
                             MainWindowModel (chosen section, list width), SidebarView, RuleListColumn (search, chips; pure parts
                             RuleSearch and RuleFilter in DexterityCore/Editor), ListColumnParts (the split with its divider, the search field
                             and the arrow steps, shared with Snippets), TrackpadPictureView (draws TriggerPicture).
                             Overview (the section shown first after launch): OverviewModel (reads when on screen and on a change,
                             drops when it goes; `OverviewTile.list` is the pure list, one tile per module, an unknown one too),
-                            OverviewView (head, notices, grid), OverviewTileView and Overview*Tiles. The tiles are where modules are
-                            switched (there is no list of modules elsewhere). What a warning says and where it leads is `Menu/AttentionContent.swift`,
+                            OverviewView (head, notices, grid), OverviewTileView, Overview*Tiles and OverviewPictures (the drawn
+                            pictures, `tilePicture()` dims them while off, `StripContent` for the flat tiles; `OverviewTile.size`
+                            says which is large and which a strip; a new tile needs a picture and one line). The tiles are where
+                            modules are switched (there is no list of modules elsewhere). What a warning says and where it leads is `Menu/AttentionContent.swift`,
                             shared with the menu. Whoever opens the window to show rules calls `MainWindowModel.showRules()`.
                             Keyboard (the section, all of the keyboard): KeyboardPage (pure: five pages, which one holds a
                             setting, where the remap warning shows), KeyboardSectionModel (remembers the page; keeps
@@ -338,6 +343,27 @@ applied by `Engine.runActions` on the thread that decided the rule (`VariableSto
 actions), then the rest go to the action queue; the executor skips them. "Press several keys" is run by `ActionExecutor` itself through
 `KeySequence` and `EngineDependencies.keySender` (default posts nothing).
 
+Windows (ADR-0066): the action `snapToArea` (`Windows/WindowSettings.swift`: `GridArea`, and `WindowSettings` = option `windows`
+of modules/windows.json, gap and cycling); the geometry stays pure in `Actions/SnapGeometry.swift`. Commands `getWindowSettings` /
+`saveWindowSettings` (app only). App: `App/Sources/Windows` (the section Windows, `GridAreaPicker` of the rule editor).
+Dragging by chosen keys (point 2): `Input/WindowDrag.swift` (`WindowDragController`: its own click tap on its own thread, the only
+thread that waits for Accessibility, at most 0.1 s; a taken press has its release taken) over `DragWindows`; geometry in
+`Windows/WindowDragGeometry.swift`. `Engine.updateWindowDrag` follows the module and the settings. Defaults tap and find nothing.
+Drag to an edge (point 3): `Input/EdgeSnap.swift` (only watches; a drag counts once the window moved at the same size), zones in
+`Windows/SnapZones.swift`, `Engine.onSnapPreview` → `App/Sources/Windows/SnapPreview.swift`; off while macOS tiles by itself.
+Switcher (point 4): `Windows/SwitcherMachine.swift` (pure: what each key does), `Input/WindowSwitcherKeys.swift`
+(`WindowSwitcherController`: own key tap and thread, own `WindowListing`), the panel of ADR-0044 through `Engine.onWindowSwitch`.
+Layouts (point 5): `Windows/WindowLayout.swift` (pure; option `windowLayouts`, never titles), read and restored on the engine's layout
+queue through `DragWindows.all()`; action `restoreLayout`; automatic on a change of displays.
+Spaces (point 8): system commands `previousSpace` / `nextSpace` press the user's own macOS shortcut (`Engine.goToSpace`); no
+private calls, and windows are never moved between Spaces.
+Green button (point 6): the drag controller also takes a plain click on it (`DragWindows.greenButton`, asked only near a window's
+top left corner) and fills the screen. Quitting apps on their last window and the Dock (point 7) are not built (STATUS).
+
+Mouse (ADR-0067): module `mouse` (off by default). Wheel (point 3): `Mouse/ScrollSettings.swift` (pure, option `scroll` of
+modules/mouse.json), `Input/ScrollTap.swift` (scroll events of a wheel only), kept by `Engine.updateScrollTap` while something
+is to change. Commands `getScrollSettings` / `saveScrollSettings` (app only). App: `App/Sources/Mouse`.
+
 Mouse keys (#114, ADR-0061 part 1): a layer's remap whose `to` is a `MouseKeyTarget` (`Keyboard/MouseKeys.swift`, with the pure
 movement, button state, screen clamp and the sign's state). The arbiter turns it at the layer keys' place (`layerEntry`, `Fate.mouse`)
 and gives out what began and ended (`takeMouseChanges`); a layer with `toggles` is also a `Switched` record with no key down.
@@ -395,6 +421,18 @@ the click check, `releaseSnippet` lets the text go `snippetMenuDelay` later; aft
 (at most 2 s; a key typed meanwhile ends that stay, and with a stay over 0.6 s also a key let go). Held keys wait at most 1 s, counted from the first one (with none, from the
 panel closing) and never started again; with none held the insertion ends by itself 1 s after the panel should be gone. Escape between
 the choice and the text takes it back and is swallowed with its up. A composing input method selected at the choice: pasted, never typed. With no abbreviation armed a controller with no patterns exists for that one insertion only.
+
+Fan control (ADR-0065): `DexterityCore/Fans/FanController.swift` (pure: what to ask the helper next; control that ended is never
+taken again without the user), `System/FanControlSystem.swift` (XPC client and `SMAppService`; default does nothing, `LiveFanControl`
+only in `.live`), `FanCurves` / `FanPreset` (the profiles; the user's own in the option `presets`, speeds in percent), `FansModule` (second switch = option `control`; commands `setFanControl` / `setFanProfile` / `checkFans` /
+`allowFanHelper`, app only), the helper `DexterityFanHelper` in Contents/MacOS with `App/LaunchDaemons`. No test or probe may
+register the helper or write a fan.
+Fans (ADR-0065), reading: `CSMC` (C, copied from MacFanOverride, never writes), `DexterityCore/Fans` (the reading types),
+`System/FanSystem.swift` (default reads nothing; `LiveFanReading` only in `.live`), `Modules/FansModule.swift` (off by default; a 2 s timer
+on its own queue only while the page is on screen and the Mac awake). App: `App/Sources/Fans`, the rotor in `Look/FanRotor.swift`.
+The root helper (not used yet: nothing installs, registers or runs it, the app does not link it): `FanContract` (XPC),
+`DexterityFanHelper` (engine, hardware, daemon), `CFanActuator` (the only code that writes), all copied from MacFanOverride. Checked
+against fakes: `FanHelperCoreTests` and `scripts/tests/fan_actuator_test.sh`. Never run it, and never call `MFControl*` outside them.
 
 Mac load (#172, ADR-0062 point 5): `MacLoad/` (pure: `MacSampler` turns two raw readings into numbers, `MacAlerts` decides the
 notifications, `MacLoadRhythm` says how often to read: 2 s with the menu's section on screen, 30 s for menu bar numbers or
@@ -636,8 +674,8 @@ Gesture check (ADR-0045): `setGestureCheck` → `TouchSourceModule.setCheckTrigg
   end, pruned by every real event whose flags show the key up and by Dexterity putting that modifier down itself, and trusted at a
   holder's up only if that up's own flags show it too; an idle blind interval can hide an up. Every end lets go of everything
   Dexterity put down): never from `Environment.modifierFlags`, which also shows what Dexterity posted (a carried modifier would look like the
-  user's and stay down). A key code has one hold: another keyboard's press of a holder's key is counted (`extraDowns`) and the LAST
-  up lets go. When a match is taken, the consumed ups are decided first and the recognizer is asked again with the modifiers as
+  user's and stay down). A key code has one hold: a new press of a holder's key closes the old
+  one (`closeOpenPress`, without its tap action; nothing is counted, so a lost up heals, ADR-0050 point 7). When a match is taken, the consumed ups are decided first and the recognizer is asked again with the modifiers as
   they are then, so a tap or a press goes out with what is really down; a user's modifier that decides a Hyper goes on first. The Hyper recognizer needs no clock of its own:
   it decides on the next key or the key's up, and the arbiter's `timedOut` hook asks it at its `holdTime`. Keep `timedOut`
   returning nil for every recognizer that has no use for it. Model test: `KeyModelTests` arms Hyper and Super (random sets).

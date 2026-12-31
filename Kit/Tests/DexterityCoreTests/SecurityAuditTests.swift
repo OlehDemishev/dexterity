@@ -29,6 +29,7 @@ final class SecurityAuditTests: XCTestCase {
         case getMenuShortcutsSettings, saveMenuShortcutsSettings
         case getKeepAwake, saveKeepAwake, holdAwake, releaseAwake
         case getMacLoad, saveMacLoad, setMacSectionOnScreen
+        case getFans, setFansOnScreen, setFanControl, setFanProfile, checkFans, allowFanHelper, toggleFanBoost, saveFanPresets, getWindowSettings, saveWindowSettings, getWindowLayouts, saveWindowLayout, deleteWindowLayout, setWindowLayoutAutomatic, restoreWindowLayout, getScrollSettings, saveScrollSettings
         case getQuickActions, saveQuickActions, performQuickAction, dismissQuickNotice, confirmEmptyTrash, cancelEmptyTrash
         case startMacroRecording, stopMacroRecording, cancelMacroRecording, getMacroRecording
     }
@@ -106,6 +107,23 @@ final class SecurityAuditTests: XCTestCase {
         case .saveMenuShortcutsSettings: return .saveMenuShortcutsSettings
         case .saveMacLoad: return .saveMacLoad
         case .setMacSectionOnScreen: return .setMacSectionOnScreen
+        case .getFans: return .getFans
+        case .setFanControl: return .setFanControl
+        case .setFanProfile: return .setFanProfile
+        case .checkFans: return .checkFans
+        case .toggleFanBoost: return .toggleFanBoost
+        case .getWindowSettings: return .getWindowSettings
+        case .saveWindowSettings: return .saveWindowSettings
+        case .getWindowLayouts: return .getWindowLayouts
+        case .getScrollSettings: return .getScrollSettings
+        case .saveScrollSettings: return .saveScrollSettings
+        case .saveWindowLayout: return .saveWindowLayout
+        case .deleteWindowLayout: return .deleteWindowLayout
+        case .setWindowLayoutAutomatic: return .setWindowLayoutAutomatic
+        case .restoreWindowLayout: return .restoreWindowLayout
+        case .saveFanPresets: return .saveFanPresets
+        case .allowFanHelper: return .allowFanHelper
+        case .setFansOnScreen: return .setFansOnScreen
         case .getQuickActions: return .getQuickActions
         case .saveQuickActions: return .saveQuickActions
         case .performQuickAction: return .performQuickAction
@@ -175,6 +193,8 @@ final class SecurityAuditTests: XCTestCase {
             .getMenuShortcutsSettings, .saveMenuShortcutsSettings(settings: MenuShortcutsSettings(exceptions: ["com.example.app"])),
             .getMacLoad, .saveMacLoad(settings: MacLoadSettings(notifications: true)), .setMacSectionOnScreen(active: true),
             .setMacSectionOnScreen(active: false),
+            .getFans, .setFansOnScreen(active: true),
+            .setFanControl(enabled: true), .setFanProfile(.turbo), .checkFans, .toggleFanBoost, .saveFanPresets([]), .allowFanHelper, .getWindowSettings, .saveWindowSettings(WindowSettings()), .getWindowLayouts, .saveWindowLayout(name: "a"), .deleteWindowLayout(name: "a"), .setWindowLayoutAutomatic(name: "a", on: true), .restoreWindowLayout(name: "a"), .getScrollSettings, .saveScrollSettings(ScrollSettings()),
             .getQuickActions, .saveQuickActions(settings: QuickActionsSettings(hidden: [.emptyTrash])), .dismissQuickNotice,
             .performQuickAction(action: .emptyTrash), .performQuickAction(action: .ejectDisks), .confirmEmptyTrash(question: 1),
             .cancelEmptyTrash(question: 1), .runActions(actions: [.system(command: .emptyTrash)]),
@@ -206,6 +226,7 @@ final class SecurityAuditTests: XCTestCase {
                                          .startMacroRecording, .stopMacroRecording, .cancelMacroRecording, .getMacroRecording,
                                          .getKeepAwake, .saveKeepAwake,
                                          .getMacLoad, .saveMacLoad, .setMacSectionOnScreen,
+                                         .getFans, .setFansOnScreen, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper, .getWindowSettings, .saveWindowSettings, .getWindowLayouts, .saveWindowLayout, .deleteWindowLayout, .setWindowLayoutAutomatic, .restoreWindowLayout, .getScrollSettings, .saveScrollSettings,
                                          .getQuickActions, .saveQuickActions, .performQuickAction, .dismissQuickNotice,
                                          .confirmEmptyTrash, .cancelEmptyTrash]
 

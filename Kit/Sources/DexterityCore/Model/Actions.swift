@@ -4,18 +4,37 @@ public enum SnapPosition: String, Codable, CaseIterable, Sendable {
     case leftHalf, rightHalf, topHalf, bottomHalf
     case topLeft, topRight, bottomLeft, bottomRight
     case maximize, center
+    /// ADR-0066 point 1. A file of this version with one of these is unreadable (kept) for an older one.
+    case leftThird, centerThird, rightThird, leftTwoThirds, rightTwoThirds
+    case topLeftSixth, topCenterSixth, topRightSixth, bottomLeftSixth, bottomCenterSixth, bottomRightSixth
+    case nextDisplay, previousDisplay
+    /// Back to where the window was before Dexterity moved it.
+    case restore
 }
 
 public enum SystemCommand: String, Codable, CaseIterable, Sendable {
     case missionControl, lockScreen, sleepDisplay
     /// Quick actions (#172, ADR-0062 point 6). A file of this version with one of them is unreadable (kept) for an older one.
     case toggleDarkMode, ejectDisks, emptyTrash
+    /// The fans (ADR-0065 point 7). Unreadable (kept) for an older version too.
+    case fanBoost, fansMacOS, fansSilent, fansAdaptive, fansTurbo
+    /// The Space to the left or right, by macOS's own shortcut (ADR-0066 point 8). Unreadable (kept) for an older version too.
+    case previousSpace, nextSpace
+
+    public var isSpaceCommand: Bool { self == .previousSpace || self == .nextSpace }
+
+    public var isFanCommand: Bool {
+        switch self {
+        case .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo: return true
+        case .missionControl, .lockScreen, .sleepDisplay, .toggleDarkMode, .ejectDisks, .emptyTrash, .previousSpace, .nextSpace: return false
+        }
+    }
 
     /// One of those three: the engine performs them itself, and they stop while Dexterity is paused.
     public var isQuickAction: Bool {
         switch self {
         case .toggleDarkMode, .ejectDisks, .emptyTrash: return true
-        case .missionControl, .lockScreen, .sleepDisplay: return false
+        case .missionControl, .lockScreen, .sleepDisplay, .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo, .previousSpace, .nextSpace: return false
         }
     }
 }
@@ -59,6 +78,10 @@ public enum Action: Hashable, Sendable {
     case runShell(command: String)
     case runAppleScript(source: String)
     case snapWindow(position: SnapPosition)
+    /// Moves the front window to an area of a grid over its display (ADR-0066 point 1). `{"snapToArea":{"area":{…}}}`.
+    case snapToArea(area: GridArea)
+    /// Puts windows back where a saved layout had them (ADR-0066 point 5). `{"restoreLayout":{"name":"Work"}}`.
+    case restoreLayout(name: String)
     case system(command: SystemCommand)
     case showHUD(text: String)
     case delay(seconds: Double)
@@ -107,6 +130,7 @@ public enum Action: Hashable, Sendable {
         case .setVariable(let name, let value): return VariableRules.isValid(name) && VariableRules.isValid(value)
         case .toggleVariable(let name): return VariableRules.isValid(name)
         case .switchLayout(let target): return target.isStorable
+        case .snapToArea(let area): return area.isValid
         case .playMacro(let macro): return macro.isStorable
         default: return true
         }
@@ -180,6 +204,11 @@ public enum Action: Hashable, Sendable {
         case .openURL(let url):
             return Loc.format("Open %@", url, comment: "Action title: open an app or a link. %@ is an app name, a bundle ID or a link.")
         case .snapWindow(let position): return position.actionTitle
+        case .restoreLayout:
+            // No layout's name: rule names, summaries and logs are made of titles.
+            return Loc.string("Restore window layout", comment: "Action: put windows back where a saved layout had them.")
+        case .snapToArea(let area):
+            return Loc.format("Move window to %1$lld × %2$lld cells of a grid", area.width, area.height, comment: "Action title: move the front window to an area of a grid; %1$lld is how many cells wide, %2$lld how many high.")
         case .system(let command): return command.title
         case .showHUD(let text):
             return Loc.format("Show “%@”", text, comment: "Action title: show this text on screen. Use the quotation marks of your language.")
@@ -210,7 +239,7 @@ public enum Action: Hashable, Sendable {
         case .runShell, .runAppleScript: return true
         case .openURL(let url): return !Self.opensOnlyAPage(url)
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
-             .sendShortcut, .openApp, .snapWindow, .system, .showHUD, .delay, .adjustLevel, .middleClick, .switchWindows,
+             .sendShortcut, .openApp, .snapWindow, .snapToArea, .restoreLayout, .system, .showHUD, .delay, .adjustLevel, .middleClick, .switchWindows,
              .pressKeys, .setVariable, .toggleVariable, .showSnippets, .switchLayout, .lockForCleaning, .playMacro, .keepAwake, .showMenuShortcuts:
             return false
         }
@@ -238,12 +267,12 @@ extension Action: Codable {
     private enum Kind: String, CodingKey {
         case quitFrontApp, forceQuitFrontApp, hideFrontApp, closeFrontWindow, minimizeFrontWindow, sendShortcut
         case openApp, openURL, runShell, runAppleScript, snapWindow, system, showHUD, delay, adjustLevel, middleClick
-        case switchWindows, pressKeys, setVariable, toggleVariable, showSnippets, switchLayout, lockForCleaning, playMacro, keepAwake
+        case switchWindows, pressKeys, setVariable, toggleVariable, showSnippets, switchLayout, lockForCleaning, playMacro, keepAwake, snapToArea, restoreLayout
         case showMenuShortcuts
     }
 
     private enum Parameters: String, CodingKey {
-        case combo, combos, bundleID, url, command, source, position, text, seconds, level, style, pick, name, value
+        case combo, combos, bundleID, url, command, source, position, text, seconds, level, style, pick, name, value, area
     }
 
     public init(from decoder: Decoder) throws {
@@ -284,6 +313,8 @@ extension Action: Codable {
         case .runShell: self = .runShell(command: try inner.decode(String.self, forKey: .command))
         case .runAppleScript: self = .runAppleScript(source: try inner.decode(String.self, forKey: .source))
         case .snapWindow: self = .snapWindow(position: try inner.decode(SnapPosition.self, forKey: .position))
+        case .snapToArea: self = .snapToArea(area: try inner.decode(GridArea.self, forKey: .area))
+        case .restoreLayout: self = .restoreLayout(name: try inner.decode(String.self, forKey: .name))
         case .system: self = .system(command: try inner.decode(SystemCommand.self, forKey: .command))
         case .showHUD: self = .showHUD(text: try inner.decode(String.self, forKey: .text))
         case .delay: self = .delay(seconds: try inner.decode(Double.self, forKey: .seconds))
@@ -352,6 +383,12 @@ extension Action: Codable {
         case .snapWindow(let position):
             var c = parameters(.snapWindow)
             try c.encode(position, forKey: .position)
+        case .snapToArea(let area):
+            var c = parameters(.snapToArea)
+            try c.encode(area, forKey: .area)
+        case .restoreLayout(let name):
+            var c = parameters(.restoreLayout)
+            try c.encode(name, forKey: .name)
         case .system(let command):
             var c = parameters(.system)
             try c.encode(command, forKey: .command)

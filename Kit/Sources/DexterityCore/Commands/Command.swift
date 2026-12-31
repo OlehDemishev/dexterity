@@ -191,6 +191,37 @@ public enum Command: Codable, Hashable, Sendable {
     /// `Engine.onMacLoad`. The app's windows only.
     case setMacSectionOnScreen(active: Bool)
 
+    // Fans (ADR-0065)
+    /// The newest reading of fans and temperatures, as `CommandResult.fans`. The app's windows only.
+    case getFans
+    /// The page that shows them appeared or went: while it is there, they are read every 2 s and `Engine.onFans` is called.
+    /// The app's windows only.
+    case setFansOnScreen(active: Bool)
+    /// The second switch: control of the fans. On registers the root helper (macOS asks the user), off removes it. The app's
+    /// windows only, as the next three.
+    case setFanControl(enabled: Bool)
+    case setFanProfile(FanProfile)
+    /// The check of a Mac nobody has tried: the fans turn faster for about a minute.
+    case checkFans
+    /// The gap and the cycling of "Move window" (ADR-0066). The app's windows only, both.
+    case getWindowSettings
+    case saveWindowSettings(WindowSettings)
+    /// What a mouse wheel does (ADR-0067 point 3). The app's windows only, both.
+    case getScrollSettings
+    case saveScrollSettings(ScrollSettings)
+    /// Saved window layouts (ADR-0066 point 5). The app's windows only, all of them.
+    case getWindowLayouts
+    case saveWindowLayout(name: String)
+    case deleteWindowLayout(name: String)
+    case setWindowLayoutAutomatic(name: String, on: Bool)
+    case restoreWindowLayout(name: String)
+
+    case toggleFanBoost
+    /// The user's own fan profiles. The app's windows only.
+    case saveFanPresets([FanPreset])
+    /// Registers the helper again or opens the System Settings page where it is allowed.
+    case allowFanHelper
+
     // The Accessibility permission (#156)
     /// Asks macOS for the permission and watches for it. The app's windows and menu only: no other program makes macOS prompt.
     case requestAccessibility
@@ -252,6 +283,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
              .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers, .getQuitProtection, .getCleaningLock,
              .getVariables, .listSnippets, .listShortcuts, .getMacroRecording, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings, .getMenuShortcutsSettings, .getKeepAwake, .getMacLoad, .setMacSectionOnScreen,
+             .getFans, .setFansOnScreen, .getWindowSettings, .getWindowLayouts, .getScrollSettings,
              .getQuickActions:
             return .read
         case .requestAccessibility:
@@ -282,7 +314,7 @@ public enum Command: Codable, Hashable, Sendable {
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
              .startMacroRecording, .stopMacroRecording, .cancelMacroRecording,
              .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveQuitProtection, .saveLayoutSettings, .saveMenuShortcutsSettings,
-             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad,
+             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper, .saveWindowSettings, .saveWindowLayout, .deleteWindowLayout, .setWindowLayoutAutomatic, .restoreWindowLayout, .saveScrollSettings,
              .saveQuickActions, .performQuickAction, .dismissQuickNotice, .confirmEmptyTrash, .cancelEmptyTrash,
              .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
             return .modify
@@ -353,6 +385,24 @@ public enum Command: Codable, Hashable, Sendable {
             return duration.seconds.map { "Keep the Mac awake for \(Int($0 / 60)) minutes" } ?? "Keep the Mac awake until switched off"
         case .releaseAwake: return "Stop keeping the Mac awake by hand"
         case .getMacLoad: return "Read the Mac load settings and readings"
+        case .getFans: return "Read the fans and temperatures"
+        case .setFanControl(let enabled): return enabled ? "Switch fan control on" : "Switch fan control off"
+        case .setFanProfile(let profile): if case .preset = profile { return "Set the fans to a profile of the user's own" }
+            return "Set the fans to \(profile)"
+        case .checkFans: return "Check the fans"
+        case .toggleFanBoost: return "Fan Boost"
+        case .getWindowSettings: return "Read the window settings"
+        case .saveWindowSettings: return "Save the window settings"
+        case .getScrollSettings: return "Read the wheel settings"
+        case .saveScrollSettings: return "Save the wheel settings"
+        case .getWindowLayouts: return "Read the window layouts"
+        case .saveWindowLayout: return "Save a window layout"
+        case .deleteWindowLayout: return "Delete a window layout"
+        case .setWindowLayoutAutomatic: return "Change a window layout"
+        case .restoreWindowLayout: return "Restore a window layout"
+        case .saveFanPresets: return "Save the fan profiles"
+        case .allowFanHelper: return "Set up the fan helper"
+        case .setFansOnScreen(let active): return active ? "Read the fans while they are shown" : "Stop reading the fans"
         case .getQuickActions: return "Read the quick actions"
         case .saveQuickActions: return "Save the quick actions settings"
         case .performQuickAction(let action): return "Quick action: \(action.rawValue)"
@@ -446,7 +496,7 @@ public enum Command: Codable, Hashable, Sendable {
 
     /// Only the app's own windows may send it: approvals (ADR-0034), the touch visualizer (ADR-0037) and its
     /// gesture check (ADR-0045), own shapes (ADR-0046) and key remaps (#103).
-    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest || isCleaningCommand || isMacroRecordingCommand || isKeepAwakeSettings || isMacLoadCommand || isQuickActionsCommand || isMenuShortcutsCommand }
+    public var isUIOnly: Bool { isApproval || isTouchVisualizer || isGestureCheck || isShapeCommand || isKeyRemapCommand || isVariableCommand || isSnippetCommand || isShortcutList || isLayoutList || isAccessibilityRequest || isCleaningCommand || isMacroRecordingCommand || isKeepAwakeSettings || isMacLoadCommand || isQuickActionsCommand || isFansCommand || isWindowsCommand || isMenuShortcutsCommand }
 
     /// Recording a macro writes down what the user types (ADR-0061 part 2): never for a link, a script, a local program or
     /// an agent.
@@ -492,6 +542,23 @@ public enum Command: Codable, Hashable, Sendable {
     public var isMacLoadCommand: Bool {
         switch self {
         case .getMacLoad, .saveMacLoad, .setMacSectionOnScreen: return true
+        default: return false
+        }
+    }
+
+    /// The Mac's fans and temperatures: for the app's windows (ADR-0065).
+    /// The settings of the module "Windows" (ADR-0066).
+    public var isWindowsCommand: Bool {
+        switch self {
+        case .getWindowSettings, .saveWindowSettings, .getWindowLayouts, .saveWindowLayout, .deleteWindowLayout,
+             .setWindowLayoutAutomatic, .restoreWindowLayout, .getScrollSettings, .saveScrollSettings: return true
+        default: return false
+        }
+    }
+
+    public var isFansCommand: Bool {
+        switch self {
+        case .getFans, .setFansOnScreen, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper: return true
         default: return false
         }
     }
@@ -718,6 +785,8 @@ public struct EngineStatus: Codable, Hashable, Sendable {
     public var keepAwake: KeepAwakeStatus?
     /// Counts up whenever anything of the module "Keep Awake" changes: the menu and Settings read it again then.
     public var keepAwakeRevision: Int?
+    /// The profile and Boost of the fans (ADR-0065); nil while they cannot be controlled.
+    public var fans: FanStatus?
     /// Counts up whenever the settings of "Mac load" change. Never a reading (ADR-0015).
     public var macLoadRevision: Int?
     /// Counts up whenever anything of "Quick actions" changes (#172); never what. Read it with `getQuickActions`.
@@ -820,6 +889,14 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case keepAwake(KeepAwakeState)
     /// `getMacLoad`.
     case macLoad(MacLoadState)
+    /// `getFans`.
+    case fans(FansState)
+    /// `getWindowSettings`.
+    case windowSettings(WindowSettings, macOSTiles: Bool)
+    /// `getScrollSettings`.
+    case scrollSettings(ScrollSettings)
+    /// `getWindowLayouts`.
+    case windowLayouts([WindowLayout])
     /// `getQuickActions`.
     case quickActions(QuickActionsState)
     /// `listSystemLevels`: every level, with why it cannot be changed if it cannot.

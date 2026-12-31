@@ -132,12 +132,32 @@ private struct ActionParameterInline: View {
 
     var body: some View {
         switch action.kind.parameter {
+        case .windowLayout:
+            if editor.windowLayoutNames.isEmpty {
+                Text("Save a layout in the section Windows first.", comment: "Editor of the action that restores a window layout: there is none yet.")
+                    .foregroundStyle(.secondary)
+            } else {
+                Picker(selection: Binding(get: { action.layoutName ?? "" }, set: { action = action.withLayoutName($0) })) {
+                    if !editor.windowLayoutNames.contains(action.layoutName ?? "") {
+                        Text("Choose a layout", comment: "Editor of the action that restores a window layout: none is chosen.").tag(action.layoutName ?? "")
+                    }
+                    ForEach(editor.windowLayoutNames, id: \.self) { Text(verbatim: $0).tag($0) }
+                } label: {
+                    Text("Layout", comment: "Editor of the action that restores a window layout: picker label.")
+                }
+                .labelsHidden()
+            }
+        case .gridArea:
+            GridAreaPicker(area: action.gridArea ?? GridArea()) { action = action.withGridArea($0) }
         case .snapPosition:
             Picker("Position", selection: Binding(
                 get: { action.snapPosition ?? .leftHalf },
                 set: { action = action.withSnapPosition($0) }
             )) {
-                ForEach(SnapPosition.allCases, id: \.self) { Text($0.title).tag($0) }
+                ForEach(SnapPosition.groups, id: \.self) { group in
+                    if group != SnapPosition.groups.first { Divider() }
+                    ForEach(group, id: \.self) { Text($0.title).tag($0) }
+                }
             }
             .labelsHidden()
             .fixedSize()

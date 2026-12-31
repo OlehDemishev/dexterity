@@ -164,3 +164,29 @@ a marker from another boot is not, no marker and nothing applied means no hiduti
   refuses unsigned or tampered feeds, and `release.sh` now refuses to build on a tampered one.
 - **Apple account or Developer ID compromised**: ask Apple to revoke the certificate; publish a notice.
 - **Vulnerability report**: handle privately (GitHub security advisories), fix, release a beta, then disclose.
+
+## Fan helper, self-review of 2026-12-30 (ADR-0065, before any use)
+
+Read: the daemon, the XPC contract, the engine, the journal and the actuator, all copied from MacFanOverride. Nothing was installed
+or run; no fan was written.
+
+| Point | Result |
+|---|---|
+| What crosses the XPC border | OK: five calls; requests at most 1024 bytes of JSON; no path, command or key name |
+| Who may call | Fixed here: team and identifier were checked, the hardened runtime was not; the daemon now reads the caller's flags. The read is by process id, so it is a second check, not the proof of identity |
+| Values | OK: the engine and the actuator both refuse a speed outside the firmware's minimum and maximum |
+| Back to macOS | OK in tests with fakes: lease of 8 s, lost connection, sleep, user switch, signals, watchdog, journal before the first write |
+| Other fan apps | Fixed here: MacFanOverride was not counted as one |
+| Second power | Removed here: Low Power Mode (`pmset`), ADR-0065 point 10 |
+| Journal | OK: a root-only folder, ownership and type checked before reading |
+| Open | Signing, registration and release checks do not exist yet. Force quit, sleep, update and quit at full speed need a real Mac |
+
+Second reading before the merge (2026-12-30, all five files again): nothing new to fix. One weak spot of the original stays: with a
+journal it cannot decode the helper exits at start instead of handing the fans back, and only a restart of the Mac would end a manual
+mode. The write is atomic and synced and the folder is root-only, so this needs a damaged disk. Closed with fan control (2026-12-30):
+a journal that cannot be read now hands every fan back before anything else, unless another fan app runs.
+
+Fan control in the app (2026-12-30): the app bundle carries the helper and registers it only after the user's switch; the commands are
+the app's windows' only; no profile is stored, so after a start macOS has the fans; any answer that is not "still held" ends the control
+and it is not taken again. Release checks verify the helper's signature.
+

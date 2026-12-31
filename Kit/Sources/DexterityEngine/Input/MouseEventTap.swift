@@ -21,6 +21,8 @@ struct MouseEvent {
     /// What a down event says about its source (`ClickOrigin`); nil for other events and in tests that do not
     /// care.
     var signals: MouseDownSignals?
+    /// The modifier keys held, of the four a shortcut has.
+    var modifiers: Set<KeyModifier> = []
 }
 
 /// What `TrackpadModule` needs from the click tap. Tests pass a fake. Everything is called on the input thread.
@@ -133,6 +135,11 @@ final class MouseEventTap: MouseTapping {
         default: return nil
         }
         let location = event.location
+        var modifiers: Set<KeyModifier> = []
+        for (flag, modifier) in [(CGEventFlags.maskControl, KeyModifier.ctrl), (.maskAlternate, .opt),
+                                 (.maskShift, .shift), (.maskCommand, .cmd)] where event.flags.contains(flag) {
+            modifiers.insert(modifier)
+        }
         return MouseEvent(
             kind: kind, button: button, x: Double(location.x), y: Double(location.y),
             synthetic: event.getIntegerValueField(.eventSourceUserData) == syntheticEventMarker,
@@ -142,7 +149,8 @@ final class MouseEventTap: MouseTapping {
             ),
             signals: kind == .down
                 ? MouseDownSignals(subtype: event.getIntegerValueField(.mouseEventSubtype))
-                : nil
+                : nil,
+            modifiers: modifiers
         )
     }
 }

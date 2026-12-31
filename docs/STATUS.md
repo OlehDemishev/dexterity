@@ -1,37 +1,63 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** Step 3 — Keyboard: A-H done; v0.1.0-beta.542 is out (new: one main window with Overview, Rules and Keyboard; the Mac's load; quick actions)
-**Updated:** 2026-12-30
+**Stage:** finishing the roadmap: fans, windows, the mouse's wheel and buttons and dexterity:// links are merged
+**Updated:** 2026-12-31
 
 **Now:**
+- the key model failure of seed 14568892244071287940 is settled (the test model, not the engine)
+
+**Next:**
+- mouse pointer speed (ADR-0067 point 5); Dock previews (ADR-0066 point 7)
+- #112, #114, PR 147; automation (CLI, App Intents, MCP, HTTP); utilities; step 7
+
+**Needs Oleh:**
+- a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
+<!-- summary:end -->
+
+## 2026-12-30 — The key model's Shift failure (branch `fix/key-model-shift`)
+
+Done: seed 14568892244071287940 (round 361) was the test model's mistake, not the engine's. The user's Shift was down when
+a modifier-holding key took over, the user let Shift go, and that key's up was dropped on purpose by the model. The engine
+cannot know about an up that never arrives, so it goes on applying the key's modifiers until the key is pressed again
+(ADR-0050 point 7). The model forgot such a key and said nobody held Shift. It now allows exactly the flags the arbiter held
+for a holder whose up it dropped, until that key is pressed again or an end. The short sequence is
+`HyperSuperTests.testAHoldWhoseUpNeverCameKeepsItsShiftUntilTheKeyIsPressedAgain`, with and without the up.
+`MODEL_ONE=<round>` now runs one round and prints the events up to its first failure.
+Longer runs (60,000 rounds) then found four more mistakes of the model, none of the engine:
+- it went on stamping a Control it had posted on later events after a blind release (seed 265595749793278138);
+- it did not expect a leader sequence that takes a layer's target key to let go an older typed press of it first, whose up
+  was lost (ADR-0052, seed 9783185005083998699);
+- it expected a tap's output to carry a Shift the user had already let go, whose release was only queued behind the tap
+  (seed 18135475757359632733; `LayerTests.testATapDecidedAfterShiftWasLetGoDoesNotCarryIt`).
+- its last step, pressing every key once more, held a tap-hold key too long to type anything, so a letter that an end had
+  forgotten and whose up never came stayed down; it now taps those keys as well (seed 14568892244071287940, round 34513;
+  `KeyPressTests.testATapLetsGoAPressThatAnEndForgot`). On a Mac this is: after such a loss, tap the key once.
+Still failing after the last ten long runs (8 green, 2 red), recorded in an issue and not chased further:
+`MODEL_SEED=4272212921566968224` round 47941 (model: the healing step again, for another holder key) and
+`MODEL_SEED=14712953060732556961` round 44224 (a tap's Escape carries a Shift let go just before it, in a nine-key roll
+over Hyper; not settled whether macOS would show that Shift, so whether it is the model or the engine).
+Releases: in both v0.1.0-beta.542 and build 615 (39780d3) a lost up leaves the modifiers on, as above. beta.542 is worse: it
+counts the next press of that key as a second keyboard, so pressing it again does not heal; Pause or sleep does. That was
+fixed by #127, which build 615 has.
+
+## 2026-12-30 — Click on the Dock icon minimizes (branch `feat/dock-minimize`)
+
+Done: ADR-0066 point 7, first half: with the switch on (off by default), a click on the Dock icon of the app in front puts
+its front window into the Dock. The click itself goes to the Dock unchanged.
+Checked: `./scripts/check.sh` on the head commit; `WindowDragTests` with fakes. No window was moved or minimized.
+Left: Dock previews (they need Screen Recording). Not tried on a real Mac: the Dock's Accessibility attributes are as
+documented, not verified here.
+
+Found on the way, in code this branch does not touch: `KeyModelTests.testRandomStreamsKeepEveryInvariant` fails with
+`MODEL_SEED=14568892244071287940` ("a key carried the modifier 56 that nobody held", left Shift). It reproduces every time.
+Whether the key engine or the test's model is wrong is not known yet. Look at it first.
+
 - v0.1.0-beta.542 is on the owner's Mac mini and works (2026-12-29); the detailed hand checks below are open
 - #180 (ADR-0064): one window with sections is complete; the Settings window is gone. For the next beta: the sections Trackpad, Snippets, Keyboard
   Shortcuts, System, General and Permissions
 - #111: F1 to F12 per app is decided (ADR-0059); it is built after a short trial on a Mac with an Apple keyboard (PR 162)
 - #113: the front app's menu shortcuts while Command is held: built (ADR-0057, PR 147), checked and read; merged only after a try on a real Mac; the list of all shortcuts is in main
-
-**Next:**
-- #113: menu shortcuts while Command is held (ADR-0057): the try on a real Mac
-- #127: Hyper and Super after a lost key-up (needs a check with a Bluetooth keyboard)
-- #112: repeated letters and the built-in keyboard off (both need the trial's answer about the keyboard's number)
-- the few points of #93 still open; #39 remaining hardening from the security audit
-
-**Needs Oleh:**
-- fans (ADR-0065): installing and running the root helper on a Mac; decisions themselves need no yes any more (rule 11)
-- #111: run the F1 to F12 trial on the MacBook Air (the command is in PR 162) and send the result
-- v0.1.0-beta.542: the new window (#180): the lists in PRs 183, 184 and 185; the Mac's load: close the menu on its section and see that Dexterity goes quiet, numbers against Activity Monitor, a notification (#172); quick actions, the Trash question above all (#172)
-- 495: the menu in sections: every icon, ⌘Q, More (#175); Keep Awake: switch it on in Settings → System (#172)
-- 495: mouse keys: speed, a drag, a double click, two displays, the sign (#114)
-- 495: a macro: keys and clicks in the right place, stopped by a key and by a click (#114, the list is in PR 171); recording one and playing it back
-- since 451: ⌘Q and ⌘W held in a few apps, the cleaning lock with both ⌘ keys and with its clock (#112); since 425: the layout per app and its label (#110), the permission window on the MacBook Air (#156)
-- since v0.1.0-beta.409: hand check on a real Mac: snippets (PR 142), layers (PR 126), sequences (PR 128), conditions (PR 131), tap-hold (PR 125), Caps Lock beside BetterDisplay (PR 154)
-- #65: try brightness on the MacBook Air (its own display)
-- v0.1.0-beta.195: update the MacBook Air with Check for Updates… (the first in-app update)
-- #9: decide on an offline copy of the update key; #41: read the Ukrainian texts; #7, #23, #8: hand checks from PR #28, #27, #14
-- SSH host `air` for the MacBook Air (community PRs)
-- hand check of Hyper/Super on a real keyboard (Caps Lock + key, nothing stuck after letting go, Quit, lock screen), open since beta.237
-<!-- summary:end -->
 
 ## 2026-12-30 — Menu shortcuts while Command is held (branch `feat/menu-shortcuts`)
 
@@ -43,6 +69,196 @@ next reading, an app without menus was watched on and made the action do nothing
 reading still asked for titles, a column one line too long, keys seen during a cleaning lock or a macro recording, off items too faint. All fixed; six of
 the fixes were taken back one by one and a test failed each time.
 Left: the real Accessibility reader and the panel on screen have never run. The list for the try is in PR 147; no merge before it.
+
+## 2026-12-30 — Trackpad page (branch `feat/trackpad-page`)
+
+Done: the three pages of the section Trackpad are cards in two columns (one in a narrow window) that use the window's width,
+in place of a narrow form with an empty strip.
+Checked: `./scripts/check.sh` on the head commit; pictures of the three pages drawn off screen (`AppCheck --render`), looked
+at in English and German.
+Left: mouse pointer speed and acceleration (ADR-0067 point 5) is not built: the ADR asks for a trial on a real Mac first
+(whether changing it holds and can be put back), and nothing is shown that is not known to work.
+
+## 2026-12-30 — Smooth scrolling (branch `feat/smooth-scroll`)
+
+Done: ADR-0067 points 3 and 4: a wheel can glide (off by default); a glide ends at a button press, when the pointer moves
+away, when another app comes to the front, on the wheel turning back, and at the latest 1 s after the last step. A list of
+apps where the wheel is left as macOS has it.
+Checked: `./scripts/check.sh` on the head commit; `SmoothScrollTests` (pure), `ScrollTests`. No event was tapped or posted.
+Left: per app the changes are only on or off, not different values. "Another window" is judged by the pointer moving 40
+points. Feel (speed of the glide) needs a trial in a browser and Xcode.
+
+## 2026-12-30 — Screen corners and edges (branch `feat/screen-corners`)
+
+Done: ADR-0067 point 6: a rule can start when the pointer rests in a corner or at an edge (0.2 s), or the wheel turns there.
+The pointer is only listened to, and only while such a rule exists. No edge where the next screen goes on.
+Checked: `./scripts/check.sh` on the head commit; `ScreenEdgeTests` (pure). No tap was made.
+Left: the time cannot be chosen; the wheel's step still reaches the app under the pointer; the editor names macOS's hot
+corners in general, not which one is set. Not tried with a real mouse.
+
+## 2026-12-30 — Mouse buttons (branch `feat/mouse-buttons`)
+
+Done: ADR-0067 points 1 and 2 in one change: a rule can start from mouse button 3 and up: click, double click, hold, or hold
+and move up, down, left or right, with modifier keys. A button is taken only while such a rule can run; a press that turns
+out to be no gesture is given back as a click.
+Checked: `./scripts/check.sh` on the head commit; `MouseButtonTests`, `MouseButtonEngineTests` (fake tap). No button was
+tapped or clicked.
+Left: dragging with a button that has a rule does not drag (the press is kept until it is decided). Not tried with a real
+mouse; some special buttons may send nothing without the maker's program.
+
+## 2026-12-30 — Automation: the URL scheme (branch `feat/url-scheme`)
+
+Done: `dexterity://run?rule=Name` runs a rule that allows links (ADR-0016); the rule's menu allows it and copies the link.
+Nothing else can be asked by a link.
+Checked: `./scripts/check.sh` on the head commit; `DexterityLinkTests`. No link was opened on this Mac.
+Left: `dex` CLI, App Intents, other triggers, importers, MCP, HTTP. Not tried with the built app.
+
+## 2026-12-30 — Shaky tests (#203) (branch `fix/shaky-tests`)
+
+Done: the window-switch test raced with itself (the list's block queued the last forget behind the barrier the test waited on);
+it now waits for that too. Nothing it checks changed.
+Checked: `./scripts/check.sh` on the head commit.
+Left: the cause of the other one (`testTheNextKeySeesTheNewValueWhileTheActionQueueIsBlocked`: on CI the plain `j` matched a rule
+once) is not known; it did not fail here. The assertion now prints the variables and the last event, so the next failure says
+more. #203 stays open.
+
+## 2026-12-30 — Mouse: the wheel (branch `feat/mouse-scroll`)
+
+Done: ADR-0067 accepted and in main. Point 3: a module and section Mouse (off by default): the wheel's direction turned round
+without touching the trackpad, how far a step goes, and a key for faster, slower, sideways or zoom.
+Checked: `./scripts/check.sh` on the head commit; `ScrollTests` (pure). No event was tapped or posted.
+Left: smooth scrolling (points 3 and 4) and per-app settings are not built and not shown. Points 1, 2, 5, 6, 7. Not tried
+with a real mouse.
+
+## 2026-12-30 — Windows: the green button fills the screen (branch `feat/window-green`)
+
+Done: ADR-0066 point 6, first half (off by default): a plain click on a green button makes the window fill its screen.
+Checked: `./scripts/check.sh` on the head commit; `WindowDragTests` with fakes.
+Left, and why:
+- Quitting chosen apps when their last window closes (point 6): Accessibility lists only the current Space's windows, so
+  "no window left" cannot be told safely yet; it needs a trial on a real Mac. Not shown in the window.
+- Dock previews and click to minimize (point 7): previews need Screen Recording and pictures of windows (also open from
+  point 4). Not started, not shown.
+- Not tried on a real Mac: whether the green button is recognised in common apps.
+
+## 2026-12-30 — Windows: go to the next or previous Space (branch `feat/window-spaces`)
+
+Done: ADR-0066 point 8: two system commands for rules that press macOS's own "move left or right a space" shortcut; if it is off,
+a note on screen says where to turn it on.
+Checked: `./scripts/check.sh` on the head commit; `SpaceShortcutTests` (no key is pressed).
+Left: ADR-0066 points 6 and 7. Not tried on a real Mac.
+
+## 2026-12-30 — Windows: saved layouts (branch `feat/window-layouts`)
+
+Done: ADR-0066 point 5: save the windows as they are under a name, restore from the section Windows, by a rule (action "Restore
+window layout") or by choice when the same displays are connected again. Stored: app, order, display frame, area; no titles.
+Checked: `./scripts/check.sh` on the head commit; `WindowLayoutTests` (pure).
+Left: starting apps that are not open (the ADR's option) is not built and not shown. Not tried on a real Mac. ADR-0066 points 6–8.
+
+## 2026-12-30 — Windows: a switcher on its own shortcut (branch `feat/window-switcher`)
+
+Done: ADR-0066 point 4 (off by default): ⌥Tab, ⌥` or ⌃⌥Tab shows the open windows in the panel of ADR-0044; by choice only the
+front app's. ⌘Tab is not touched.
+Checked: `./scripts/check.sh` on the head commit; `WindowSwitcherKeysTests` with a fake tap and list.
+Left: pictures of the windows (the ADR's separate switch with Screen Recording) are not built and not shown in the window; no
+click in the panel to pick. Not tried on a real Mac. ADR-0066 points 5–8.
+
+## 2026-12-30 — Windows: drag to an edge or corner (branch `feat/window-edges`)
+
+Done: ADR-0066 point 3 (off by default): sides give halves, the top the whole screen, corners quarters, with a preview. It stays
+off while macOS tiles dragged windows itself, and says so.
+Checked: `./scripts/check.sh` on the head commit; `EdgeSnapTests` with fakes.
+Left: own grid areas cannot be chosen for an edge yet (the ADR names them); windows moved by the chosen-keys drag do not snap.
+Not tried on a real Mac. ADR-0066 points 4–8.
+
+## 2026-12-30 — Windows: move and resize by dragging (branch `feat/window-drag`)
+
+Done: ADR-0066 point 2. Holding exactly the chosen modifier keys (section Windows, none by default = off), a drag with the left
+button moves the window under the pointer, with the right one resizes it from the nearest corner. The click is kept from the app
+and goes on whenever in doubt.
+Checked: `./scripts/check.sh` on the head commit; `WindowDragTests` with a fake tap and fake windows.
+Left: ADR-0066 points 3–8. Not tried on a real Mac: how smoothly windows follow (Xcode, a browser, an Electron app).
+
+## 2026-12-30 — Windows: own grid areas, gaps, cycling (branch `feat/window-grid`)
+
+Done: ADR-0066 point 1 is complete. New action "Move window to an area" (a grid up to 12×12, dragged in the rule editor); a new
+section Windows with the gap (0–32 pt) and the switch "the same half again changes its width" (half → third → two thirds).
+Checked: `./scripts/check.sh` on the head commit; `WindowGridTests` (geometry only, no window is moved).
+Left: ADR-0066 points 2–8. Not looked at on a real Mac: the section Windows and the grid picker.
+
+## 2026-12-30 — Own fan profiles with curves (branch `feat/fans-presets`)
+
+Done: ADR-0065 step 6, the fan module is written. Up to 8 profiles of the user's own: a name, CPU or GPU temperature, 2 to 8 points in
+percent of the fan's range; an editor with a drawn curve; chosen on the page and in the menu. Kept in modules/fans.json.
+Checked: `./scripts/check.sh`, fake fans only. The window was not looked at by eye.
+Left: everything on a real Mac (needs a yes to install the helper).
+
+## 2026-12-30 — Fan profiles Silent and Adaptive, Boost, menu and actions (branch `feat/fans-profiles`)
+
+Done: ADR-0065 step 4 and most of step 5. Silent (the original's curve) and Adaptive (a plain formula around 65 °C) follow the CPU's
+temperature; Boost is Turbo for 5 minutes; a card in the menu; rules can run Boost and every profile, without approval. Not taken from
+MacFanOverride: trends, power readings, scenarios, the battery.
+Checked: `./scripts/check.sh`, fake fans only.
+Left: own presets with curves (ADR-0065 step 6); trying the curves on a real Mac.
+
+## 2026-12-30 — Fan control: macOS, Turbo and the check (branch `feat/fans-control`)
+
+Done: ADR-0065 step 3. A second switch on the Fans page installs the helper (SMAppService), profiles macOS and Turbo, the check of a Mac
+nobody has tried, and every way back to macOS. The app bundle carries the helper; release.sh verifies its signature. A damaged journal
+now hands the fans back. Not copied: MacFanOverride's older-helper and per-fan qualification paths.
+Checked: `./scripts/check.sh` against fake fans and a fake helper only. Nothing installed, registered or run; no fan written.
+Left: Silent, Boost, menu and actions, Adaptive, presets. On a real Mac (needs Oleh's yes): allow the helper, check, Turbo, then quit,
+force quit, sleep and update at full speed. `SECURITY-CHECKLIST.md` before the first beta with the helper.
+
+## 2026-12-30 — The app has an icon (branch `feat/app-icon`)
+
+Done: Dexterity had no icon at all, so Finder, the Dock and the update window showed the empty macOS placeholder. Oleh chose the letter D with a
+finger on its line out of three drafts. The drawings are in `design/icon`, the asset catalog in `App/Resources/Assets.xcassets`; the 16 and 32 point
+sizes have their own heavier drawing.
+Checked: `./scripts/check.sh`; looked at from 16 to 512 points on light and dark.
+Left: a layered Icon Composer version for the tinted and clear looks of macOS.
+
+## 2026-12-30 — Fan helper, built and not used (branch `feat/fans-helper`)
+
+Done: the root helper's code from MacFanOverride with its tests against fakes; self-review in `docs/SECURITY-AUDIT.md`.
+Checked: `./scripts/check.sh`, CI. Nothing installed, registered or run; no fan written.
+Merged after a second security reading (PR 201). Control in the app, the bundle target, signing and registration are not written.
+
+## 2026-12-30 — More window places (branch `feat/window-places`)
+
+Done: the Move window action has thirds, two thirds, sixths, next and previous display, and back to the previous place (ADR-0066 point 1,
+first part; set to Accepted under CLAUDE.md rule 11). No third-party code: the geometry extends Dexterity's own.
+Checked: `./scripts/check.sh`, CI. Not tried by hand on real windows.
+Left: own grid area, gaps, cycling a half through thirds; points 2 to 8.
+
+## 2026-12-30 — The main window looks finished (branch `feat/window-look`)
+
+Done: graphite surfaces with the one teal accent (values after MacFanOverride, credited); one type scale and one grid for every section; hover and
+short animations on switches and chips, none with Reduce Motion. Overview: every tile has a picture or live content, dimmed in place while its
+feature is off, one short line; the trackpad's tile is the largest, shortcuts and windows are strips, the page fits a window. No feature, format or
+engine change; no new texts. The English "Keyboard" in the Russian pictures was only the made-up module of the checks.
+Decided without asking: started from main, not from `feat/menu-shortcuts` (PR 147 waits for a try on a real Mac). The fans tile and page of PR 198 are
+adapted here; PR 147 has to adapt when it merges main: a new tile needs a `size`, an `about`, content with `.tilePicture()` and `TileFoot` (or `StripContent`);
+`OverviewModel.Keyboard` now has `changed`, `Trackpad` the two edge levels; section pages use `lookForm()`, `lookNote()` and the measures in `Look/`.
+Checked: check.sh; pictures of the sections in ru, de and en (dark; light and the smallest window too) compared with the drawings. Pictures before
+and after are in `~/Projects/_orchestrator/briefs/dexterity-look/`.
+CI: green on an earlier commit (before PR 200 was merged in). On the head `f38c43d` two attempts each failed one engine timing test that this
+change does not touch (issue 203; both classes passed 20 times in a row here), and GitHub gave the third no machine. `./scripts/check.sh` green
+on `f38c43d` counts instead (`~/Projects/CLAUDE.md`, CI).
+Left: not tried on a real Mac: hover, the animations, Increase Contrast and Reduce Motion (pictures cannot show them).
+
+## 2026-12-30 — Hyper after a lost key-up (branch `feat/hyper-lost-up`)
+
+Done: a new press of Hyper, Super or a tap-hold key closes a hold whose key-up was lost (#127, ADR-0050 point 7).
+Checked: `./scripts/check.sh` green, CI. Not tried by hand: a Bluetooth keyboard switched off while Hyper is held.
+Left: the same Hyper key held on two keyboards is let go by the first up.
+
+## 2026-12-30 — Fans: speeds and temperatures (branch `feat/fans-reading`)
+
+Done: the module Fans (ADR-0065), reading half: System → Fans shows fan speeds (MacFanOverride's rotor and gauge) and temperatures.
+Off by default, no permission, nothing written to a fan. ADR-0065 set to Accepted under CLAUDE.md rule 11.
+Checked: `./scripts/check.sh` green, CI on PR 198. Not tried by hand: values against MacFanOverride on the Mac mini.
+Left: fan control and the helper (own PR, stays open).
 
 ## 2026-12-30 — Timers of the input thread on time (branch `fix/strict-timers`)
 

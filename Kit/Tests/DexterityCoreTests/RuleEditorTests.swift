@@ -41,7 +41,9 @@ final class TriggerCatalogTests: XCTestCase {
             // And a key pressed twice, two keys together (#106, ADR-0051): picked from the list, never recorded.
             .union(TriggerCatalog.keyPressTriggers)
             // And typing an abbreviation (#109, ADR-0054): picked from the list and filled in beside it, never recorded.
-            .union([TriggerCatalog.defaultTypedTrigger]))
+            .union([TriggerCatalog.defaultTypedTrigger])
+            // And a mouse button (ADR-0067): picked from the list, never recorded.
+            .union([TriggerCatalog.defaultMouseTrigger, TriggerCatalog.defaultEdgeTrigger]))
         XCTAssertEqual(TriggerCatalog.shapeTriggers.count, 8, "the eight ready-made shapes")
         XCTAssertTrue(TriggerCatalog.shapeTriggers.isDisjoint(with: TriggerRecording.recordableTrackpadTriggers),
                       "a shape is picked from the list, never recorded")
@@ -152,7 +154,21 @@ final class ActionCatalogTests: XCTestCase {
             .topHalf: "Window top half", .bottomHalf: "Window bottom half",
             .topLeft: "Window top left quarter", .topRight: "Window top right quarter",
             .bottomLeft: "Window bottom left quarter", .bottomRight: "Window bottom right quarter",
-            .maximize: "Maximize window", .center: "Center window"
+            .maximize: "Maximize window", .center: "Center window",
+            .leftThird: "Window left third",
+            .centerThird: "Window center third",
+            .rightThird: "Window right third",
+            .leftTwoThirds: "Window left two thirds",
+            .rightTwoThirds: "Window right two thirds",
+            .topLeftSixth: "Window top left sixth",
+            .topCenterSixth: "Window top center sixth",
+            .topRightSixth: "Window top right sixth",
+            .bottomLeftSixth: "Window bottom left sixth",
+            .bottomCenterSixth: "Window bottom center sixth",
+            .bottomRightSixth: "Window bottom right sixth",
+            .nextDisplay: "Window to the next display",
+            .previousDisplay: "Window to the previous display",
+            .restore: "Window back to its place"
         ]
         XCTAssertEqual(Set(expected.keys), Set(SnapPosition.allCases), "every position has a title")
         for position in SnapPosition.allCases {

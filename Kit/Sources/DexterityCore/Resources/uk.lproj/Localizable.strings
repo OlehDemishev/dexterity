@@ -120,6 +120,8 @@
 	<string>Макрос відтворюється лише зі збереженого правила.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Клавіша-модифікатор, натиснута окремо</string>
+	<key>A mouse button</key>
+	<string>Кнопка миші</string>
 	<key>A password field has the keyboard, so nothing was locked.</key>
 	<string>Клавіатуру займає поле пароля, тому нічого не заблоковано.</string>
 	<key>A password field has the keyboard, so nothing was recorded.</key>
@@ -142,6 +144,8 @@
 	<string>Правило для цієї клавіші чекає на ваше схвалення.</string>
 	<key>A rule for this key works only in some apps or modes.</key>
 	<string>Правило для цієї клавіші діє лише в деяких програмах або режимах.</string>
+	<key>A screen corner or edge</key>
+	<string>Кут або край екрана</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Торкнувся другий палець, тож це не було ковзання вздовж краю.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
@@ -232,20 +236,44 @@
 	<string>Запитати Siri про активне вікно</string>
 	<key>Ask Siri about selected area</key>
 	<string>Запитати Siri про вибрану область</string>
+	<key>Battery</key>
+	<string>Акумулятор</string>
+	<key>Battery gas gauge</key>
+	<string>Контролер заряду акумулятора</string>
+	<key>Battery sensor 1</key>
+	<string>Датчик акумулятора 1</string>
+	<key>Battery sensor 2</key>
+	<string>Датчик акумулятора 2</string>
 	<key>Beta</key>
 	<string>Бета</string>
 	<key>Bluetooth keyboard %@</key>
 	<string>Bluetooth-клавіатура %@</string>
+	<key>Bottom center sixth</key>
+	<string>Нижня середня шоста</string>
 	<key>Bottom half</key>
 	<string>Нижня половина</string>
 	<key>Bottom left quarter</key>
 	<string>Нижня ліва чверть</string>
+	<key>Bottom left sixth</key>
+	<string>Ліва нижня шоста</string>
 	<key>Bottom right quarter</key>
 	<string>Нижня права чверть</string>
+	<key>Bottom right sixth</key>
+	<string>Права нижня шоста</string>
 	<key>Brightness</key>
 	<string>Яскравість</string>
 	<key>Built-in trackpad</key>
 	<string>Вбудований трекпед</string>
+	<key>CPU average</key>
+	<string>Середнє по ЦП</string>
+	<key>CPU core average</key>
+	<string>Середнє по ядрах ЦП</string>
+	<key>CPU efficiency core %lld</key>
+	<string>Енергоефективне ядро ЦП %lld</string>
+	<key>CPU performance core %lld</key>
+	<string>Продуктивне ядро ЦП %lld</string>
+	<key>CPU zone Tp0V</key>
+	<string>Зона ЦП Tp0V</string>
 	<key>Cancel speech</key>
 	<string>Скасувати мовлення</string>
 	<key>Capital letters do not matter.</key>
@@ -268,6 +296,8 @@
 	<string>По центру</string>
 	<key>Center the window</key>
 	<string>По центру</string>
+	<key>Center third</key>
+	<string>Середня третина</string>
 	<key>Center window</key>
 	<string>Вікно по центру</string>
 	<key>Change the way Tab moves focus</key>
@@ -292,6 +322,8 @@
 	<string>Коло</string>
 	<key>Click</key>
 	<string>Клацання</string>
+	<key>Click of mouse button %lld</key>
+	<string>Клацання кнопкою миші %lld</string>
 	<key>Clicks</key>
 	<string>Клацання</string>
 	<key>Clicks are placed from: %@</key>
@@ -328,16 +360,22 @@
 	<string>Не вдалося зберегти параметри навантаження Mac.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Не вдалося зберегти параметри блокування для чищення.</string>
+	<key>Could not save the fan profiles.</key>
+	<string>Не вдалося зберегти профілі вентиляторів.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Не вдалося зберегти перепризначення клавіш.</string>
 	<key>Could not save the keyboard layout settings.</key>
 	<string>Не вдалося зберегти параметри розкладок клавіатури.</string>
 	<key>Could not save the layer settings.</key>
 	<string>Не вдалося зберегти налаштування шарів.</string>
+	<key>Could not save the layout. Check that windows are open and that Dexterity has the Accessibility permission.</key>
+	<string>Не вдалося зберегти розташування. Перевірте, чи відкриті вікна та чи має Dexterity дозвіл «Спеціальні можливості».</string>
 	<key>Could not save the menu shortcut settings.</key>
 	<string>Не вдалося зберегти параметри скорочень меню.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Не вдалося зберегти параметри модуля, тому нічого не змінено.</string>
+	<key>Could not save the mouse settings.</key>
+	<string>Не вдалося зберегти налаштування миші.</string>
 	<key>Could not save the quick actions settings.</key>
 	<string>Не вдалося зберегти параметри швидких дій.</string>
 	<key>Could not save the quit and close protection settings.</key>
@@ -360,6 +398,10 @@
 	<string>Не вдалося зберегти файл фрагментів, тому нічого не змінено. Файл вміщує щонайбільше 10 МБ.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Не вдалося зберегти налаштування клавіш із дотиком і утриманням.</string>
+	<key>Could not save the window settings.</key>
+	<string>Не вдалося зберегти налаштування вікон.</string>
+	<key>Could not switch fan control. Nothing about the fans was changed.</key>
+	<string>Не вдалося перемкнути керування вентиляторами. З вентиляторами нічого не змінено.</string>
 	<key>Dark Mode could not be switched.</key>
 	<string>Не вдалося перемкнути темний режим.</string>
 	<key>Decrease contrast</key>
@@ -396,6 +438,8 @@
 	<string>Dexterity було призупинено або Mac перейшов у режим сну, поки пальці лежали.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the shape was being drawn.</key>
 	<string>Dexterity було призупинено або Mac перейшов у режим сну, поки малювалася фігура.</string>
+	<key>Double click of mouse button %lld</key>
+	<string>Подвійне клацання кнопкою миші %lld</string>
 	<key>Double press of %@</key>
 	<string>Подвійне натискання %@</string>
 	<key>Double press of a key</key>
@@ -454,6 +498,22 @@
 	<string>Escape сам по собі не може бути лідером: Escape виходить із послідовності. Виберіть іншу клавішу або додайте модифікатор.</string>
 	<key>Every keyboard</key>
 	<string>Усі клавіатури</string>
+	<key>Fan Boost for 5 minutes</key>
+	<string>Прискорення вентиляторів на 5 хвилин</string>
+	<key>Fan ownership changed during control.</key>
+	<string>Під час керування вентиляторами почало керувати щось інше.</string>
+	<key>Fan speeds did not reach the targets within 30 seconds.</key>
+	<string>Вентилятори не досягли заданої швидкості за 30 секунд.</string>
+	<key>Fans</key>
+	<string>Вентилятори</string>
+	<key>Fans: Adaptive</key>
+	<string>Вентилятори: адаптивно</string>
+	<key>Fans: Silent</key>
+	<string>Вентилятори: тихо</string>
+	<key>Fans: Turbo</key>
+	<string>Вентилятори: турбо</string>
+	<key>Fans: macOS</key>
+	<string>Вентилятори: macOS</string>
 	<key>Fill</key>
 	<string>Заповнити</string>
 	<key>Finder did not answer in time. The Trash may still be emptying.</key>
@@ -472,14 +532,26 @@
 	<string>Примусово завершити програму</string>
 	<key>Forward Delete</key>
 	<string>Видалення вперед</string>
+	<key>Fresh temperatures within the allowed range are unavailable.</key>
+	<string>Немає свіжих температур у допустимих межах.</string>
 	<key>Front window’s top left corner</key>
 	<string>Лівий верхній кут переднього вікна</string>
 	<key>Full Screen Tile Left</key>
 	<string>Розмістити на весь екран зліва</string>
 	<key>Full Screen Tile Right</key>
 	<string>Розмістити на весь екран справа</string>
+	<key>GPU average</key>
+	<string>Середнє по ГП</string>
+	<key>GPU cluster %lld</key>
+	<string>Кластер ГП %lld</string>
+	<key>GPU cluster average</key>
+	<string>Середнє по кластерах ГП</string>
 	<key>Game Overlay</key>
 	<string>Шар гри</string>
+	<key>Go to the Space on the left</key>
+	<string>Перейти до простору ліворуч</string>
+	<key>Go to the Space on the right</key>
+	<string>Перейти до простору праворуч</string>
 	<key>Hide app</key>
 	<string>Сховати програму</string>
 	<key>Hide or show phrases</key>
@@ -490,6 +562,8 @@
 	<string>Утримуйте %@, щоб закрити</string>
 	<key>Hold %@ to quit</key>
 	<string>Утримуйте %@, щоб завершити</string>
+	<key>Holding mouse button %lld</key>
+	<string>Утримання кнопки миші %lld</string>
 	<key>Holds and taps beside resting fingers</key>
 	<string>Утримання й дотики поруч із нерухомими пальцями</string>
 	<key>Holds with your rules</key>
@@ -514,6 +588,8 @@
 	<string>Збільшити контрастність</string>
 	<key>Increase display brightness</key>
 	<string>Збільшити яскравість екрана</string>
+	<key>Internal drive</key>
+	<string>Вбудований накопичувач</string>
 	<key>Invert colors</key>
 	<string>Обернути кольори</string>
 	<key>It went in a direction no rule uses.</key>
@@ -594,6 +670,10 @@
 	<string>Клацання лівою кнопкою</string>
 	<key>Left half</key>
 	<string>Ліва половина</string>
+	<key>Left third</key>
+	<string>Ліва третина</string>
+	<key>Left two thirds</key>
+	<string>Ліві дві третини</string>
 	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
 	<string>Відпустіть Shift, Control, Option і Command, щоб перемикати програми.</string>
 	<key>Letter L</key>
@@ -646,6 +726,14 @@
 	<string>Режими</string>
 	<key>Mouse</key>
 	<string>Миша</string>
+	<key>Mouse button %lld and move down</key>
+	<string>Кнопка миші %lld і рух униз</string>
+	<key>Mouse button %lld and move left</key>
+	<string>Кнопка миші %lld і рух ліворуч</string>
+	<key>Mouse button %lld and move right</key>
+	<string>Кнопка миші %lld і рух праворуч</string>
+	<key>Mouse button %lld and move up</key>
+	<string>Кнопка миші %lld і рух угору</string>
 	<key>Mouse on I J K L</key>
 	<string>Миша на I J K L</string>
 	<key>Mouse on the Arrow Keys</key>
@@ -682,6 +770,10 @@
 	<string>Пересунути на простір праворуч</string>
 	<key>Move window</key>
 	<string>Перемістити вікно</string>
+	<key>Move window to %1$lld × %2$lld cells of a grid</key>
+	<string>Перемістити вікно на %1$lld × %2$lld клітинок сітки</string>
+	<key>Move window to an area</key>
+	<string>Перемістити вікно в область</string>
 	<key>Multitouch device</key>
 	<string>Мультисенсорний пристрій</string>
 	<key>Muted</key>
@@ -690,6 +782,8 @@
 	<string>Не працює ні модуль трекпеда, ні модуль клавіатури</string>
 	<key>New rule</key>
 	<string>Нове правило</string>
+	<key>Next display</key>
+	<string>Наступний дисплей</string>
 	<key>No finger landed in the strip along an edge a rule uses.</key>
 	<string>Жоден палець не торкнувся смуги вздовж краю, який використовує правило.</string>
 	<key>No module “%@”</key>
@@ -770,8 +864,14 @@
 	<string>Зводьте чи розводьте пальці недбало, дозволяючи їм трохи повертатися.</string>
 	<key>Play macro</key>
 	<string>Відтворити макрос</string>
+	<key>Pointer at the %@</key>
+	<string>Вказівник: %@</string>
 	<key>Pointer’s place at the start</key>
 	<string>Місце вказівника на початку</string>
+	<key>Power manager average</key>
+	<string>Середнє по контролеру живлення</string>
+	<key>Power supply</key>
+	<string>Блок живлення</string>
 	<key>Press %1$@ in %2$@</key>
 	<string>Натиснути %1$@ у %2$@</string>
 	<key>Press %@</key>
@@ -792,6 +892,10 @@
 	<string>Натиснути кілька клавіш</string>
 	<key>Pressed first, the leader starts this sequence instead of the keys pressed together of “%@”.</key>
 	<string>Натиснутий першим, лідер запускає цю послідовність замість одночасного натискання «%@».</string>
+	<key>Previous display</key>
+	<string>Попередній дисплей</string>
+	<key>Previous place</key>
+	<string>Попереднє місце</string>
 	<key>Quick Note</key>
 	<string>Швидка нотатка</string>
 	<key>Quick actions</key>
@@ -822,6 +926,8 @@
 	<string>Покладіть долоню й пальці на трекпед на кілька секунд, а потім підніміть їх.</string>
 	<key>Resting on a window picks it</key>
 	<string>Коротка зупинка на вікні вибирає його</string>
+	<key>Restore window layout</key>
+	<string>Відновити розташування вікон</string>
 	<key>Return</key>
 	<string>Return</string>
 	<key>Return to Previous Size</key>
@@ -852,6 +958,10 @@
 	<string>Клацання правою кнопкою</string>
 	<key>Right half</key>
 	<string>Права половина</string>
+	<key>Right third</key>
+	<string>Права третина</string>
+	<key>Right two thirds</key>
+	<string>Праві дві третини</string>
 	<key>Rotate</key>
 	<string>Обертання</string>
 	<key>Rotations</key>
@@ -1054,8 +1164,12 @@
 	<string>Цього правила вже немає у файлі правил у показаному вигляді, тому нічого не видалено. Перевірте список і спробуйте ще раз.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
 	<string>Це був жест. Запишіть комбінацію клавіш.</string>
+	<key>The CPU is above 85 °C: manual control may only speed the fans up, and above 100 °C only to maximum. macOS is back in control.</key>
+	<string>Процесор гарячіший за 85 °C: вручну вентилятори можна лише прискорювати, а понад 100 °C — тільки до максимуму. Керування знову в macOS.</string>
 	<key>The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>Файл параметрів «Не спати» змінився на диску, тому нічого не збережено. Параметри тепер показують файл таким, яким він є. Перевірте його й спробуйте ще раз.</string>
+	<key>The Mac is above 85 °C. Let it cool down, then check the fans again.</key>
+	<string>Mac гарячіший за 85 °C. Дайте йому охолонути й перевірте вентилятори ще раз.</string>
 	<key>The Mac load settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>Файл параметрів навантаження Mac змінився на диску, тому нічого не збережено. Тепер параметри показують файл таким, який він є. Перевірте його і спробуйте ще раз.</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
@@ -1082,6 +1196,12 @@
 	<string>Дотик був більшим за палець, як від долоні, тож це не утримання.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
 	<string>Контакт був більший за палець (наприклад, долоня), тож це не дотик.</string>
+	<key>The controller did not confirm the shared mode change.</key>
+	<string>Контролер не підтвердив зміну спільного режиму.</string>
+	<key>The controller rejected the request for shared manual mode.</key>
+	<string>Контролер відхилив спільний ручний режим.</string>
+	<key>The controller rejected the requested fan speed.</key>
+	<string>Контролер відхилив задану швидкість.</string>
 	<key>The distance between the fingers changed by %1$@, as in a pinch; a rotation allows %2$@.</key>
 	<string>Відстань між пальцями змінилася на %1$@, як під час зведення чи розведення; обертання допускає %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
@@ -1108,6 +1228,10 @@
 	<string>Малюнок мав довжину %1$@ ширини трекпеда; для фігури потрібно щонайменше %2$@.</string>
 	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
 	<string>Малюнок був майже прямою лінією: це проведення, а не фігура.</string>
+	<key>The fans cannot be controlled right now.</key>
+	<string>Зараз вентиляторами керувати не можна.</string>
+	<key>The fans did not return to macOS within 30 seconds.</key>
+	<string>Вентилятори не повернулися до macOS за 30 секунд.</string>
 	<key>The file has more than %lld columns, the most that can be imported.</key>
 	<string>У файлі понад %lld стовпців — більше імпортувати не можна.</string>
 	<key>The file holds more than %lld snippets, the most that can be imported.</key>
@@ -1170,6 +1294,8 @@
 	<string>Пальці повернулися на %1$.0f°; для обертання потрібно %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Пальці були надто близько, щоб виміряти відстань між ними, тож це не було розведення.</string>
+	<key>The helper lost contact with the app.</key>
+	<string>Помічник втратив зв’язок із програмою.</string>
 	<key>The keyboard layout did not change.</key>
 	<string>Розкладка клавіатури не змінилася.</string>
 	<key>The keyboard layout is not switched while macOS protects the keyboard (Secure Input).</key>
@@ -1462,16 +1588,26 @@
 	<string>Закріпити у верхній правій чверті</string>
 	<key>Toggle visibility</key>
 	<string>Перемкнути видимість</string>
+	<key>Top center sixth</key>
+	<string>Верхня середня шоста</string>
 	<key>Top half</key>
 	<string>Верхня половина</string>
 	<key>Top left quarter</key>
 	<string>Верхня ліва чверть</string>
+	<key>Top left sixth</key>
+	<string>Ліва верхня шоста</string>
 	<key>Top right quarter</key>
 	<string>Верхня права чверть</string>
+	<key>Top right sixth</key>
+	<string>Права верхня шоста</string>
+	<key>Trackpad</key>
+	<string>Трекпад</string>
 	<key>Trackpad &amp; Magic Mouse</key>
 	<string>Трекпед і Magic Mouse</string>
 	<key>Trackpad Settings…</key>
 	<string>Параметри трекпеда…</string>
+	<key>Trackpad actuator</key>
+	<string>Привід трекпада</string>
 	<key>Triangle</key>
 	<string>Трикутник</string>
 	<key>Try new features early. You also get every newer stable release.</key>
@@ -1502,6 +1638,8 @@
 	<string>Увімкнути або вимкнути функцію «Залишити на екрані»</string>
 	<key>Turn keyboard access on or off</key>
 	<string>Увімкнути чи вимкнути доступ із клавіатури</string>
+	<key>Turn on “Move left or right a space” in System Settings → Keyboard → Keyboard Shortcuts → Mission Control.</key>
+	<string>Увімкніть «Перейти на простір ліворуч/праворуч» у Системних параметрах → Клавіатура → Клавіатурні скорочення → Mission Control.</string>
 	<key>Turn speak item under the pointer on or off</key>
 	<string>Увімкнути чи вимкнути функцію «Промовляти елемент під вказівником»</string>
 	<key>Turn speak selection on or off</key>
@@ -1556,6 +1694,10 @@
 	<string>Зачекати %@ с</string>
 	<key>Wait between %1$@ and %2$@ seconds</key>
 	<string>Очікування — від %1$@ до %2$@ с</string>
+	<key>Wheel down at the %@</key>
+	<string>Коліщатко вниз: %@</string>
+	<key>Wheel up at the %@</key>
+	<string>Коліщатко вгору: %@</string>
 	<key>When %1$@ in %2$@ while %4$@, do %3$@</key>
 	<string>Коли %1$@ у %2$@, поки %4$@, виконати: %3$@</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
@@ -1588,24 +1730,54 @@
 	<string>Поки в macOS увімкнено «%@», Dexterity не затримує звичайне клацання: клацання відбувається, а це правило спрацює, коли ви відпустите трекпед.</string>
 	<key>Whole trackpad</key>
 	<string>Увесь трекпед</string>
+	<key>Wi-Fi module</key>
+	<string>Модуль Wi-Fi</string>
 	<key>Window %1$lld of %2$lld: %3$@</key>
 	<string>Вікно %1$lld з %2$lld: %3$@</string>
+	<key>Window back to its place</key>
+	<string>Повернути вікно на попереднє місце</string>
+	<key>Window bottom center sixth</key>
+	<string>Вікно в нижню середню шосту частину</string>
 	<key>Window bottom half</key>
 	<string>Вікно в нижню половину</string>
 	<key>Window bottom left quarter</key>
 	<string>Вікно в нижню ліву чверть</string>
+	<key>Window bottom left sixth</key>
+	<string>Вікно в ліву нижню шосту частину</string>
 	<key>Window bottom right quarter</key>
 	<string>Вікно в нижню праву чверть</string>
+	<key>Window bottom right sixth</key>
+	<string>Вікно в праву нижню шосту частину</string>
+	<key>Window center third</key>
+	<string>Вікно в середню третину</string>
 	<key>Window left half</key>
 	<string>Вікно в ліву половину</string>
+	<key>Window left third</key>
+	<string>Вікно в ліву третину</string>
+	<key>Window left two thirds</key>
+	<string>Вікно в ліві дві третини</string>
 	<key>Window right half</key>
 	<string>Вікно в праву половину</string>
+	<key>Window right third</key>
+	<string>Вікно в праву третину</string>
+	<key>Window right two thirds</key>
+	<string>Вікно в праві дві третини</string>
+	<key>Window to the next display</key>
+	<string>Вікно на наступний дисплей</string>
+	<key>Window to the previous display</key>
+	<string>Вікно на попередній дисплей</string>
+	<key>Window top center sixth</key>
+	<string>Вікно у верхню середню шосту частину</string>
 	<key>Window top half</key>
 	<string>Вікно у верхню половину</string>
 	<key>Window top left quarter</key>
 	<string>Вікно у верхню ліву чверть</string>
+	<key>Window top left sixth</key>
+	<string>Вікно в ліву верхню шосту частину</string>
 	<key>Window top right quarter</key>
 	<string>Вікно у верхню праву чверть</string>
+	<key>Window top right sixth</key>
+	<string>Вікно в праву верхню шосту частину</string>
 	<key>Windows</key>
 	<string>Вікна</string>
 	<key>Windows, in Dexterity's list</key>
@@ -1676,6 +1848,8 @@
 	<string>активна передня</string>
 	<key>front dock minimise</key>
 	<string>активне dock згорнути мінімізувати</string>
+	<key>grid area snap resize place custom</key>
+	<string>сітка область вікно розмір місце власна</string>
 	<key>hud message notify</key>
 	<string>hud повідомлення сповіщення</string>
 	<key>key double twice press modifier command shift option control</key>
@@ -1692,6 +1866,8 @@
 	<string>вбити примусово завершити активна</string>
 	<key>launch start application</key>
 	<string>запустити старт застосунок</string>
+	<key>layout windows restore arrange saved</key>
+	<string>розташування вікна відновити впорядкувати збережене</string>
 	<key>leader sequence key then keys hyper hint</key>
 	<string>лідер послідовність клавіша потім клавіші hyper підказка</string>
 	<key>left</key>
@@ -1702,6 +1878,8 @@
 	<string>вліво повернути крутити</string>
 	<key>lower part</key>
 	<string>нижня частина</string>
+	<key>macOS already runs the fans fast. Check them again when the Mac is idle.</key>
+	<string>macOS уже швидко крутить вентилятори. Перевірте їх ще раз, коли Mac буде без навантаження.</string>
 	<key>macOS cannot change the volume of this sound output.</key>
 	<string>macOS не може змінювати гучність цього пристрою виведення звуку.</string>
 	<key>macOS clicks where the pointer is</key>
@@ -1738,6 +1916,8 @@
 	<string>mission control замкнути сон дисплей екран темний режим вигляд вийняти диск смітник очистити</string>
 	<key>modifier alone single tap left right command option control shift</key>
 	<string>модифікатор окремо один дотик ліва права command option control shift</string>
+	<key>mouse button middle back forward side</key>
+	<string>миша кнопка середня назад вперед бічна</string>
 	<key>mouse button wheel third tab</key>
 	<string>миша кнопка коліщатко третя вкладка</string>
 	<key>press button force middle</key>
@@ -1750,6 +1930,8 @@
 	<string>правий край</string>
 	<key>right turn twist</key>
 	<string>вправо повернути крутити</string>
+	<key>screen corner edge hot pointer wheel</key>
+	<string>екран кут край активний вказівник коліщатко</string>
 	<key>script osascript</key>
 	<string>скрипт osascript</string>
 	<key>shortcut send keyboard combo</key>

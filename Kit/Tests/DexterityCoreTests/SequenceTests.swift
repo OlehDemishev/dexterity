@@ -361,14 +361,14 @@ final class SequenceTests: XCTestCase {
         _ = r.send(.down(hyperLeader, at: 1.3, flags: allFour))
         XCTAssertTrue(r.arbiter.isInSequence)
         XCTAssertFalse(r.arbiter.heldModifierFlags.isEmpty, "the holder holds the four modifiers")
-        // The same key arrives again as a modifier change (another keyboard): counted like any second press, never overwritten.
+        // The same key arrives again as a modifier change (another keyboard): the old hold is let go like at any new press.
         let change = KeyEvent(code: 61, kind: .flagsChanged, flags: KeyFlags(rawValue: KeyFlags.deviceBit(forModifierCode: 61)!), time: 1.4)
         _ = r.send(change)
         XCTAssertTrue(r.arbiter.isInSequence, "a modifier change never ends the mode")
+        XCTAssertTrue(r.arbiter.heldModifierFlags.isEmpty, "let go, never overwritten: the holder is not orphaned")
         _ = r.send(.up(61, at: 1.5))
-        XCTAssertFalse(r.arbiter.heldModifierFlags.isEmpty, "one of two presses is still down")
         _ = r.send(.up(61, at: 1.55))
-        XCTAssertTrue(r.arbiter.heldModifierFlags.isEmpty, "the last up lets go: the holder is not orphaned")
+        XCTAssertTrue(r.arbiter.heldModifierFlags.isEmpty)
         _ = r.arbiter.endAll()
     }
 

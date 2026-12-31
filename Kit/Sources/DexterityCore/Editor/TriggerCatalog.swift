@@ -13,7 +13,7 @@ import Foundation
 public enum TriggerCatalog {
     public enum Group: String, CaseIterable, Sendable {
         /// The keyboard is first (#149): it was at the end, under every gesture, and nobody found it.
-        case keyboard, tap, click, swipe, pinch, rotate, hold, edge, shape
+        case keyboard, tap, click, swipe, pinch, rotate, hold, edge, shape, mouse
 
         public var title: String {
             switch self {
@@ -25,6 +25,7 @@ public enum TriggerCatalog {
             case .hold: return Loc.string("Hold", comment: "Section of the trigger list: fingers that land on the trackpad together and stay there, still, for a moment (not pressed down). A noun.")
             case .edge: return Loc.string("Edge slide", comment: "Section of the trigger list: one finger slides along an edge of the trackpad to change brightness or volume. A noun.")
             case .shape: return Loc.string("Shapes", comment: "Section of the trigger list: shapes drawn on the trackpad (a circle, a check mark, …) that run a rule. A noun, plural.")
+            case .mouse: return Loc.string("Mouse", comment: "The name of the feature about a mouse: its module in the Overview and its section.")
             case .keyboard: return Loc.string("Keyboard", comment: "Section of the action and trigger lists; also the keyboard module's name.")
             }
         }
@@ -59,6 +60,13 @@ public enum TriggerCatalog {
         .union(shapeTriggers)
         .union(keyPressTriggers)
         .union([defaultTypedTrigger])
+        .union([defaultMouseTrigger, defaultEdgeTrigger])
+
+    /// The mouse button a new rule starts from; button and way are chosen beside the trigger.
+    public static let defaultMouseTrigger = Trigger.mouseButton(button: 3, press: .click)
+
+    /// The corner a new rule starts from; place and way are chosen beside the trigger.
+    public static let defaultEdgeTrigger = Trigger.screenEdge(place: .topLeft, action: .rest)
 
     /// A double press of each modifier key, and one of an ordinary key and one of two keys together to start from (#106, ADR-0051):
     /// which key is chosen beside the trigger in the editor. Listed but never recorded: a double press is not a key combo, and
@@ -118,9 +126,17 @@ public enum TriggerCatalog {
         let localized = keywords(for: trigger)
         // The English title too, as ActionCatalog does: "pinch in" must find the pinch in, not only the
         // pinch out whose English keywords hold "in" (#42 review).
-        let english = Loc.inEnglish { CatalogSearch.words(trigger.title) + keywords(for: trigger) }
+        let english = Loc.inEnglish { (trigger.sourceModuleID == "mouse" ? [] : CatalogSearch.words(trigger.title)) + keywords(for: trigger) }
         // The list offers the kind, not one abbreviation: the one is edited beside the chosen trigger.
-        let title = trigger.modifierTapKey != nil
+        var mouse = false
+        if case .mouseButton = trigger { mouse = true }
+        var edge = false
+        if case .screenEdge = trigger { edge = true }
+        let title = edge
+            ? Loc.string("A screen corner or edge", comment: "Entry of the list of triggers. A noun phrase, like the other entries.")
+            : mouse
+            ? Loc.string("A mouse button", comment: "Entry of the list of triggers: a button of a mouse beyond left and right. A noun phrase, like the other entries.")
+            : trigger.modifierTapKey != nil
             ? Loc.string("A modifier key pressed alone", comment: "Entry of the list of triggers: the rule runs when Command, Option, Control or Shift is pressed and let go with nothing else. A noun phrase, like the other entries.")
             : trigger.typedParts == nil ? trigger.title
             : Loc.string("Typing an abbreviation", comment: "Entry of the list of triggers: the rule runs when a short text the user chooses is typed. A noun phrase, like the other entries.")
@@ -175,6 +191,10 @@ public enum TriggerCatalog {
             keywords = [Loc.string("typing typed text abbreviation snippet expand word", comment: "Search words for the trigger “an abbreviation is typed” (text expansion), separated by spaces. Not shown.")]
         case .modifierTap:
             keywords = [Loc.string("modifier alone single tap left right command option control shift", comment: "Search words for a modifier key (Command, Option, Control, Shift, left or right) pressed on its own, separated by spaces. Not shown. Use the macOS names of the modifier keys.")]
+        case .mouseButton:
+            keywords = [Loc.string("mouse button middle back forward side", comment: "Search words for the buttons of a mouse, separated by spaces. Not shown.")]
+        case .screenEdge:
+            keywords = [Loc.string("screen corner edge hot pointer wheel", comment: "Search words for the corners and edges of the screen, separated by spaces. Not shown.")]
         case .keyChord:
             keywords = [Loc.string("keys together chord same time simultaneous", comment: "Search words for two keys pressed together, separated by spaces. Not shown.")]
         case .trackpadSlide(_, let axis):
@@ -217,6 +237,7 @@ public enum TriggerCatalog {
         case .trackpadEdgeSlide: return .edge
         case .trackpadShape: return .shape
         case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText, .modifierTap: return .keyboard
+        case .mouseButton, .screenEdge: return .mouse
         }
     }
 
@@ -273,6 +294,8 @@ public enum TriggerCatalog {
         case .keyDoublePress: return "keyboard.badge.ellipsis"
         case .keyChord: return "keyboard.chevron.compact.down"
         case .modifierTap: return "command.square"
+        case .mouseButton: return "computermouse"
+        case .screenEdge: return "rectangle.inset.topleft.filled"
         case .keySequence: return "list.bullet.indent"
         case .typedText: return "character.cursor.ibeam"
         case .trackpadEdgeSlide(let edge):

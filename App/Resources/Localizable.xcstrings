@@ -2462,6 +2462,88 @@
         }
       }
     },
+    "A click makes the window as large as the screen instead of going full screen. Hold ⌥ for macOS’s own button." : {
+      "comment" : "Section Windows: under the switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Klick macht das Fenster bildschirmgroß, statt in den Vollbildmodus zu wechseln. Mit ⌥ gilt die Taste von macOS."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un clic agrandit la fenêtre à la taille de l’écran au lieu de passer en plein écran. Maintenez ⌥ pour le bouton de macOS."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клацання робить вікно на весь екран без переходу в повноекранний режим. Утримуйте ⌥ для звичайної кнопки macOS."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknięcie powiększa okno do rozmiaru ekranu zamiast trybu pełnoekranowego. Przytrzymaj ⌥, aby użyć przycisku macOS."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un clic amplía la ventana al tamaño de la pantalla en lugar de usar pantalla completa. Mantén ⌥ para el botón de macOS."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щелчок растягивает окно на весь экран без перехода в полноэкранный режим. Удерживайте ⌥ для обычной кнопки macOS."
+          }
+        }
+      }
+    },
+    "A click on the Dock icon minimizes" : {
+      "comment" : "Section Windows: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klick auf das Dock-Symbol legt ins Dock"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un clic sur l’icône du Dock place dans le Dock"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клацання по іконці в Dock згортає"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknięcie ikony w Docku minimalizuje"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un clic en el icono del Dock minimiza"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щелчок по значку в Dock сворачивает"
+          }
+        }
+      }
+    },
     "A key that switches the language or runs an action is set up on the Keys page." : {
       "comment" : "Key Remaps sheet: a line that leads back to the page Keys of the Keyboard section. “Keys” is the name of that page.",
       "localizations" : {
@@ -2540,6 +2622,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "После смены метка показывает раскладку"
+          }
+        }
+      }
+    },
+    "A layout remembers which app’s window was where, never a title. A window that is not open is left out. A rule can restore one." : {
+      "comment" : "Section Windows: how layouts work.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Anordnung merkt sich, wo welches Fenster welcher App war, nie einen Titel. Ein nicht geöffnetes Fenster wird ausgelassen. Eine Regel kann sie wiederherstellen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une disposition retient où se trouvait la fenêtre de quelle app, jamais un titre. Une fenêtre non ouverte est ignorée. Une règle peut la restaurer."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розташування пам’ятає, де було вікно якої програми, але ніколи не назву. Не відкрите вікно пропускається. Правило може його відновити."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Układ pamięta, gdzie było okno której aplikacji, nigdy tytuł. Nieotwarte okno jest pomijane. Reguła może go przywrócić."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una disposición recuerda dónde estaba la ventana de cada app, nunca un título. Una ventana que no está abierta se omite. Una regla puede restaurarla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расположение запоминает, где было окно какой программы, но никогда не заголовок. Неоткрытое окно пропускается. Правило может его восстановить."
           }
         }
       }
@@ -2749,6 +2872,88 @@
         }
       }
     },
+    "A window that is already in the left or right half goes on to a third, then to two thirds." : {
+      "comment" : "Section Windows: under the switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Fenster in der linken oder rechten Hälfte geht zu einem Drittel und dann zu zwei Dritteln."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une fenêtre déjà dans la moitié gauche ou droite passe à un tiers, puis à deux tiers."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вікно в лівій чи правій половині переходить на третину, потім на дві третини."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okno w lewej lub prawej połowie przechodzi na jedną trzecią, potem na dwie trzecie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una ventana en la mitad izquierda o derecha pasa a un tercio y después a dos tercios."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окно в левой или правой половине переходит на треть, затем на две трети."
+          }
+        }
+      }
+    },
+    "Adaptive" : {
+      "comment" : "Fan profile that follows the temperature.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptiv"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptatif"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адаптивно"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptacyjny"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptativo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адаптивно"
+          }
+        }
+      }
+    },
     "Add Action…" : {
       "comment" : "Button under a rule's actions: opens the action list.",
       "localizations" : {
@@ -2950,6 +3155,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить условие"
+          }
+        }
+      }
+    },
+    "Add Point" : {
+      "comment" : "Fan profile editor: one more point of the curve.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punkt hinzufügen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un point"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати точку"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj punkt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir punto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить точку"
+          }
+        }
+      }
+    },
+    "Add Profile…" : {
+      "comment" : "Section System → Fans: button that makes a new fan profile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil hinzufügen …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un profil…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати профіль…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj profil…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir perfil…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить профиль…"
           }
         }
       }
@@ -3446,6 +3733,88 @@
         }
       }
     },
+    "Allow Dexterity in System Settings → General → Login Items & Extensions." : {
+      "comment" : "Section System → Fans: macOS waits for the user's approval of the helper. Use macOS's names of the panes.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlauben Sie Dexterity unter Systemeinstellungen → Allgemein → Anmeldeobjekte & Erweiterungen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez Dexterity dans Réglages Système → Général → Ouverture et extensions."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозвольте Dexterity у Системні параметри → Загальні → Елементи входу та розширення."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól Dexterity w Ustawienia systemowe → Ogólne → Rzeczy otwierane podczas logowania i rozszerzenia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite Dexterity en Ajustes del Sistema → General → Ítems de inicio y extensiones."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите Dexterity в Системных настройках → Основные → Объекты входа и расширения."
+          }
+        }
+      }
+    },
+    "Allow Links to Run This Rule" : {
+      "comment" : "Menu item of a rule: other apps and web pages may then run it through a dexterity:// link, after Save.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links das Ausführen dieser Regel erlauben"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser les liens à exécuter cette règle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозволити посиланням запускати це правило"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozwól łączom uruchamiać tę regułę"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir que los enlaces ejecuten esta regla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить ссылкам запускать это правило"
+          }
+        }
+      }
+    },
     "Also while a chosen app runs." : {
       "comment" : "Overview, Keep Awake tile: a rule that holds the Mac awake by itself.",
       "localizations" : {
@@ -3606,6 +3975,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Американская"
+          }
+        }
+      }
+    },
+    "Another app controls the fans." : {
+      "comment" : "Fan control status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine andere App steuert die Lüfter."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une autre app contrôle les ventilateurs."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторами керує інша програма."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wentylatorami steruje inna aplikacja."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra app controla los ventiladores."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторами управляет другое приложение."
           }
         }
       }
@@ -4870,6 +5280,129 @@
         }
       }
     },
+    "Boost" : {
+      "comment" : "The fans at full speed for five minutes.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boost"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boost"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Буст"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boost"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boost"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Буст"
+          }
+        }
+      }
+    },
+    "Button 3 is the wheel; 4 and 5 are usually Back and Forward. The Mouse feature must be on." : {
+      "comment" : "Rule editor: note under a trigger of a mouse button. Back and Forward: the usual names of a mouse's side buttons.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taste 3 ist das Rad; 4 und 5 sind meist Zurück und Vorwärts. Die Funktion „Maus“ muss eingeschaltet sein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bouton 3 est la molette ; 4 et 5 sont souvent Précédent et Suivant. La fonction Souris doit être activée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка 3 — це коліщатко; 4 і 5 зазвичай «Назад» і «Вперед». Функцію «Миша» має бути ввімкнено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przycisk 3 to kółko; 4 i 5 to zwykle Wstecz i Dalej. Funkcja Mysz musi być włączona."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El botón 3 es la rueda; 4 y 5 suelen ser Atrás y Adelante. La función Ratón debe estar activada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка 3 — это колесо; 4 и 5 обычно «Назад» и «Вперед». Функция «Мышь» должна быть включена."
+          }
+        }
+      }
+    },
+    "Buttons" : {
+      "comment" : "Section Mouse: heading of the part about the mouse's buttons.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boutons"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопки"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przyciski"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botones"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопки"
+          }
+        }
+      }
+    },
     "Buttons for Dark Mode, locking the screen, the display, ejecting disks and the Trash." : {
       "comment" : "Overview: what the feature does, shown in its tile while it is switched off. Use macOS's names for Dark Mode and the Trash.",
       "localizations" : {
@@ -5075,6 +5608,47 @@
         }
       }
     },
+    "Change what the mouse does" : {
+      "comment" : "Section Mouse: the switch of the whole feature.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Verhalten der Maus ändern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier ce que fait la souris"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінювати дії миші"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmieniaj działanie myszy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar lo que hace el ratón"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменять действия мыши"
+          }
+        }
+      }
+    },
     "Changed keys" : {
       "comment" : "Keyboard section: heading of the list of keys that are not as usual.",
       "localizations" : {
@@ -5194,6 +5768,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменения сохраняются сразу, а действие — кнопкой «Сохранить»."
+          }
+        }
+      }
+    },
+    "Changes what a mouse wheel does. The trackpad stays as it is." : {
+      "comment" : "Overview: what the feature does, shown in its tile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändert, was das Mausrad tut. Das Trackpad bleibt unverändert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifie ce que fait la molette. Le trackpad ne change pas."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінює дію коліщатка миші. Трекпад не змінюється."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmienia działanie kółka myszy. Gładzik bez zmian."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia lo que hace la rueda del ratón. El trackpad no cambia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меняет действие колеса мыши. Трекпад не меняется."
           }
         }
       }
@@ -5526,6 +6141,88 @@
         }
       }
     },
+    "Check the Fans" : {
+      "comment" : "Section System → Fans: button that starts the check.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lüfter prüfen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier les ventilateurs"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірити вентилятори"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź wentylatory"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobar los ventiladores"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить вентиляторы"
+          }
+        }
+      }
+    },
+    "Checking the fans…" : {
+      "comment" : "Fan control status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lüfter werden geprüft …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification des ventilateurs…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірка вентиляторів…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzanie wentylatorów…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando los ventiladores…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка вентиляторов…"
+          }
+        }
+      }
+    },
     "Choose a key" : {
       "comment" : "A picker of keys before one is chosen.",
       "localizations" : {
@@ -5563,6 +6260,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите клавишу"
+          }
+        }
+      }
+    },
+    "Choose a layout" : {
+      "comment" : "Editor of the action that restores a window layout: none is chosen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anordnung wählen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir une disposition"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть розташування"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz układ"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una disposición"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите расположение"
           }
         }
       }
@@ -5731,43 +6469,43 @@
         }
       }
     },
-    "Chosen apps have their own layout" : {
-      "comment" : "Overview, Keyboard layouts tile. A layout is what macOS calls an input source.",
+    "Choose where a window goes in a rule, with the action “Move window” or “Move window to an area”." : {
+      "comment" : "Section Windows: how to use it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgewählte Apps haben ein eigenes Layout"
+            "value" : "Wohin ein Fenster geht, legen Sie in einer Regel fest: mit der Aktion „Fenster bewegen“ oder „Fenster in einen Bereich bewegen“."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les apps choisies ont leur propre disposition"
+            "value" : "La destination d’une fenêtre se choisit dans une règle, avec l’action « Déplacer la fenêtre » ou « Placer la fenêtre dans une zone »."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вибрані програми мають власну розкладку"
+            "value" : "Куди йде вікно, задається в правилі дією «Перемістити вікно» або «Перемістити вікно в область»."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybrane aplikacje mają własny układ"
+            "value" : "Gdzie trafia okno, ustawia się w regule akcją „Przenieś okno” lub „Przenieś okno do obszaru”."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las apps elegidas tienen su propia distribución"
+            "value" : "Dónde va una ventana se elige en una regla, con la acción «Mover ventana» o «Mover la ventana a una zona»."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У выбранных приложений своя раскладка"
+            "value" : "Куда идёт окно, задаётся в правиле действием «Переместить окно» или «Переместить окно в область»."
           }
         }
       }
@@ -5895,6 +6633,47 @@
         }
       }
     },
+    "Click the Dock icon of the app in front and its window goes into the Dock." : {
+      "comment" : "Section Windows: under the switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf das Dock-Symbol der vordersten App klicken, und ihr Fenster wandert ins Dock."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur l’icône Dock de l’app au premier plan et sa fenêtre va dans le Dock."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клацніть іконку активної програми в Dock, і її вікно згорнеться."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij w Docku ikonę aplikacji na wierzchu, a jej okno trafi do Docka."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic en el icono del Dock de la app activa y su ventana irá al Dock."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щёлкните значок активной программы в Dock, и её окно уйдёт в Dock."
+          }
+        }
+      }
+    },
     "Close (⌘W)" : {
       "comment" : "Keyboard section → Quit and close protection: picker for what ⌘W needs before it closes a window. Use macOS's own word for Close.",
       "localizations" : {
@@ -5977,6 +6756,47 @@
         }
       }
     },
+    "Columns: %lld" : {
+      "comment" : "Editor of a window area: how many columns the grid has.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spalten: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colonnes : %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стовпців: %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolumny: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Columnas: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Столбцов: %lld"
+          }
+        }
+      }
+    },
     "Command" : {
       "comment" : "The Command modifier key, as macOS names it.",
       "localizations" : {
@@ -6014,6 +6834,129 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Command"
+          }
+        }
+      }
+    },
+    "Connecting to the helper…" : {
+      "comment" : "Fan control status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung zum Hilfsprogramm …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion à l’assistant…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З’єднання з помічником…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Łączenie z programem pomocniczym…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectando con el asistente…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Соединение с помощником…"
+          }
+        }
+      }
+    },
+    "Control the fans" : {
+      "comment" : "Section System → Fans: the second switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lüfter steuern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrôler les ventilateurs"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Керувати вентиляторами"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steruj wentylatorami"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlar los ventiladores"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Управлять вентиляторами"
+          }
+        }
+      }
+    },
+    "Copy Link" : {
+      "comment" : "Menu item of a rule that links may run: copies its dexterity:// link.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link kopieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier le lien"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопіювати посилання"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiuj łącze"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar enlace"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать ссылку"
           }
         }
       }
@@ -6197,6 +7140,47 @@
         }
       }
     },
+    "Curve" : {
+      "comment" : "Fan profile editor: heading of the points.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurve"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Courbe"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крива"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krzywa"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curva"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кривая"
+          }
+        }
+      }
+    },
     "Dark" : {
       "comment" : "Appearance picker. Use the word of System Settings → Appearance.",
       "localizations" : {
@@ -6316,6 +7300,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "У Dexterity нет нужного разрешения."
+          }
+        }
+      }
+    },
+    "Dexterity holds the fans." : {
+      "comment" : "Fan control status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity steuert die Lüfter."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity contrôle les ventilateurs."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторами керує Dexterity."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wentylatorami steruje Dexterity."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity controla los ventiladores."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторами управляет Dexterity."
           }
         }
       }
@@ -6562,6 +7587,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ничего не делает в полях пароля и пока Dexterity на паузе."
+          }
+        }
+      }
+    },
+    "Double click" : {
+      "comment" : "Rule editor: what a mouse button does. A noun.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppelklick"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-clic"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подвійне клацання"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwukrotne kliknięcie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doble clic"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Двойной щелчок"
+          }
+        }
+      }
+    },
+    "Drag a window to an edge or a corner" : {
+      "comment" : "Section Windows: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster an einen Rand oder eine Ecke ziehen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faire glisser une fenêtre vers un bord ou un coin"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перетягнути вікно до краю чи кута"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeciągnij okno do krawędzi lub rogu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastrar una ventana a un borde o una esquina"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перетащить окно к краю или в угол"
           }
         }
       }
@@ -6853,6 +7960,88 @@
         }
       }
     },
+    "Faster" : {
+      "comment" : "Section Mouse: picker of the key held to scroll faster.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneller"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus vite"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидше"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybciej"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más rápido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрее"
+          }
+        }
+      }
+    },
+    "Follows the temperature of" : {
+      "comment" : "Fan profile editor: which sensor.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folgt der Temperatur von"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suit la température de"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стежить за температурою"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podąża za temperaturą"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue la temperatura de"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следит за температурой"
+          }
+        }
+      }
+    },
     "For %lld apps" : {
       "comment" : "Overview, Keyboard layouts tile: for how many apps a layout is chosen. Plural.",
       "localizations" : {
@@ -7032,6 +8221,88 @@
         }
       }
     },
+    "For the mouse only: the trackpad stays as it is." : {
+      "comment" : "Section Mouse: under the switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur für die Maus: Das Trackpad bleibt unverändert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour la souris seulement : le trackpad ne change pas."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише для миші: трекпад не змінюється."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko dla myszy: gładzik bez zmian."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo para el ratón: el trackpad no cambia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только для мыши: трекпад не меняется."
+          }
+        }
+      }
+    },
+    "Full speed for five minutes, then back to the profile." : {
+      "comment" : "Under the switch “Boost”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fünf Minuten volle Drehzahl, danach zurück zum Profil."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vitesse maximale pendant cinq minutes, puis retour au profil."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "П’ять хвилин на повній швидкості, потім повернення до профілю."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pięć minut pełnej prędkości, potem powrót do profilu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cinco minutos a máxima velocidad y vuelta al perfil."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пять минут на полной скорости, затем снова профиль."
+          }
+        }
+      }
+    },
     "Full-size keyboard" : {
       "comment" : "Keyboard section: a checkbox; on, the drawing has the number pad and the navigation keys.",
       "localizations" : {
@@ -7069,6 +8340,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Полноразмерная клавиатура"
+          }
+        }
+      }
+    },
+    "Gap between windows: %lld points" : {
+      "comment" : "Section Windows: space left between windows and at the edges of the screen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abstand zwischen Fenstern: %lld Punkt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espace entre les fenêtres : %lld points"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проміжок між вікнами: %lld пт"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstęp między oknami: %lld pkt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Separación entre ventanas: %lld puntos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Промежуток между окнами: %lld пт"
+          }
+        }
+      }
+    },
+    "Gesture" : {
+      "comment" : "Rule editor: picker of what a mouse button does (click, hold, move).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geste"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жест"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жест"
           }
         }
       }
@@ -7114,6 +8467,47 @@
         }
       }
     },
+    "Handing the fans back to macOS…" : {
+      "comment" : "Fan control status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Lüfter werden an macOS zurückgegeben …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les ventilateurs sont rendus à macOS…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентилятори повертаються до macOS…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oddawanie wentylatorów do macOS…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devolviendo los ventiladores a macOS…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторы возвращаются к macOS…"
+          }
+        }
+      }
+    },
     "Hold" : {
       "comment" : "Keyboard section → Quit and close protection: the shortcut must be held.",
       "localizations" : {
@@ -7155,6 +8549,252 @@
         }
       }
     },
+    "Hold and move down" : {
+      "comment" : "Rule editor: what a mouse button does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten und nach unten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenir et descendre"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримати й рухати вниз"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj i w dół"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener y mover abajo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержать и вниз"
+          }
+        }
+      }
+    },
+    "Hold and move left" : {
+      "comment" : "Rule editor: what a mouse button does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten und nach links"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenir et aller à gauche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримати й рухати ліворуч"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj i w lewo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener y mover a la izquierda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержать и влево"
+          }
+        }
+      }
+    },
+    "Hold and move right" : {
+      "comment" : "Rule editor: what a mouse button does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten und nach rechts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenir et aller à droite"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримати й рухати праворуч"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj i w prawo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener y mover a la derecha"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержать и вправо"
+          }
+        }
+      }
+    },
+    "Hold and move up" : {
+      "comment" : "Rule editor: what a mouse button does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten und nach oben"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenir et monter"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримати й рухати вгору"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj i w górę"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener y mover arriba"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удержать и вверх"
+          }
+        }
+      }
+    },
+    "Hold exactly the chosen keys and drag anywhere in a window: the left button moves it, the right button resizes it. With no key chosen this is off." : {
+      "comment" : "Section Windows: how dragging works.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genau die gewählten Tasten halten und irgendwo im Fenster ziehen: Die linke Taste bewegt es, die rechte ändert seine Größe. Ohne gewählte Taste ist das aus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez exactement les touches choisies et faites glisser n’importe où dans une fenêtre : le bouton gauche la déplace, le droit la redimensionne. Sans touche choisie, c’est désactivé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримуйте саме вибрані клавіші й перетягуйте будь-де у вікні: ліва кнопка переміщує його, права змінює розмір. Без вибраних клавіш це вимкнено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj dokładnie wybrane klawisze i przeciągaj w dowolnym miejscu okna: lewy przycisk je przenosi, prawy zmienia rozmiar. Bez wybranego klawisza to jest wyłączone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén exactamente las teclas elegidas y arrastra en cualquier punto de una ventana: el botón izquierdo la mueve y el derecho cambia su tamaño. Sin ninguna tecla elegida está desactivado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте ровно выбранные клавиши и перетаскивайте в любом месте окна: левая кнопка перемещает его, правая меняет размер. Без выбранных клавиш это выключено."
+          }
+        }
+      }
+    },
+    "Hold one of these keys and turn the wheel. Zoom presses ⌘+ and ⌘−." : {
+      "comment" : "Section Mouse: how the keys work.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine dieser Tasten halten und am Rad drehen. Zoomen drückt ⌘+ und ⌘−."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez l’une de ces touches et tournez la molette. Le zoom appuie sur ⌘+ et ⌘−."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримуйте одну з цих клавіш і крутіть коліщатко. Масштаб натискає ⌘+ та ⌘−."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj jeden z tych klawiszy i obracaj kółkiem. Powiększanie naciska ⌘+ i ⌘−."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén una de estas teclas y gira la rueda. El zoom pulsa ⌘+ y ⌘−."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте одну из этих клавиш и крутите колесо. Масштаб нажимает ⌘+ и ⌘−."
+          }
+        }
+      }
+    },
     "Hold time: %.1f s" : {
       "comment" : "Keyboard section → Quit and close protection: how long ⌘Q or ⌘W must be held. %.1f is a number of seconds, “s” stands for seconds.",
       "localizations" : {
@@ -7192,6 +8832,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Время удержания: %.1f с"
+          }
+        }
+      }
+    },
+    "How far one step goes" : {
+      "comment" : "Section Mouse: picker of the scrolling distance.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weite eines Schritts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance d’un cran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відстань одного кроку"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Długość jednego kroku"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorrido de un paso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расстояние одного шага"
           }
         }
       }
@@ -7397,6 +9078,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ввод"
+          }
+        }
+      }
+    },
+    "Installs a small helper with administrator rights that does nothing but set the fans. macOS asks you to allow it. Switching off removes it." : {
+      "comment" : "Section System → Fans: under the switch “Control the fans”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installiert ein kleines Hilfsprogramm mit Administratorrechten, das nur die Lüfter einstellt. macOS fragt Sie nach der Erlaubnis. Beim Ausschalten wird es entfernt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installe un petit assistant avec les droits d’administrateur qui ne fait que régler les ventilateurs. macOS vous demande de l’autoriser. La désactivation le supprime."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Встановлює невеликого помічника з правами адміністратора, який лише налаштовує вентилятори. macOS попросить дозволити його. Вимкнення видаляє його."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instaluje mały program pomocniczy z uprawnieniami administratora, który tylko ustawia wentylatory. macOS poprosi o zgodę. Wyłączenie usuwa go."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instala un pequeño asistente con permisos de administrador que solo ajusta los ventiladores. macOS te pedirá que lo permitas. Al desactivarlo se elimina."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устанавливает небольшого помощника с правами администратора, который только настраивает вентиляторы. macOS попросит разрешить его. Выключение удаляет его."
           }
         }
       }
@@ -7811,6 +9533,47 @@
         }
       }
     },
+    "Layout" : {
+      "comment" : "Editor of the action that restores a window layout: picker label.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anordnung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disposition"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розташування"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Układ"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disposición"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расположение"
+          }
+        }
+      }
+    },
     "Layouts" : {
       "comment" : "Keyboard section: the page about keyboard layouts (input sources).",
       "localizations" : {
@@ -7848,6 +9611,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Раскладки"
+          }
+        }
+      }
+    },
+    "Leave the wheel alone in these apps" : {
+      "comment" : "Section Mouse: heading of a list of apps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rad in diesen Apps nicht ändern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne pas toucher à la molette dans ces apps"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не змінювати коліщатко в цих програмах"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zmieniaj kółka w tych aplikacjach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tocar la rueda en estas apps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не менять колесо в этих программах"
           }
         }
       }
@@ -7934,6 +9738,88 @@
         }
       }
     },
+    "macOS" : {
+      "comment" : "Fan profile: macOS decides how fast the fans turn. A product name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS"
+          }
+        }
+      }
+    },
+    "macOS controls the fans." : {
+      "comment" : "Fan control status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS steuert die Lüfter."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS contrôle les ventilateurs."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторами керує macOS."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wentylatorami steruje macOS."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS controla los ventiladores."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторами управляет macOS."
+          }
+        }
+      }
+    },
     "macOS refused to keep the display on." : {
       "comment" : "Menu, Keep Awake: the Mac is held awake, but its display is not.",
       "localizations" : {
@@ -8016,6 +9902,47 @@
         }
       }
     },
+    "macOS tiles dragged windows itself, so this stays off. To use it, turn tiling by dragging off in System Settings → Desktop & Dock." : {
+      "comment" : "Section Windows: warning.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS ordnet gezogene Fenster selbst an, daher bleibt dies aus. Zum Verwenden das Anordnen durch Ziehen in den Systemeinstellungen unter „Schreibtisch & Dock“ ausschalten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS organise lui-même les fenêtres déplacées, cette option reste donc inactive. Pour l’utiliser, désactivez la disposition par glissement dans Réglages Système → Bureau et Dock."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS сама впорядковує перетягнуті вікна, тому це залишається вимкненим. Щоб користуватися, вимкніть впорядкування перетягуванням у Системних параметрах → Робочий стіл і Dock."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS sam układa przeciągane okna, więc to pozostaje wyłączone. Aby używać, wyłącz układanie przez przeciąganie w Ustawieniach systemowych → Biurko i Dock."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS organiza las ventanas arrastradas, por eso esto sigue desactivado. Para usarlo, desactiva la organización al arrastrar en Ajustes del Sistema → Escritorio y Dock."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS сама размещает перетаскиваемые окна, поэтому это остаётся выключенным. Чтобы пользоваться, выключите размещение перетаскиванием в Системных настройках → Рабочий стол и Dock."
+          }
+        }
+      }
+    },
     "macOS uses this key for brightness, volume and so on: what you choose here works while Fn is held." : {
       "comment" : "Keyboard section: note for F1 to F12.",
       "localizations" : {
@@ -8053,6 +9980,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS использует эту клавишу для яркости, громкости и т. п.: выбранное здесь действует, пока удерживается Fn."
+          }
+        }
+      }
+    },
+    "macOS’s own hot corners still act as well. The Mouse feature must be on." : {
+      "comment" : "Rule editor: note under a trigger of a screen corner. “hot corners”: macOS's name for them.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die aktiven Ecken von macOS wirken weiterhin. Die Funktion „Maus“ muss eingeschaltet sein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les coins actifs de macOS agissent toujours. La fonction Souris doit être activée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Активні кути macOS теж діють. Функцію «Миша» має бути ввімкнено."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktywne rogi macOS nadal działają. Funkcja Mysz musi być włączona."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las esquinas activas de macOS siguen funcionando. La función Ratón debe estar activada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Активные углы macOS тоже срабатывают. Функция «Мышь» должна быть включена."
+          }
+        }
+      }
+    },
+    "Make a rule in Rules and choose “A mouse button” as its trigger: click, double click, hold, or hold and move. “A screen corner or edge” works too." : {
+      "comment" : "Section Mouse: where the buttons are set up.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstelle unter „Regeln“ eine Regel und wähle „Eine Maustaste“ als Auslöser: Klick, Doppelklick, Halten oder Halten und Bewegen. „Eine Bildschirmecke oder ein Rand“ geht auch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créez une règle dans Règles et choisissez « Un bouton de souris » comme déclencheur : clic, double-clic, maintien, ou maintien et mouvement. « Un coin ou un bord de l’écran » fonctionne aussi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створіть правило в «Правилах» і виберіть тригер «Кнопка миші»: клацання, подвійне клацання, утримання або утримання з рухом. Підійде й «Кут або край екрана»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utwórz regułę w Regułach i wybierz wyzwalacz „Przycisk myszy”: kliknięcie, dwukrotne kliknięcie, przytrzymanie lub przytrzymanie z ruchem. Działa też „Róg lub krawędź ekranu”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea una regla en Reglas y elige «Un botón del ratón» como activador: clic, doble clic, mantener, o mantener y mover. También sirve «Una esquina o un borde de la pantalla»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создайте правило в «Правилах» и выберите триггер «Кнопка мыши»: щелчок, двойной щелчок, удержание или удержание с движением. Подойдёт и «Угол или край экрана»."
           }
         }
       }
@@ -8180,6 +10189,47 @@
         }
       }
     },
+    "Move and resize by dragging" : {
+      "comment" : "Section Windows: heading.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durch Ziehen bewegen und Größe ändern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer et redimensionner en faisant glisser"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переміщення та зміна розміру перетягуванням"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenoszenie i zmiana rozmiaru przez przeciąganie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover y redimensionar arrastrando"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемещение и изменение размера перетаскиванием"
+          }
+        }
+      }
+    },
     "Moves, minimizes and closes windows from your rules." : {
       "comment" : "Overview: what the feature does, shown in its tile.",
       "localizations" : {
@@ -8217,6 +10267,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перемещает, сворачивает и закрывает окна по вашим правилам."
+          }
+        }
+      }
+    },
+    "Moving windows" : {
+      "comment" : "Section Windows: heading of the settings of the action “Move window”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster bewegen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacement des fenêtres"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переміщення вікон"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przenoszenie okien"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover ventanas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемещение окон"
           }
         }
       }
@@ -8299,47 +10390,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет конфликтов"
-          }
-        }
-      }
-    },
-    "No key is changed yet. In the Keyboard section you click a key and choose what it does." : {
-      "comment" : "Overview, Keyboard tile: when no key is set up.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch ist keine Taste geändert. Im Bereich „Tastatur“ klickst du auf eine Taste und wählst, was sie tut."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune touche n’est encore modifiée. Dans la section Clavier, cliquez sur une touche et choisissez son rôle."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Жодну клавішу ще не змінено. У розділі «Клавіатура» клацніть клавішу й виберіть, що вона робить."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Żaden klawisz nie jest jeszcze zmieniony. W sekcji Klawiatura kliknij klawisz i wybierz, co ma robić."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay ninguna tecla cambiada. En la sección Teclado, haz clic en una tecla y elige qué hace."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пока ни одна клавиша не изменена. В разделе «Клавиатура» нажмите на клавишу мышью и выберите, что она делает."
           }
         }
       }
@@ -8463,6 +10513,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Трекпад не подключён."
+          }
+        }
+      }
+    },
+    "Nobody has tried Dexterity on this Mac model yet. The check turns the fans faster for about a minute, to see that they follow and that macOS gets them back." : {
+      "comment" : "Section System → Fans: before the check.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity wurde auf diesem Mac-Modell noch nicht erprobt. Die Prüfung lässt die Lüfter etwa eine Minute schneller laufen, um zu sehen, ob sie folgen und an macOS zurückgehen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personne n’a encore essayé Dexterity sur ce modèle de Mac. La vérification accélère les ventilateurs pendant environ une minute, pour voir qu’ils suivent et que macOS les récupère."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity ще не випробували на цій моделі Mac. Перевірка на хвилину прискорить вентилятори, щоб переконатися, що вони слухаються й повертаються до macOS."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nikt jeszcze nie wypróbował Dexterity na tym modelu Maca. Sprawdzenie przyspiesza wentylatory na około minutę, by zobaczyć, czy reagują i wracają do macOS."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie ha probado aún Dexterity en este modelo de Mac. La comprobación acelera los ventiladores durante un minuto para ver que responden y que macOS los recupera."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity ещё не пробовали на этой модели Mac. Проверка на минуту ускорит вентиляторы, чтобы убедиться, что они слушаются и возвращаются к macOS."
+          }
+        }
+      }
+    },
+    "None" : {
+      "comment" : "Section Mouse: no key is chosen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет"
           }
         }
       }
@@ -8672,6 +10804,47 @@
         }
       }
     },
+    "Only the windows of the app in front" : {
+      "comment" : "Section Windows: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur die Fenster der vordersten App"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement les fenêtres de l’app au premier plan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише вікна активної програми"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko okna aplikacji na wierzchu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo las ventanas de la app en primer plano"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только окна активной программы"
+          }
+        }
+      }
+    },
     "Only these apps" : {
       "comment" : "Keyboard section → Quit and close protection: only the listed apps are protected.",
       "localizations" : {
@@ -8877,6 +11050,129 @@
         }
       }
     },
+    "Press it again to go on, add ⇧ to go back, let go to pick, Escape ends. ⌘Tab stays as it is." : {
+      "comment" : "Section Windows: under the shortcut picker.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut drücken geht weiter, mit ⇧ zurück, Loslassen wählt, Escape beendet. ⌘Tab bleibt unverändert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyez encore pour avancer, avec ⇧ pour reculer, relâchez pour choisir, Échap annule. ⌘Tab ne change pas."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натисніть ще раз, щоб перейти далі, з ⇧ — назад, відпустіть, щоб вибрати, Escape скасовує. ⌘Tab не змінюється."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naciśnij ponownie, aby przejść dalej, z ⇧ wstecz, puść, aby wybrać, Escape kończy. ⌘Tab bez zmian."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Púlsalo otra vez para avanzar, con ⇧ para retroceder, suelta para elegir, Escape termina. ⌘Tab no cambia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите ещё раз, чтобы перейти дальше, с ⇧ — назад, отпустите, чтобы выбрать, Escape отменяет. ⌘Tab не меняется."
+          }
+        }
+      }
+    },
+    "Profile" : {
+      "comment" : "Section System → Fans: which fan profile is used.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профіль"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профиль"
+          }
+        }
+      }
+    },
+    "Put back when these displays are connected" : {
+      "comment" : "Section Windows: switch of a saved layout.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederherstellen, wenn diese Bildschirme verbunden werden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer quand ces écrans sont connectés"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відновлювати, коли підключено ці дисплеї"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywracaj po podłączeniu tych monitorów"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar al conectar estas pantallas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстанавливать при подключении этих мониторов"
+          }
+        }
+      }
+    },
     "Put one finger on the very edge of the trackpad and slide it up or down. Turn the edges on, or choose what they change, in the section Rules." : {
       "comment" : "Trackpad section → Edge sliders: how to use them. Rules is the name of a section in the window's sidebar.",
       "localizations" : {
@@ -8914,6 +11210,211 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Положите палец на самый край трекпада и проведите вверх или вниз. Включить края и выбрать, что они меняют, можно в разделе «Правила»."
+          }
+        }
+      }
+    },
+    "Restore" : {
+      "comment" : "Section Windows: button that puts windows back as a saved layout has them.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederherstellen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відновити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановить"
+          }
+        }
+      }
+    },
+    "Rows: %lld" : {
+      "comment" : "Editor of a window area: how many rows the grid has.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeilen: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lignes : %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рядків: %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiersze: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filas: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строк: %lld"
+          }
+        }
+      }
+    },
+    "Save a layout in the section Windows first." : {
+      "comment" : "Editor of the action that restores a window layout: there is none yet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuerst im Bereich „Fenster“ eine Anordnung speichern."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrez d’abord une disposition dans la section Fenêtres."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спочатку збережіть розташування в розділі «Вікна»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw zapisz układ w sekcji Okna."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero guarda una disposición en la sección Ventanas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала сохраните расположение в разделе «Окна»."
+          }
+        }
+      }
+    },
+    "Save Windows as They Are" : {
+      "comment" : "Section Windows: button that saves a layout.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster so speichern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer les fenêtres telles quelles"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зберегти вікна як є"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz okna tak, jak są"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar las ventanas como están"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить окна как есть"
+          }
+        }
+      }
+    },
+    "Set Up the Helper…" : {
+      "comment" : "Section System → Fans: button that installs the helper.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfsprogramm einrichten …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer l’assistant…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Налаштувати помічника…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skonfiguruj program pomocniczy…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar el asistente…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроить помощника…"
           }
         }
       }
@@ -10722,6 +13223,47 @@
         }
       }
     },
+    "Shows how fast the fans turn and how warm the Mac is. Nothing changes without the second switch below." : {
+      "comment" : "Section System → Fans: under the module's switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt, wie schnell die Lüfter drehen und wie warm der Mac ist. Ohne den zweiten Schalter unten wird nichts geändert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche la vitesse des ventilateurs et la température du Mac. Rien ne change sans le second interrupteur ci-dessous."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показує, як швидко крутяться вентилятори та наскільки теплий Mac. Без другого перемикача нижче нічого не змінюється."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje prędkość wentylatorów i temperaturę Maca. Bez drugiego przełącznika poniżej nic się nie zmienia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra a qué velocidad giran los ventiladores y la temperatura del Mac. Sin el segundo interruptor de abajo no se cambia nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает, как быстро крутятся вентиляторы и насколько тёплый Mac. Без второго переключателя ниже ничего не меняется."
+          }
+        }
+      }
+    },
     "Shows the rules" : {
       "comment" : "Overview: tooltip of a tile's title that leads to the rules.",
       "localizations" : {
@@ -10800,6 +13342,211 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показать…"
+          }
+        }
+      }
+    },
+    "Sideways" : {
+      "comment" : "Section Mouse: picker of the key held to scroll horizontally.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seitwärts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur le côté"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убік"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W bok"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De lado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вбок"
+          }
+        }
+      }
+    },
+    "Silent" : {
+      "comment" : "Fan profile that stays quiet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leise"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silencieux"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тихо"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cichy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silencioso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тихо"
+          }
+        }
+      }
+    },
+    "Slower" : {
+      "comment" : "Section Mouse: picker of the key held to scroll slower.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langsamer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus lentement"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повільніше"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wolniej"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más lento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Медленнее"
+          }
+        }
+      }
+    },
+    "Smooth scrolling" : {
+      "comment" : "Section Mouse: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiches Scrollen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Défilement fluide"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плавне гортання"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Płynne przewijanie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desplazamiento suave"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плавная прокрутка"
+          }
+        }
+      }
+    },
+    "Speeds run from 0 (the fan’s slowest) to 100 (its fastest). They never fall as it gets warmer." : {
+      "comment" : "Fan profile editor: under the points.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Drehzahl reicht von 0 (niedrigste des Lüfters) bis 100 (höchste). Bei Wärme wird er nie langsamer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vitesse va de 0 (la plus basse du ventilateur) à 100 (la plus haute). Elle ne baisse jamais quand la température monte."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидкість — від 0 (найменша для вентилятора) до 100 (найбільша). З нагріванням вона ніколи не падає."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prędkość od 0 (najniższa dla wentylatora) do 100 (najwyższa). Gdy robi się cieplej, nigdy nie spada."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La velocidad va de 0 (la mínima del ventilador) a 100 (la máxima). Nunca baja al subir la temperatura."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорость — от 0 (наименьшая для вентилятора) до 100 (наибольшая). С нагревом она никогда не падает."
           }
         }
       }
@@ -10886,43 +13633,84 @@
         }
       }
     },
-    "Switch this off and save the rule to stop them. Afterwards it can be allowed again only in the rules file." : {
-      "comment" : "Under “Links from other apps may run this rule.”, beside its switch. “Them”: the links. The rules file: the file in which Dexterity stores the rules.",
+    "Switch this off and save the rule to stop them." : {
+      "comment" : "Under “Links from other apps may run this rule.”, beside its switch. “Them”: the links.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schalten Sie dies aus und sichern Sie die Regel, um das zu beenden. Danach lässt es sich nur in der Regeldatei wieder erlauben."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desactiva esto y guarda la regla para impedirlo. Después solo se puede volver a permitir en el archivo de reglas."
+            "value" : "Zum Unterbinden ausschalten und die Regel sichern."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Désactivez cette option et enregistrez la règle pour l’empêcher. Ensuite, seul le fichier des règles permet de l’autoriser à nouveau."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wyłącz to i zachowaj regułę, aby to zakończyć. Później można na to ponownie zezwolić tylko w pliku reguł."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Чтобы запретить это, выключите и сохраните правило. Снова разрешить можно будет только в файле правил."
+            "value" : "Désactivez ceci et enregistrez la règle pour les arrêter."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Щоб заборонити це, вимкніть і збережіть правило. Знову дозволити можна буде лише у файлі правил."
+            "value" : "Вимкніть і збережіть правило, щоб заборонити їх."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłącz i zachowaj regułę, aby je zablokować."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactívalo y guarda la regla para impedirlos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключите и сохраните правило, чтобы запретить их."
+          }
+        }
+      }
+    },
+    "Switch windows with" : {
+      "comment" : "Section Windows: picker of the shortcut that shows the open windows.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster wechseln mit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer de fenêtre avec"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемикати вікна за допомогою"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełączaj okna skrótem"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar de ventana con"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключать окна сочетанием"
           }
         }
       }
@@ -11050,6 +13838,211 @@
         }
       }
     },
+    "The check passed. You can now choose a profile." : {
+      "comment" : "Section System → Fans: after the check.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Prüfung war erfolgreich. Sie können jetzt ein Profil wählen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vérification a réussi. Vous pouvez maintenant choisir un profil."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірку пройдено. Тепер можна вибрати профіль."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzenie zakończone pomyślnie. Możesz teraz wybrać profil."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La comprobación ha ido bien. Ya puedes elegir un perfil."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка пройдена. Теперь можно выбрать профиль."
+          }
+        }
+      }
+    },
+    "The fans are speeding up…" : {
+      "comment" : "Fan control status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Lüfter werden schneller …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les ventilateurs accélèrent…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентилятори розганяються…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wentylatory przyspieszają…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los ventiladores están acelerando…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторы разгоняются…"
+          }
+        }
+      }
+    },
+    "The fans cannot be controlled right now." : {
+      "comment" : "Fan control status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Lüfter können gerade nicht gesteuert werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de contrôler les ventilateurs pour le moment."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зараз вентиляторами керувати не можна."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teraz nie można sterować wentylatorami."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no se pueden controlar los ventiladores."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас вентиляторами управлять нельзя."
+          }
+        }
+      }
+    },
+    "The fans did not accept control. macOS has them." : {
+      "comment" : "Section System → Fans: warning.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Lüfter haben die Steuerung nicht angenommen. macOS steuert sie."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les ventilateurs n’ont pas accepté le contrôle. macOS les contrôle."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентилятори не прийняли керування. Ними керує macOS."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wentylatory nie przyjęły sterowania. Steruje nimi macOS."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los ventiladores no aceptaron el control. Los controla macOS."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторы не приняли управление. Ими управляет macOS."
+          }
+        }
+      }
+    },
+    "The fans have to be checked first." : {
+      "comment" : "Fan control status.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Lüfter müssen zuerst geprüft werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les ventilateurs doivent d’abord être vérifiés."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спочатку треба перевірити вентилятори."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw trzeba sprawdzić wentylatory."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero hay que comprobar los ventiladores."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала нужно проверить вентиляторы."
+          }
+        }
+      }
+    },
     "The Fn (Globe) key cannot be changed here. System Settings → Keyboard sets what it does." : {
       "comment" : "Keyboard section: help tag of the Fn key, which is drawn and cannot be chosen. Use the macOS names.",
       "localizations" : {
@@ -11087,6 +14080,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Клавишу Fn (глобус) здесь изменить нельзя. Что она делает, задаётся в Системных настройках → Клавиатура."
+          }
+        }
+      }
+    },
+    "The green button fills the screen" : {
+      "comment" : "Section Windows: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die grüne Taste füllt den Bildschirm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bouton vert remplit l’écran"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зелена кнопка заповнює екран"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zielony przycisk wypełnia ekran"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El botón verde llena la pantalla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зелёная кнопка заполняет экран"
+          }
+        }
+      }
+    },
+    "The helper did not answer. macOS has the fans again." : {
+      "comment" : "Section System → Fans: warning.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Hilfsprogramm hat nicht geantwortet. macOS steuert die Lüfter wieder."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’assistant n’a pas répondu. macOS contrôle à nouveau les ventilateurs."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помічник не відповів. Вентиляторами знову керує macOS."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Program pomocniczy nie odpowiedział. Wentylatorami znów steruje macOS."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El asistente no respondió. macOS vuelve a controlar los ventiladores."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помощник не ответил. Вентиляторами снова управляет macOS."
           }
         }
       }
@@ -11173,6 +14248,88 @@
         }
       }
     },
+    "The page glides instead of jumping from step to step." : {
+      "comment" : "Section Mouse: under “Smooth scrolling”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Seite gleitet, statt von Schritt zu Schritt zu springen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La page glisse au lieu de sauter d’un cran à l’autre."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сторінка ковзає, а не стрибає від кроку до кроку."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strona płynie, zamiast skakać krok po kroku."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La página se desliza en lugar de saltar de paso en paso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Страница скользит, а не прыгает от шага к шагу."
+          }
+        }
+      }
+    },
+    "The pointer rests there" : {
+      "comment" : "Rule editor: what starts a rule at a corner of the screen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Zeiger ruht dort"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le pointeur y reste"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вказівник затримується там"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wskaźnik tam spoczywa"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El puntero se queda ahí"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Указатель задерживается там"
+          }
+        }
+      }
+    },
     "The recorded steps are waiting in Dexterity’s window." : {
       "comment" : "Short note on screen when the recording of a macro ended by itself, after the sentence that says why. The list of steps is open in the Rules or Keyboard section.",
       "localizations" : {
@@ -11255,6 +14412,47 @@
         }
       }
     },
+    "The same half again changes its width" : {
+      "comment" : "Section Windows: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieselbe Hälfte erneut ändert die Breite"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La même moitié à nouveau change la largeur"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторна та сама половина змінює ширину"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta sama połowa ponownie zmienia szerokość"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La misma mitad otra vez cambia la anchura"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторная та же половина меняет ширину"
+          }
+        }
+      }
+    },
     "The shortcut is held back until you hold it or press it twice; with Shift, Option or Control added it is left alone. Your own rule for the same keys comes first. Quitting from a menu or a rule is not held back." : {
       "comment" : "Keyboard section → Quit and close protection: what it does.",
       "localizations" : {
@@ -11292,6 +14490,170 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сочетание сработает, только если удержать его или нажать дважды. Сочетания с Shift, Option или Control не затрагиваются. Ваше собственное правило для тех же клавиш важнее. Завершение из меню или правилом не задерживается."
+          }
+        }
+      }
+    },
+    "The sides give halves, the top the whole screen, the corners quarters. You see the place before you let go." : {
+      "comment" : "Section Windows: under the switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Seiten ergeben Hälften, der obere Rand den ganzen Bildschirm, die Ecken Viertel. Der Platz ist vor dem Loslassen zu sehen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les côtés donnent des moitiés, le haut tout l’écran, les coins des quarts. L’emplacement s’affiche avant de lâcher."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Боки дають половини, верхній край — увесь екран, кути — чверті. Місце видно до того, як відпустити."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boki dają połowy, góra cały ekran, rogi ćwiartki. Miejsce widać przed puszczeniem."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los lados dan mitades, la parte superior toda la pantalla y las esquinas cuartos. El lugar se ve antes de soltar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Боковые края дают половины, верхний — весь экран, углы — четверти. Место видно до того, как отпустить."
+          }
+        }
+      }
+    },
+    "The wheel turns down there" : {
+      "comment" : "Rule editor: what starts a rule at a corner of the screen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Rad dreht sich dort nach unten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La molette tourne vers le bas"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там крутять коліщатко вниз"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam kółko obraca się w dół"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rueda gira ahí hacia abajo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там крутят колесо вниз"
+          }
+        }
+      }
+    },
+    "The wheel turns up there" : {
+      "comment" : "Rule editor: what starts a rule at a corner of the screen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Rad dreht sich dort nach oben"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La molette tourne vers le haut"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там крутять коліщатко вгору"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam kółko obraca się w górę"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La rueda gira ahí hacia arriba"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там крутят колесо вверх"
+          }
+        }
+      }
+    },
+    "This copy of Dexterity cannot control the fans: it has no signed helper." : {
+      "comment" : "Section System → Fans.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Kopie von Dexterity kann die Lüfter nicht steuern: Ihr fehlt ein signiertes Hilfsprogramm."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette copie de Dexterity ne peut pas contrôler les ventilateurs : elle n’a pas d’assistant signé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця копія Dexterity не може керувати вентиляторами: у ній немає підписаного помічника."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta kopia Dexterity nie może sterować wentylatorami: brak w niej podpisanego programu pomocniczego."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia de Dexterity no puede controlar los ventiladores: no tiene un asistente firmado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта копия Dexterity не может управлять вентиляторами: в ней нет подписанного помощника."
           }
         }
       }
@@ -20700,6 +24062,47 @@
         }
       }
     },
+    "Turbo" : {
+      "comment" : "Fan profile: the fans at full speed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbo"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Турбо"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Турбо"
+          }
+        }
+      }
+    },
     "Turn All Off" : {
       "comment" : "Button in the menu that sets every variable (mode) of the rules back to off.",
       "localizations" : {
@@ -20737,6 +24140,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выключить всё"
+          }
+        }
+      }
+    },
+    "Turn the wheel’s direction round" : {
+      "comment" : "Section Mouse: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richtung des Rads umkehren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inverser le sens de la molette"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінити напрямок коліщатка"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odwróć kierunek kółka"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invertir el sentido de la rueda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить направление колеса"
           }
         }
       }
@@ -21479,6 +24923,47 @@
         }
       }
     },
+    "Wheel" : {
+      "comment" : "Section Mouse: heading of the scrolling settings.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molette"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коліщатко"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kółko"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rueda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Колесо"
+          }
+        }
+      }
+    },
     "When" : {
       "comment" : "Section heading in the rule editor: the trigger. Part of “When … In … Do …”.",
       "localizations" : {
@@ -21762,6 +25247,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ширина списка правил"
+          }
+        }
+      }
+    },
+    "Windows" : {
+      "comment" : "Section of the main window: windows of apps.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenêtres"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вікна"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okna"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventanas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окна"
+          }
+        }
+      }
+    },
+    "With a key held" : {
+      "comment" : "Section Mouse: heading of the keys that change what the wheel does.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit gehaltener Taste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec une touche maintenue"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З утриманою клавішею"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z przytrzymanym klawiszem"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con una tecla pulsada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С удерживаемой клавишей"
           }
         }
       }
@@ -22254,6 +25821,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Этой клавишей вы печатаете: с этим выбором она перестанет делать то, что делает сейчас."
+          }
+        }
+      }
+    },
+    "Your profiles" : {
+      "comment" : "Section System → Fans: heading of the user's own fan profiles.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Profile"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos profils"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваші профілі"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje profile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus perfiles"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши профили"
           }
         }
       }
@@ -25733,12 +29341,12 @@
       }
     },
     "Control" : {
-      "comment" : "The Control modifier key, as macOS names it.",
+      "comment" : "Section System → Fans: heading of the fan control.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Control"
+            "value" : "Steuerung"
           }
         },
         "fr" : {
@@ -25750,13 +29358,13 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Control"
+            "value" : "Керування"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Control"
+            "value" : "Sterowanie"
           }
         },
         "es" : {
@@ -25768,7 +29376,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Control"
+            "value" : "Управление"
           }
         }
       }
@@ -31509,6 +35117,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тем временем ваши фрагменты изменились. Проверьте предпросмотр ещё раз."
+          }
+        }
+      }
+    },
+    "Zoom" : {
+      "comment" : "Section Mouse: picker of the key held to zoom with the wheel.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoomen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Масштаб"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiększanie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Масштаб"
           }
         }
       }
@@ -41572,6 +45221,498 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Fans" : {
+      "comment" : "Section System: the page with the Mac's fan speeds and temperatures.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lüfter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventiladores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventilateurs"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wentylatory"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторы"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентилятори"
+          }
+        }
+      }
+    },
+    "Fans and temperatures" : {
+      "comment" : "Section System → Fans: switch of the module “Fans”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lüfter und Temperaturen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventiladores y temperaturas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventilateurs et températures"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wentylatory i temperatury"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентиляторы и температуры"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентилятори й температури"
+          }
+        }
+      }
+    },
+    "Reading…" : {
+      "comment" : "Section System → Fans: before the first reading has arrived.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird gelesen …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odczytywanie…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтение…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зчитування…"
+          }
+        }
+      }
+    },
+    "The fans cannot be read on this Mac." : {
+      "comment" : "Section System → Fans.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Lüfter können auf diesem Mac nicht ausgelesen werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pueden leer los ventiladores en este Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lire les ventilateurs sur ce Mac."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na tym Macu nie można odczytać wentylatorów."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом Mac нельзя прочитать показания вентиляторов."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На цьому Mac не вдається зчитати вентилятори."
+          }
+        }
+      }
+    },
+    "This Mac has no fan." : {
+      "comment" : "Section System → Fans.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Mac hat keinen Lüfter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Mac no tiene ventilador."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Mac n’a pas de ventilateur."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten Mac nie ma wentylatora."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У этого Mac нет вентилятора."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цього Mac немає вентилятора."
+          }
+        }
+      }
+    },
+    "Fan %lld" : {
+      "comment" : "Section System → Fans: a fan by its number.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lüfter %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventilador %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventilateur %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wentylator %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентилятор %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вентилятор %lld"
+          }
+        }
+      }
+    },
+    "Temperatures" : {
+      "comment" : "Section System → Fans: heading of the list of temperature sensors.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperaturen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperaturas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Températures"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatury"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Температуры"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Температури"
+          }
+        }
+      }
+    },
+    "No temperature sensor of this Mac is known." : {
+      "comment" : "Section System → Fans.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Temperatursensor dieses Mac ist bekannt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se conoce ningún sensor de temperatura de este Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun capteur de température connu sur ce Mac."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie znamy żadnego czujnika temperatury tego Maca."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Датчики температуры этого Mac неизвестны."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Датчики температури цього Mac невідомі."
+          }
+        }
+      }
+    },
+    "%lld rpm" : {
+      "comment" : "A fan's speed in revolutions per minute.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld U/min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld rpm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tr/min"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld obr./min"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld об/мин"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld об/хв"
+          }
+        }
+      }
+    },
+    "Shows fan speeds and temperatures." : {
+      "comment" : "Overview: what the feature does, shown in its tile while it is switched off.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt Lüfterdrehzahlen und Temperaturen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra la velocidad de los ventiladores y las temperaturas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche la vitesse des ventilateurs et les températures."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje prędkość wentylatorów i temperatury."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает скорость вентиляторов и температуры."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показує швидкість вентиляторів і температури."
+          }
+        }
+      }
+    },
+    "Speeds and temperatures are on the page System → Fans." : {
+      "comment" : "Overview, Fans tile. Use the names of the section System and its page Fans.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drehzahlen und Temperaturen stehen auf der Seite System → Lüfter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las velocidades y las temperaturas están en la página Sistema → Ventiladores."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les vitesses et les températures sont sur la page Système → Ventilateurs."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prędkości i temperatury są na stronie System → Wentylatory."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорости и температуры — на странице «Система → Вентиляторы»."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидкість і температури — на сторінці «Система → Вентилятори»."
+          }
+        }
+      }
+    },
+    "Idle" : {
+      "comment" : "Section System → Fans: a fan that stands still.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À l’arrêt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatrzymany"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановлен"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зупинений"
           }
         }
       }

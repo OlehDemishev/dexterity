@@ -15,6 +15,8 @@ public enum RuleFilter: String, CaseIterable, Sendable {
             return .trackpad
         case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .modifierTap:
             return .keyboard
+        case .mouseButton, .screenEdge:
+            return .others
         // An abbreviation belongs to the words typed, not to keys.
         case .typedText:
             return .others

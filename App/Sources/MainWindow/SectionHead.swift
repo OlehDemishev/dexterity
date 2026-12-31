@@ -13,7 +13,7 @@ struct SectionHead<Page: Hashable, Trailing: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Text(verbatim: title)
-                    .font(.system(size: 22, weight: .bold))
+                    .font(Look.titleFont)
                     .foregroundStyle(Look.text)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -22,7 +22,7 @@ struct SectionHead<Page: Hashable, Trailing: View>: View {
             .frame(minHeight: 28)
             if !pages.isEmpty { chips }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, Look.pageMargin)
         .padding(.top, 14)
         .padding(.bottom, 10)
         .frame(maxWidth: .infinity, alignment: .leading)

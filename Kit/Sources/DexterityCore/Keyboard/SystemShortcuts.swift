@@ -163,6 +163,13 @@ public enum SystemShortcutMap {
     /// defaults for the ids it does not mention. `value` nil: the preference does not exist, so only defaults. A value that
     /// is not a dictionary is unknown: nothing. An entry that cannot be read is left out, never guessed (its default is
     /// not used either: it was changed, and to what is unknown).
+    /// macOS's own shortcut for the Space to the left (79) or right (81); nil while it is switched off in Keyboard settings.
+    public static func spaceShortcut(next: Bool, in shortcuts: [SystemShortcut]) -> KeyCombo? {
+        guard let found = shortcuts.first(where: { $0.id == (next ? 81 : 79) }), found.enabled else { return nil }
+        let modifiers = KeyModifier.allCases.filter { found.modifiers.contains(ModifierKeys($0)) }
+        return KeyCombo(key: KeyCodes.name(for: found.code), modifiers: modifiers)
+    }
+
     public static func parse(_ value: PreferenceValue?, macOSMajor: Int) -> [SystemShortcut] {
         let entries: [String: PreferenceValue]
         switch value {

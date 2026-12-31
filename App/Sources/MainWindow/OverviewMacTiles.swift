@@ -10,32 +10,40 @@ struct KeepAwakeTile: View {
     private var state: KeepAwakeState { model.state }
 
     var body: some View {
-        // Recounted only while somebody can see it.
-        if overview.isWatched {
-            TimelineView(.periodic(from: .now, by: 15)) { context in line(at: context.date) }
-        } else {
-            line(at: Date())
-        }
-        if state.holds, state.displayRefused {
-            WarningLabel(String(localized: "macOS refused to keep the display on.", comment: "Menu, Keep Awake: the Mac is held awake, but its display is not."))
-                .font(.system(size: 12))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        HStack(spacing: 8) {
-            Button { model.hold(.hour) } label: {
-                Text("1 h", comment: "Menu, Keep Awake: button that keeps the Mac awake for 1 hour.")
-            }
-            if KeepAwakeChoice.offersEnd(state) {
-                Button { model.release() } label: {
-                    Text("Turn Off", comment: "Menu, Keep Awake: button that ends keeping the Mac awake by hand.")
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center, spacing: 12) {
+                Image(systemName: state.holds ? "cup.and.saucer.fill" : "cup.and.saucer")
+                    .font(.system(size: 19))
+                    .foregroundStyle(state.holds ? Look.accentText : Look.quiet)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(state.holds ? Look.accentFill.opacity(0.22) : Look.button))
+                    .accessibilityHidden(true)
+                // Recounted only while somebody can see it.
+                if overview.isWatched {
+                    TimelineView(.periodic(from: .now, by: 15)) { context in line(at: context.date) }
+                } else {
+                    line(at: Date())
                 }
             }
+            if state.holds, state.displayRefused {
+                WarningLabel(String(localized: "macOS refused to keep the display on.", comment: "Menu, Keep Awake: the Mac is held awake, but its display is not."))
+                    .font(Look.noteFont)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(spacing: 8) {
+                Button { model.hold(.hour) } label: {
+                    Text("1 h", comment: "Menu, Keep Awake: button that keeps the Mac awake for 1 hour.")
+                }
+                if KeepAwakeChoice.offersEnd(state) {
+                    Button { model.release() } label: {
+                        Text("Turn Off", comment: "Menu, Keep Awake: button that ends keeping the Mac awake by hand.")
+                    }
+                }
+            }
+            .buttonStyle(LookButtonStyle())
         }
-        .buttonStyle(LookButtonStyle())
-        Spacer(minLength: 0)
-        VStack(alignment: .leading, spacing: 2) { rules }
-            .font(.system(size: 12))
-            .foregroundStyle(Look.quiet)
+        .tilePicture()
+        TileFoot(rule)
             .onAppear {
                 // A chosen app is named, not shown as its id.
                 let chosen = model.settings.whileApps
@@ -44,16 +52,18 @@ struct KeepAwakeTile: View {
             }
     }
 
-    @ViewBuilder private var rules: some View {
+    /// The first rule that holds the Mac awake by itself; one line.
+    private var rule: Text? {
         if model.settings.whileOnPower {
-            Text("Also while the Mac is on power.", comment: "Overview, Keep Awake tile: a rule that holds the Mac awake by itself. On power: plugged in.")
+            return Text("Also while the Mac is on power.", comment: "Overview, Keep Awake tile: a rule that holds the Mac awake by itself. On power: plugged in.")
         }
         if model.settings.whileExternalDisplay {
-            Text("Also while an external display is connected.", comment: "Overview, Keep Awake tile: a rule that holds the Mac awake by itself.")
+            return Text("Also while an external display is connected.", comment: "Overview, Keep Awake tile: a rule that holds the Mac awake by itself.")
         }
         if !model.settings.whileApps.isEmpty {
-            Text("Also while a chosen app runs.", comment: "Overview, Keep Awake tile: a rule that holds the Mac awake by itself.")
+            return Text("Also while a chosen app runs.", comment: "Overview, Keep Awake tile: a rule that holds the Mac awake by itself.")
         }
+        return nil
     }
 
     @ViewBuilder private func line(at date: Date) -> some View {
@@ -77,6 +87,7 @@ struct MacLoadTile: View {
         }
         // The last numbers, while nobody watches.
         .opacity(overview.isWatched ? 1 : 0.6)
+        .tilePicture()
         TileFoot(nil)
     }
 }
@@ -115,14 +126,18 @@ struct QuickActionsTile: View {
     @ObservedObject var model: QuickActionsModel
 
     var body: some View {
-        HStack(spacing: 8) {
-            ForEach(model.settings.shown, id: \.self) { button($0) }
+        let shown = model.settings.shown
+        VStack(alignment: .leading, spacing: 8) {
+            ChipsLayout(spacing: 8) {
+                // With nothing chosen, all of them stand there, dimmed.
+                ForEach(shown.isEmpty ? QuickAction.allCases : shown, id: \.self) { button($0) }
+            }
+            .disabled(shown.isEmpty)
+            if let notice = model.state.notice { line(notice) }
         }
-        if model.settings.shown.isEmpty {
-            TileLine(Text("Nothing is set up yet.", comment: "Overview: a feature that is on but has nothing to do."))
-        }
-        if let notice = model.state.notice { line(notice) }
-        TileFoot(Text("The same actions work in rules.", comment: "Overview, Quick Actions tile: at its foot."))
+        .tilePicture()
+        TileFoot(shown.isEmpty ? Text("Nothing is set up yet.", comment: "Overview: a feature that is on but has nothing to do.")
+            : Text("The same actions work in rules.", comment: "Overview, Quick Actions tile: at its foot."))
     }
 
     private func button(_ action: QuickAction) -> some View {
@@ -132,10 +147,10 @@ struct QuickActionsTile: View {
                 if running {
                     ProgressView().controlSize(.small)
                 } else {
-                    Image(systemName: action.symbol).font(.system(size: 15))
+                    Image(systemName: action.symbol).font(.system(size: 16))
                 }
             }
-            .frame(width: 14, height: 22)
+            .frame(width: 16, height: 30)
         }
         .buttonStyle(LookButtonStyle())
         .disabled(running)
@@ -177,16 +192,18 @@ struct ProtectionTile: View {
     @ObservedObject var cleaning: CleaningModel
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
             row(.quit, Text("Quit (⌘Q)", comment: "Keyboard section → Quit and close protection: picker for what ⌘Q needs before it quits an app. Use macOS's own word for Quit."))
             row(.close, Text("Close (⌘W)", comment: "Keyboard section → Quit and close protection: picker for what ⌘W needs before it closes a window. Use macOS's own word for Close."))
+            Button { cleaning.start() } label: {
+                Text("Lock Keyboard for Cleaning", comment: "Menu item and button: locks the keyboard for a while, so it can be wiped.")
+            }
+            .buttonStyle(LookButtonStyle())
+            .disabled(!cleaning.moduleRunning)
+            .padding(.top, 4)
+            if !cleaning.moduleRunning { KeyboardOffWarning() }
         }
-        Button { cleaning.start() } label: {
-            Text("Lock Keyboard for Cleaning", comment: "Menu item and button: locks the keyboard for a while, so it can be wiped.")
-        }
-        .buttonStyle(LookButtonStyle())
-        .disabled(!cleaning.moduleRunning)
-        if !cleaning.moduleRunning { KeyboardOffWarning() }
+        .tilePicture()
         TileFoot(nil)
     }
 
@@ -217,14 +234,25 @@ struct ShortcutsTile: View {
     @ObservedObject var overview: OverviewModel
 
     var body: some View {
-        TileLine(Text("Every shortcut of Dexterity and macOS in one list.", comment: "Overview, Keyboard Shortcuts tile."))
+        HStack(spacing: 12) {
+            ModifierCaps()
+            line
+            Spacer(minLength: 0)
+        }
+    }
+
+    /// Beside the keys: the conflicts, or else what the list is.
+    @ViewBuilder private var line: some View {
         if let conflicts = overview.conflicts, conflicts > 0 {
             WarningLabel {
                 Text("\(conflicts) conflicts", comment: "Overview, Keyboard Shortcuts tile: how many shortcuts use the same keys as another. Plural.")
             }
-            .font(.system(size: 13))
+            .font(Look.textFont)
             .foregroundStyle(Look.text)
+        } else {
+            Text("Every shortcut of Dexterity and macOS in one list.", comment: "Overview, Keyboard Shortcuts tile.")
+                .lookNote()
+                .lineLimit(2)
         }
-        TileFoot(nil)
     }
 }

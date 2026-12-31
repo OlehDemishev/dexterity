@@ -109,6 +109,7 @@ public final class ModuleContext {
     var macLoad: MacLoadHost?
     /// For the module "Menu shortcuts" (#113). The engine sets it; without one the module does not start.
     var menuShortcuts: MenuShortcutsHost?
+    var fans: FansHost?
     private let statusHandler: () -> Void
     private let continuousHandler: ContinuousHandler
     private let explainedHandler: ExplainedHandler?

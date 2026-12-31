@@ -252,7 +252,7 @@ let keyboardSectionChecks: [Check] = [
         h.expect(OverviewTile.keyboard.destination == .keyboard(.keys)
                      && OverviewTile.layouts.destination == .keyboard(.layouts)
                      && OverviewTile.protection.destination == .keyboard(.protection)
-                     && OverviewTile.windows.destination == .here(.rules), "a tile leads elsewhere")
+                     && OverviewTile.windows.destination == .here(.windows), "a tile leads elsewhere")
         for tile in [OverviewTile.protection, .keyboard, .layouts] {
             window.showOverview()
             guard let destination = tile.destination else { return h.expect(false, "no destination") }

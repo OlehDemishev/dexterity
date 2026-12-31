@@ -737,6 +737,9 @@ final class SwitchWindowsEngineTests: XCTestCase {
         Thread.sleep(forTimeInterval: 0.2)   // the early forget (async on the list queue) has run, the list is still gated
         gate.signal()
         settle()
+        // The list's own block asks for the last forget, after the barrier above was already waiting for it: wait again
+        // for what that block put behind the barrier (#203).
+        settle()
         let mine = list.events.filter { $0.hasSuffix(":\(token)") || $0.contains("forget:\(token)@") }
         XCTAssertTrue(mine.last?.hasPrefix("forget:\(token)@") == true, "\(mine)")
         XCTAssertTrue(mine.contains("list:\(token)"))

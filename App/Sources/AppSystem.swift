@@ -13,12 +13,16 @@ struct AppSystem {
     var language = LanguageStore.inMemory()
     var restart: @MainActor (AppModel) -> Void = { _ in }
 
+    /// Hands over the `dexterity://` links the app is opened with. By default none arrive.
+    var receiveLinks: (@escaping @MainActor (URL) -> Void) -> Void = { _ in }
+
     static var live: AppSystem {
         AppSystem(inputMonitoringGranted: { Permissions.isInputMonitoringGranted },
                   requestInputMonitoring: { Permissions.requestInputMonitoring() },
                   openPrivacySettings: { Permissions.openSettings(for: $0) },
                   openLoginItemsSettings: { SMAppService.openSystemSettingsLoginItems() },
                   language: .live,
-                  restart: { AppRestart.now(model: $0) })
+                  restart: { AppRestart.now(model: $0) },
+                  receiveLinks: { take in MainActor.assumeIsolated { LinkDelegate.receive(take) } })
     }
 }

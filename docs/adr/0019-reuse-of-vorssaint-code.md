@@ -1,6 +1,6 @@
 # 0019. Reuse of Vorssaint code
 
-Status: Accepted, 2026-12-16
+Status: Superseded by [0068](0068-open-source-first.md)
 
 ## Context
 

@@ -120,6 +120,8 @@
 	<string>Ein Makro wird nur aus einer gesicherten Regel abgespielt.</string>
 	<key>A modifier key pressed alone</key>
 	<string>Sondertaste allein gedrückt</string>
+	<key>A mouse button</key>
+	<string>Eine Maustaste</string>
 	<key>A password field has the keyboard, so nothing was locked.</key>
 	<string>Ein Passwortfeld hat die Tastatur, daher wurde nichts gesperrt.</string>
 	<key>A password field has the keyboard, so nothing was recorded.</key>
@@ -142,6 +144,8 @@
 	<string>Eine Regel für diese Taste wartet auf deine Bestätigung.</string>
 	<key>A rule for this key works only in some apps or modes.</key>
 	<string>Eine Regel für diese Taste gilt nur in manchen Apps oder Modi.</string>
+	<key>A screen corner or edge</key>
+	<string>Eine Bildschirmecke oder ein Rand</string>
 	<key>A second finger touched, so it was not an edge slide.</key>
 	<string>Ein zweiter Finger hat berührt, daher war es kein Streichen am Rand.</string>
 	<key>A sequence can have at most four keys after the leader, so this one never runs. Take some out.</key>
@@ -232,20 +236,44 @@
 	<string>Siri nach dem aktiven Fenster fragen</string>
 	<key>Ask Siri about selected area</key>
 	<string>Siri nach gewählten Bereich fragen</string>
+	<key>Battery</key>
+	<string>Batterie</string>
+	<key>Battery gas gauge</key>
+	<string>Batterie-Messchip</string>
+	<key>Battery sensor 1</key>
+	<string>Batteriesensor 1</string>
+	<key>Battery sensor 2</key>
+	<string>Batteriesensor 2</string>
 	<key>Beta</key>
 	<string>Beta</string>
 	<key>Bluetooth keyboard %@</key>
 	<string>Bluetooth-Tastatur %@</string>
+	<key>Bottom center sixth</key>
+	<string>Sechstel unten Mitte</string>
 	<key>Bottom half</key>
 	<string>Untere Hälfte</string>
 	<key>Bottom left quarter</key>
 	<string>Viertel unten links</string>
+	<key>Bottom left sixth</key>
+	<string>Sechstel unten links</string>
 	<key>Bottom right quarter</key>
 	<string>Viertel unten rechts</string>
+	<key>Bottom right sixth</key>
+	<string>Sechstel unten rechts</string>
 	<key>Brightness</key>
 	<string>Helligkeit</string>
 	<key>Built-in trackpad</key>
 	<string>Integriertes Trackpad</string>
+	<key>CPU average</key>
+	<string>CPU-Durchschnitt</string>
+	<key>CPU core average</key>
+	<string>Durchschnitt der CPU-Kerne</string>
+	<key>CPU efficiency core %lld</key>
+	<string>CPU-Effizienzkern %lld</string>
+	<key>CPU performance core %lld</key>
+	<string>CPU-Leistungskern %lld</string>
+	<key>CPU zone Tp0V</key>
+	<string>CPU-Zone Tp0V</string>
 	<key>Cancel speech</key>
 	<string>Sprachausgabe abbrechen</string>
 	<key>Capital letters do not matter.</key>
@@ -268,6 +296,8 @@
 	<string>Zentrieren</string>
 	<key>Center the window</key>
 	<string>Mitte</string>
+	<key>Center third</key>
+	<string>Mittleres Drittel</string>
 	<key>Center window</key>
 	<string>Fenster zentrieren</string>
 	<key>Change the way Tab moves focus</key>
@@ -292,6 +322,8 @@
 	<string>Kreis</string>
 	<key>Click</key>
 	<string>Klicken</string>
+	<key>Click of mouse button %lld</key>
+	<string>Klick der Maustaste %lld</string>
 	<key>Clicks</key>
 	<string>Klicks</string>
 	<key>Clicks are placed from: %@</key>
@@ -328,16 +360,22 @@
 	<string>Die Einstellungen der Mac-Auslastung konnten nicht gesichert werden.</string>
 	<key>Could not save the cleaning lock settings.</key>
 	<string>Die Einstellungen der Reinigungssperre konnten nicht gesichert werden.</string>
+	<key>Could not save the fan profiles.</key>
+	<string>Die Lüfterprofile konnten nicht gespeichert werden.</string>
 	<key>Could not save the key remaps.</key>
 	<string>Die Neuzuordnungen konnten nicht gesichert werden.</string>
 	<key>Could not save the keyboard layout settings.</key>
 	<string>Die Einstellungen der Tastaturlayouts konnten nicht gesichert werden.</string>
 	<key>Could not save the layer settings.</key>
 	<string>Die Einstellungen für die Ebenen konnten nicht gesichert werden.</string>
+	<key>Could not save the layout. Check that windows are open and that Dexterity has the Accessibility permission.</key>
+	<string>Die Anordnung konnte nicht gespeichert werden. Prüfen, ob Fenster geöffnet sind und Dexterity die Berechtigung für Bedienungshilfen hat.</string>
 	<key>Could not save the menu shortcut settings.</key>
 	<string>Die Einstellungen für die Menü-Kurzbefehle konnten nicht gesichert werden.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Die Einstellungen des Moduls konnten nicht gesichert werden, daher wurde nichts geändert.</string>
+	<key>Could not save the mouse settings.</key>
+	<string>Die Mauseinstellungen konnten nicht gespeichert werden.</string>
 	<key>Could not save the quick actions settings.</key>
 	<string>Die Einstellungen der Schnellaktionen konnten nicht gesichert werden.</string>
 	<key>Could not save the quit and close protection settings.</key>
@@ -360,6 +398,10 @@
 	<string>Die Textbausteindatei konnte nicht gesichert werden, daher wurde nichts geändert. Die Datei fasst höchstens 10 MB.</string>
 	<key>Could not save the tap-hold key settings.</key>
 	<string>Die Einstellungen für Tippen-und-Halten konnten nicht gesichert werden.</string>
+	<key>Could not save the window settings.</key>
+	<string>Die Fenstereinstellungen konnten nicht gespeichert werden.</string>
+	<key>Could not switch fan control. Nothing about the fans was changed.</key>
+	<string>Die Lüftersteuerung konnte nicht umgeschaltet werden. An den Lüftern wurde nichts geändert.</string>
 	<key>Dark Mode could not be switched.</key>
 	<string>Der Dunkelmodus konnte nicht umgeschaltet werden.</string>
 	<key>Decrease contrast</key>
@@ -396,6 +438,8 @@
 	<string>Dexterity wurde angehalten oder der Mac hat in den Ruhezustand gewechselt, während die Finger ruhten.</string>
 	<key>Dexterity was paused, or the Mac went to sleep, while the shape was being drawn.</key>
 	<string>Dexterity wurde angehalten oder der Mac hat in den Ruhezustand gewechselt, während die Form gezeichnet wurde.</string>
+	<key>Double click of mouse button %lld</key>
+	<string>Doppelklick der Maustaste %lld</string>
 	<key>Double press of %@</key>
 	<string>Doppeltes Drücken von %@</string>
 	<key>Double press of a key</key>
@@ -454,6 +498,22 @@
 	<string>Esc allein kann nicht der Leader sein: Esc beendet eine Folge. Wähle eine andere Taste oder füge eine Sondertaste hinzu.</string>
 	<key>Every keyboard</key>
 	<string>Jede Tastatur</string>
+	<key>Fan Boost for 5 minutes</key>
+	<string>Lüfter-Boost für 5 Minuten</string>
+	<key>Fan ownership changed during control.</key>
+	<string>Während der Steuerung hat etwas anderes die Lüfter übernommen.</string>
+	<key>Fan speeds did not reach the targets within 30 seconds.</key>
+	<string>Die Lüfter haben die Zieldrehzahl nicht innerhalb von 30 Sekunden erreicht.</string>
+	<key>Fans</key>
+	<string>Lüfter</string>
+	<key>Fans: Adaptive</key>
+	<string>Lüfter: Adaptiv</string>
+	<key>Fans: Silent</key>
+	<string>Lüfter: Leise</string>
+	<key>Fans: Turbo</key>
+	<string>Lüfter: Turbo</string>
+	<key>Fans: macOS</key>
+	<string>Lüfter: macOS</string>
 	<key>Fill</key>
 	<string>Füllen</string>
 	<key>Finder did not answer in time. The Trash may still be emptying.</key>
@@ -472,14 +532,26 @@
 	<string>App sofort beenden</string>
 	<key>Forward Delete</key>
 	<string>Vorwärts löschen</string>
+	<key>Fresh temperatures within the allowed range are unavailable.</key>
+	<string>Es gibt keine aktuellen Temperaturen im zulässigen Bereich.</string>
 	<key>Front window’s top left corner</key>
 	<string>Obere linke Ecke des vorderen Fensters</string>
 	<key>Full Screen Tile Left</key>
 	<string>Vollbildkachel links</string>
 	<key>Full Screen Tile Right</key>
 	<string>Vollbildkachel rechts</string>
+	<key>GPU average</key>
+	<string>GPU-Durchschnitt</string>
+	<key>GPU cluster %lld</key>
+	<string>GPU-Cluster %lld</string>
+	<key>GPU cluster average</key>
+	<string>Durchschnitt der GPU-Cluster</string>
 	<key>Game Overlay</key>
 	<string>Spielüberlagerung</string>
+	<key>Go to the Space on the left</key>
+	<string>Zum Space links wechseln</string>
+	<key>Go to the Space on the right</key>
+	<string>Zum Space rechts wechseln</string>
 	<key>Hide app</key>
 	<string>App ausblenden</string>
 	<key>Hide or show phrases</key>
@@ -490,6 +562,8 @@
 	<string>Zum Schließen %@ gedrückt halten</string>
 	<key>Hold %@ to quit</key>
 	<string>Zum Beenden %@ gedrückt halten</string>
+	<key>Holding mouse button %lld</key>
+	<string>Maustaste %lld halten</string>
 	<key>Holds and taps beside resting fingers</key>
 	<string>Halten und Tippen neben ruhenden Fingern</string>
 	<key>Holds with your rules</key>
@@ -514,6 +588,8 @@
 	<string>Kontrast erhöhen</string>
 	<key>Increase display brightness</key>
 	<string>Bildschirmhelligkeit erhöhen</string>
+	<key>Internal drive</key>
+	<string>Internes Laufwerk</string>
 	<key>Invert colors</key>
 	<string>Farben umkehren</string>
 	<key>It went in a direction no rule uses.</key>
@@ -594,6 +670,10 @@
 	<string>Linksklick</string>
 	<key>Left half</key>
 	<string>Linke Hälfte</string>
+	<key>Left third</key>
+	<string>Linkes Drittel</string>
+	<key>Left two thirds</key>
+	<string>Linke zwei Drittel</string>
 	<key>Let go of Shift, Control, Option and Command to switch apps.</key>
 	<string>Lassen Sie Umschalt-, Control-, Wahl- und Befehlstaste los, um Apps zu wechseln.</string>
 	<key>Letter L</key>
@@ -646,6 +726,14 @@
 	<string>Modi</string>
 	<key>Mouse</key>
 	<string>Maus</string>
+	<key>Mouse button %lld and move down</key>
+	<string>Maustaste %lld und nach unten bewegen</string>
+	<key>Mouse button %lld and move left</key>
+	<string>Maustaste %lld und nach links bewegen</string>
+	<key>Mouse button %lld and move right</key>
+	<string>Maustaste %lld und nach rechts bewegen</string>
+	<key>Mouse button %lld and move up</key>
+	<string>Maustaste %lld und nach oben bewegen</string>
 	<key>Mouse on I J K L</key>
 	<string>Maus auf I J K L</string>
 	<key>Mouse on the Arrow Keys</key>
@@ -682,6 +770,10 @@
 	<string>Einen Space nach rechts bewegen</string>
 	<key>Move window</key>
 	<string>Fenster bewegen</string>
+	<key>Move window to %1$lld × %2$lld cells of a grid</key>
+	<string>Fenster auf %1$lld × %2$lld Felder eines Rasters bewegen</string>
+	<key>Move window to an area</key>
+	<string>Fenster in einen Bereich bewegen</string>
 	<key>Multitouch device</key>
 	<string>Multitouch-Gerät</string>
 	<key>Muted</key>
@@ -690,6 +782,8 @@
 	<string>Weder das Trackpad- noch das Tastaturmodul läuft</string>
 	<key>New rule</key>
 	<string>Neue Regel</string>
+	<key>Next display</key>
+	<string>Nächster Monitor</string>
 	<key>No finger landed in the strip along an edge a rule uses.</key>
 	<string>Kein Finger setzte im Streifen an einem Rand auf, den eine Regel nutzt.</string>
 	<key>No module “%@”</key>
@@ -770,8 +864,14 @@
 	<string>Ziehe die Finger beiläufig zusammen oder auseinander und lass sie sich dabei ein wenig drehen.</string>
 	<key>Play macro</key>
 	<string>Makro abspielen</string>
+	<key>Pointer at the %@</key>
+	<string>Zeiger: %@</string>
 	<key>Pointer’s place at the start</key>
 	<string>Position des Zeigers beim Start</string>
+	<key>Power manager average</key>
+	<string>Durchschnitt des Energieverwaltungschips</string>
+	<key>Power supply</key>
+	<string>Netzteil</string>
 	<key>Press %1$@ in %2$@</key>
 	<string>%1$@ drücken in %2$@</string>
 	<key>Press %@</key>
@@ -792,6 +892,10 @@
 	<string>Mehrere Tasten drücken</string>
 	<key>Pressed first, the leader starts this sequence instead of the keys pressed together of “%@”.</key>
 	<string>Zuerst gedrückt, startet der Leader diese Folge statt der gleichzeitig gedrückten Tasten von „%@“.</string>
+	<key>Previous display</key>
+	<string>Vorheriger Monitor</string>
+	<key>Previous place</key>
+	<string>Vorheriger Platz</string>
 	<key>Quick Note</key>
 	<string>Schnellnotiz</string>
 	<key>Quick actions</key>
@@ -822,6 +926,8 @@
 	<string>Lege Handfläche und Finger ein paar Sekunden auf das Trackpad und hebe sie dann ab.</string>
 	<key>Resting on a window picks it</key>
 	<string>Kurzes Verharren auf einem Fenster wählt es</string>
+	<key>Restore window layout</key>
+	<string>Fensteranordnung wiederherstellen</string>
 	<key>Return</key>
 	<string>Zeilenschalter</string>
 	<key>Return to Previous Size</key>
@@ -852,6 +958,10 @@
 	<string>Rechtsklick</string>
 	<key>Right half</key>
 	<string>Rechte Hälfte</string>
+	<key>Right third</key>
+	<string>Rechtes Drittel</string>
+	<key>Right two thirds</key>
+	<string>Rechte zwei Drittel</string>
 	<key>Rotate</key>
 	<string>Drehen</string>
 	<key>Rotations</key>
@@ -1054,8 +1164,12 @@
 	<string>Diese Regel steht nicht mehr so in der Regeldatei, daher wurde nichts gelöscht. Bitte die Liste prüfen und erneut versuchen.</string>
 	<key>That was a gesture. Record a key combo to press.</key>
 	<string>Das war eine Geste. Eine zu drückende Tastenkombination aufnehmen.</string>
+	<key>The CPU is above 85 °C: manual control may only speed the fans up, and above 100 °C only to maximum. macOS is back in control.</key>
+	<string>Die CPU ist über 85 °C: Manuell dürfen die Lüfter nur schneller werden, über 100 °C nur auf Maximum. macOS steuert wieder.</string>
 	<key>The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>Die Einstellungsdatei von „Wach halten“ wurde geändert, daher wurde nichts gesichert. Die Einstellungen zeigen jetzt die Datei, wie sie ist. Prüfe sie und versuche es erneut.</string>
+	<key>The Mac is above 85 °C. Let it cool down, then check the fans again.</key>
+	<string>Der Mac ist über 85 °C. Lassen Sie ihn abkühlen und prüfen Sie die Lüfter erneut.</string>
 	<key>The Mac load settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>Die Datei mit den Einstellungen der Mac-Auslastung wurde auf der Festplatte geändert, daher wurde nichts gesichert. Die Einstellungen zeigen jetzt die Datei, wie sie ist. Prüfe sie und versuche es erneut.</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
@@ -1082,6 +1196,12 @@
 	<string>Die Berührung war größer als ein Finger, etwa eine Handfläche, daher war es kein Halten.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
 	<string>Die Berührung war größer als ein Finger, etwa eine Handfläche, daher war es kein Tippen.</string>
+	<key>The controller did not confirm the shared mode change.</key>
+	<string>Der Controller hat den Wechsel des gemeinsamen Modus nicht bestätigt.</string>
+	<key>The controller rejected the request for shared manual mode.</key>
+	<string>Der Controller hat den gemeinsamen manuellen Modus abgelehnt.</string>
+	<key>The controller rejected the requested fan speed.</key>
+	<string>Der Controller hat die gewünschte Drehzahl abgelehnt.</string>
 	<key>The distance between the fingers changed by %1$@, as in a pinch; a rotation allows %2$@.</key>
 	<string>Der Abstand zwischen den Fingern hat sich um %1$@ geändert, wie beim Zusammen- oder Auseinanderziehen; Drehen erlaubt %2$@.</string>
 	<key>The distance between the fingers changed by %1$@; a pinch needs %2$@.</key>
@@ -1108,6 +1228,10 @@
 	<string>Die Zeichnung war %1$@ der Trackpad-Breite lang; eine Form braucht mindestens %2$@.</string>
 	<key>The drawing was nearly a straight line: that is a swipe, not a shape.</key>
 	<string>Die Zeichnung war fast eine gerade Linie: das ist ein Streichen, keine Form.</string>
+	<key>The fans cannot be controlled right now.</key>
+	<string>Die Lüfter können gerade nicht gesteuert werden.</string>
+	<key>The fans did not return to macOS within 30 seconds.</key>
+	<string>Die Lüfter sind nicht innerhalb von 30 Sekunden an macOS zurückgegangen.</string>
 	<key>The file has more than %lld columns, the most that can be imported.</key>
 	<string>Die Datei hat mehr als %lld Spalten, mehr lassen sich nicht importieren.</string>
 	<key>The file holds more than %lld snippets, the most that can be imported.</key>
@@ -1170,6 +1294,8 @@
 	<string>Die Finger haben sich um %1$.0f° gedreht; Drehen braucht %2$.0f°.</string>
 	<key>The fingers were too close together to measure how far apart they were, so it was not a spread.</key>
 	<string>Die Finger waren zu nah beieinander, um ihren Abstand zu messen, daher war es kein Spreizen.</string>
+	<key>The helper lost contact with the app.</key>
+	<string>Das Hilfsprogramm hat den Kontakt zur App verloren.</string>
 	<key>The keyboard layout did not change.</key>
 	<string>Die Tastaturbelegung wurde nicht gewechselt.</string>
 	<key>The keyboard layout is not switched while macOS protects the keyboard (Secure Input).</key>
@@ -1462,16 +1588,26 @@
 	<string>Kachel: oberes rechtes Viertel</string>
 	<key>Toggle visibility</key>
 	<string>Sichtbarkeit ein/aus</string>
+	<key>Top center sixth</key>
+	<string>Sechstel oben Mitte</string>
 	<key>Top half</key>
 	<string>Obere Hälfte</string>
 	<key>Top left quarter</key>
 	<string>Viertel oben links</string>
+	<key>Top left sixth</key>
+	<string>Sechstel oben links</string>
 	<key>Top right quarter</key>
 	<string>Viertel oben rechts</string>
+	<key>Top right sixth</key>
+	<string>Sechstel oben rechts</string>
+	<key>Trackpad</key>
+	<string>Trackpad</string>
 	<key>Trackpad &amp; Magic Mouse</key>
 	<string>Trackpad &amp; Magic Mouse</string>
 	<key>Trackpad Settings…</key>
 	<string>Trackpad-Einstellungen …</string>
+	<key>Trackpad actuator</key>
+	<string>Trackpad-Aktuator</string>
 	<key>Triangle</key>
 	<string>Dreieck</string>
 	<key>Try new features early. You also get every newer stable release.</key>
@@ -1502,6 +1638,8 @@
 	<string>„Auf Bildschirm behalten“ aktivieren oder deaktivieren</string>
 	<key>Turn keyboard access on or off</key>
 	<string>Tastatursteuerung ein- oder ausschalten</string>
+	<key>Turn on “Move left or right a space” in System Settings → Keyboard → Keyboard Shortcuts → Mission Control.</key>
+	<string>„Einen Space nach links/rechts bewegen“ in den Systemeinstellungen unter Tastatur → Tastaturkurzbefehle → Mission Control aktivieren.</string>
 	<key>Turn speak item under the pointer on or off</key>
 	<string>„Objekt unter dem Zeiger sprechen“ aktivieren oder deaktivieren</string>
 	<key>Turn speak selection on or off</key>
@@ -1556,6 +1694,10 @@
 	<string>%@ s warten</string>
 	<key>Wait between %1$@ and %2$@ seconds</key>
 	<string>Zwischen %1$@ und %2$@ Sekunden warten</string>
+	<key>Wheel down at the %@</key>
+	<string>Rad nach unten: %@</string>
+	<key>Wheel up at the %@</key>
+	<string>Rad nach oben: %@</string>
 	<key>When %1$@ in %2$@ while %4$@, do %3$@</key>
 	<string>Wenn %1$@ in %2$@, solange %4$@, dann %3$@</string>
 	<key>When %1$@ in %2$@, do %3$@</key>
@@ -1588,24 +1730,54 @@
 	<string>Solange „%@“ in macOS aktiviert ist, hält Dexterity den normalen Klick nicht zurück: Der Klick findet statt, und diese Regel wird ausgeführt, wenn du loslässt.</string>
 	<key>Whole trackpad</key>
 	<string>Ganzes Trackpad</string>
+	<key>Wi-Fi module</key>
+	<string>WLAN-Modul</string>
 	<key>Window %1$lld of %2$lld: %3$@</key>
 	<string>Fenster %1$lld von %2$lld: %3$@</string>
+	<key>Window back to its place</key>
+	<string>Fenster an den alten Platz zurück</string>
+	<key>Window bottom center sixth</key>
+	<string>Fenster ins Sechstel unten Mitte</string>
 	<key>Window bottom half</key>
 	<string>Fenster in die untere Hälfte</string>
 	<key>Window bottom left quarter</key>
 	<string>Fenster ins Viertel unten links</string>
+	<key>Window bottom left sixth</key>
+	<string>Fenster ins Sechstel unten links</string>
 	<key>Window bottom right quarter</key>
 	<string>Fenster ins Viertel unten rechts</string>
+	<key>Window bottom right sixth</key>
+	<string>Fenster ins Sechstel unten rechts</string>
+	<key>Window center third</key>
+	<string>Fenster ins mittlere Drittel</string>
 	<key>Window left half</key>
 	<string>Fenster in die linke Hälfte</string>
+	<key>Window left third</key>
+	<string>Fenster ins linke Drittel</string>
+	<key>Window left two thirds</key>
+	<string>Fenster in die linken zwei Drittel</string>
 	<key>Window right half</key>
 	<string>Fenster in die rechte Hälfte</string>
+	<key>Window right third</key>
+	<string>Fenster ins rechte Drittel</string>
+	<key>Window right two thirds</key>
+	<string>Fenster in die rechten zwei Drittel</string>
+	<key>Window to the next display</key>
+	<string>Fenster auf den nächsten Monitor</string>
+	<key>Window to the previous display</key>
+	<string>Fenster auf den vorherigen Monitor</string>
+	<key>Window top center sixth</key>
+	<string>Fenster ins Sechstel oben Mitte</string>
 	<key>Window top half</key>
 	<string>Fenster in die obere Hälfte</string>
 	<key>Window top left quarter</key>
 	<string>Fenster ins Viertel oben links</string>
+	<key>Window top left sixth</key>
+	<string>Fenster ins Sechstel oben links</string>
 	<key>Window top right quarter</key>
 	<string>Fenster ins Viertel oben rechts</string>
+	<key>Window top right sixth</key>
+	<string>Fenster ins Sechstel oben rechts</string>
 	<key>Windows</key>
 	<string>Fenster</string>
 	<key>Windows, in Dexterity's list</key>
@@ -1676,6 +1848,8 @@
 	<string>vorne aktiv</string>
 	<key>front dock minimise</key>
 	<string>vorne aktiv dock minimieren</string>
+	<key>grid area snap resize place custom</key>
+	<string>raster bereich fenster größe platz eigene</string>
 	<key>hud message notify</key>
 	<string>hud nachricht meldung hinweis</string>
 	<key>key double twice press modifier command shift option control</key>
@@ -1692,6 +1866,8 @@
 	<string>abbrechen erzwingen beenden vorne aktiv</string>
 	<key>launch start application</key>
 	<string>starten programm anwendung</string>
+	<key>layout windows restore arrange saved</key>
+	<string>anordnung fenster wiederherstellen ordnen gespeichert</string>
 	<key>leader sequence key then keys hyper hint</key>
 	<string>leader folge taste dann tasten hyper hinweis</string>
 	<key>left</key>
@@ -1702,6 +1878,8 @@
 	<string>links drehen gegen</string>
 	<key>lower part</key>
 	<string>unterer Bereich</string>
+	<key>macOS already runs the fans fast. Check them again when the Mac is idle.</key>
+	<string>macOS lässt die Lüfter bereits schnell laufen. Prüfen Sie sie erneut, wenn der Mac nichts zu tun hat.</string>
 	<key>macOS cannot change the volume of this sound output.</key>
 	<string>macOS kann die Lautstärke dieser Tonausgabe nicht ändern.</string>
 	<key>macOS clicks where the pointer is</key>
@@ -1738,6 +1916,8 @@
 	<string>mission control sperren ruhezustand display bildschirm dunkelmodus erscheinungsbild auswerfen festplatte papierkorb entleeren</string>
 	<key>modifier alone single tap left right command option control shift</key>
 	<string>sondertaste allein einzeln antippen links rechts befehlstaste wahltaste control umschalttaste</string>
+	<key>mouse button middle back forward side</key>
+	<string>maus taste mitte zurück vor seite</string>
 	<key>mouse button wheel third tab</key>
 	<string>maus taste rad dritte tab</string>
 	<key>press button force middle</key>
@@ -1750,6 +1930,8 @@
 	<string>rechter Rand</string>
 	<key>right turn twist</key>
 	<string>rechts drehen Uhrzeigersinn</string>
+	<key>screen corner edge hot pointer wheel</key>
+	<string>bildschirm ecke rand aktive zeiger rad</string>
 	<key>script osascript</key>
 	<string>skript osascript</string>
 	<key>shortcut send keyboard combo</key>

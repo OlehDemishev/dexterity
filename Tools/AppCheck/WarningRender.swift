@@ -144,7 +144,7 @@ func renderWarnings(into directory: String, dark: Bool) -> Int32 {
     }
     app.trackpadSection.setOpen(true)
     draw("trackpad-edge-sliders", NSSize(width: 680, height: 320)) {
-        Form { EdgeSlidersSection(section: app.trackpadSection) }.formStyle(.grouped)
+        EdgeSlidersSection(section: app.trackpadSection).padding()
     }
 
     // MARK: Menu

@@ -171,6 +171,12 @@ public enum Trigger: Codable, Hashable, Sendable {
     /// nothing back: the key goes to the app as always. Within `KeyPressSettings.modifierTapLimit`, with no other key, modifier,
     /// click or scroll in between.
     case modifierTap(key: ModifierTapKey)
+    /// A mouse button beyond the left and right one (ADR-0067), {"mouseButton":{"button":3,"press":"click"}}: `button` as
+    /// events number it (2 the wheel, 3 and 4 usually back and forward). Modifier keys must be held exactly.
+    case mouseButton(button: Int, press: MousePress, modifiers: ModifierKeys? = nil)
+    /// A corner or edge of a screen (ADR-0067), {"screenEdge":{"place":"topLeft","action":"rest"}}: the pointer rests there, or
+    /// the wheel turns there.
+    case screenEdge(place: ScreenPlace, action: ScreenPlaceAction)
 
     /// "4-finger tap on the upper part", in the app's language (#41). Whole texts per zone and direction,
     /// never glued words: other languages put them in another order and form.
@@ -205,6 +211,14 @@ public enum Trigger: Codable, Hashable, Sendable {
             return typedTitle
         case .keyDoublePress, .keyChord, .keySequence:
             return keyPressTitle
+        case .mouseButton(let button, let press, let modifiers):
+            return Self.mouseTitle(button, press, modifiers ?? [])
+        case .screenEdge(let place, let action):
+            switch action {
+            case .rest: return Loc.format("Pointer at the %@", place.title, comment: "Trigger: the pointer rests in a corner or at an edge of the screen. %@ is which, e.g. “top left corner”. A noun phrase.")
+            case .wheelUp: return Loc.format("Wheel up at the %@", place.title, comment: "Trigger: the mouse wheel turns away from the user while the pointer is in a corner or at an edge. %@ is which, e.g. “top edge”. A noun phrase.")
+            case .wheelDown: return Loc.format("Wheel down at the %@", place.title, comment: "Trigger: the mouse wheel turns towards the user while the pointer is in a corner or at an edge. %@ is which, e.g. “top edge”. A noun phrase.")
+            }
         case .modifierTap(let key):
             return key.tapTitle
         case .trackpadEdgeSlide(let edge):
@@ -284,6 +298,7 @@ public enum Trigger: Codable, Hashable, Sendable {
              .trackpadClick, .trackpadForceClick, .trackpadEdgeSwipe, .trackpadRotate, .trackpadHold,
              .trackpadTipTap, .trackpadSlide, .trackpadTurn, .trackpadSpread, .trackpadShape: return "trackpad"
         case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText, .modifierTap: return "keyboard"
+        case .mouseButton, .screenEdge: return "mouse"
         }
     }
 
@@ -308,6 +323,23 @@ public enum Trigger: Codable, Hashable, Sendable {
     }
 
     /// "4-finger tap on the upper part": a whole text per zone (#41).
+    private static func mouseTitle(_ button: Int, _ press: MousePress, _ modifiers: ModifierKeys) -> String {
+        // People count buttons from 1: the wheel is button 3.
+        let n = button + 1
+        let title: String
+        switch press {
+        case .click: title = Loc.format("Click of mouse button %lld", n, comment: "Trigger: a button of a mouse is clicked. The number counts from 1 (3 is the wheel). A noun phrase.")
+        case .doubleClick: title = Loc.format("Double click of mouse button %lld", n, comment: "Trigger. The number is the mouse button. A noun phrase.")
+        case .hold: title = Loc.format("Holding mouse button %lld", n, comment: "Trigger: a mouse button is held down for a moment. A noun phrase.")
+        case .up: title = Loc.format("Mouse button %lld and move up", n, comment: "Trigger: a mouse button is held, the mouse moved up, then let go. A noun phrase.")
+        case .down: title = Loc.format("Mouse button %lld and move down", n, comment: "Trigger: a mouse button is held, the mouse moved down, then let go. A noun phrase.")
+        case .left: title = Loc.format("Mouse button %lld and move left", n, comment: "Trigger: a mouse button is held, the mouse moved left, then let go. A noun phrase.")
+        case .right: title = Loc.format("Mouse button %lld and move right", n, comment: "Trigger: a mouse button is held, the mouse moved right, then let go. A noun phrase.")
+        }
+        let keys = modifiers.modifiers
+        return keys.isEmpty ? title : keys.map(\.symbol).joined() + " " + title
+    }
+
     private static func tapTitle(_ n: Int, _ zone: TapZone?) -> String {
         // A landing zone has its edge's title (TapZone.named).
         switch zone?.named {

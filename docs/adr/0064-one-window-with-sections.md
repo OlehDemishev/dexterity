@@ -18,6 +18,11 @@ The drawings are on the design canvas (rows "Одно окно вместо пя
    goes into a menu, never Save off the edge.
 4. **The look** follows macOS, light or dark. A setting makes Dexterity always light or always dark. The colours are the menu's, in one place.
    Text has a contrast of 4.5 to 1; Increase Contrast adds outlines.
+7. **The measure of the look (2026-12-30).** Neutral graphite surfaces with the one teal accent (after MacFanOverride). One type
+   scale (22, 14, 13, 12; nothing smaller) and one grid: a section's title, chips and cards share the left edge, content begins
+   there and is never centred. On Overview every tile shows a picture or live content, dimmed in the same place while its feature
+   is off, with one short line; the trackpad's tile is the largest, and the tiles without a state of their own are strips at the
+   end, so that the page fits a window. Switches and chips move for 0.15 to 0.2 s, not at all with Reduce Motion.
 5. **One section at a time.** A section moves when it is ready, with everything it can do today; until then its old window works and the sidebar
    opens it, marked with an arrow. The old window goes in the same change that brings the section. A section without anything to do is not shown.
 6. **The engine does not change.** The window uses the same models and commands; what is only allowed in the Rules window (approving, recording)

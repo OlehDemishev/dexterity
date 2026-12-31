@@ -39,6 +39,11 @@ final class SnapGeometryTests: XCTestCase {
         )
     }
 
+    /// The positions that are a place on the window's own display (the others are in `WindowPlacesTests`).
+    private var places: [SnapPosition] {
+        SnapPosition.allCases.filter { ![.nextDisplay, .previousDisplay, .restore].contains($0) }
+    }
+
     // MARK: - Every position on one display
 
     func testEveryPositionOnOneDisplayWithMenuBarAndDock() {
@@ -54,8 +59,22 @@ final class SnapGeometryTests: XCTestCase {
             .bottomRight: CGRect(x: 720, y: 427.5, width: 720, height: 402.5),
             .maximize: CGRect(x: 0, y: 25, width: 1440, height: 805),
             .center: CGRect(x: 320, y: 127.5, width: 800, height: 600),
+            .leftThird: CGRect(x: 0, y: 25, width: 480, height: 805),
+            .centerThird: CGRect(x: 480, y: 25, width: 480, height: 805),
+            .rightThird: CGRect(x: 960, y: 25, width: 480, height: 805),
+            .leftTwoThirds: CGRect(x: 0, y: 25, width: 960, height: 805),
+            .rightTwoThirds: CGRect(x: 480, y: 25, width: 960, height: 805),
+            .topLeftSixth: CGRect(x: 0, y: 25, width: 480, height: 402.5),
+            .topCenterSixth: CGRect(x: 480, y: 25, width: 480, height: 402.5),
+            .topRightSixth: CGRect(x: 960, y: 25, width: 480, height: 402.5),
+            .bottomLeftSixth: CGRect(x: 0, y: 427.5, width: 480, height: 402.5),
+            .bottomCenterSixth: CGRect(x: 480, y: 427.5, width: 480, height: 402.5),
+            .bottomRightSixth: CGRect(x: 960, y: 427.5, width: 480, height: 402.5),
         ]
-        XCTAssertEqual(Set(expected.keys), Set(SnapPosition.allCases), "every position is checked")
+        XCTAssertEqual(Set(expected.keys), Set(places), "every position is checked")
+        for position in [SnapPosition.nextDisplay, .previousDisplay, .restore] {
+            XCTAssertNil(target(position, window: window, screens: [primary]), "\(position) has nowhere to go here")
+        }
         for (position, frame) in expected {
             XCTAssertEqual(target(position, window: window, screens: [primary]), frame, "\(position)")
         }
@@ -63,7 +82,7 @@ final class SnapGeometryTests: XCTestCase {
 
     func testMenuBarAndDockAreLeftFree() {
         let window = CGRect(x: 100, y: 100, width: 800, height: 600)
-        for position in SnapPosition.allCases {
+        for position in places {
             let frame = target(position, window: window, screens: [primary])!
             XCTAssertGreaterThanOrEqual(frame.minY, 25, "\(position) stays below the menu bar")
             XCTAssertLessThanOrEqual(frame.maxY, 830, "\(position) stays above the Dock")

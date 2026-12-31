@@ -2,6 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- The fan helper answers only an app that says this (ADR-0065, FanContract). -->
+	<key>DexterityFanProtocol</key>
+	<string>1</string>
     <key>CFBundleIdentifier</key>
     <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
     <key>CFBundleName</key>
@@ -43,7 +46,20 @@
     <!-- Translated in InfoPlist.xcstrings. -->
     <key>NSAppleEventsUsageDescription</key>
     <string>Dexterity runs the AppleScript actions in your rules, and switches Dark Mode and empties the Trash when you ask.</string>
-    <!-- TODO (step 5): CFBundleURLTypes for dexterity:// once the URL transport exists (ADR-0016). -->
+    <!-- dexterity://run?rule=Name (ADR-0016): runs a rule that allows links, nothing else. -->
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>app.dexterity.run</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>dexterity</string>
+            </array>
+        </dict>
+    </array>
     <!-- Sparkle updates (ADR-0014, ADR-0032). The feed URL comes from DexterityCore's
          UpdateConfiguration.feedURL through the updater delegate, so there is no SUFeedURL here. -->
     <!-- From SPARKLE_PUBLIC_ED_KEY in project.yml. Empty: the updater does not start. -->

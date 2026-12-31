@@ -86,7 +86,7 @@ struct KeyRemapSheet: View {
 
             Text("Keyboards are told apart by their kind and their vendor and product numbers. Two keyboards with the same numbers cannot be told apart.",
                  comment: "Key Remaps sheet: footnote under the list. Nothing else of a keyboard (name, serial number) is read or kept.")
-                .font(.caption)
+                .font(Look.noteFont)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -167,7 +167,7 @@ private struct RemapRow: View {
             }
             if let problem {
                 WarningLabel.failure(problem.message)
-                    .font(.caption)
+                    .font(Look.noteFont)
             }
         }
         .opacity(remap.enabled ? 1 : 0.6)
