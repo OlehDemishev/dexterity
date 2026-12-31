@@ -186,6 +186,8 @@
 	<string>Изменить громкость</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Изменить громкость кручением 3 пальцами</string>
+	<key>Allow Dexterity to record the screen in System Settings, then try again.</key>
+	<string>Разрешите Dexterity записывать экран в Системных настройках и повторите.</string>
 	<key>Allow System &amp; App Protection Override</key>
 	<string>Разрешить обход защиты системы и приложений</string>
 	<key>Also inside a word.</key>
@@ -354,12 +356,16 @@
 	<string>Control</string>
 	<key>Control key</key>
 	<string>Control</string>
+	<key>Copy a screenshot of an area</key>
+	<string>Копировать снимок области экрана</string>
 	<key>Copy picture of screen to the clipboard</key>
 	<string>Скопировать изображение экрана в буфер обмена</string>
 	<key>Copy picture of selected area to the clipboard</key>
 	<string>Скопировать изображение выбранной области в буфер обмена</string>
 	<key>Copy picture of the Touch Bar to the clipboard</key>
 	<string>Скопировать изображение панели Touch Bar в буфер обмена</string>
+	<key>Copy text from the screen</key>
+	<string>Копировать текст с экрана</string>
 	<key>Could not change Open at Login: %@</key>
 	<string>Не удалось изменить настройку «Открывать при входе»: %@</string>
 	<key>Could not save %1$@: %2$@</key>
@@ -836,6 +842,8 @@
 	<string>Такой фигуры нет.</string>
 	<key>No such snippet</key>
 	<string>Такого фрагмента нет</string>
+	<key>No text found.</key>
+	<string>Текст не найден.</string>
 	<key>No tracking to remove</key>
 	<string>Убирать нечего</string>
 	<key>No trackpad connected now has Force Touch, so this rule cannot run until one is connected.</key>
@@ -896,6 +904,8 @@
 	<string>Приостановить или возобновить проговаривание</string>
 	<key>Pause or resume transcription</key>
 	<string>Приостановить или возобновить расшифровку</string>
+	<key>Pick a colour from the screen</key>
+	<string>Взять цвет с экрана</string>
 	<key>Pinch</key>
 	<string>Сведение и разведение</string>
 	<key>Pinch carelessly, letting the fingers turn a little as they go.</key>
@@ -950,6 +960,8 @@
 	<string>Запишите каждую клавишу, которую нужно нажать</string>
 	<key>Record the keys to press</key>
 	<string>Запишите клавиши, которые нужно нажать</string>
+	<key>Record the screen</key>
+	<string>Записать экран</string>
 	<key>Recording cancelled.</key>
 	<string>Запись отменена.</string>
 	<key>Remove the spaces before and after the text</key>
@@ -1024,6 +1036,8 @@
 	<string>Выполнить AppleScript</string>
 	<key>Run shell command</key>
 	<string>Выполнить команду shell</string>
+	<key>Save a screenshot of an area to the Desktop</key>
+	<string>Сохранить снимок области на рабочий стол</string>
 	<key>Save picture of screen as a file</key>
 	<string>Сохранить изображение экрана как файл</string>
 	<key>Save picture of selected area as a file</key>
@@ -1208,6 +1222,8 @@
 	<string>Нажатие/удержание для «%@» выключено: одно из ваших переназначений клавиш уже меняет эту клавишу.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Касания одним и двумя пальцами</string>
+	<key>Text copied</key>
+	<string>Текст скопирован</string>
 	<key>That keyboard layout is not switched on in System Settings.</key>
 	<string>Эта раскладка клавиатуры не включена в Системных настройках.</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>

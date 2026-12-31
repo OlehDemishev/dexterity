@@ -28,6 +28,12 @@ marked transient or concealed is not read.
 Checked: `./scripts/check.sh`; `ClipboardHistoryTests`.
 Left: the window was not seen on screen; not tried with a real password manager.
 
+## 2026-12-31 — Screenshots, text from the screen, colour picker, recording (step 6, branch `feat/screen-tools`)
+
+Done: five system actions for rules: screenshot to clipboard or Desktop, record the screen (macOS’s own panel), copy text from the screen (Vision, on this Mac), pick a colour. The permission is asked at first use only.
+Checked: `./scripts/check.sh` on the head commit; `CaptureEngineTests` with a fake. Nothing of this Mac’s screen was captured.
+Left: never tried on a real screen (permission question, recording’s stop button, text recognition in each language).
+
 ## 2026-12-31 — A sign while the microphone is off, and hold to talk (step 6, branch `feat/mic-tools`)
 
 Done: module “Microphone” (off by default), System → Sound: a sign at the top right while muted; hold right ⌘, right ⌥ or fn to talk. Stopping it gives back the mute as it was.

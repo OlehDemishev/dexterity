@@ -186,6 +186,8 @@
 	<string>Ajustar el volumen</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Ajustar el volumen girando con 3 dedos</string>
+	<key>Allow Dexterity to record the screen in System Settings, then try again.</key>
+	<string>Permite que Dexterity grabe la pantalla en Ajustes del Sistema y vuelve a intentarlo.</string>
 	<key>Allow System &amp; App Protection Override</key>
 	<string>Permitir anular las protecciones del sistema y las apps</string>
 	<key>Also inside a word.</key>
@@ -354,12 +356,16 @@
 	<string>Control</string>
 	<key>Control key</key>
 	<string>Control</string>
+	<key>Copy a screenshot of an area</key>
+	<string>Copiar una captura de una zona</string>
 	<key>Copy picture of screen to the clipboard</key>
 	<string>Copiar pantalla en portapapeles</string>
 	<key>Copy picture of selected area to the clipboard</key>
 	<string>Copiar área seleccionada en el portapapeles</string>
 	<key>Copy picture of the Touch Bar to the clipboard</key>
 	<string>Copiar la imagen de la Touch Bar en el portapapeles</string>
+	<key>Copy text from the screen</key>
+	<string>Copiar texto de la pantalla</string>
 	<key>Could not change Open at Login: %@</key>
 	<string>No se ha podido cambiar «Abrir al iniciar sesión»: %@</string>
 	<key>Could not save %1$@: %2$@</key>
@@ -836,6 +842,8 @@
 	<string>No existe esa forma.</string>
 	<key>No such snippet</key>
 	<string>No existe ese fragmento</string>
+	<key>No text found.</key>
+	<string>No se encontró texto.</string>
 	<key>No tracking to remove</key>
 	<string>No hay rastreo que quitar</string>
 	<key>No trackpad connected now has Force Touch, so this rule cannot run until one is connected.</key>
@@ -896,6 +904,8 @@
 	<string>Pausar o reanudar habla</string>
 	<key>Pause or resume transcription</key>
 	<string>Poner en pausa o reanudar la transcripción</string>
+	<key>Pick a colour from the screen</key>
+	<string>Tomar un color de la pantalla</string>
 	<key>Pinch</key>
 	<string>Pellizcar</string>
 	<key>Pinch carelessly, letting the fingers turn a little as they go.</key>
@@ -950,6 +960,8 @@
 	<string>Graba cada tecla que se debe pulsar</string>
 	<key>Record the keys to press</key>
 	<string>Grabar las teclas que se pulsarán</string>
+	<key>Record the screen</key>
+	<string>Grabar la pantalla</string>
 	<key>Recording cancelled.</key>
 	<string>Grabación cancelada.</string>
 	<key>Remove the spaces before and after the text</key>
@@ -1024,6 +1036,8 @@
 	<string>Ejecutar un AppleScript</string>
 	<key>Run shell command</key>
 	<string>Ejecutar un comando de shell</string>
+	<key>Save a screenshot of an area to the Desktop</key>
+	<string>Guardar una captura de una zona en el escritorio</string>
 	<key>Save picture of screen as a file</key>
 	<string>Guardar pantalla como archivo</string>
 	<key>Save picture of selected area as a file</key>
@@ -1208,6 +1222,8 @@
 	<string>Toque/mantener en «%@» está desactivado: una de tus reasignaciones de teclas ya cambia esta tecla.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Toques con uno y dos dedos</string>
+	<key>Text copied</key>
+	<string>Texto copiado</string>
 	<key>That keyboard layout is not switched on in System Settings.</key>
 	<string>Esa distribución de teclado no está activada en Ajustes del Sistema.</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>

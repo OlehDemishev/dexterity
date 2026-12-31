@@ -186,6 +186,8 @@
 	<string>Змінити гучність</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Змінити гучність крученням 3 пальцями</string>
+	<key>Allow Dexterity to record the screen in System Settings, then try again.</key>
+	<string>Дозвольте Dexterity записувати екран у Системних параметрах і спробуйте ще раз.</string>
 	<key>Allow System &amp; App Protection Override</key>
 	<string>Дозволити обхід захисту системи та програм</string>
 	<key>Also inside a word.</key>
@@ -354,12 +356,16 @@
 	<string>Control</string>
 	<key>Control key</key>
 	<string>Control</string>
+	<key>Copy a screenshot of an area</key>
+	<string>Копіювати знімок ділянки екрана</string>
 	<key>Copy picture of screen to the clipboard</key>
 	<string>Скопіювати зображення всього екрана в буфер обміну</string>
 	<key>Copy picture of selected area to the clipboard</key>
 	<string>Скопіювати зображення вибраної ділянки в буфер обміну</string>
 	<key>Copy picture of the Touch Bar to the clipboard</key>
 	<string>Скопіювати зображення Touch Bar у буфер обміну</string>
+	<key>Copy text from the screen</key>
+	<string>Копіювати текст з екрана</string>
 	<key>Could not change Open at Login: %@</key>
 	<string>Не вдалося змінити «Відкривати під час входу в систему»: %@</string>
 	<key>Could not save %1$@: %2$@</key>
@@ -836,6 +842,8 @@
 	<string>Такої фігури немає.</string>
 	<key>No such snippet</key>
 	<string>Такого фрагмента немає</string>
+	<key>No text found.</key>
+	<string>Текст не знайдено.</string>
 	<key>No tracking to remove</key>
 	<string>Немає чого прибирати</string>
 	<key>No trackpad connected now has Force Touch, so this rule cannot run until one is connected.</key>
@@ -896,6 +904,8 @@
 	<string>Призупинити чи продовжити мовлення</string>
 	<key>Pause or resume transcription</key>
 	<string>Призупинити або продовжити транскрибування</string>
+	<key>Pick a colour from the screen</key>
+	<string>Взяти колір з екрана</string>
 	<key>Pinch</key>
 	<string>Зведення й розведення</string>
 	<key>Pinch carelessly, letting the fingers turn a little as they go.</key>
@@ -950,6 +960,8 @@
 	<string>Запишіть кожну клавішу, яку слід натиснути</string>
 	<key>Record the keys to press</key>
 	<string>Запишіть клавіші для натискання</string>
+	<key>Record the screen</key>
+	<string>Записати екран</string>
 	<key>Recording cancelled.</key>
 	<string>Запис скасовано.</string>
 	<key>Remove the spaces before and after the text</key>
@@ -1024,6 +1036,8 @@
 	<string>Виконати AppleScript</string>
 	<key>Run shell command</key>
 	<string>Виконати команду shell</string>
+	<key>Save a screenshot of an area to the Desktop</key>
+	<string>Зберегти знімок ділянки екрана на Робочий стіл</string>
 	<key>Save picture of screen as a file</key>
 	<string>Зберегти зображення екрана як файл</string>
 	<key>Save picture of selected area as a file</key>
@@ -1208,6 +1222,8 @@
 	<string>Дотик/утримання для «%@» вимкнено: одне з ваших перепризначень клавіш уже змінює цю клавішу.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Дотики одним і двома пальцями</string>
+	<key>Text copied</key>
+	<string>Текст скопійовано</string>
 	<key>That keyboard layout is not switched on in System Settings.</key>
 	<string>Цю розкладку клавіатури не ввімкнено в Системних параметрах.</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>
