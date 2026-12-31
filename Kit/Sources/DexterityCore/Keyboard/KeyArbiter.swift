@@ -971,10 +971,13 @@ public struct KeyArbiter {
             }
         }
         var match = first
+        // The ups the recognizer reads must not show a modifier whose release has just been decided: it goes to the app first, so
+        // what a tap types after it goes without it, whatever the flags said when the up came (#223).
+        let shown = Self.forgetting(releasedBy: out + before, in: window)
         let settled: KeyMatch?
         if late {
-            settled = recognizers[index].timedOut(window, held: heldModifierFlags)
-        } else if case .matched(let again) = recognizers[index].evaluate(window, held: heldModifierFlags) {
+            settled = recognizers[index].timedOut(shown, held: heldModifierFlags)
+        } else if case .matched(let again) = recognizers[index].evaluate(shown, held: heldModifierFlags) {
             settled = again
         } else {
             settled = nil
@@ -1002,6 +1005,21 @@ public struct KeyArbiter {
         out += match.output
         noteHeld(match.output.filter { !reposted.contains($0) }, carried: match.carriesHeldModifiers)
         return true
+    }
+
+    /// `events` with every key-up's flags cleared of the modifiers `posts` last let go.
+    private static func forgetting(releasedBy posts: [KeyEvent], in events: [KeyEvent]) -> [KeyEvent] {
+        var released: Set<UInt16> = []
+        for post in posts where post.kind == .flagsChanged {
+            if post.isDown == false { released.insert(post.code) } else if post.isDown == true { released.remove(post.code) }
+        }
+        guard !released.isEmpty else { return events }
+        return events.map { event in
+            guard event.kind == .up else { return event }
+            var changed = event
+            for code in released { changed.flags = changed.flags.releasing(modifierCode: code) }
+            return changed
+        }
     }
 
     /// Keeps `held` as the downs the engine posted without an up.

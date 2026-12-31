@@ -35,4 +35,16 @@ final class WindowLayoutTests: XCTestCase {
         WindowLayout.write([], into: &settings)
         XCTAssertNil(settings.options[WindowLayout.optionKey])
     }
+
+    func testTheMissingAppsAreNamedOnceAndTheChoiceIsKept() throws {
+        XCTAssertEqual(layout().missingApps(from: ["browser"]), ["editor"])
+        XCTAssertEqual(layout().missingApps(from: ["editor"]), [])
+        var chosen = layout()
+        chosen.opens = true
+        var settings = ModuleSettings()
+        WindowLayout.write([chosen], into: &settings)
+        XCTAssertEqual(WindowLayout.read(settings: settings).first?.opens, true)
+        let old = try JSONDecoder().decode(WindowLayout.self, from: Data(#"{"name":"a","automatic":false,"windows":[]}"#.utf8))
+        XCTAssertNil(old.opens, "a layout saved before opens nothing")
+    }
 }

@@ -217,6 +217,7 @@ public enum Command: Codable, Hashable, Sendable {
     case deleteWindowLayout(name: String)
     case setWindowLayoutAutomatic(name: String, on: Bool)
     case restoreWindowLayout(name: String)
+    case setWindowLayoutOpensApps(name: String, on: Bool)
 
     case toggleFanBoost
     /// The user's own fan profiles. The app's windows only.
@@ -316,7 +317,7 @@ public enum Command: Codable, Hashable, Sendable {
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
              .startMacroRecording, .stopMacroRecording, .cancelMacroRecording,
              .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveQuitProtection, .saveLayoutSettings, .saveMenuShortcutsSettings,
-             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper, .saveWindowSettings, .saveWindowLayout, .deleteWindowLayout, .setWindowLayoutAutomatic, .restoreWindowLayout, .saveScrollSettings, .savePointerSettings,
+             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper, .saveWindowSettings, .saveWindowLayout, .deleteWindowLayout, .setWindowLayoutAutomatic, .setWindowLayoutOpensApps, .restoreWindowLayout, .saveScrollSettings, .savePointerSettings,
              .saveQuickActions, .performQuickAction, .dismissQuickNotice, .confirmEmptyTrash, .cancelEmptyTrash,
              .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
             return .modify
@@ -402,7 +403,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .getWindowLayouts: return "Read the window layouts"
         case .saveWindowLayout: return "Save a window layout"
         case .deleteWindowLayout: return "Delete a window layout"
-        case .setWindowLayoutAutomatic: return "Change a window layout"
+        case .setWindowLayoutAutomatic, .setWindowLayoutOpensApps: return "Change a window layout"
         case .restoreWindowLayout: return "Restore a window layout"
         case .saveFanPresets: return "Save the fan profiles"
         case .allowFanHelper: return "Set up the fan helper"
@@ -555,7 +556,7 @@ public enum Command: Codable, Hashable, Sendable {
     public var isWindowsCommand: Bool {
         switch self {
         case .getWindowSettings, .saveWindowSettings, .getWindowLayouts, .saveWindowLayout, .deleteWindowLayout,
-             .setWindowLayoutAutomatic, .restoreWindowLayout, .getScrollSettings, .saveScrollSettings,
+             .setWindowLayoutAutomatic, .setWindowLayoutOpensApps, .restoreWindowLayout, .getScrollSettings, .saveScrollSettings,
              .getPointerSettings, .savePointerSettings: return true
         default: return false
         }

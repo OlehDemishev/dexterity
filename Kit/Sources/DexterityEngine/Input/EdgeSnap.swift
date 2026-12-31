@@ -114,8 +114,12 @@ final class EdgeSnapController {
                let now = dragged.window.currentFrame(), now.size == dragged.start.size, now.origin != dragged.start.origin {
                 var settings = environment.settings()
                 settings.cycle = false
-                next = SnapGeometry.targetFrame(for: position, window: CGRect(origin: point, size: CGSize(width: 1, height: 1)),
-                                                displays: displays, settings: settings)
+                let pointed = CGRect(origin: point, size: CGSize(width: 1, height: 1))
+                if let area = settings.edgeAreas[position.rawValue] {
+                    next = SnapGeometry.targetFrame(for: area, window: pointed, displays: displays, settings: settings)
+                } else {
+                    next = SnapGeometry.targetFrame(for: position, window: pointed, displays: displays, settings: settings)
+                }
                 shown = next.map { SnapGeometry.axRect(fromCocoa: $0, primaryHeight: displays.primaryHeight) }
             }
         }

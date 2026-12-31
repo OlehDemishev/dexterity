@@ -46,11 +46,11 @@ final class EdgeSnapTests: XCTestCase {
     private let window = Window(), tap = Tap()
     private var previews: [CGRect?] = []
 
-    private func controller() -> EdgeSnapController {
+    private func controller(_ settings: WindowSettings = WindowSettings()) -> EdgeSnapController {
         let screen = SnapGeometry.Screen(frame: CGRect(x: 0, y: 0, width: 1200, height: 800),
                                          visibleFrame: CGRect(x: 0, y: 0, width: 1200, height: 800))
         let controller = EdgeSnapController(tap: tap, windows: Windows(found: window), environment: .init(
-            allowed: { true }, displays: { .init(screens: [screen], main: screen) },
+            allowed: { true }, displays: { .init(screens: [screen], main: screen) }, settings: { settings },
             preview: { [unowned self] in previews.append($0) }), settle: 0)
         controller.configure(enabled: true)
         addTeardownBlock { controller.configure(enabled: false) }
@@ -90,5 +90,16 @@ final class EdgeSnapTests: XCTestCase {
         }
         XCTAssertNil(window.origin)
         XCTAssertEqual(previews, [])
+    }
+
+    func testAnEdgeWithItsOwnAreaUsesIt() {
+        let area = GridArea(columns: 3, rows: 1, x: 0, y: 0, width: 1, height: 1)
+        let snap = controller(WindowSettings(edges: true, edgeAreas: [SnapPosition.leftHalf.rawValue: area]))
+        send(.down, 400, 310)
+        snap.flush()
+        window.now.origin = CGPoint(x: 10, y: 350)
+        send(.dragged, 0, 400)
+        snap.flush()
+        XCTAssertEqual(previews, [CGRect(x: 0, y: 0, width: 400, height: 800)])
     }
 }
