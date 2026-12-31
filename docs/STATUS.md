@@ -16,6 +16,13 @@
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
+## 2026-12-31 — Import from other apps (branch `feat/importers`)
+
+Done: ADR-0072. General → Import from Another App: BetterTouchTool presets, karabiner.json and Rectangle's settings
+export, with a preview, a list of what was left out and why, and no approval given by the import.
+Checked: `./scripts/check.sh` on the head commit; `AppImportTests` with hand-written files.
+Left: never tried on a real export (none of the three apps is installed on the Mac mini), the sheet was not seen on screen.
+
 ## 2026-12-31 — Rules started by the Mac (branch `feat/event-triggers`)
 
 Done: ADR-0071. A rule can start when an app opens or quits, the power adapter is connected or disconnected, or the Mac

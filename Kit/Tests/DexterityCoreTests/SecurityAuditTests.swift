@@ -22,7 +22,7 @@ final class SecurityAuditTests: XCTestCase {
         case getQuitProtection, saveQuitProtection
         case getCleaningLock, saveCleaningLock, startCleaningLock, endCleaningLock
         case getVariables, turnAllVariablesOff
-        case listSnippets, saveSnippet, deleteSnippet, setSnippetEnabled, approveSnippets, importSnippets
+        case listSnippets, saveSnippet, deleteSnippet, setSnippetEnabled, approveSnippets, importSnippets, importRules
         case insertSnippetFromMenu, closeSnippetMenu
         case listShortcuts, listKeyboardLayouts, getFunctionKeys, requestAccessibility
         case getLayoutSettings, saveLayoutSettings
@@ -93,6 +93,7 @@ final class SecurityAuditTests: XCTestCase {
         case .setSnippetEnabled: return .setSnippetEnabled
         case .approveSnippets: return .approveSnippets
         case .importSnippets: return .importSnippets
+        case .importRules: return .importRules
         case .insertSnippetFromMenu: return .insertSnippetFromMenu
         case .closeSnippetMenu: return .closeSnippetMenu
         case .listShortcuts: return .listShortcuts
@@ -188,7 +189,7 @@ final class SecurityAuditTests: XCTestCase {
             .getCleaningLock, .saveCleaningLock(settings: CleaningLockSettings()), .startCleaningLock, .endCleaningLock,
             .runActions(actions: [.lockForCleaning]),
             .getVariables, .listShortcuts, .listKeyboardLayouts, .getLayoutSettings, .saveLayoutSettings(settings: LayoutModuleSettings()), .getFunctionKeys, .requestAccessibility, .listSnippets, .saveSnippet(snippet: Snippet(text: "x")), .deleteSnippet(id: "x"), .setSnippetEnabled(id: "x", enabled: true),
-         .approveSnippets(fingerprints: []), .importSnippets(snippets: []),
+         .approveSnippets(fingerprints: []), .importSnippets(snippets: []), .importRules(rules: [plain]), .importRules(rules: [code]),
             .insertSnippetFromMenu(id: "x", session: 1), .closeSnippetMenu(session: 1),
          .turnAllVariablesOff,
             .getKeepAwake, .saveKeepAwake(settings: KeepAwakeSettings(whileApps: ["com.example.app"])), .holdAwake(duration: .hour),
@@ -216,7 +217,7 @@ final class SecurityAuditTests: XCTestCase {
     /// The gesture check lives in the Touch Visualizer window (ADR-0045).
     /// Key remaps are the user's own setup: a transport that could change them could take a key away (#103).
     /// Own shapes are the user's names and drawings, read from the trackpad like the visualizer's fingers (ADR-0046).
-    private let uiOnly: Set<CaseName> = [.approveRules, .setTouchVisualizer, .setGestureCheck, .saveGestureCheck,
+    private let uiOnly: Set<CaseName> = [.importRules, .approveRules, .setTouchVisualizer, .setGestureCheck, .saveGestureCheck,
                                          .listShapes, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
                                          .listKeyRemaps, .refreshKeyboards, .saveKeyRemaps, .getHyperSuper, .saveHyperSuper,
                                          .getKeyPresses, .saveKeyPresses, .getLayers, .saveLayers, .getQuitProtection, .saveQuitProtection, .getLayoutSettings, .saveLayoutSettings,
@@ -293,6 +294,8 @@ final class SecurityAuditTests: XCTestCase {
                 XCTAssertEqual(command.risk == .execute, actions.contains(where: { $0.executesCode || $0.isKeySequence }), command.summary)
             case .upsertRule(let rule, _):
                 XCTAssertEqual(command.risk == .execute, rule.executesCode, command.summary)
+            case .importRules(let rules):
+                XCTAssertEqual(command.risk == .execute, rules.contains(where: \.executesCode), command.summary)
             case .approveRules, .approveSnippets, .insertSnippetFromMenu:
                 // Approving lets rules run code or press keys; inserting a snippet types into another app, like pressing keys.
                 XCTAssertEqual(command.risk, .execute, command.summary)

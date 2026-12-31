@@ -386,6 +386,9 @@ and `MacroEditing.swift`.
 Rules started by the Mac (ADR-0071): `Trigger.systemEvent` (`Model/SystemEvents.swift`), `System/SystemEventSource.swift` (default
 sees nothing; `LiveSystemEvents` only in `.live`), watched by the engine only while such a rule is armed; fired through `fire`.
 
+Import from other apps (ADR-0072): pure readers in `DexterityCore/Import` (an entry is taken whole or not at all), command
+`importRules` (app only, approves nothing), `App/Sources/Import` (General).
+
 Keep awake (#172, ADR-0062 point 4): `DexterityCore/KeepAwake` (the pure rules, the hold by hand and its clock checks, settings =
 option `keepAwake` of modules/keepawake.json, state and status; adapted from AI Hub Bar), `Modules/KeepAwakeModule.swift` (off by
 default; the ONE holder of the assertions; observes only what a rule needs, one timer; the hold is kept in state/keep-awake-hold.json)
