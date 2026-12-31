@@ -305,6 +305,10 @@ final class EngineHarness {
         menuShortcutsModule: DexterityModule? = nil,
         /// The listen-only tap of a macro recording (#114): never a real one.
         macroPointer: MacroPointerTapping = NoMacroPointerTap(),
+        /// Used instead of the fake windows module, e.g. the real `WindowsModule`.
+        windowsModule: DexterityModule? = nil,
+        /// The pictures in the Dock (ADR-0066): never the real permission.
+        dockPreviews: DockPreviewSystem = NoDockPreviewSystem(),
         recordingWatchInterval: TimeInterval = 0.005
     ) {
         self.root = root ?? makeTempRoot()
@@ -312,14 +316,14 @@ final class EngineHarness {
         store = makeStore(root: self.root, clock: clock)
         permissions = FakePermissions(trusted: accessibilityTrusted)
         let keyboardModule = keyboardModule ?? keyboard
-        let modules: [DexterityModule] = withTouchModule ? [touchModule ?? trackpad, keyboardModule, windows] : [keyboardModule, windows]
+        let modules: [DexterityModule] = withTouchModule ? [touchModule ?? trackpad, keyboardModule, windowsModule ?? windows] : [keyboardModule, windowsModule ?? windows]
         // One type for all, or CI's older compiler gives up on the expression.
         let optional: [DexterityModule?] = [layoutsModule, keepAwakeModule, macLoadModule, quickActionsModule, menuShortcutsModule]
         let allModules: [DexterityModule] = modules + optional.compactMap { $0 }
         let handler = self.handler
         let permissions = self.permissions
         let systemPreferences = self.systemPreferences
-        engine = Engine(store: store, dependencies: EngineDependencies(
+        var made = EngineDependencies(
             makeModules: { allModules },
             // The real HUD handler only calls back into the engine; everything else is recorded.
             makeActionHandlers: { showHUD in [HUDActionHandler(show: showHUD), handler] },
@@ -355,7 +359,9 @@ final class EngineHarness {
             quickActions: quickActions,
             snippetMenuDelay: 0.02,
             followsFrontApp: false
-        ), autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)
+        )
+        made.dockPreviews = dockPreviews
+        engine = Engine(store: store, dependencies: made, autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)
     }
 
     func tearDown() {
