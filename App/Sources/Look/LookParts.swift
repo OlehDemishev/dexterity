@@ -310,6 +310,8 @@ struct LookSidebarRow: View {
     let symbol: String
     let title: String
     var selected = false
+    /// The keyboard is here. Filled as under the pointer, so that a click goes straight from that fill to the selected one.
+    var focused = false
     var count: Int?
     var hue = LookHue.gray
     @State private var hovering = false
@@ -324,11 +326,11 @@ struct LookSidebarRow: View {
             }
         }
         .font(.system(size: 13))
-        .foregroundStyle(selected ? Look.selectionText : hovering ? Look.text : Look.mid)
+        .foregroundStyle(selected ? Look.selectionText : hovering || focused ? Look.text : Look.mid)
         .padding(.horizontal, 8)
         .frame(height: 30)
         .background(RoundedRectangle(cornerRadius: Look.rowRadius - 2)
-            .fill(selected ? Look.selection : hovering ? Color.primary.opacity(0.06) : Color.clear))
+            .fill(selected ? Look.selection : hovering || focused ? Color.primary.opacity(0.06) : Color.clear))
         .lookOutline(radius: Look.rowRadius - 2, line: .clear)
         .contentShape(RoundedRectangle(cornerRadius: Look.rowRadius - 2))
         .onHover { hovering = $0 }
