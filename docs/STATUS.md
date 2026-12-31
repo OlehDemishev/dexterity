@@ -6,16 +6,32 @@
 
 **Now:**
 - six styles (Glass by default) and a Scale of 100 to 150 % in General → Appearance; no outline on sidebar rows
-- the key model failure of seed 14568892244071287940 is settled (the test model, not the engine)
+- keyboard and utilities: the key model seeds (#223), two window points, microphone mute and link cleaning are merged
 
 **Next:**
-- #112, #114, PR 147; utilities; step 7
+- utilities (step 6): per-app volume, clipboard history, Shelf and the rest; step 7
+- #112: the built-in keyboard off (needs root or the Karabiner driver)
 
 **Needs Oleh:**
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 - try by hand: rules started by the Mac, importing from other apps, `dex`, an AI agent (General)
 - look: try each Scale step (window, menu, a sheet, a popover) and click through the sidebar
+- try by hand: a window layout that opens a closed app, an own area for an edge, “mute the microphone”, “remove tracking from the
+  copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
 <!-- summary:end -->
+
+## 2026-12-31 — What part C did not reach (keyboard, bugs, utilities)
+
+Done: PRs 236 (#223), 238 (two points of ADR-0066), 240 (microphone mute), 241 (clean the copied link); #114 closed.
+Checked: each branch had a full `./scripts/check.sh` with `main` in before its merge.
+Left:
+- #127: fixed; only the try with a Bluetooth keyboard. #203: the second shaky test has not failed again, cause unknown.
+- #112: the built-in keyboard off needs root or the Karabiner driver, so Oleh's yes. #111 waits for the MacBook Air trial.
+- ADR-0066: window pictures in the ⌥Tab switcher; quitting apps whose last window closed (needs a try on a Mac first).
+  ADR-0067 point 7 (settings per mouse) waits for a try with a real mouse.
+- Step 6: per-app volume and output, more microphone tools, clipboard history, Shelf, Finder shortcuts,
+  screenshots/recording/OCR/colour picker, uninstaller, cleaner, Homebrew, ports, display brightness (DDC), Command Bar,
+  radial menu, scratchpad are not built.
 
 ## 2026-12-31 — AI agents (MCP) and HTTP (branch `feat/mcp-http`)
 
