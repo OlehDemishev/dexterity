@@ -70,7 +70,7 @@ public struct TriggerPicture: Hashable, Sendable {
             return TriggerPicture(path: preview.map {
                 Point(x: 0.5 - width / 2 + unit($0.x) * width, y: 0.5 - height / 2 + unit($0.y) * height)
             })
-        case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText, .modifierTap, .mouseButton, .screenEdge:
+        case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText, .modifierTap, .mouseButton, .screenEdge, .systemEvent:
             return nil
         }
     }
