@@ -5,16 +5,23 @@
 **Updated:** 2026-12-31
 
 **Now:**
-- six styles in General → Appearance; Graphite stays the default until Oleh names another
+- six styles in General → Appearance; Glass is the default (Oleh, 2026-12-31)
 - the key model failure of seed 14568892244071287940 is settled (the test model, not the engine)
 
 **Next:**
 - #112, #114, PR 147; automation (CLI, App Intents, MCP, HTTP); utilities; step 7
 
 **Needs Oleh:**
-- try the styles in a build and name the default one
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
+
+## 2026-12-31 — Glass is the default style (branch `feat/glass-default`)
+
+Done: Glass is the default and first in the row; an unknown stored value means Glass. Every choice is now stored, also the
+default one, so a later change of default changes nobody's choice. ADR-0070 updated.
+Checked: `./scripts/check.sh`.
+Left: the version before this one stored nothing for Graphite, so a Graphite chosen there now shows as Glass; choose it once
+more. Glass over a real wallpaper has not been checked by hand.
 
 ## 2026-12-31 — Rules started by the Mac (branch `feat/event-triggers`)
 
