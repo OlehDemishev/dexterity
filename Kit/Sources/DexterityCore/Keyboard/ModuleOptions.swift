@@ -19,6 +19,7 @@ public enum ModuleOptions {
         WindowSettings.optionKey: reads(WindowSettings.self),
         WindowLayout.optionKey: reads([WindowLayout].self),
         ScrollSettings.optionKey: reads(ScrollSettings.self),
+        PointerSettings.optionKey: reads(PointerSettings.self),
         KeyRemapList.optionKey: { KeyRemapList.isReadable($0) },
         KeyRemapList.legacyOptionKey: { KeyRemapList.isReadable($0) }
     ]

@@ -6,6 +6,10 @@ struct MouseSectionView: View {
     @ObservedObject var app: AppModel
     @State private var scroll = ScrollSettings()
     @State private var showPicker = false
+    @State private var pointer = PointerSettings()
+    /// The slider's place while it is dragged.
+    @State private var speed = 1.0
+    @State private var mice: Int?
 
     private var enabled: Bool { app.modules.first { $0.id == "mouse" }?.enabled ?? false }
 
@@ -24,6 +28,35 @@ struct MouseSectionView: View {
                          comment: "Section Mouse: where the buttons are set up.")
                 } header: {
                     Text("Buttons", comment: "Section Mouse: heading of the part about the mouse's buttons.")
+                }
+                Section {
+                    Toggle(isOn: Binding(get: { pointer.speed != nil }, set: { on in changePointer { $0.speed = on ? speed : nil } })) {
+                        Text("Set the tracking speed", comment: "Section Mouse: switch over the slider of the pointer's speed.")
+                    }
+                    if pointer.speed != nil {
+                        Slider(value: $speed, in: PointerSettings.speeds) {
+                            Text("Tracking speed", comment: "Section Mouse: slider of the pointer's speed (macOS's own term).")
+                        } minimumValueLabel: {
+                            Text("Slow", comment: "Section Mouse: left end of the speed slider.")
+                        } maximumValueLabel: {
+                            Text("Fast", comment: "Section Mouse: right end of the speed slider.")
+                        } onEditingChanged: { editing in
+                            if !editing { changePointer { $0.speed = speed } }
+                        }
+                    }
+                    Toggle(isOn: Binding(get: { pointer.withoutAcceleration }, set: { value in changePointer { $0.withoutAcceleration = value } })) {
+                        Text("No pointer acceleration", comment: "Section Mouse: switch.")
+                        Text("The pointer goes as far as the hand does, however fast it moves.", comment: "Section Mouse: under “No pointer acceleration”.")
+                    }
+                    if enabled, pointer.changesSomething, mice == 0 {
+                        Text("No mouse could be changed. Connect one, or it does not let macOS read its speed.", comment: "Section Mouse: shown when the pointer settings reached no mouse.")
+                            .lookNote()
+                    }
+                } header: {
+                    Text("Pointer", comment: "Section Mouse: heading of the pointer's speed settings.")
+                } footer: {
+                    Text("For every mouse; trackpads stay as they are. What a mouse had comes back when you switch this off or quit Dexterity.", comment: "Section Mouse: under the pointer settings.")
+                        .lookNote()
                 }
                 Section {
                     Toggle(isOn: Binding(get: { scroll.reversed }, set: { value in change { $0.reversed = value } })) {
@@ -88,6 +121,11 @@ struct MouseSectionView: View {
             load()
             app.editor.apps.scan(extraBundleIDs: scroll.excludedApps)
         }
+        // The mice are asked off the main thread: their number is known a moment after a change.
+        .task(id: PointerQuestion(settings: pointer, enabled: enabled)) {
+            try? await Task.sleep(for: .seconds(1.5))
+            if case .pointerSettings(_, let count) = app.run(.getPointerSettings) { mice = count }
+        }
     }
 
     private func key(_ label: Text, _ path: WritableKeyPath<ScrollSettings, KeyModifier?>) -> some View {
@@ -109,7 +147,24 @@ struct MouseSectionView: View {
         load()
     }
 
+    private func changePointer(_ edit: (inout PointerSettings) -> Void) {
+        var next = pointer
+        edit(&next)
+        app.run(.savePointerSettings(next))
+        load()
+    }
+
     private func load() {
         if case .scrollSettings(let current) = app.run(.getScrollSettings) { scroll = current }
+        if case .pointerSettings(let current, let count) = app.run(.getPointerSettings) {
+            pointer = current
+            speed = current.speed ?? speed
+            mice = count
+        }
+    }
+
+    private struct PointerQuestion: Equatable {
+        var settings: PointerSettings
+        var enabled: Bool
     }
 }

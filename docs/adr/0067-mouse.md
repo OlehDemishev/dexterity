@@ -38,6 +38,11 @@ A new module **Mouse**, off by default, needing Accessibility. One pull request 
 run on the input thread, only while a rule or setting needs them; pointer movement is listened to only for points 2 and 6. No place, click or scroll is logged,
 stored or reported.
 
+Point 5 as built: `hidutil property` with the mouse usage, one vendor and product at a time, never the built-in trackpad or another Apple device than
+the Magic Mouse; the keys `HIDMouseAcceleration` (the tracking speed) and `HIDUseLinearScalingMouseAcceleration`, as LinearMouse (MIT) uses them. The old
+values go to `state/pointer-speed-applied.json` before the first change; a mouse that cannot be read is left alone. A device that arrives gets the
+values again. Not yet tried on a real mouse.
+
 ## To try on a real Mac first
 
 With the MX Master 3S: which buttons arrive and as what, also with Logi Options+ running; whether smooth scrolling feels right in a browser and in Xcode; whether changing the
