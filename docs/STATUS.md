@@ -31,6 +31,13 @@ Checked: `./scripts/check.sh`.
 Left: the version before this one stored nothing for Graphite, so a Graphite chosen there now shows as Glass; choose it once
 more. Glass over a real wallpaper has not been checked by hand.
 
+## 2026-12-31 — Rules started by the Mac (branch `feat/event-triggers`)
+
+Done: ADR-0071. A rule can start when an app opens or quits, the power adapter is connected or disconnected, or the Mac
+wakes. The Mac is watched only while such a rule is on.
+Checked: `./scripts/check.sh` on the head commit; `SystemEventTests` with a fake source.
+Left: never tried with the Mac's real events (needs a build). Time, devices, Wi-Fi and clipboard triggers are not built.
+
 ## 2026-12-31 — Five more styles to choose from (branch `feat/styles`)
 
 Done: General → Appearance has a row of six styles: Graphite (today's look, still the default), Glass, System, Air, Instrument,
