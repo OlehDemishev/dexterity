@@ -290,7 +290,7 @@ private struct MacroStepRow: View {
                 Text("Any app", comment: "Rule editor, a step of a macro: the step is not for one app only.")
             }
         }
-        .popover(isPresented: $showAppPicker, arrowEdge: .bottom) {
+        .scaledPopover(isPresented: $showAppPicker, arrowEdge: .bottom) {
             AppPicker(excluding: []) { picked in
                 change { $0 = $0.with(app: picked) }
                 showAppPicker = false

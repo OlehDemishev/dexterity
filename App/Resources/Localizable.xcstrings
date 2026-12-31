@@ -3938,6 +3938,47 @@
         }
       }
     },
+    "Allow" : {
+      "comment" : "Button: let an AI agent's request be done. Use macOS's words.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlauben"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозволити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozwól"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить"
+          }
+        }
+      }
+    },
     "Allow Dexterity in System Settings → General → Login Items & Extensions." : {
       "comment" : "Section System → Fans: macOS waits for the user's approval of the helper. Use macOS's names of the panes.",
       "localizations" : {
@@ -4184,6 +4225,129 @@
         }
       }
     },
+    "An AI agent asks to keep your Mac awake." : {
+      "comment" : "Question before an AI agent's request is done.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein KI-Agent möchte deinen Mac wach halten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agent IA demande à empêcher la mise en veille de votre Mac."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ШІ-агент просить не давати вашому Mac засинати."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent AI prosi, aby nie usypiać Twojego Maca."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agente de IA pide mantener tu Mac activo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИИ-агент просит не давать вашему Mac засыпать."
+          }
+        }
+      }
+    },
+    "An AI agent asks to run the rule “%@”." : {
+      "comment" : "Question before an AI agent's request is done. The value is the rule's name. Use the quotation marks of your language.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein KI-Agent möchte die Regel „%@“ ausführen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agent IA demande à exécuter la règle « %@ »."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ШІ-агент просить виконати правило «%@»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent AI prosi o uruchomienie reguły „%@”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agente de IA pide ejecutar la regla «%@»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИИ-агент просит выполнить правило «%@»."
+          }
+        }
+      }
+    },
+    "An AI agent asks to stop keeping your Mac awake." : {
+      "comment" : "Question before an AI agent's request is done.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein KI-Agent möchte deinen Mac nicht länger wach halten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agent IA demande à autoriser de nouveau la mise en veille de votre Mac."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ШІ-агент просить більше не утримувати ваш Mac від сну."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent AI prosi, aby przestać podtrzymywać działanie Twojego Maca."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agente de IA pide dejar de mantener tu Mac activo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИИ-агент просит больше не удерживать ваш Mac от сна."
+          }
+        }
+      }
+    },
     "An app opens" : {
       "comment" : "Rule editor: what on the Mac starts a rule.",
       "localizations" : {
@@ -4344,6 +4508,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Другое значение"
+          }
+        }
+      }
+    },
+    "Answer AI agents (MCP)" : {
+      "comment" : "General → Command line: switch. MCP is the name of a protocol and stays as it is.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI-Agenten antworten (MCP)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répondre aux agents IA (MCP)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповідати ШІ-агентам (MCP)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpowiadaj agentom AI (MCP)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responder a agentes de IA (MCP)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отвечать ИИ-агентам (MCP)"
+          }
+        }
+      }
+    },
+    "Answer HTTP requests on this Mac" : {
+      "comment" : "General → Command line: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTP-Anfragen auf diesem Mac beantworten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répondre aux requêtes HTTP sur ce Mac"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповідати на HTTP-запити на цьому Mac"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpowiadaj na żądania HTTP na tym Macu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responder a peticiones HTTP en este Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отвечать на HTTP-запросы на этом Mac"
           }
         }
       }
@@ -7207,6 +7453,47 @@
         }
       }
     },
+    "Command line and other programs" : {
+      "comment" : "General: heading of the settings of the dex command, AI agents and HTTP.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehlszeile und andere Programme"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne de commande et autres programmes"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Командний рядок та інші програми"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiersz poleceń i inne programy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Línea de comandos y otros programas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Командная строка и другие программы"
+          }
+        }
+      }
+    },
     "Connecting to the helper…" : {
       "comment" : "Fan control status.",
       "localizations" : {
@@ -7326,6 +7613,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скопировать ссылку"
+          }
+        }
+      }
+    },
+    "Copy Token" : {
+      "comment" : "Button: copy the secret token every HTTP request must carry.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token kopieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier le jeton"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопіювати токен"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiuj token"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar token"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать токен"
           }
         }
       }
@@ -7628,6 +7956,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Темна"
+          }
+        }
+      }
+    },
+    "Dexterity asks you before an agent runs a rule or changes anything." : {
+      "comment" : "Note under the switch for AI agents.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity fragt dich, bevor ein Agent eine Regel ausführt oder etwas ändert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity vous demande avant qu’un agent exécute une règle ou modifie quoi que ce soit."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity запитає вас, перш ніж агент виконає правило або щось змінить."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity pyta Cię, zanim agent uruchomi regułę lub coś zmieni."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity te pregunta antes de que un agente ejecute una regla o cambie algo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity спросит вас, прежде чем агент выполнит правило или что-то изменит."
           }
         }
       }
@@ -7956,6 +8325,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ничего не делает в полях пароля и пока Dexterity на паузе."
+          }
+        }
+      }
+    },
+    "Don’t Allow" : {
+      "comment" : "Button: refuse an AI agent's request. Use macOS's words.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht erlauben"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refuser"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не дозволяти"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie pozwalaj"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No permitir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не разрешать"
           }
         }
       }
@@ -12690,6 +13100,47 @@
         }
       }
     },
+    "Scale" : {
+      "comment" : "General → Appearance: how large the whole interface is, in percent.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skalierung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échelle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Масштаб"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skala"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escala"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Масштаб"
+          }
+        }
+      }
+    },
     "Set the tracking speed" : {
       "comment" : "Section Mouse: switch over the slider of the pointer's speed.",
       "localizations" : {
@@ -16171,6 +16622,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Там крутят колесо вверх"
+          }
+        }
+      }
+    },
+    "They can see whether Dexterity is paused, run rules that allow being run from outside and keep the Mac awake, and no more. Rules that run code never run over HTTP." : {
+      "comment" : "General → Command line: what they can do.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie können sehen, ob Dexterity pausiert ist, Regeln ausführen, die einen Start von außen erlauben, und den Mac wach halten – mehr nicht. Regeln, die Code ausführen, laufen nie über HTTP."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ils peuvent voir si Dexterity est en pause, exécuter les règles qui autorisent un lancement externe et empêcher le Mac de se mettre en veille, rien de plus. Les règles qui exécutent du code ne s’exécutent jamais via HTTP."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вони можуть бачити, чи призупинено Dexterity, запускати правила, яким дозволено запуск ззовні, і не давати Mac засинати — і більше нічого. Правила, що виконують код, ніколи не запускаються через HTTP."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mogą sprawdzić, czy Dexterity jest wstrzymany, uruchamiać reguły, które na to pozwalają, i nie pozwalać Macowi zasnąć — i nic więcej. Reguły uruchamiające kod nigdy nie działają przez HTTP."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pueden ver si Dexterity está en pausa, ejecutar las reglas que permiten ejecutarse desde fuera y mantener el Mac activo, y nada más. Las reglas que ejecutan código nunca se ejecutan por HTTP."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Они могут видеть, приостановлена ли Dexterity, запускать правила, которым разрешён запуск извне, и не давать Mac засыпать — и ничего больше. Правила, выполняющие код, никогда не запускаются по HTTP."
           }
         }
       }
@@ -47439,453 +47931,535 @@
         }
       }
     },
-    "Answer AI agents (MCP)" : {
-      "comment" : "General → Command line: switch. MCP is the name of a protocol and stays as it is.",
+    "Import" : {
+      "comment" : "General: heading of the import from other apps, and the button that imports.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KI-Agenten antworten (MCP)"
+            "value" : "Importieren"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Répondre aux agents IA (MCP)"
+            "value" : "Importer"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відповідати ШІ-агентам (MCP)"
+            "value" : "Імпортувати"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiadaj agentom AI (MCP)"
+            "value" : "Importuj"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Responder a agentes de IA (MCP)"
+            "value" : "Importar"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отвечать ИИ-агентам (MCP)"
+            "value" : "Импортировать"
           }
         }
       }
     },
-    "Dexterity asks you before an agent runs a rule or changes anything." : {
-      "comment" : "Note under the switch for AI agents.",
+    "Bring over rules and key remaps from BetterTouchTool, Karabiner-Elements or Rectangle." : {
+      "comment" : "Note in General above the import button.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity fragt dich, bevor ein Agent eine Regel ausführt oder etwas ändert."
+            "value" : "Übernimm Regeln und Tastenbelegungen aus BetterTouchTool, Karabiner-Elements oder Rectangle."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity vous demande avant qu’un agent exécute une règle ou modifie quoi que ce soit."
+            "value" : "Reprenez les règles et les réaffectations de touches de BetterTouchTool, Karabiner-Elements ou Rectangle."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity запитає вас, перш ніж агент виконає правило або щось змінить."
+            "value" : "Перенесіть правила та перепризначення клавіш із BetterTouchTool, Karabiner-Elements або Rectangle."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity pyta Cię, zanim agent uruchomi regułę lub coś zmieni."
+            "value" : "Przenieś reguły i przemapowania klawiszy z BetterTouchTool, Karabiner-Elements lub Rectangle."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity te pregunta antes de que un agente ejecute una regla o cambie algo."
+            "value" : "Trae reglas y reasignaciones de teclas de BetterTouchTool, Karabiner-Elements o Rectangle."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity спросит вас, прежде чем агент выполнит правило или что-то изменит."
+            "value" : "Перенесите правила и переназначения клавиш из BetterTouchTool, Karabiner-Elements или Rectangle."
           }
         }
       }
     },
-    "Answer HTTP requests on this Mac" : {
-      "comment" : "General → Command line: switch.",
+    "Import from Another App…" : {
+      "comment" : "Button in General.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HTTP-Anfragen auf diesem Mac beantworten"
+            "value" : "Aus anderer App importieren …"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Répondre aux requêtes HTTP sur ce Mac"
+            "value" : "Importer depuis une autre app…"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відповідати на HTTP-запити на цьому Mac"
+            "value" : "Імпортувати з іншої програми…"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpowiadaj na żądania HTTP na tym Macu"
+            "value" : "Importuj z innej aplikacji…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Responder a peticiones HTTP en este Mac"
+            "value" : "Importar de otra app…"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отвечать на HTTP-запросы на этом Mac"
+            "value" : "Импортировать из другой программы…"
           }
         }
       }
     },
-    "Copy Token" : {
-      "comment" : "Button: copy the secret token every HTTP request must carry.",
+    "Import from Another App" : {
+      "comment" : "Title of the import sheet.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Token kopieren"
+            "value" : "Aus anderer App importieren"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copier le jeton"
+            "value" : "Importer depuis une autre app"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скопіювати токен"
+            "value" : "Імпорт з іншої програми"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kopiuj token"
+            "value" : "Import z innej aplikacji"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copiar token"
+            "value" : "Importar de otra app"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скопировать токен"
+            "value" : "Импорт из другой программы"
           }
         }
       }
     },
-    "Command line and other programs" : {
-      "comment" : "General: heading of the settings of the dex command, AI agents and HTTP.",
+    "Choose a BetterTouchTool preset, karabiner.json or a Rectangle settings file." : {
+      "comment" : "Message of the open panel for importing from another app. karabiner.json is a file name.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Befehlszeile und andere Programme"
+            "value" : "Wähle ein BetterTouchTool-Preset, karabiner.json oder eine Rectangle-Einstellungsdatei."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligne de commande et autres programmes"
+            "value" : "Choisissez un préréglage BetterTouchTool, karabiner.json ou un fichier de réglages Rectangle."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Командний рядок та інші програми"
+            "value" : "Виберіть пресет BetterTouchTool, karabiner.json або файл налаштувань Rectangle."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wiersz poleceń i inne programy"
+            "value" : "Wybierz zestaw ustawień BetterTouchTool, karabiner.json lub plik ustawień Rectangle."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Línea de comandos y otros programas"
+            "value" : "Elige un preset de BetterTouchTool, karabiner.json o un archivo de ajustes de Rectangle."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Командная строка и другие программы"
+            "value" : "Выберите пресет BetterTouchTool, karabiner.json или файл настроек Rectangle."
           }
         }
       }
     },
-    "They can see whether Dexterity is paused, run rules that allow being run from outside and keep the Mac awake, and no more. Rules that run code never run over HTTP." : {
-      "comment" : "General → Command line: what they can do.",
+    "This is not a settings file of BetterTouchTool, Karabiner-Elements or Rectangle, or it cannot be read." : {
+      "comment" : "Shown in the import sheet.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie können sehen, ob Dexterity pausiert ist, Regeln ausführen, die einen Start von außen erlauben, und den Mac wach halten – mehr nicht. Regeln, die Code ausführen, laufen nie über HTTP."
+            "value" : "Dies ist keine Einstellungsdatei von BetterTouchTool, Karabiner-Elements oder Rectangle, oder sie kann nicht gelesen werden."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ils peuvent voir si Dexterity est en pause, exécuter les règles qui autorisent un lancement externe et empêcher le Mac de se mettre en veille, rien de plus. Les règles qui exécutent du code ne s’exécutent jamais via HTTP."
+            "value" : "Ce n’est pas un fichier de réglages de BetterTouchTool, Karabiner-Elements ou Rectangle, ou il est illisible."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вони можуть бачити, чи призупинено Dexterity, запускати правила, яким дозволено запуск ззовні, і не давати Mac засинати — і більше нічого. Правила, що виконують код, ніколи не запускаються через HTTP."
+            "value" : "Це не файл налаштувань BetterTouchTool, Karabiner-Elements чи Rectangle, або його не вдається прочитати."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mogą sprawdzić, czy Dexterity jest wstrzymany, uruchamiać reguły, które na to pozwalają, i nie pozwalać Macowi zasnąć — i nic więcej. Reguły uruchamiające kod nigdy nie działają przez HTTP."
+            "value" : "To nie jest plik ustawień BetterTouchTool, Karabiner-Elements ani Rectangle albo nie można go odczytać."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pueden ver si Dexterity está en pausa, ejecutar las reglas que permiten ejecutarse desde fuera y mantener el Mac activo, y nada más. Las reglas que ejecutan código nunca se ejecutan por HTTP."
+            "value" : "No es un archivo de ajustes de BetterTouchTool, Karabiner-Elements ni Rectangle, o no se puede leer."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Они могут видеть, приостановлена ли Dexterity, запускать правила, которым разрешён запуск извне, и не давать Mac засыпать — и ничего больше. Правила, выполняющие код, никогда не запускаются по HTTP."
+            "value" : "Это не файл настроек BetterTouchTool, Karabiner-Elements или Rectangle, либо его не удаётся прочитать."
           }
         }
       }
     },
-    "An AI agent asks to run the rule “%@”." : {
-      "comment" : "Question before an AI agent's request is done. The value is the rule's name. Use the quotation marks of your language.",
+    "Imported. Rules that run commands or press keys wait for your approval in Rules." : {
+      "comment" : "Shown in the import sheet after importing. “Rules” is the name of a section.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein KI-Agent möchte die Regel „%@“ ausführen."
+            "value" : "Importiert. Regeln, die Befehle ausführen oder Tasten drücken, warten unter „Regeln“ auf deine Zustimmung."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un agent IA demande à exécuter la règle « %@ »."
+            "value" : "Importation terminée. Les règles qui exécutent des commandes ou pressent des touches attendent votre approbation dans Règles."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ШІ-агент просить виконати правило «%@»."
+            "value" : "Імпортовано. Правила, які виконують команди або натискають клавіші, чекають вашого дозволу в розділі «Правила»."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agent AI prosi o uruchomienie reguły „%@”."
+            "value" : "Zaimportowano. Reguły, które wykonują polecenia lub naciskają klawisze, czekają na Twoją zgodę w sekcji Reguły."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un agente de IA pide ejecutar la regla «%@»."
+            "value" : "Importado. Las reglas que ejecutan órdenes o pulsan teclas esperan tu aprobación en Reglas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ИИ-агент просит выполнить правило «%@»."
+            "value" : "Импортировано. Правила, которые выполняют команды или нажимают клавиши, ждут вашего разрешения в разделе «Правила»."
           }
         }
       }
     },
-    "An AI agent asks to keep your Mac awake." : {
-      "comment" : "Question before an AI agent's request is done.",
+    "Imported." : {
+      "comment" : "Shown in the import sheet after importing.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein KI-Agent möchte deinen Mac wach halten."
+            "value" : "Importiert."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un agent IA demande à empêcher la mise en veille de votre Mac."
+            "value" : "Importation terminée."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ШІ-агент просить не давати вашому Mac засинати."
+            "value" : "Імпортовано."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agent AI prosi, aby nie usypiać Twojego Maca."
+            "value" : "Zaimportowano."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un agente de IA pide mantener tu Mac activo."
+            "value" : "Importado."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ИИ-агент просит не давать вашему Mac засыпать."
+            "value" : "Импортировано."
           }
         }
       }
     },
-    "An AI agent asks to stop keeping your Mac awake." : {
-      "comment" : "Question before an AI agent's request is done.",
+    "From %@" : {
+      "comment" : "Import sheet. The value is the name of an app.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein KI-Agent möchte deinen Mac nicht länger wach halten."
+            "value" : "Aus %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un agent IA demande à autoriser de nouveau la mise en veille de votre Mac."
+            "value" : "Depuis %@"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ШІ-агент просить більше не утримувати ваш Mac від сну."
+            "value" : "З %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agent AI prosi, aby przestać podtrzymywać działanie Twojego Maca."
+            "value" : "Z %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un agente de IA pide dejar de mantener tu Mac activo."
+            "value" : "De %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ИИ-агент просит больше не удерживать ваш Mac от сна."
+            "value" : "Из %@"
           }
         }
       }
     },
-    "Don’t Allow" : {
-      "comment" : "Button: refuse an AI agent's request. Use macOS's words.",
+    "Rules: %lld. Key remaps: %lld." : {
+      "comment" : "Import sheet: what would be added.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht erlauben"
+            "value" : "Regeln: %lld. Tastenbelegungen: %lld."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Refuser"
+            "value" : "Règles : %lld. Réaffectations de touches : %lld."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не дозволяти"
+            "value" : "Правила: %lld. Перепризначення клавіш: %lld."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie pozwalaj"
+            "value" : "Reguły: %lld. Przemapowania klawiszy: %lld."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No permitir"
+            "value" : "Reglas: %lld. Reasignaciones de teclas: %lld."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не разрешать"
+            "value" : "Правила: %lld. Переназначения клавиш: %lld."
           }
         }
       }
     },
-    "Allow" : {
-      "comment" : "Button: let an AI agent's request be done. Use macOS's words.",
+    "Already here: %lld." : {
+      "comment" : "Import sheet: entries that are not added again.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erlauben"
+            "value" : "Bereits vorhanden: %lld."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autoriser"
+            "value" : "Déjà présents : %lld."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дозволити"
+            "value" : "Уже є: %lld."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pozwól"
+            "value" : "Już istnieje: %lld."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permitir"
+            "value" : "Ya presentes: %lld."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разрешить"
+            "value" : "Уже есть: %lld."
+          }
+        }
+      }
+    },
+    "Rules that run commands or press keys: %lld. Each waits for your approval after the import." : {
+      "comment" : "Import sheet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regeln, die Befehle ausführen oder Tasten drücken: %lld. Jede wartet nach dem Import auf deine Zustimmung."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Règles qui exécutent des commandes ou pressent des touches : %lld. Chacune attend votre approbation après l’importation."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правила, які виконують команди або натискають клавіші: %lld. Кожне після імпорту чекає вашого дозволу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguły wykonujące polecenia lub naciskające klawisze: %lld. Po imporcie każda czeka na Twoją zgodę."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reglas que ejecutan órdenes o pulsan teclas: %lld. Cada una espera tu aprobación tras la importación."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правила, которые выполняют команды или нажимают клавиши: %lld. Каждое после импорта ждёт вашего разрешения."
+          }
+        }
+      }
+    },
+    "Not imported: %lld" : {
+      "comment" : "Import sheet: heading of the entries left out.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht importiert: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non importés : %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не імпортовано: %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zaimportowano: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No importados: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не импортировано: %lld"
           }
         }
       }

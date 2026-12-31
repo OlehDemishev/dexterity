@@ -1,4 +1,5 @@
-import Foundation
+import AppKit
+import SwiftUI
 
 /// The styles (ADR-0070): text contrast of every style, light and dark, and the stored choice.
 let lookStyleChecks: [Check] = [
@@ -70,6 +71,50 @@ let lookStyleChecks: [Check] = [
             defaults.set("from a newer version", forKey: LookStore.defaultsKey)
             again.attach(defaults: defaults)
             h.expect(again.choice == .glass, "an unknown style is not Glass")
+        }
+    },
+    Check(name: "scale: every sheet and popover of the app is drawn at the chosen scale") { h in
+        let sources = URL(fileURLWithPath: #filePath).appendingPathComponent("../../../App/Sources").standardizedFileURL
+        let files = FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL } ?? []
+        h.expect(files.count > 50, "the sources were not found at \(sources.path)")
+        for file in files where file.pathExtension == "swift" && file.lastPathComponent != "InterfaceScale.swift" {
+            let text = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+            for plain in [".sheet(", ".popover("] {
+                h.expect(!text.contains(plain), "\(file.lastPathComponent) uses \(plain): use the scaled one (InterfaceScale.swift)")
+            }
+        }
+    },
+    Check(name: "scale: a zoomed view takes the enlarged size") { h in
+        MainActor.assumeIsolated {
+            for (scale, size) in [(1.0, CGSize(width: 200, height: 40)), (1.5, CGSize(width: 300, height: 60))] {
+                let host = NSHostingView(rootView: InterfaceZoom(scale: scale, content: Color.clear.frame(width: 200, height: 40)))
+                let window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 400, height: 200), styleMask: [.titled],
+                                      backing: .buffered, defer: false)
+                window.contentView = host
+                for _ in 0..<3 {
+                    host.layoutSubtreeIfNeeded()
+                    h.pump(0.05)
+                }
+                h.expect(host.fittingSize == size, "at \(scale): \(host.fittingSize), not \(size)")
+                window.contentView = nil
+            }
+        }
+    },
+    Check(name: "scale: 100 % by default, kept and read again, an unknown value is 100 %") { h in
+        MainActor.assumeIsolated {
+            let suite = "app.dexterity.appcheck.\(UUID().uuidString)"
+            guard let defaults = UserDefaults(suiteName: suite) else { return h.expect(false, "no defaults") }
+            defer { defaults.removePersistentDomain(forName: suite) }
+            let store = LookStore()
+            store.attach(defaults: defaults)
+            h.expect(store.scale == .standard, "the start is not 100 %")
+            store.choose(scale: .largest)
+            let again = LookStore()
+            again.attach(defaults: defaults)
+            h.expect(again.scale == .largest, "150 % was not read at launch")
+            defaults.set(137, forKey: LookStore.scaleKey)
+            again.attach(defaults: defaults)
+            h.expect(again.scale == .standard, "an unknown scale is not 100 %")
         }
     },
 ]

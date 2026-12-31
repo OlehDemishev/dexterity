@@ -235,7 +235,7 @@ struct OwnShapeTools: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .sheet(item: $sheet) { request in
+        .scaledSheet(item: $sheet) { request in
             OwnShapeSheet(model: request.model)
         }
         .confirmationDialog(

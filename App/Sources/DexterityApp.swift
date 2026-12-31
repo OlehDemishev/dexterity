@@ -22,6 +22,7 @@ struct DexterityApp: App {
     var body: some Scene {
         MenuBarExtra {
             MenuView()
+                .interfaceScaled()
                 .environmentObject(model)
                 .environmentObject(updater)
                 .environment(\.locale, Loc.locale)
@@ -33,6 +34,8 @@ struct DexterityApp: App {
         // The main window (#180, ADR-0064): the sidebar, the Overview and the rule editor (#6). A SwiftUI scene, not a hand-made NSWindow (#17).
         Window(Text(verbatim: "Dexterity"), id: MainWindow.id) {
             MainWindow(window: model.mainWindow)
+                .interfaceScaled()
+                .ignoresSafeArea(.container, edges: .top)
                 .environmentObject(model)
                 .environmentObject(model.editor)
                 .environmentObject(model.editor.apps)
@@ -52,6 +55,7 @@ struct DexterityApp: App {
         // Report a Problem (#10): from the menu, or once after a crash.
         Window("Report a Problem", id: ProblemReportWindow.id) {
             ProblemReportWindow()
+                .interfaceScaled()
                 .environmentObject(model.problemReport)
                 .environment(\.locale, Loc.locale)
         }
@@ -61,6 +65,7 @@ struct DexterityApp: App {
         // Allowing Dexterity on macOS 27.3 and later (#156): at launch while access is missing, and from "Allow Access…".
         Window("Allow Access", id: AccessWindow.id) {
             AccessWindow()
+                .interfaceScaled()
                 .environmentObject(model)
                 .environment(\.locale, Loc.locale)
         }
@@ -69,6 +74,7 @@ struct DexterityApp: App {
         // The Touch Visualizer (#54): from the menu and the section Trackpad. Reads touches only while open.
         Window("Touch Visualizer", id: TouchVisualizerWindow.id) {
             TouchVisualizerWindow()
+                .interfaceScaled()
                 .environmentObject(model)
                 .environmentObject(model.touchVisualizer)
                 .environment(\.locale, Loc.locale)

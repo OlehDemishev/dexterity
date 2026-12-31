@@ -37,7 +37,7 @@ struct ActionListEditor: View {
 
             Button("Add Action…") { showPicker = true }
                 .buttonStyle(LookButtonStyle())
-                .popover(isPresented: $showPicker, arrowEdge: .bottom) {
+                .scaledPopover(isPresented: $showPicker, arrowEdge: .bottom) {
                     ActionPicker(trigger: draft.trigger) { kind in
                         draft.addAction(kind)
                         showPicker = false
@@ -185,7 +185,7 @@ private struct ActionParameterInline: View {
                 }
             }
             .buttonStyle(LookButtonStyle(kind: .field))
-            .popover(isPresented: $showAppPicker, arrowEdge: .bottom) {
+            .scaledPopover(isPresented: $showAppPicker, arrowEdge: .bottom) {
                 AppPicker(excluding: []) { picked in
                     action = action.withTextParameter(picked)
                     showAppPicker = false

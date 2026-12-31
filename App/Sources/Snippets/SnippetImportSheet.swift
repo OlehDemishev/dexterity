@@ -24,7 +24,7 @@ struct SnippetImportSheet: View {
         }
         .padding(16)
         .frame(width: 620, height: 600)
-        .popover(item: $shown) { row in
+        .scaledPopover(item: $shown) { row in
             ScrollView {
                 SnippetFullDisplay(snippet: row.snippet).padding(14)
             }
