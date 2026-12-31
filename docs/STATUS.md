@@ -5,7 +5,7 @@
 **Updated:** 2026-12-31
 
 **Now:**
-- six styles in General → Appearance; Glass is the default (Oleh, 2026-12-31)
+- six styles (Glass by default) and a Scale of 100 to 150 % in General → Appearance; no outline on sidebar rows
 - the key model failure of seed 14568892244071287940 is settled (the test model, not the engine)
 
 **Next:**
@@ -13,6 +13,7 @@
 
 **Needs Oleh:**
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
+- look: try each Scale step (window, menu, a sheet, a popover) and click through the sidebar
 <!-- summary:end -->
 
 ## 2026-12-31 — Scale of the interface (branch `feat/scale`)
