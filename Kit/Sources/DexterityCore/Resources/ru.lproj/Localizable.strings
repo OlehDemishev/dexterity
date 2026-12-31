@@ -250,6 +250,10 @@
 	<string>Датчик аккумулятора 2</string>
 	<key>Beta</key>
 	<string>Бета</string>
+	<key>Bluetooth device “%@” connected</key>
+	<string>Устройство Bluetooth «%@» подключено</string>
+	<key>Bluetooth device “%@” disconnected</key>
+	<string>Устройство Bluetooth «%@» отключено</string>
 	<key>Bluetooth keyboard %@</key>
 	<string>Bluetooth-клавиатура %@</string>
 	<key>Bottom center sixth</key>
@@ -508,6 +512,8 @@
 	<string>Escape не может быть клавишей последовательности: он выходит из последовательности. Выберите другую клавишу.</string>
 	<key>Escape on its own cannot be the leader: Escape leaves a sequence. Choose another key, or add a modifier.</key>
 	<string>Escape сам по себе не может быть лидером: Escape выходит из последовательности. Выберите другую клавишу или добавьте модификатор.</string>
+	<key>Every day at %@</key>
+	<string>Каждый день в %@</string>
 	<key>Every keyboard</key>
 	<string>Все клавиатуры</string>
 	<key>Fan Boost for 5 minutes</key>
@@ -1232,6 +1238,8 @@
 	<string>Встроенная клавиатура</string>
 	<key>The cleaning window could not be shown, so nothing was locked.</key>
 	<string>Не удалось показать окно чистки, поэтому ничего не заблокировано.</string>
+	<key>The clipboard changes</key>
+	<string>Изменяется буфер обмена</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
 	<string>Касание было больше пальца, как от ладони, поэтому это не удержание.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
@@ -1714,6 +1722,10 @@
 	<string>Ввод сокращения</string>
 	<key>Typing “%@”</key>
 	<string>Ввод «%@»</string>
+	<key>USB device “%@” connected</key>
+	<string>Устройство USB «%@» подключено</string>
+	<key>USB device “%@” disconnected</key>
+	<string>Устройство USB «%@» отключено</string>
 	<key>USB keyboard %@</key>
 	<string>USB-клавиатура %@</string>
 	<key>Until switched off</key>
@@ -1778,6 +1790,10 @@
 	<string>Весь трекпад</string>
 	<key>Wi-Fi module</key>
 	<string>Модуль Wi-Fi</string>
+	<key>Wi-Fi “%@” joined</key>
+	<string>Подключение к Wi-Fi «%@»</string>
+	<key>Wi-Fi “%@” left</key>
+	<string>Отключение от Wi-Fi «%@»</string>
 	<key>Window %1$lld of %2$lld: %3$@</key>
 	<string>Окно %1$lld из %2$lld: %3$@</string>
 	<key>Window back to its place</key>
@@ -1848,8 +1864,8 @@
 	<string>любом приложении</string>
 	<key>any app except %@</key>
 	<string>любом приложении, кроме %@</string>
-	<key>app opens quits launch power adapter battery charger wake sleep event</key>
-	<string>программа открыть завершить запуск питание адаптер аккумулятор зарядка пробуждение сон событие</string>
+	<key>app opens quits launch power adapter battery charger wake sleep event time clock usb bluetooth device wifi network clipboard copy</key>
+	<string>программа открыть завершить запуск питание адаптер аккумулятор зарядка пробуждение сон событие время часы usb bluetooth устройство wifi сеть буфер копировать</string>
 	<key>apps like Safari go back or forward a page</key>
 	<string>приложения вроде Safari перейдут на страницу назад или вперёд</string>
 	<key>awake sleep caffeine insomnia display battery</key>

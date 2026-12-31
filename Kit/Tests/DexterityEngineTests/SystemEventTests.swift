@@ -6,8 +6,43 @@ import XCTest
 final class SystemEventTests: XCTestCase {
     private final class Source: SystemEventSource {
         var onEvent: ((SystemEventKind, String?) -> Void)?
-        var watching = false
-        func watch(_ on: Bool) { watching = on }
+        var watched: [SystemEventKind: Set<String>] = [:]
+        var watching: Bool { !watched.isEmpty }
+        func watch(_ wanted: [SystemEventKind: Set<String>]) { watched = wanted }
+    }
+
+    func testOnlyWhatTheRulesNeedIsWatchedAndTheNameMustMatch() {
+        let source = Source()
+        let h = EngineHarness(systemEvents: source)
+        defer { h.tearDown() }
+        h.engine.start()
+        let rules = [Rule(name: "Home", trigger: .systemEvent(kind: .wifiJoined, app: "Home"), actions: [.system(command: .missionControl)]),
+                     Rule(name: "Evening", trigger: .systemEvent(kind: .time, app: "19:30"), actions: [.system(command: .lockScreen)])]
+        for rule in rules { XCTAssertEqual(h.engine.execute(.upsertRule(rule: rule), from: .ui), .ok) }
+        XCTAssertEqual(source.watched, [.wifiJoined: ["Home"], .time: ["19:30"]])
+
+        source.onEvent?(.wifiJoined, "Cafe")
+        source.onEvent?(.wifiLeft, "Home")
+        source.onEvent?(.time, "19:31")
+        h.drainActions()
+        XCTAssertTrue(h.handler.performed.isEmpty)
+        source.onEvent?(.wifiJoined, "Home")
+        source.onEvent?(.time, "19:30")
+        h.drainActions()
+        XCTAssertEqual(h.handler.performed, [.system(command: .missionControl), .system(command: .lockScreen)])
+    }
+
+    func testTimesAreReadStrictlyAndComeAgain() {
+        XCTAssertEqual(ScheduledTime("07:05")?.text, "07:05")
+        for wrong in ["", "7:05", "24:00", "12:60", "12:00:00", "ab:cd", "١٢:٠٠"] { XCTAssertNil(ScheduledTime(wrong), wrong) }
+        XCTAssertFalse(Trigger.systemEvent(kind: .time, app: "soon").hasUsableKeys)
+        XCTAssertFalse(Trigger.systemEvent(kind: .usbConnected).hasUsableKeys)
+        XCTAssertTrue(Trigger.systemEvent(kind: .clipboardChanged).hasUsableKeys)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let noon = Date(timeIntervalSince1970: 12 * 3600)
+        XCTAssertEqual(ScheduledTime(hour: 13, minute: 0).next(after: noon, calendar: calendar), noon + 3600)
+        XCTAssertEqual(ScheduledTime(hour: 12, minute: 0).next(after: noon, calendar: calendar), noon + 86_400)
     }
 
     func testTheTriggerIsWrittenReadAndNeedsItsApp() throws {
