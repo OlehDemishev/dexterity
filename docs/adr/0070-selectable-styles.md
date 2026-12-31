@@ -27,3 +27,10 @@ texts and functions stay; only the look changes.
 ## Consequences
 
 A new view takes its colours, radii and number font from `Look`. A new colour goes into `LookColors` for every style.
+7. **Scale** (Oleh, 2026-12-31: the interface is too small): 100, 110, 125 or 150 %, in General → Appearance, kept as
+   `interfaceScale` in the app's own defaults, applied at once. Fonts and measures in the views stay as written. Each root
+   (a window, the menu, a sheet, a popover) is laid out in a hosting view of its own whose bounds AppKit enlarges, so text,
+   symbols, controls, rows and spacing grow together and the smallest window grows with them. Rejected: scaling every font
+   and measure by hand (hundreds of places, and macOS's controls would stay small) and `scaleEffect` (blurred, and clicks
+   would miss). Not scaled: macOS's own menus, alerts and tooltips, and Dexterity's floating panels (HUD, hints, the
+   window switcher, the snippets panel).

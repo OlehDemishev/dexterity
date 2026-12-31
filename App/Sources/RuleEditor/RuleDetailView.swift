@@ -37,7 +37,7 @@ struct RuleDetailView: View {
         }
         .background(Look.pageGround)
         .navigationTitle(editor.displayName(ruleID))
-        .sheet(isPresented: $showJSON) {
+        .scaledSheet(isPresented: $showJSON) {
             RuleJSONView(draft: draft, saved: editor.session.savedRule(ruleID), state: state)
         }
         .confirmDeleteRule(id: $confirmDelete)

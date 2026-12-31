@@ -12526,6 +12526,47 @@
         }
       }
     },
+    "Scale" : {
+      "comment" : "General → Appearance: how large the whole interface is, in percent.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skalierung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échelle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Масштаб"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skala"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escala"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Масштаб"
+          }
+        }
+      }
+    },
     "Scripts can see whether Dexterity is paused, run rules that allow being run from outside and keep the Mac awake. Add the line above to your shell to use it as dex." : {
       "comment" : "General → Command line: what it does. “dex” is the name of the command.",
       "localizations" : {

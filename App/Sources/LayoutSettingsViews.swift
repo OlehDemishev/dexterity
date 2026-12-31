@@ -102,7 +102,7 @@ struct LayoutSettingsSections: View {
             }
             Button("Add App…") { showPicker = true }
                 .disabled(model.state.layouts.isEmpty)
-                .popover(isPresented: $showPicker, arrowEdge: .bottom) {
+                .scaledPopover(isPresented: $showPicker, arrowEdge: .bottom) {
                     AppPicker(excluding: Set(settings.apps.map(\.app))) { bundleID in
                         // The first layout, to be changed in the row.
                         if let first = model.state.layouts.first {

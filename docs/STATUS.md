@@ -15,6 +15,15 @@
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
+## 2026-12-31 — Scale of the interface (branch `feat/scale`)
+
+Done: General → Appearance → Scale: 100, 110, 125, 150 %. The main window with every section, sheets, popovers, the menu
+under the icon and the other windows grow together, at once, and the choice is kept. ADR-0070 point 7.
+Checked: `./scripts/check.sh`; a probe window for clicks, shortcuts, sheet, popover and sharpness at 150 %;
+`AppCheck --render DIR scale` in English and German.
+Left: by hand on the Mac: try each step, the menu under the icon, a sheet. macOS's own menus and alerts and Dexterity's
+floating panels keep their size. At 150 % the smallest main window is 1410 × 810 points.
+
 ## 2026-12-31 — No outline round a sidebar row (branch `fix/sidebar-outline`)
 
 Done: the sidebar of the main window no longer draws the system focus ring, which showed for a moment at a click before the

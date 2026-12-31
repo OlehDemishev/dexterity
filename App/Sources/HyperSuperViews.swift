@@ -178,7 +178,7 @@ struct HyperSuperPage: View {
         }
         Button("Add App…") { showPicker = true }
             .disabled(superKey.ordinaryApps.count >= SuperSettings.maxApps)
-            .popover(isPresented: $showPicker, arrowEdge: .bottom) {
+            .scaledPopover(isPresented: $showPicker, arrowEdge: .bottom) {
                 AppPicker(excluding: Set(superKey.ordinaryApps)) { bundleID in
                     model.change { $0.super.ordinaryApps.append(bundleID) }
                     showPicker = false

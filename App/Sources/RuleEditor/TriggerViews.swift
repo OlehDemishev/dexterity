@@ -34,7 +34,7 @@ struct TriggerField: View {
                     .padding(.vertical, 4)
                 }
                 .buttonStyle(LookButtonStyle(kind: .field))
-                .popover(isPresented: $showPicker, arrowEdge: .bottom) {
+                .scaledPopover(isPresented: $showPicker, arrowEdge: .bottom) {
                     TriggerPicker { picked in
                         // A pick replaces whatever was being recorded for this trigger.
                         if editor.isRecording(target) { editor.cancelRecording(silently: true) }
