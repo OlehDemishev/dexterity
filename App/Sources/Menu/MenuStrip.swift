@@ -7,6 +7,7 @@ struct MenuStrip: View {
     @EnvironmentObject var updater: UpdaterModel
     @ObservedObject var menu: MenuModel
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         let shown = menu.shown(model.modules)
@@ -18,7 +19,7 @@ struct MenuStrip: View {
             Spacer()
             Button {
                 model.mainWindow.showGeneral()
-                openWindow.front(MainWindow.id)
+                openWindow.front(MainWindow.id, closing: dismiss)
             } label: {
                 Image(systemName: "gearshape")
                     .font(.system(size: 16))
@@ -39,7 +40,7 @@ struct MenuStrip: View {
         } label: {
             Image(systemName: section.symbol)
                 .font(.system(size: 16))
-                .foregroundStyle(chosen ? Color.white : Color.primary)
+                .foregroundStyle(chosen ? MenuLook.onAccent : Color.primary)
                 .frame(width: 40, height: 38)
                 .overlay(alignment: .topTrailing) {
                     if dot {

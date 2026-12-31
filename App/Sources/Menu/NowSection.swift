@@ -44,7 +44,7 @@ struct NowSection: View {
             model.setPaused(!paused)
         } label: {
             Image(systemName: paused ? "play.fill" : "pause.fill")
-                .foregroundStyle(paused ? Color.white : Color.primary)
+                .foregroundStyle(paused ? MenuLook.onAccent : Color.primary)
                 .frame(width: 30, height: 30)
         }
         .buttonStyle(MenuButtonStyle(fill: paused ? MenuLook.accentFill : MenuLook.card, radius: 15, overFill: paused))
@@ -64,7 +64,7 @@ struct NowSection: View {
                 model.setPaused(false)
             } label: {
                 AttentionContent.resumeText
-                    .foregroundStyle(.white)
+                    .foregroundStyle(MenuLook.onAccent)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
             }
@@ -154,6 +154,7 @@ private struct MenuFoot: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var updater: UpdaterModel
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(spacing: 0) {
@@ -161,12 +162,12 @@ private struct MenuFoot: View {
             HStack {
                 link(Text("Rules…")) {
                     model.mainWindow.showRules()
-                    openWindow.front(MainWindow.id)
+                    openWindow.front(MainWindow.id, closing: dismiss)
                 }
                 Spacer()
                 link(Text("Snippets…")) {
                     model.mainWindow.showSnippets()
-                    openWindow.front(MainWindow.id)
+                    openWindow.front(MainWindow.id, closing: dismiss)
                 }
                 Spacer()
                 more
@@ -187,13 +188,14 @@ private struct MenuFoot: View {
         Menu {
             Button {
                 model.mainWindow.showOverview()
-                openWindow.front(MainWindow.id)
+                openWindow.front(MainWindow.id, closing: dismiss)
             } label: {
                 Text("Open Dexterity…", comment: "Menu, More: opens the main window at its Overview.")
             }
             Divider()
             UpdatesMenuItems()
             Button {
+                dismiss()
                 model.problemReport.present(byUser: true) { openWindow(id: ProblemReportWindow.id) }
             } label: {
                 Text("Report a Problem…")

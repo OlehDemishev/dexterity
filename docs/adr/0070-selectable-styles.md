@@ -1,0 +1,27 @@
+# 0070. Six styles to choose from
+
+Status: Accepted (2026-12-31). Adds to [ADR-0064](0064-one-window-with-sections.md).
+
+## Context
+
+The owner saw five drawn styles (glass, system, air, instrument, colour sections) and asked for all of them. Layout,
+texts and functions stay; only the look changes.
+
+## Decision
+
+1. A style is a value (`LookStyle`, pure): colours light and dark, radii, spacing, shadow and a few switches (badges,
+   tinted tiles, one grid with hairlines, monospaced numbers, translucency). Views ask `Look`, never which style it is.
+2. Today's look is the sixth, **Graphite**, unchanged and still the default. The choice (`lookStyle` in the app's own
+   defaults, UI-only like the appearance) is made in General → Appearance; an unknown value means Graphite.
+3. `LookStore` is `@Observable`: a view that read a `Look` value is drawn again when the style, macOS's accent or
+   Reduce Transparency changes. Nothing restarts and no view loses its state.
+4. The five new styles use macOS's accent for switches, selection and pictures. A light accent (yellow, green) carries
+   black text; any other is darkened until white text reads. Accent text is darkened or lightened the same way.
+5. The sidebar of the new styles, and the page of Glass, are macOS materials under a translucent colour. With Reduce
+   Transparency they are solid.
+6. AppCheck tests every style, light and dark, with every accent of macOS: text on every surface has at least 4.5 to 1,
+   translucent ones over a white, a black and coloured wallpapers. Glass is therefore denser than in its drawing.
+
+## Consequences
+
+A new view takes its colours, radii and number font from `Look`. A new colour goes into `LookColors` for every style.

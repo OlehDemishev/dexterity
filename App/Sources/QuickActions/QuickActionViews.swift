@@ -59,7 +59,7 @@ struct QuickActionsCard: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
             }
-            .foregroundStyle(on ? Color.white : Color.primary)
+            .foregroundStyle(on ? MenuLook.onAccent : Color.primary)
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 3)
             .padding(.vertical, 6)

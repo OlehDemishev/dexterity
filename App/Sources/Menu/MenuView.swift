@@ -29,6 +29,8 @@ private struct MenuShell: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .frame(width: MenuLook.size.width, height: MenuLook.size.height)
+        .background(MenuLook.page)
+        .lookRoot()
         // ⌘Q quits in every section while the window is in front; a shortcut on an item of a closed menu would not.
         .background {
             Button("Quit Dexterity") { NSApp.terminate(nil) }
@@ -46,5 +48,12 @@ extension OpenWindowAction {
     func front(_ id: String) {
         self(id: id)
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    /// The same from the menu, which goes away as an ordinary menu does. SwiftUI closes it only by itself when another
+    /// window takes the keyboard, and not always; ordering its panel out by hand would cost the icon's next click.
+    func front(_ id: String, closing menu: DismissAction) {
+        menu()
+        front(id)
     }
 }

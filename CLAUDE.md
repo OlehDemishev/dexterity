@@ -49,7 +49,10 @@ App/Sources/                SwiftUI app: menu bar, settings, HUD. Talks to the e
                             and the dot on Now: a new warning goes there), what the Keep Awake card offers. A module that is
                             off has no section
   SceneWindow.swift         follows a Window scene's NSWindow (open/close), not onAppear/onDisappear (#31)
-  Look/                     the one place of the look (#180, ADR-0064): Palette (every colour once, light and dark, graphite and
+  Look/                     the one place of the look (#180, ADR-0064, ADR-0070): LookStyle (the six styles as pure values; the
+                            contrast test is AppCheck's LookStyleChecks), Palette (`Look` reads the chosen one from the
+                            `@Observable` LookStore; a new colour goes into `LookColors` of every style, no `switch` over styles
+                            in views; `--render DIR styles` draws them), LookStylePicker. Graphite (the default) is graphite and
                             teal; MenuLook uses it too; the type scale and the measures: nothing under 12, `pageMargin`,
                             `contentWidth`, `formWidth`) and LookParts (card, buttons, chip, switch, key cap, sidebar row,
                             `lookForm()`, `lookNote()`; Increase Contrast outlines, no motion with Reduce Motion).

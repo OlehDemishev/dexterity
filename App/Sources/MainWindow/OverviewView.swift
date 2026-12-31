@@ -7,7 +7,7 @@ struct OverviewSection: View {
     @ObservedObject var overview: OverviewModel
     @EnvironmentObject var model: AppModel
 
-    static let spacing = Look.spacing
+    static var spacing: CGFloat { Look.spacing }
     static let padding = Look.pageMargin
     /// The narrowest a tile may be.
     static let tileWidth: CGFloat = 300
@@ -183,12 +183,18 @@ private struct OverviewGrid: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        TileGrid(columns: columns, spacing: OverviewSection.spacing) {
+        // One grid with hairlines, where the style says so: the lines are the ground between the tiles.
+        let grid = Look.style.tileGrid
+        let radius: CGFloat = grid ? 10 : 0
+        TileGrid(columns: columns, spacing: grid ? 1 : OverviewSection.spacing) {
             ForEach(OverviewTile.list(modules: model.modules)) { tile in
                 OverviewTileView(tile: tile, overview: overview)
                     .layoutValue(key: TileSize.self, value: tile.size)
             }
         }
+        .padding(grid ? 1 : 0)
+        .background(grid ? Look.line : Color.clear)
+        .clipShape(TileClip(radius: radius, grid: grid))
     }
 }
 
@@ -269,5 +275,15 @@ private struct TileGrid: Layout {
             }
             y += height + spacing
         }
+    }
+}
+
+/// The corners of the one grid; else nothing is cut off, the tiles' shadows included.
+private struct TileClip: Shape {
+    let radius: CGFloat
+    let grid: Bool
+
+    func path(in rect: CGRect) -> Path {
+        grid ? Path(roundedRect: rect, cornerRadius: radius) : Path(rect.insetBy(dx: -40, dy: -40))
     }
 }

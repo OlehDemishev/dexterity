@@ -8,7 +8,7 @@ struct KeepAwakeCard: View {
 
     private var state: KeepAwakeState { model.state }
     private var filled: Bool { state.holds }
-    private var quiet: Color { filled ? Color.white.opacity(0.9) : MenuLook.quiet }
+    private var quiet: Color { filled ? MenuLook.onAccent.opacity(0.9) : MenuLook.quiet }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -22,7 +22,7 @@ struct KeepAwakeCard: View {
                     TimelineView(.periodic(from: .now, by: 15)) { context in
                         line(at: context.date)
                             .font(MenuLook.small)
-                            .foregroundStyle(state.reason == nil ? quiet : (filled ? .white : .primary))
+                            .foregroundStyle(state.reason == nil ? quiet : (filled ? MenuLook.onAccent : .primary))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -50,7 +50,7 @@ struct KeepAwakeCard: View {
                 }
             }
         }
-        .foregroundStyle(filled ? .white : .primary)
+        .foregroundStyle(filled ? MenuLook.onAccent : .primary)
         .menuCard(fill: filled ? MenuLook.accentFill : MenuLook.card)
         .onAppear {
             model.load()
@@ -74,8 +74,8 @@ struct KeepAwakeCard: View {
     }
 
     private func choice(_ duration: KeepAwakeDuration, marked: Bool) -> some View {
-        let fill = marked ? (filled ? Color.white : MenuLook.accentFill) : choiceFill
-        let textColor: Color = marked ? (filled ? MenuLook.accentFill : .white) : (filled ? .white : .primary)
+        let fill = marked ? (filled ? MenuLook.onAccent : MenuLook.accentFill) : choiceFill
+        let textColor: Color = marked ? (filled ? MenuLook.accentFill : MenuLook.onAccent) : (filled ? MenuLook.onAccent : .primary)
         return Button { model.hold(duration) } label: {
             label(duration)
                 .font(MenuLook.small.weight(marked ? .semibold : .regular))

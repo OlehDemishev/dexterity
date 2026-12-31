@@ -14,10 +14,7 @@ struct OverviewTileView: View {
         let title = tile.title(modules: model.modules)
         VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 9) {
-                Image(systemName: tile.symbol)
-                    .foregroundStyle(Look.accentText)
-                    .frame(width: 18)
-                    .accessibilityHidden(true)
+                LookSymbol(symbol: tile.symbol, hue: tile.hue, plain: Look.accentText, side: 24)
                 TileTitle(tile: tile, title: title)
                 Spacer(minLength: 0)
                 if let module {
@@ -33,13 +30,14 @@ struct OverviewTileView: View {
                 ModuleWarning(module: module)
             }
             content
-                .environment(\.tileState, TileState(isOff: isOff, about: tile.about))
+                .environment(\.tileState, TileState(isOff: isOff, about: tile.about, hue: tile.hue))
         }
         .foregroundStyle(Look.mid)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
+        .padding(.horizontal, Look.style.tilePadding.width)
+        .padding(.vertical, Look.style.tilePadding.height)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .lookCard()
+        .lookCard(fill: Look.card(tile.hue), line: Look.style.tileGrid ? .clear : Look.edge,
+                  radius: Look.style.tileGrid ? 0 : Look.cardRadius)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: title))
     }

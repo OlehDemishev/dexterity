@@ -5,6 +5,7 @@ import DexterityCore
 struct TouchesSection: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(spacing: 0) {
@@ -15,7 +16,7 @@ struct TouchesSection: View {
                 .menuCard()
                 MenuRow(symbol: "hand.point.up.left",
                         subtitle: Text("See your fingers and what Dexterity recognizes, or why a gesture did not work", comment: "Help tag of the Touch Visualizer link in the menu."),
-                        action: { openWindow.front(TouchVisualizerWindow.id) }) {
+                        action: { openWindow.front(TouchVisualizerWindow.id, closing: dismiss) }) {
                     Text("Touch Visualizer…")
                 }
                 MenuRow(symbol: model.status.recordingTouches ? "stop.circle" : "record.circle",

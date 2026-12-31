@@ -54,7 +54,7 @@ struct CardPage<Leading: View, Trailing: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .background(Look.page)
+        .background(Look.pageGround)
     }
 
     private func column<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {

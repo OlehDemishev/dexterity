@@ -32,6 +32,8 @@ struct MainWindow: View {
         }
         .frame(minWidth: Self.minimumSize.width, minHeight: Self.minimumSize.height)
         .background(Look.page)
+        .background { if Look.style.translucentPage { LookBackdrop(material: .underWindowBackground) } }
+        .lookRoot()
         .ignoresSafeArea(.container, edges: .top)
         // Opening (rescan apps, read system gestures) and closing (stop a recording) are read from the
         // NSWindow, not from onAppear and onDisappear (#31).

@@ -1,65 +1,174 @@
 import AppKit
+import Observation
 import SwiftUI
 
-/// The colours of the app's own windows (#180, ADR-0064), light and dark, in one place; the menu takes its accent from here.
-/// Neutral graphite surfaces and one teal accent.
-/// Text on every surface has a contrast of at least 4.5 to 1.
-enum Look {
-    /// The window behind the cards.
-    static let page = dynamic(light: 0xF5F5F7, dark: 0x1B1B1E)
-    static let sidebar = dynamic(light: 0xEAEAEE, dark: 0x232327)
-    static let card = dynamic(light: 0xFFFFFF, dark: 0x26262A)
-    /// A card's edge and the lines between parts.
-    static let line = dynamic(light: 0xE1E1E6, dark: 0x37373D)
-    /// The edge of a button or a field.
-    static let strongLine = dynamic(light: 0xC6C6CC, dark: 0x4A4A52)
-    static let text = dynamic(light: 0x1D1D1F, dark: 0xF2F2F7)
-    static let mid = dynamic(light: 0x3A3A3F, dark: 0xD1D1D6)
-    static let quiet = dynamic(light: 0x5C5C64, dark: 0xA1A1A8)
-    static let field = dynamic(light: 0xFFFFFF, dark: 0x1E1E21)
-    static let selection = dynamic(light: 0x0F766E, dark: 0x134E4A)
-    static let selectionText = dynamic(light: 0xFFFFFF, dark: 0xE6FFFB)
-    /// The accent as a fill, with white text, the same in light and dark.
-    static let accentFill = Color(nsColor: color(0x0F766E))
-    /// The accent as text or a line.
-    static let accentText = dynamic(light: 0x0F766E, dark: 0x5EEAD4)
-    /// Fingers on a drawn trackpad and the dot of unsaved changes.
-    static let dot = dynamic(light: 0x0F766E, dark: 0x2DD4BF)
-    static let switchOff = dynamic(light: 0xB8B8BF, dark: 0x55555C)
-    static let knob = dynamic(light: 0xFFFFFF, dark: 0xE6FFFB)
-    static let button = dynamic(light: 0xEBEBEF, dark: 0x333338)
-    static let warningFill = dynamic(light: 0xFFF6DC, dark: 0x2A1F08)
-    static let warningLine = dynamic(light: 0xE8CF86, dark: 0x5C4410)
-    /// The drawn fan (`FanRotor`), MacFanOverride's graphite and light themes.
-    static let fanTrack = dynamic(light: 0xDCDCE1, dark: 0x3A3A40)
-    static let fanWell = dynamic(light: 0xF4F4F6, dark: 0x1E1E21)
-    static let fanBlade = dynamic(light: 0x8C8C94, dark: 0xC9C9CE)
-    static let fanHub = dynamic(light: 0xE5E5EA, dark: 0x2E2E33)
-    static let warningText = dynamic(light: 0x7A5200, dark: 0xFCD34D)
+/// The chosen style and its colours as SwiftUI takes them (ADR-0070). `@Observable`: every view that read a value of `Look`
+/// is drawn again when the style, the accent of macOS or Reduce Transparency changes, with no restart and nothing reset.
+@Observable
+final class LookStore: @unchecked Sendable {
+    static let shared = LookStore()
+    static let defaultsKey = "lookStyle"
 
-    static func color(_ hex: Int) -> NSColor {
-        NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
-                blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    private(set) var choice = LookStyleChoice.graphite
+    private(set) var theme = LookTheme(LookStyle.make(.graphite))
+    /// Pictures drawn off screen have no desktop behind them: they give a drawn one.
+    @ObservationIgnored var pictureWallpaper: (light: [Int], dark: [Int])?
+    @ObservationIgnored private var defaults: UserDefaults?
+    @ObservationIgnored private var observers: [NSObjectProtocol] = []
+
+    /// The app: reads the stored choice (an unknown one is the default) and follows macOS's accent and accessibility.
+    @MainActor func attach(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        choice = defaults.string(forKey: Self.defaultsKey).flatMap(LookStyleChoice.init(rawValue:)) ?? .graphite
+        rebuild()
+        guard observers.isEmpty else { return }
+        observers = [
+            NotificationCenter.default.addObserver(forName: NSColor.systemColorsDidChangeNotification, object: nil,
+                                                   queue: .main) { _ in LookStore.shared.rebuild() },
+            NSWorkspace.shared.notificationCenter.addObserver(
+                forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil,
+                queue: .main) { _ in LookStore.shared.rebuild() },
+        ]
     }
 
-    private static func dynamic(light: Int, dark: Int) -> Color {
-        let lightColor = color(light), darkColor = color(dark)
+    func choose(_ next: LookStyleChoice) {
+        choice = next
+        if next == .graphite {
+            defaults?.removeObject(forKey: Self.defaultsKey)
+        } else {
+            defaults?.set(next.rawValue, forKey: Self.defaultsKey)
+        }
+        rebuild()
+    }
+
+    private func rebuild() {
+        var style = Self.resolved(choice)
+        if NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency { style = style.solid() }
+        theme = LookTheme(style)
+    }
+
+    /// A style with this Mac's accent.
+    static func resolved(_ choice: LookStyleChoice) -> LookStyle {
+        LookStyle.make(choice).applying(accent: systemAccent)
+    }
+
+    private static var systemAccent: LookRGB {
+        guard let color = NSColor.controlAccentColor.usingColorSpace(.sRGB) else { return LookRGB(0x007AFF) }
+        return LookRGB(r: color.redComponent, g: color.greenComponent, b: color.blueComponent)
+    }
+}
+
+/// A style's colours, each following light and dark.
+struct LookTheme {
+    let style: LookStyle
+
+    init(_ style: LookStyle) { self.style = style }
+
+    func color(_ path: KeyPath<LookColors, LookRGB>) -> Color {
+        Self.dynamic(light: style.light[keyPath: path], dark: style.dark[keyPath: path])
+    }
+
+    static func dynamic(light: LookRGB, dark: LookRGB) -> Color {
+        let lightColor = light.nsColor, darkColor = dark.nsColor
         return Color(nsColor: NSColor(name: nil) {
             $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? darkColor : lightColor
         })
     }
 }
 
+extension LookRGB {
+    var nsColor: NSColor { NSColor(srgbRed: r, green: g, blue: b, alpha: a) }
+}
+
+/// The colours of the app's own windows (#180, ADR-0064, ADR-0070), in one place, for the chosen style; the menu takes its
+/// colours from here too. Text on every surface has a contrast of at least 4.5 to 1 (AppCheck tests every style).
+enum Look {
+    static var style: LookStyle { LookStore.shared.theme.style }
+    private static func color(_ path: KeyPath<LookColors, LookRGB>) -> Color { LookStore.shared.theme.color(path) }
+
+    /// The window behind the cards.
+    static var page: Color { color(\.page) }
+    /// A section's own ground inside the window: in glass the window's one layer is enough.
+    static var pageGround: Color { style.translucentPage ? .clear : page }
+    static var sidebar: Color { color(\.sidebar) }
+    static var card: Color { color(\.card) }
+    /// A card's edge; some styles have none.
+    static var edge: Color { color(\.edge) }
+    /// The lines between parts.
+    static var line: Color { color(\.line) }
+    /// The edge of a button or a field.
+    static var strongLine: Color { color(\.strongLine) }
+    static var text: Color { color(\.text) }
+    static var mid: Color { color(\.mid) }
+    static var quiet: Color { color(\.quiet) }
+    static var sidebarQuiet: Color { color(\.sidebarQuiet) }
+    static var field: Color { color(\.field) }
+    static var selection: Color { color(\.selection) }
+    static var selectionText: Color { color(\.selectionText) }
+    /// The accent as a fill, with `onAccent` text.
+    static var accentFill: Color { color(\.accentFill) }
+    static var onAccent: Color { color(\.onAccent) }
+    /// The accent as text or a line.
+    static var accentText: Color { color(\.accentText) }
+    /// Fingers on a drawn trackpad and the dot of unsaved changes.
+    static var dot: Color { color(\.dot) }
+    static var switchOff: Color { color(\.switchOff) }
+    static var knob: Color { color(\.knob) }
+    static var button: Color { color(\.button) }
+    static var key: Color { color(\.key) }
+    static var warningFill: Color { color(\.warningFill) }
+    static var warningLine: Color { color(\.warningLine) }
+    static var warningText: Color { color(\.warningText) }
+    /// The drawn fan (`FanRotor`), MacFanOverride's graphite and light themes.
+    static let fanTrack = LookTheme.dynamic(light: LookRGB(0xDCDCE1), dark: LookRGB(0x3A3A40))
+    static let fanWell = LookTheme.dynamic(light: LookRGB(0xF4F4F6), dark: LookRGB(0x1E1E21))
+    static let fanBlade = LookTheme.dynamic(light: LookRGB(0x8C8C94), dark: LookRGB(0xC9C9CE))
+    static let fanHub = LookTheme.dynamic(light: LookRGB(0xE5E5EA), dark: LookRGB(0x2E2E33))
+
+    /// A section's colour as a fill under white text or a white symbol.
+    static func hueFill(_ hue: LookHue) -> Color { LookTheme.dynamic(light: hue.rgb, dark: hue.rgb) }
+
+    /// A tile's card: in its section's colour where the style says so.
+    static func card(_ hue: LookHue?) -> Color {
+        let style = style
+        guard let hue, style.tint(dark: false) > 0 else { return card }
+        return LookTheme.dynamic(light: style.tinted(hue, dark: false), dark: style.tinted(hue, dark: true))
+    }
+
+    /// A tile's pictures: a fill with white on it.
+    static func tileFill(_ hue: LookHue?) -> Color {
+        guard let hue, style.tint(dark: false) > 0 else { return accentFill }
+        return LookTheme.dynamic(light: LookStyle.fill(accent: hue.rgb).fill, dark: LookStyle.fill(accent: hue.rgb).fill)
+    }
+
+    static func tileOnFill(_ hue: LookHue?) -> Color {
+        hue != nil && style.tint(dark: false) > 0 ? Color.white : onAccent
+    }
+
+    /// A tile's pictures: text, lines and dots.
+    static func tileDot(_ hue: LookHue?) -> Color {
+        let style = style
+        guard let hue, style.tint(dark: false) > 0 else { return dot }
+        let light = hue.rgb.readable(on: [style.tinted(hue, dark: false)], towards: .black)
+        let dark = hue.rgb.readable(on: [style.tinted(hue, dark: true)], towards: .white)
+        return LookTheme.dynamic(light: light, dark: dark)
+    }
+}
+
 /// The type and the measures of the windows, in one place. Nothing is smaller than 12.
 extension Look {
-    static let titleFont = Font.system(size: 22, weight: .bold)
+    static var titleFont: Font { Font.system(size: style.titleSize, weight: .bold) }
     static let cardTitleFont = Font.system(size: 14, weight: .semibold)
     static let textFont = Font.system(size: 13)
     static let noteFont = Font.system(size: 12)
+    /// Readings and counts.
+    static var numberFont: Font { style.monoNumbers ? .system(size: 12, design: .monospaced) : noteFont.monospacedDigit() }
 
     /// Between cards.
-    static let spacing: CGFloat = 10
-    static let cardRadius: CGFloat = 12
+    static var spacing: CGFloat { style.spacing }
+    static var cardRadius: CGFloat { style.cardRadius }
+    static var controlRadius: CGFloat { style.controlRadius }
+    static var rowRadius: CGFloat { style.rowRadius }
     /// Left and right of a section: its title, its chips and its cards begin here.
     static let pageMargin: CGFloat = 20
     /// The widest a section page is; it begins at the left edge and is not centred.

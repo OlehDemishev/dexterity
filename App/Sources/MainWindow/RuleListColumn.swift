@@ -35,7 +35,7 @@ struct RuleListColumn: View {
             chips
             list(rows, hidesAll: rows.isEmpty && !all.isEmpty)
         }
-        .background(Look.page)
+        .background(Look.pageGround)
         .confirmDeleteRule(id: $confirmDelete)
         .confirmDeleteUnreadableRule(id: $confirmDeleteUnreadable)
     }
@@ -221,7 +221,7 @@ struct RuleListColumn: View {
             .padding(.vertical, 4)
             .lookWarningBox()
             .overlay {
-                if selected { RoundedRectangle(cornerRadius: 9).strokeBorder(Look.accentText, lineWidth: 2) }
+                if selected { RoundedRectangle(cornerRadius: Look.rowRadius).strokeBorder(Look.accentText, lineWidth: 2) }
             }
             .contentShape(Rectangle())
             .onTapGesture { select(.waitingList) }
@@ -247,7 +247,7 @@ struct RuleListColumn: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 11)
             .padding(.vertical, 6)
-            .background(RoundedRectangle(cornerRadius: 9).fill(selected ? Look.selection : Color.clear))
+            .background(RoundedRectangle(cornerRadius: Look.rowRadius).fill(selected ? Look.selection : Color.clear))
             .contentShape(Rectangle())
             .onTapGesture { select(.unreadable(rule.id)) }
             .contextMenu {
@@ -322,13 +322,13 @@ private struct RuleRow: View {
         }
         .padding(.horizontal, 11)
         .padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 9)
+        .background(RoundedRectangle(cornerRadius: Look.rowRadius)
             .fill(selected ? Look.selection : Color.primary.opacity(hovering ? 0.05 : 0)))
         .onHover { hovering = $0 }
-        .lookOutline(radius: 9, line: .clear)
+        .lookOutline(radius: Look.rowRadius, line: .clear)
         // Inside the outline, so that Increase Contrast does not cover it.
         .overlay {
-            if selected && focused { RoundedRectangle(cornerRadius: 7).strokeBorder(Look.selectionText, lineWidth: 1).padding(2) }
+            if selected && focused { RoundedRectangle(cornerRadius: Look.rowRadius - 2).strokeBorder(Look.selectionText, lineWidth: 1).padding(2) }
         }
         .contentShape(Rectangle())
         .onTapGesture(perform: choose)

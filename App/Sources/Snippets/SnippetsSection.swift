@@ -20,7 +20,7 @@ struct SnippetsSectionView: View {
                 }
                 detail.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .background(Look.page)
+            .background(Look.pageGround)
         }
         .tint(Look.accentFill)
         .environmentObject(snippets)

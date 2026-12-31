@@ -14,7 +14,7 @@ private struct LookOutline<Outline: InsettableShape>: ViewModifier {
 }
 
 extension View {
-    func lookOutline(radius: CGFloat, line: Color = Look.line) -> some View {
+    func lookOutline(radius: CGFloat, line: Color = Look.edge) -> some View {
         modifier(LookOutline(shape: RoundedRectangle(cornerRadius: radius), line: line))
     }
 
@@ -22,9 +22,12 @@ extension View {
     func lookCapsuleOutline(_ line: Color) -> some View { modifier(LookOutline(shape: Capsule(style: .circular), line: line)) }
 
     /// A card: its fill and edge.
-    func lookCard(fill: Color = Look.card, line: Color = Look.line, radius: CGFloat = Look.cardRadius) -> some View {
-        background(RoundedRectangle(cornerRadius: radius).fill(fill)).lookOutline(radius: radius, line: line)
+    func lookCard(fill: Color = Look.card, line: Color = Look.edge, radius: CGFloat = Look.cardRadius) -> some View {
+        modifier(LookCardSurface(fill: fill, radius: radius)).lookOutline(radius: radius, line: line)
     }
+
+    /// The text colours and the tint of the chosen style, for a whole window or the menu. `.secondary` follows them.
+    func lookRoot() -> some View { modifier(LookRoot()) }
 
     /// A grouped form of macOS's controls on the page of the main window: the form's own background gives way to the page.
     func lookForm() -> some View {
@@ -34,7 +37,7 @@ extension View {
             .toggleStyle(LookFormSwitchStyle())
             .frame(maxWidth: Look.formWidth)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Look.page)
+            .background(Look.pageGround)
     }
 
     /// A note under a control: quiet, and never smaller than 12.
@@ -47,13 +50,102 @@ extension View {
         textFieldStyle(.plain)
             .padding(.horizontal, 9)
             .frame(height: 28)
-            .background(RoundedRectangle(cornerRadius: 7).fill(Look.field))
-            .lookOutline(radius: 7, line: Look.strongLine)
+            .background(RoundedRectangle(cornerRadius: Look.controlRadius).fill(Look.field))
+            .lookOutline(radius: Look.controlRadius, line: Look.strongLine)
     }
 
     /// The fill and edge of a warning.
     func lookWarningBox(radius: CGFloat = 9) -> some View {
         lookCard(fill: Look.warningFill, line: Look.warningLine, radius: radius)
+    }
+}
+
+/// The fill of a card with its shadow and, in glass, its light upper edge.
+private struct LookCardSurface: ViewModifier {
+    let fill: Color
+    let radius: CGFloat
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        let style = Look.style
+        let shape = RoundedRectangle(cornerRadius: radius)
+        let shadow = radius > 0 ? (scheme == .dark ? style.shadow.dark : style.shadow.light) : 0
+        content
+            .background {
+                shape.fill(fill).shadow(color: .black.opacity(shadow), radius: style.shadow.radius, y: style.shadow.y)
+            }
+            .overlay {
+                if style.highlight && radius > 0 {
+                    shape.strokeBorder(LinearGradient(colors: [.white.opacity(scheme == .dark ? 0.22 : 0.7), .clear],
+                                                      startPoint: .top, endPoint: .center), lineWidth: 1)
+                        .allowsHitTesting(false)
+                }
+            }
+    }
+}
+
+private struct LookRoot: ViewModifier {
+    func body(content: Content) -> some View {
+        let own = Look.style.choice != .graphite
+        let text = own ? Look.text : Color.primary
+        // Three levels, the third faint: macOS fills its own buttons and pickers with the last one given, and with only two
+        // of them that fill was the quiet text's solid colour, under a dark title.
+        content
+            .foregroundStyle(text, own ? Look.quiet : Color.secondary, text.opacity(0.1))
+            .tint(own ? Look.accentFill : nil)
+    }
+}
+
+/// The blur of what is behind the window, under a translucent colour. Off screen there is nothing behind: a drawn desktop then.
+struct LookBackdrop: View {
+    let material: NSVisualEffectView.Material
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        if let wallpaper = LookStore.shared.pictureWallpaper {
+            LinearGradient(colors: (scheme == .dark ? wallpaper.dark : wallpaper.light).map { Color(nsColor: LookRGB($0).nsColor) }, startPoint: .topLeading,
+                           endPoint: .bottomTrailing)
+        } else {
+            Effect(material: material)
+        }
+    }
+
+    private struct Effect: NSViewRepresentable {
+        let material: NSVisualEffectView.Material
+
+        func makeNSView(context: Context) -> NSVisualEffectView {
+            let view = NSVisualEffectView()
+            view.blendingMode = .behindWindow
+            view.state = .followsWindowActiveState
+            view.material = material
+            return view
+        }
+
+        func updateNSView(_ view: NSVisualEffectView, context: Context) { view.material = material }
+    }
+}
+
+/// A section's symbol: on a coloured square where the style has badges, else plain.
+struct LookSymbol: View {
+    let symbol: String
+    let hue: LookHue
+    var plain: Color?
+    var side: CGFloat = 20
+
+    var body: some View {
+        if Look.style.badges {
+            Image(systemName: symbol)
+                .font(.system(size: side * 0.55, weight: .semibold))
+                .foregroundStyle(Color.white)
+                .frame(width: side, height: side)
+                .background(RoundedRectangle(cornerRadius: side * 0.28).fill(Look.hueFill(hue)))
+                .accessibilityHidden(true)
+        } else {
+            Image(systemName: symbol)
+                .foregroundStyle(plain.map { AnyShapeStyle($0) } ?? AnyShapeStyle(HierarchicalShapeStyle.primary))
+                .frame(width: 18)
+                .accessibilityHidden(true)
+        }
     }
 }
 
@@ -89,17 +181,17 @@ struct LookButtonStyle: ButtonStyle {
         }
 
         var body: some View {
-            let shape = RoundedRectangle(cornerRadius: 7)
+            let shape = RoundedRectangle(cornerRadius: Look.controlRadius)
             configuration.label
                 .font(.system(size: 13, weight: style.kind == .prominent ? .semibold : .regular))
-                .foregroundStyle(style.kind == .prominent ? Color.white : Look.text)
+                .foregroundStyle(style.kind == .prominent ? Look.onAccent : Look.text)
                 .lineLimit(1)
                 .padding(.horizontal, style.square ? 0 : 12)
                 .frame(width: style.square ? 28 : nil)
                 .frame(minHeight: 28)
                 .background(shape.fill(fill))
                 .overlay(shape.fill(Color.primary.opacity(!enabled ? 0 : configuration.isPressed ? 0.14 : hovering ? 0.06 : 0)))
-                .lookOutline(radius: 7, line: style.kind == .prominent ? Look.accentFill : Look.strongLine)
+                .lookOutline(radius: Look.controlRadius, line: style.kind == .prominent ? Look.accentFill : Look.strongLine)
                 .contentShape(shape)
                 .opacity(enabled ? 1 : 0.45)
                 .onHover { hovering = $0 }
@@ -199,12 +291,12 @@ struct LookChip: View {
 /// A key or a key combination, as printed on a key.
 struct LookKeyCap: View {
     let text: String
-    var color = Look.text
+    var color: Color?
 
     var body: some View {
         Text(verbatim: text)
             .font(.system(size: 12))
-            .foregroundStyle(color)
+            .foregroundStyle(color ?? Look.text)
             .padding(.horizontal, 6)
             .padding(.vertical, 1)
             .frame(minWidth: 26)
@@ -219,25 +311,26 @@ struct LookSidebarRow: View {
     let title: String
     var selected = false
     var count: Int?
+    var hue = LookHue.gray
     @State private var hovering = false
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: symbol).frame(width: 18).accessibilityHidden(true)
+            LookSymbol(symbol: symbol, hue: hue)
             Text(verbatim: title).lineLimit(1).minimumScaleFactor(0.85)
             Spacer(minLength: 0)
             if let count {
-                Text(verbatim: Loc.integer(count)).font(Look.noteFont).monospacedDigit()
+                Text(verbatim: Loc.integer(count)).font(Look.numberFont)
             }
         }
         .font(.system(size: 13))
         .foregroundStyle(selected ? Look.selectionText : hovering ? Look.text : Look.mid)
         .padding(.horizontal, 8)
         .frame(height: 30)
-        .background(RoundedRectangle(cornerRadius: 7)
+        .background(RoundedRectangle(cornerRadius: Look.rowRadius - 2)
             .fill(selected ? Look.selection : hovering ? Color.primary.opacity(0.06) : Color.clear))
-        .lookOutline(radius: 7, line: .clear)
-        .contentShape(RoundedRectangle(cornerRadius: 7))
+        .lookOutline(radius: Look.rowRadius - 2, line: .clear)
+        .contentShape(RoundedRectangle(cornerRadius: Look.rowRadius - 2))
         .onHover { hovering = $0 }
     }
 }

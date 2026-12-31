@@ -5,14 +5,34 @@
 **Updated:** 2026-12-31
 
 **Now:**
+- six styles in General → Appearance; Graphite stays the default until Oleh names another
 - the key model failure of seed 14568892244071287940 is settled (the test model, not the engine)
 
 **Next:**
 - #112, #114, PR 147; automation (CLI, App Intents, MCP, HTTP); utilities; step 7
 
 **Needs Oleh:**
+- try the styles in a build and name the default one
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
+
+## 2026-12-31 — Five more styles to choose from (branch `feat/styles`)
+
+Done: General → Appearance has a row of six styles: Graphite (today's look, still the default), Glass, System, Air, Instrument,
+Colors, each light and dark. Windows and the menu follow at once. New styles use macOS's accent and a translucent sidebar.
+ADR-0070. Glass is denser than drawn, so that text reads over any wallpaper.
+Checked: `./scripts/check.sh`; contrast of every style with every accent (AppCheck); pictures off screen of Overview, Rules,
+Trackpad, General and the menu, all styles, light and dark (`AppCheck --render DIR styles`).
+Left: not seen in a real window (translucency and shadows are only approximated off screen). Oleh picks the default.
+
+## 2026-12-31 — The menu goes away when it opens a window (branch `fix/panel-closes`)
+
+Done: Oleh: after "Settings…" the menu stayed on screen beside the main window. Every item of the menu that opens a window
+(Settings, Keyboard, Shortcuts, Snippets, Rules, Open Dexterity, Touch Visualizer, Report a Problem, the warnings) now closes
+the menu first, with SwiftUI's `dismiss`.
+Checked: `./scripts/check.sh` on the head commit; a small probe app on macOS 27.3: after `dismiss` the icon opens the menu at
+the next click, after closing or ordering out the panel by hand it does not.
+Left: —
 
 ## 2026-12-31 — Shortcuts actions (branch `feat/app-intents`)
 

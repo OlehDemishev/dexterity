@@ -23,7 +23,7 @@ struct SnippetListColumn: View {
                 .equatable()
             footer
         }
-        .background(Look.page)
+        .background(Look.pageGround)
         .confirmationDialog(
             Text("Delete this snippet?", comment: "Title of the confirmation."),
             isPresented: Binding(get: { snippets.pendingDelete != nil }, set: { if !$0 { snippets.pendingDelete = nil } }),
@@ -203,7 +203,7 @@ struct SnippetRows: View, Equatable {
             .padding(.vertical, 4)
             .lookWarningBox()
             .overlay {
-                if selected { RoundedRectangle(cornerRadius: 9).strokeBorder(Look.accentText, lineWidth: 2) }
+                if selected { RoundedRectangle(cornerRadius: Look.rowRadius).strokeBorder(Look.accentText, lineWidth: 2) }
             }
             .contentShape(Rectangle())
             .onTapGesture { select(.waiting) }
@@ -278,11 +278,11 @@ private struct SnippetRow: View {
         }
         .padding(.horizontal, 11)
         .padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 9).fill(selected ? Look.selection : Color.clear))
-        .lookOutline(radius: 9, line: .clear)
+        .background(RoundedRectangle(cornerRadius: Look.rowRadius).fill(selected ? Look.selection : Color.clear))
+        .lookOutline(radius: Look.rowRadius, line: .clear)
         // Inside the outline, so that Increase Contrast does not cover it.
         .overlay {
-            if selected && focused { RoundedRectangle(cornerRadius: 7).strokeBorder(Look.selectionText, lineWidth: 1).padding(2) }
+            if selected && focused { RoundedRectangle(cornerRadius: Look.rowRadius - 2).strokeBorder(Look.selectionText, lineWidth: 1).padding(2) }
         }
         .contentShape(Rectangle())
         .onTapGesture(perform: choose)
