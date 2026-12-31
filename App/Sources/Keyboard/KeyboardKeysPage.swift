@@ -39,7 +39,7 @@ struct KeyboardKeysPage: View {
             footer
         }
         .foregroundStyle(Look.text)
-        .sheet(isPresented: $model.showingRemaps) {
+        .scaledSheet(isPresented: $model.showingRemaps) {
             KeyRemapSheet(model: app.keyRemaps)
         }
         .confirmationDialog(

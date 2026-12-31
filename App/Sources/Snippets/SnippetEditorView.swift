@@ -219,7 +219,7 @@ struct SnippetEditorView: View {
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(Text("About variables"))
-            .popover(isPresented: $showingHelp, arrowEdge: .bottom) { VariableHelp() }
+            .scaledPopover(isPresented: $showingHelp, arrowEdge: .bottom) { VariableHelp() }
         }
     }
 
@@ -331,7 +331,7 @@ private struct SnippetApps: View {
             }
             Button("Add App…") { showPicker = true }
                 .buttonStyle(LookButtonStyle())
-                .popover(isPresented: $showPicker, arrowEdge: .bottom) {
+                .scaledPopover(isPresented: $showPicker, arrowEdge: .bottom) {
                     AppPicker(excluding: Set(ids ?? [])) { bundleID in
                         ids = (ids ?? []) + [bundleID]
                         showPicker = false

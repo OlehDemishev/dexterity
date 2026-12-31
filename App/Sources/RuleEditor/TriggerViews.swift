@@ -34,7 +34,7 @@ struct TriggerField: View {
                     .padding(.vertical, 4)
                 }
                 .buttonStyle(LookButtonStyle(kind: .field))
-                .popover(isPresented: $showPicker, arrowEdge: .bottom) {
+                .scaledPopover(isPresented: $showPicker, arrowEdge: .bottom) {
                     TriggerPicker { picked in
                         // A pick replaces whatever was being recorded for this trigger.
                         if editor.isRecording(target) { editor.cancelRecording(silently: true) }
@@ -575,7 +575,7 @@ private struct SystemEventOptions: View {
                 HStack {
                     if let app, !app.isEmpty { AppLabel(bundleID: app) }
                     Button("Choose App…") { showPicker = true }
-                        .popover(isPresented: $showPicker, arrowEdge: .bottom) {
+                        .scaledPopover(isPresented: $showPicker, arrowEdge: .bottom) {
                             AppPicker(excluding: []) { bundleID in
                                 trigger = .systemEvent(kind: kind, app: bundleID)
                                 showPicker = false
