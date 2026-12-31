@@ -149,7 +149,10 @@ final class LiveAppAudio: AppAudioSystem {
         var address = address(selector)
         var value = empty
         var size = UInt32(MemoryLayout<T>.size)
-        return AudioObjectGetPropertyData(object, &address, 0, nil, &size, &value) == noErr ? value : nil
+        let status = withUnsafeMutableBytes(of: &value) { bytes in
+            bytes.baseAddress.map { AudioObjectGetPropertyData(object, &address, 0, nil, &size, $0) }
+        }
+        return status == noErr ? value : nil
     }
 
     private static func string(_ object: AudioObjectID, _ selector: AudioObjectPropertySelector) -> String? {

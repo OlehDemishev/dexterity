@@ -52,7 +52,7 @@ public struct AppVolumeSettings: Codable, Hashable, Sendable {
 }
 
 /// An app that plays sound, or could: its audio processes (a browser has helpers).
-public struct AudioApp: Hashable, Sendable, Identifiable {
+public struct AudioApp: Codable, Hashable, Sendable, Identifiable {
     public var bundleID: String
     public var name: String
     public var processes: [UInt32]
@@ -64,7 +64,7 @@ public struct AudioApp: Hashable, Sendable, Identifiable {
     }
 }
 
-public struct AudioOutput: Hashable, Sendable, Identifiable {
+public struct AudioOutput: Codable, Hashable, Sendable, Identifiable {
     public var uid: String
     public var name: String
     public var id: String { uid }
@@ -73,7 +73,7 @@ public struct AudioOutput: Hashable, Sendable, Identifiable {
 }
 
 /// What the page of the section System shows.
-public struct AppVolumeState: Hashable, Sendable {
+public struct AppVolumeState: Codable, Hashable, Sendable {
     public var enabled: Bool
     /// False on macOS 14.0 and 14.1, which cannot do it.
     public var supported: Bool
