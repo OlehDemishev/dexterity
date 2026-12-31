@@ -14,6 +14,15 @@
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
+## 2026-12-31 — The menu goes away when it opens a window (branch `fix/panel-closes`)
+
+Done: Oleh: after "Settings…" the menu stayed on screen beside the main window. Every item of the menu that opens a window
+(Settings, Keyboard, Shortcuts, Snippets, Rules, Open Dexterity, Touch Visualizer, Report a Problem, the warnings) now closes
+the menu first, with SwiftUI's `dismiss`.
+Checked: `./scripts/check.sh` on the head commit; a small probe app on macOS 27.3: after `dismiss` the icon opens the menu at
+the next click, after closing or ordering out the panel by hand it does not.
+Left: —
+
 ## 2026-12-31 — Shortcuts actions (branch `feat/app-intents`)
 
 Done: three App Intents (Run Rule, Keep Mac Awake, Stop Keeping Mac Awake) that ask the engine what `dex` asks (ADR-0069).

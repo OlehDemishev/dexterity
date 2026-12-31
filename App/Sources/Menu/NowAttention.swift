@@ -6,6 +6,7 @@ struct NowAttention: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var updater: UpdaterModel
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismiss) private var closeMenu
 
     var body: some View {
         ForEach(MenuWarning.list(model: model, updater: updater), id: \.self) { warning in
@@ -43,7 +44,12 @@ struct NowAttention: View {
     private func linkRow(_ content: AttentionContent, _ link: AttentionContent.Link) -> some View {
         linkCard(action: { link.follow { id in
             // The permission window and the report bring the app to the front themselves.
-            if id == AccessWindow.id || id == ProblemReportWindow.id { openWindow(id: id) } else { openWindow.front(id) }
+            if id == AccessWindow.id || id == ProblemReportWindow.id {
+                closeMenu()
+                openWindow(id: id)
+            } else {
+                openWindow.front(id, closing: closeMenu)
+            }
         } }) { label(content) }
             .help(Text(verbatim: content.help ?? ""))
     }

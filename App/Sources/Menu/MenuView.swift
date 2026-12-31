@@ -47,4 +47,11 @@ extension OpenWindowAction {
         self(id: id)
         NSApp.activate(ignoringOtherApps: true)
     }
+
+    /// The same from the menu, which goes away as an ordinary menu does. SwiftUI closes it only by itself when another
+    /// window takes the keyboard, and not always; ordering its panel out by hand would cost the icon's next click.
+    func front(_ id: String, closing menu: DismissAction) {
+        menu()
+        front(id)
+    }
 }
