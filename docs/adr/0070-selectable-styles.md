@@ -11,8 +11,10 @@ texts and functions stay; only the look changes.
 
 1. A style is a value (`LookStyle`, pure): colours light and dark, radii, spacing, shadow and a few switches (badges,
    tinted tiles, one grid with hairlines, monospaced numbers, translucency). Views ask `Look`, never which style it is.
-2. Today's look is the sixth, **Graphite**, unchanged and still the default. The choice (`lookStyle` in the app's own
-   defaults, UI-only like the appearance) is made in General → Appearance; an unknown value means Graphite.
+2. The earlier look is the sixth, **Graphite**, unchanged. **Glass** is the default (Oleh, 2026-12-31) and first in the
+   row. The choice (`lookStyle` in the app's own defaults, UI-only like the appearance) is made in General → Appearance
+   and is always stored, the default too, so a later change of default changes nobody's choice. Nothing stored or an
+   unknown value means Glass.
 3. `LookStore` is `@Observable`: a view that read a `Look` value is drawn again when the style, macOS's accent or
    Reduce Transparency changes. Nothing restarts and no view loses its state.
 4. The five new styles use macOS's accent for switches, selection and pictures. A light accent (yellow, green) carries

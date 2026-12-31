@@ -47,24 +47,29 @@ let lookStyleChecks: [Check] = [
             }
         }
     },
-    Check(name: "styles: stored, read again, an unknown one is Graphite, Graphite stores nothing") { h in
+    Check(name: "styles: Glass by default and first, every choice stored, an unknown one is Glass") { h in
         MainActor.assumeIsolated {
             let suite = "app.dexterity.appcheck.\(UUID().uuidString)"
             guard let defaults = UserDefaults(suiteName: suite) else { return h.expect(false, "no defaults") }
             let store = LookStore()
             defer { defaults.removePersistentDomain(forName: suite) }
             store.attach(defaults: defaults)
-            h.expect(store.choice == .graphite, "the start is not Graphite")
+            h.expect(store.choice == .glass, "the start is not Glass")
+            h.expect(LookStyleChoice.allCases.first == .glass, "Glass is not first in the row")
             store.choose(.air)
             h.expect(defaults.string(forKey: LookStore.defaultsKey) == "air" && store.theme.style.choice == .air, "Air was not kept")
             let again = LookStore()
             again.attach(defaults: defaults)
             h.expect(again.choice == .air, "Air was not read at launch")
             again.choose(.graphite)
-            h.expect(defaults.string(forKey: LookStore.defaultsKey) == nil, "Graphite stayed stored")
+            h.expect(defaults.string(forKey: LookStore.defaultsKey) == "graphite", "a chosen Graphite was not stored")
+            again.attach(defaults: defaults)
+            h.expect(again.choice == .graphite, "a chosen Graphite was not read")
+            again.choose(.glass)
+            h.expect(defaults.string(forKey: LookStore.defaultsKey) == "glass", "a chosen default was not stored")
             defaults.set("from a newer version", forKey: LookStore.defaultsKey)
             again.attach(defaults: defaults)
-            h.expect(again.choice == .graphite, "an unknown style is not Graphite")
+            h.expect(again.choice == .glass, "an unknown style is not Glass")
         }
     },
 ]

@@ -50,6 +50,28 @@ final class HyperSuperTests: XCTestCase {
         XCTAssertTrue(world.log.first { $0.code == 4 && $0.kind == .down }!.flags.contains(allFour))
     }
 
+    /// Shrunk from `KeyModelTests` seed 14712953060732556961, round 44224 (#223). The user lets Shift go while Hyper's next press
+    /// still waits; Hyper's up still shows Shift. The release goes out first, so the tap's Escape is typed without it.
+    func testATapAfterTheUsersShiftReleaseIsTypedWithoutShift() {
+        var a = arbiter()
+        let physicalShift: KeyFlags = [.shift, KeyFlags(rawValue: 0x2)]
+        _ = a.handle(.down(hyper, at: 1.00))
+        _ = a.handle(.down(4, at: 1.02))
+        _ = a.handle(KeyEvent(code: shift, kind: .flagsChanged, flags: physicalShift, time: 1.04))
+        _ = a.handle(.down(hyper, at: 1.06, flags: physicalShift))
+        _ = a.handle(KeyEvent(code: shift, kind: .flagsChanged, flags: [], time: 1.08))
+        let decision = a.handle(.up(hyper, at: 1.10, flags: physicalShift))
+        guard case .replace(let events) = decision else { return XCTFail("\(decision)") }
+        let release = events.lastIndex { $0.code == shift && $0.isDown == false }
+        let escape = events.firstIndex { $0.code == 53 && $0.isDown == true }
+        XCTAssertNotNil(release)
+        XCTAssertNotNil(escape, "\(tokens(events))")
+        if let release, let escape {
+            XCTAssertLessThan(release, escape)
+            XCTAssertFalse(events[escape].flags.contains(.shift))
+        }
+    }
+
     /// Shrunk from `KeyModelTests` seed 14568892244071287940, round 361. The user's Shift is down when Hyper takes over, the
     /// user lets it go, and Hyper's own up never arrives: Hyper still wants Shift and nothing can know better. The next press of
     /// Hyper's key heals it (ADR-0050 point 7). With the up, nothing is left.
