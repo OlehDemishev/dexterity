@@ -129,7 +129,7 @@ public final class EngineForChecks {
     /// The ids and titles of the modules the real engine makes, from the modules themselves, made as ones that touch nothing.
     public static var realModules: [(id: String, title: String)] {
         let modules: [DexterityModule] = [TrackpadModule(), KeyboardModule(), WindowsModule(), LayoutsModule(), KeepAwakeModule(),
-                                          MacLoadModule(), QuickActionsModule(), FansModule(), MouseModule(), MenuShortcutsModule()]
+                                          MacLoadModule(), QuickActionsModule(), FansModule(), MouseModule(), MenuShortcutsModule(), AppVolumeModule(), MicrophoneModule(system: NoMicrophone())]
         return modules.map { ($0.id, $0.title) }
     }
 
@@ -147,7 +147,7 @@ public final class EngineForChecks {
                 let macLoad = MacLoadModule(system: load)
                 load.queue = macLoad.worker.queue
                 let made: [DexterityModule] = [module, LayoutsModule(), KeepAwakeModule(system: awake), macLoad, QuickActionsModule(), FansModule(),
-                                               MenuShortcutsModule()]
+                                               MenuShortcutsModule(), AppVolumeModule(), MicrophoneModule(system: NoMicrophone())]
                 return made + (touches.map { [$0] } ?? []) },
             makeActionHandlers: { showHUD in [HUDActionHandler(show: showHUD)] },
             isAccessibilityTrusted: { true },
