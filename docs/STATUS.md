@@ -15,6 +15,14 @@
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
+## 2026-12-31 — No outline round a sidebar row (branch `fix/sidebar-outline`)
+
+Done: the sidebar of the main window no longer draws the system focus ring, which showed for a moment at a click before the
+selected fill. A row the keyboard is on has the same grey fill as a row under the pointer. Arrows, Return, Space and
+VoiceOver work as before.
+Checked: `./scripts/check.sh`.
+Left: by hand: click a section, then Tab into the sidebar and move with the arrows.
+
 ## 2026-12-31 — Glass is the default style (branch `feat/glass-default`)
 
 Done: Glass is the default and first in the row; an unknown stored value means Glass. Every choice is now stored, also the

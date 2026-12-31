@@ -50,12 +50,14 @@ struct SidebarView: View {
         return Button {
             window.choose(section)
         } label: {
-            LookSidebarRow(symbol: section.symbol, title: section.title, selected: selected,
+            LookSidebarRow(symbol: section.symbol, title: section.title, selected: selected, focused: focused == section,
                            count: section == .rules ? model.rules.count : nil, hue: section.hue)
         }
         .buttonStyle(.plain)
         .focusable()
         .focused($focused, equals: section)
+        // No outline round the row (a click showed it before the fill): where the keyboard is, the row's own fill says.
+        .focusEffectDisabled()
         .onKeyPress(.return) { window.choose(section); return .handled }
         .onKeyPress(.space) { window.choose(section); return .handled }
         .onKeyPress(.upArrow) { move(from: section, by: -1) }
