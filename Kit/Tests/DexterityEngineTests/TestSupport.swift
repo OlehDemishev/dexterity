@@ -309,7 +309,9 @@ final class EngineHarness {
         windowsModule: DexterityModule? = nil,
         /// The pictures in the Dock (ADR-0066): never the real permission.
         dockPreviews: DockPreviewSystem = NoDockPreviewSystem(),
-        recordingWatchInterval: TimeInterval = 0.005
+        recordingWatchInterval: TimeInterval = 0.005,
+        /// What happens on the Mac (ADR-0070): never this one.
+        systemEvents: SystemEventSource = NoSystemEvents()
     ) {
         self.root = root ?? makeTempRoot()
         self.loginItem = loginItem
@@ -361,6 +363,8 @@ final class EngineHarness {
             followsFrontApp: false
         )
         made.dockPreviews = dockPreviews
+        made.systemEvents = { systemEvents }
+        made.wakeRuleDelay = 0.01
         engine = Engine(store: store, dependencies: made, autoEnableLaunchAtLogin: autoEnableLaunchAtLogin)
     }
 

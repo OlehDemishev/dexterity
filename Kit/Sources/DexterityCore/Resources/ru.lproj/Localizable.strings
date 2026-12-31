@@ -66,6 +66,10 @@
 	<string>%@ копия</string>
 	<key>%@ instead of the normal click</key>
 	<string>%@ вместо обычного нажатия</string>
+	<key>%@ opens</key>
+	<string>%@ открывается</string>
+	<key>%@ quits</key>
+	<string>%@ завершается</string>
 	<key>%@: Dexterity waited for a second tap, but none came, and no rule uses this tap alone.</key>
 	<string>%@: Dexterity ждал второго касания, но его не было, а одиночное касание не использует ни одно правило.</string>
 	<key>%@: recognized, but Dexterity is paused, so no rule ran.</key>
@@ -868,6 +872,10 @@
 	<string>Указатель: %@</string>
 	<key>Pointer’s place at the start</key>
 	<string>Место указателя в начале</string>
+	<key>Power adapter connected</key>
+	<string>Адаптер питания подключён</string>
+	<key>Power adapter disconnected</key>
+	<string>Адаптер питания отключён</string>
 	<key>Power manager average</key>
 	<string>Среднее по контроллеру питания</string>
 	<key>Power supply</key>
@@ -1064,6 +1072,8 @@
 	<string>Смарт-масштабирование</string>
 	<key>Snippets are not inserted into Dexterity or into an app you excluded.</key>
 	<string>Фрагменты не вставляются в Dexterity и в исключённые вами приложения.</string>
+	<key>Something happens on the Mac</key>
+	<string>Что-то происходит на Mac</string>
 	<key>Space</key>
 	<string>Пробел</string>
 	<key>Square</key>
@@ -1168,10 +1178,14 @@
 	<string>Процессор горячее 85 °C: вручную вентиляторы можно только ускорять, а выше 100 °C — только до максимума. Управление вернулось к macOS.</string>
 	<key>The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>Файл настроек «Не спать» изменился на диске, поэтому ничего не сохранено. Настройки теперь показывают файл как есть. Проверьте его и попробуйте ещё раз.</string>
+	<key>The Mac</key>
+	<string>Mac</string>
 	<key>The Mac is above 85 °C. Let it cool down, then check the fans again.</key>
 	<string>Mac горячее 85 °C. Дайте ему остыть и проверьте вентиляторы ещё раз.</string>
 	<key>The Mac load settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>Файл настроек загрузки Mac изменился на диске, поэтому ничего не сохранено. Теперь настройки показывают файл таким, какой он есть. Проверьте его и повторите попытку.</string>
+	<key>The Mac wakes</key>
+	<string>Mac пробуждается</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
 	<string>Модуль «Трекпад и Magic Mouse» не работает, поэтому касания не считываются.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Dexterity’s Overview.</key>
@@ -1802,6 +1816,8 @@
 	<string>любом приложении</string>
 	<key>any app except %@</key>
 	<string>любом приложении, кроме %@</string>
+	<key>app opens quits launch power adapter battery charger wake sleep event</key>
+	<string>программа открыть завершить запуск питание адаптер аккумулятор зарядка пробуждение сон событие</string>
 	<key>apps like Safari go back or forward a page</key>
 	<string>приложения вроде Safari перейдут на страницу назад или вперёд</string>
 	<key>awake sleep caffeine insomnia display battery</key>

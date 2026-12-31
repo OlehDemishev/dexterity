@@ -4143,6 +4143,88 @@
         }
       }
     },
+    "An app opens" : {
+      "comment" : "Rule editor: what on the Mac starts a rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine App wird geöffnet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une app s’ouvre"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкривається програма"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera się aplikacja"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se abre una app"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывается программа"
+          }
+        }
+      }
+    },
+    "An app quits" : {
+      "comment" : "Rule editor: what on the Mac starts a rule. Use macOS's own word for Quit.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine App wird beendet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une app quitte"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершується програма"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja kończy działanie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se cierra una app"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Программа завершается"
+          }
+        }
+      }
+    },
     "Another app controls the fans." : {
       "comment" : "Fan control status.",
       "localizations" : {
@@ -11829,6 +11911,88 @@
         }
       }
     },
+    "Power adapter connected" : {
+      "comment" : "Rule editor: what on the Mac starts a rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netzteil angeschlossen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptateur secteur branché"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адаптер живлення під’єднано"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podłączono zasilacz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptador de corriente conectado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адаптер питания подключён"
+          }
+        }
+      }
+    },
+    "Power adapter disconnected" : {
+      "comment" : "Rule editor: what on the Mac starts a rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netzteil getrennt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptateur secteur débranché"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адаптер живлення від’єднано"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odłączono zasilacz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptador de corriente desconectado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адаптер питания отключён"
+          }
+        }
+      }
+    },
     "Press it again to go on, add ⇧ to go back, let go to pick, Escape ends. ⌘Tab stays as it is." : {
       "comment" : "Section Windows: under the shortcut picker.",
       "localizations" : {
@@ -12235,6 +12399,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выполняет правило, которому разрешён запуск извне."
+          }
+        }
+      }
+    },
+    "Runs by itself while Dexterity is running. The apps chosen for the rule still count: they are about the app in front." : {
+      "comment" : "Rule editor: note under a trigger that happens on the Mac.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft von selbst, solange Dexterity läuft. Die für die Regel gewählten Apps gelten weiterhin: Sie betreffen die App im Vordergrund."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’exécute toute seule tant que Dexterity est ouvert. Les apps choisies pour la règle comptent toujours : elles concernent l’app au premier plan."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виконується само, поки працює Dexterity. Вибрані для правила програми все одно враховуються: йдеться про програму на передньому плані."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Działa samo, dopóki Dexterity jest uruchomione. Aplikacje wybrane dla reguły nadal się liczą: dotyczą aplikacji na pierwszym planie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ejecuta sola mientras Dexterity está abierto. Las apps elegidas para la regla siguen contando: se refieren a la app en primer plano."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполняется само, пока работает Dexterity. Выбранные для правила программы всё равно учитываются: речь о программе на переднем плане."
           }
         }
       }
@@ -15351,6 +15556,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mac засыпает как обычно."
+          }
+        }
+      }
+    },
+    "The Mac wakes" : {
+      "comment" : "Rule editor: what on the Mac starts a rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mac wacht auf"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Mac sort de veille"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac прокидається"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac się wybudza"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Mac se activa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac пробуждается"
           }
         }
       }

@@ -177,6 +177,9 @@ public enum Trigger: Codable, Hashable, Sendable {
     /// A corner or edge of a screen (ADR-0067), {"screenEdge":{"place":"topLeft","action":"rest"}}: the pointer rests there, or
     /// the wheel turns there.
     case screenEdge(place: ScreenPlace, action: ScreenPlaceAction)
+    /// Something happens on the Mac, not under the user's hands (ADR-0070), {"systemEvent":{"kind":"appOpened","app":"com.apple.Safari"}}.
+    /// `app` is the bundle id of the app that opens or quits; the other kinds have none.
+    case systemEvent(kind: SystemEventKind, app: String? = nil)
 
     /// "4-finger tap on the upper part", in the app's language (#41). Whole texts per zone and direction,
     /// never glued words: other languages put them in another order and form.
@@ -219,6 +222,8 @@ public enum Trigger: Codable, Hashable, Sendable {
             case .wheelUp: return Loc.format("Wheel up at the %@", place.title, comment: "Trigger: the mouse wheel turns away from the user while the pointer is in a corner or at an edge. %@ is which, e.g. “top edge”. A noun phrase.")
             case .wheelDown: return Loc.format("Wheel down at the %@", place.title, comment: "Trigger: the mouse wheel turns towards the user while the pointer is in a corner or at an edge. %@ is which, e.g. “top edge”. A noun phrase.")
             }
+        case .systemEvent(let kind, let app):
+            return kind.title(app: app)
         case .modifierTap(let key):
             return key.tapTitle
         case .trackpadEdgeSlide(let edge):
@@ -299,6 +304,8 @@ public enum Trigger: Codable, Hashable, Sendable {
              .trackpadTipTap, .trackpadSlide, .trackpadTurn, .trackpadSpread, .trackpadShape: return "trackpad"
         case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText, .modifierTap: return "keyboard"
         case .mouseButton, .screenEdge: return "mouse"
+        // No module: the engine watches for these itself.
+        case .systemEvent: return "system"
         }
     }
 

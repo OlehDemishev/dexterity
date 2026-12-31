@@ -66,6 +66,10 @@
 	<string>%@ copia</string>
 	<key>%@ instead of the normal click</key>
 	<string>%@ en lugar del clic normal</string>
+	<key>%@ opens</key>
+	<string>%@ se abre</string>
+	<key>%@ quits</key>
+	<string>%@ se cierra</string>
 	<key>%@: Dexterity waited for a second tap, but none came, and no rule uses this tap alone.</key>
 	<string>%@: Dexterity esperó un segundo toque, pero no llegó, y ninguna regla usa este toque solo.</string>
 	<key>%@: recognized, but Dexterity is paused, so no rule ran.</key>
@@ -868,6 +872,10 @@
 	<string>Puntero: %@</string>
 	<key>Pointer’s place at the start</key>
 	<string>Posición del puntero al empezar</string>
+	<key>Power adapter connected</key>
+	<string>Adaptador de corriente conectado</string>
+	<key>Power adapter disconnected</key>
+	<string>Adaptador de corriente desconectado</string>
 	<key>Power manager average</key>
 	<string>Media del chip de gestión de energía</string>
 	<key>Power supply</key>
@@ -1064,6 +1072,8 @@
 	<string>Zoom inteligente</string>
 	<key>Snippets are not inserted into Dexterity or into an app you excluded.</key>
 	<string>Los fragmentos no se insertan en Dexterity ni en una app que hayas excluido.</string>
+	<key>Something happens on the Mac</key>
+	<string>Ocurre algo en el Mac</string>
 	<key>Space</key>
 	<string>Espacio</string>
 	<key>Square</key>
@@ -1168,10 +1178,14 @@
 	<string>La CPU supera los 85 °C: en manual los ventiladores solo pueden acelerarse, y por encima de 100 °C solo al máximo. macOS vuelve a controlarlos.</string>
 	<key>The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>El archivo de ajustes de «No entrar en reposo» ha cambiado en el disco, así que no se ha guardado nada. Los ajustes muestran ahora el archivo tal como está. Revísalo e inténtalo de nuevo.</string>
+	<key>The Mac</key>
+	<string>El Mac</string>
 	<key>The Mac is above 85 °C. Let it cool down, then check the fans again.</key>
 	<string>El Mac supera los 85 °C. Deja que se enfríe y vuelve a comprobar los ventiladores.</string>
 	<key>The Mac load settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>El archivo de ajustes de la carga del Mac ha cambiado en el disco, así que no se ha guardado nada. Los ajustes muestran ahora el archivo tal como está. Revísalo e inténtalo de nuevo.</string>
+	<key>The Mac wakes</key>
+	<string>El Mac se activa</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
 	<string>El módulo «Trackpad y Magic Mouse» no está funcionando, así que no se leen toques.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Dexterity’s Overview.</key>
@@ -1802,6 +1816,8 @@
 	<string>cualquier app</string>
 	<key>any app except %@</key>
 	<string>cualquier app excepto %@</string>
+	<key>app opens quits launch power adapter battery charger wake sleep event</key>
+	<string>app abrir salir iniciar corriente adaptador batería cargador activar reposo evento</string>
 	<key>apps like Safari go back or forward a page</key>
 	<string>las apps como Safari retroceden o avanzan una página</string>
 	<key>awake sleep caffeine insomnia display battery</key>
