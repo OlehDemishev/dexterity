@@ -202,7 +202,7 @@ public enum TriggerCatalog {
         case .mouseButton:
             keywords = [Loc.string("mouse button middle back forward side", comment: "Search words for the buttons of a mouse, separated by spaces. Not shown.")]
         case .systemEvent:
-            keywords = [Loc.string("app opens quits launch power adapter battery charger wake sleep event", comment: "Search words for triggers that happen on the Mac itself, separated by spaces. Not shown.")]
+            keywords = [Loc.string("app opens quits launch power adapter battery charger wake sleep event time clock usb bluetooth device wifi network clipboard copy", comment: "Search words for triggers that happen on the Mac itself, separated by spaces. Not shown.")]
         case .screenEdge:
             keywords = [Loc.string("screen corner edge hot pointer wheel", comment: "Search words for the corners and edges of the screen, separated by spaces. Not shown.")]
         case .keyChord:

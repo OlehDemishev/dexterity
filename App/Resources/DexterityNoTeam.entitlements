@@ -9,5 +9,10 @@
     <false/>
     <key>com.apple.security.automation.apple-events</key>
     <true/>
+    <!-- Rules that start from a Wi-Fi network (macOS gives its name only with the location) or a Bluetooth device. -->
+    <key>com.apple.security.personal-information.location</key>
+    <true/>
+    <key>com.apple.security.device.bluetooth</key>
+    <true/>
 </dict>
 </plist>

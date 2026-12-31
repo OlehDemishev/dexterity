@@ -20235,18 +20235,12 @@
       }
     },
     "Name" : {
-      "comment" : "Label of a rule's name field.",
+      "comment" : "Rule editor: field for the name of a device or a Wi-Fi network.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nombre"
           }
         },
         "fr" : {
@@ -20255,22 +20249,28 @@
             "value" : "Nom"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назва"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nazwa"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Название"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Назва"
+            "value" : "Имя"
           }
         }
       }
@@ -37049,7 +37049,7 @@
       }
     },
     "Time" : {
-      "comment" : "Snippet editor, variable to insert into the text: the current time.",
+      "comment" : "Rule editor: the time of day a rule starts at.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -48628,6 +48628,539 @@
         }
       }
     },
+    "A time of day" : {
+      "comment" : "Rule editor: what on the Mac starts a rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Uhrzeit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une heure de la journée"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Певний час доби"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Określona godzina"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una hora del día"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время суток"
+          }
+        }
+      }
+    },
+    "A USB device connects" : {
+      "comment" : "Rule editor: what on the Mac starts a rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein USB-Gerät wird verbunden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un appareil USB est branché"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підключено пристрій USB"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podłączono urządzenie USB"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se conecta un dispositivo USB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключается устройство USB"
+          }
+        }
+      }
+    },
+    "A USB device disconnects" : {
+      "comment" : "Rule editor: what on the Mac starts a rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein USB-Gerät wird getrennt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un appareil USB est débranché"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відключено пристрій USB"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odłączono urządzenie USB"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se desconecta un dispositivo USB"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключается устройство USB"
+          }
+        }
+      }
+    },
+    "A Bluetooth device connects" : {
+      "comment" : "Rule editor: what on the Mac starts a rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Bluetooth-Gerät wird verbunden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un appareil Bluetooth se connecte"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підключається пристрій Bluetooth"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Łączy się urządzenie Bluetooth"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se conecta un dispositivo Bluetooth"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключается устройство Bluetooth"
+          }
+        }
+      }
+    },
+    "A Bluetooth device disconnects" : {
+      "comment" : "Rule editor: what on the Mac starts a rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Bluetooth-Gerät wird getrennt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un appareil Bluetooth se déconnecte"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відключається пристрій Bluetooth"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozłącza się urządzenie Bluetooth"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se desconecta un dispositivo Bluetooth"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключается устройство Bluetooth"
+          }
+        }
+      }
+    },
+    "The Mac joins a Wi-Fi network" : {
+      "comment" : "Rule editor: what on the Mac starts a rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mac verbindet sich mit einem WLAN"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Mac rejoint un réseau Wi-Fi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac підключається до мережі Wi-Fi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac łączy się z siecią Wi-Fi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Mac se conecta a una red Wi-Fi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac подключается к сети Wi-Fi"
+          }
+        }
+      }
+    },
+    "The Mac leaves a Wi-Fi network" : {
+      "comment" : "Rule editor: what on the Mac starts a rule.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mac verlässt ein WLAN"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Mac quitte un réseau Wi-Fi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac відключається від мережі Wi-Fi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac rozłącza się z siecią Wi-Fi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Mac abandona una red Wi-Fi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac отключается от сети Wi-Fi"
+          }
+        }
+      }
+    },
+    "The clipboard changes" : {
+      "comment" : "Rule editor: what on the Mac starts a rule. Use macOS's word for the clipboard.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zwischenablage ändert sich"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le presse-papiers change"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінюється буфер обміну"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmienia się zawartość schowka"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El portapapeles cambia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменяется буфер обмена"
+          }
+        }
+      }
+    },
+    "Write the network's name exactly. macOS asks for access to your location, without which it does not tell the name." : {
+      "comment" : "Rule editor: note under the Wi-Fi network's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib den Netzwerknamen genau ein. macOS fragt nach Zugriff auf deinen Standort, ohne den es den Namen nicht verrät."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez exactement le nom du réseau. macOS demande l’accès à votre position, sans lequel il n’indique pas le nom."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введіть назву мережі точно. macOS попросить доступ до геопозиції, без якого назву не повідомляє."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz dokładnie nazwę sieci. macOS poprosi o dostęp do położenia, bez którego nie podaje nazwy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe el nombre de la red exactamente. macOS pide acceso a tu ubicación, sin el cual no revela el nombre."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите имя сети точно. macOS запросит доступ к геопозиции, без которого не сообщает имя."
+          }
+        }
+      }
+    },
+    "Write the device's name exactly as macOS shows it." : {
+      "comment" : "Rule editor: note under a device's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib den Gerätenamen genau so ein, wie macOS ihn anzeigt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez le nom de l’appareil exactement comme macOS l’affiche."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введіть назву пристрою точно так, як її показує macOS."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz nazwę urządzenia dokładnie tak, jak pokazuje ją macOS."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe el nombre del dispositivo exactamente como lo muestra macOS."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите имя устройства точно так, как его показывает macOS."
+          }
+        }
+      }
+    },
+    "This needs macOS 14.2 or later." : {
+      "comment" : "Section System, page Sound: warning.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dafür ist macOS 14.2 oder neuer nötig."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessite macOS 14.2 ou ultérieur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрібна macOS 14.2 або новіша."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wymaga macOS 14.2 lub nowszego."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requiere macOS 14.2 o posterior."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужна macOS 14.2 или новее."
+          }
+        }
+      }
+    },
+    "macOS asks to record system audio when you first change an app. Nothing is kept or sent. If an app goes silent, allow Dexterity in System Settings → Privacy & Security → Screen & System Audio Recording." : {
+      "comment" : "Section System, page Sound: under the switch. Use macOS's names.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS fragt nach der Aufnahme von Systemaudio, wenn du erstmals eine App änderst. Nichts wird gespeichert oder gesendet. Bleibt eine App stumm, erlaube Dexterity unter Systemeinstellungen → Datenschutz & Sicherheit → Aufnahme von Bildschirm und Systemaudio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS demande à enregistrer l’audio du système lors du premier changement d’une app. Rien n’est conservé ni envoyé. Si une app devient muette, autorisez Dexterity dans Réglages Système → Confidentialité et sécurité → Enregistrement de l’écran et audio système."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS попросить дозвіл на запис системного звуку, коли ви вперше змінюєте програму. Нічого не зберігається й не надсилається. Якщо програма замовкла, дозвольте Dexterity в Системні параметри → Приватність і безпека → Запис екрана та системного аудіо."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS poprosi o nagrywanie dźwięku systemu przy pierwszej zmianie aplikacji. Nic nie jest przechowywane ani wysyłane. Jeśli aplikacja ucichnie, zezwól Dexterity w Ustawienia systemowe → Prywatność i ochrona → Nagrywanie ekranu i dźwięku systemowego."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS pide grabar el audio del sistema la primera vez que cambias una app. No se guarda ni se envía nada. Si una app se queda en silencio, permite Dexterity en Ajustes del Sistema → Privacidad y seguridad → Grabación de pantalla y audio del sistema."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS спросит разрешение на запись системного звука, когда вы впервые измените программу. Ничего не сохраняется и не отправляется. Если программа замолчала, разрешите Dexterity в Системные настройки → Конфиденциальность и безопасность → Запись экрана и системного аудио."
+          }
+        }
+      }
+    },
+    "Gives each app its own volume and sound output." : {
+      "comment" : "Overview: what the feature does, shown in its tile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gibt jeder App eine eigene Lautstärke und Tonausgabe."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donne à chaque app son volume et sa sortie audio."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дає кожній програмі свою гучність і вихід звуку."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daje każdej aplikacji osobną głośność i wyjście dźwięku."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da a cada app su volumen y su salida de sonido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Даёт каждой программе свою громкость и выход звука."
+          }
+        }
+      }
+    },
     "Sound" : {
       "comment" : "Section System: the page with each app's volume.",
       "localizations" : {
@@ -48710,84 +49243,43 @@
         }
       }
     },
-    "macOS asks to record system audio when you first change an app. Nothing is kept or sent. If an app goes silent, allow Dexterity in System Settings → Privacy & Security → Screen & System Audio Recording." : {
-      "comment" : "Section System, page Sound: under the switch. Use macOS's names.",
+    "Not connected" : {
+      "comment" : "Section System, page Sound: the chosen output is not there.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS fragt nach der Aufnahme von Systemaudio, wenn du erstmals eine App änderst. Nichts wird gespeichert oder gesendet. Bleibt eine App stumm, erlaube Dexterity unter Systemeinstellungen → Datenschutz & Sicherheit → Aufnahme von Bildschirm und Systemaudio."
+            "value" : "Nicht verbunden"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS demande à enregistrer l’audio du système lors du premier changement d’une app. Rien n’est conservé ni envoyé. Si une app devient muette, autorisez Dexterity dans Réglages Système → Confidentialité et sécurité → Enregistrement de l’écran et audio système."
+            "value" : "Non connectée"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS попросить дозвіл на запис системного звуку, коли ви вперше змінюєте програму. Нічого не зберігається й не надсилається. Якщо програма замовкла, дозвольте Dexterity в Системні параметри → Приватність і безпека → Запис екрана та системного аудіо."
+            "value" : "Не підключено"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS poprosi o nagrywanie dźwięku systemu przy pierwszej zmianie aplikacji. Nic nie jest przechowywane ani wysyłane. Jeśli aplikacja ucichnie, zezwól Dexterity w Ustawienia systemowe → Prywatność i ochrona → Nagrywanie ekranu i dźwięku systemowego."
+            "value" : "Niepodłączone"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS pide grabar el audio del sistema la primera vez que cambias una app. No se guarda ni se envía nada. Si una app se queda en silencio, permite Dexterity en Ajustes del Sistema → Privacidad y seguridad → Grabación de pantalla y audio del sistema."
+            "value" : "No conectada"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS спросит разрешение на запись системного звука, когда вы впервые измените программу. Ничего не сохраняется и не отправляется. Если программа замолчала, разрешите Dexterity в Системные настройки → Конфиденциальность и безопасность → Запись экрана и системного аудио."
-          }
-        }
-      }
-    },
-    "This needs macOS 14.2 or later." : {
-      "comment" : "Section System, page Sound: warning.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dafür ist macOS 14.2 oder neuer nötig."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nécessite macOS 14.2 ou ultérieur."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Потрібна macOS 14.2 або новіша."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wymaga macOS 14.2 lub nowszego."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requiere macOS 14.2 o posterior."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нужна macOS 14.2 или новее."
+            "value" : "Не подключено"
           }
         }
       }
@@ -48833,47 +49325,6 @@
         }
       }
     },
-    "Apps" : {
-      "comment" : "Section System, page Sound: heading of the list of apps.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apps"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apps"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Програми"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aplikacje"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apps"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Программы"
-          }
-        }
-      }
-    },
     "The Mac’s output" : {
       "comment" : "Section System, page Sound: the app plays where the Mac plays.",
       "localizations" : {
@@ -48915,43 +49366,43 @@
         }
       }
     },
-    "Not connected" : {
-      "comment" : "Section System, page Sound: the chosen output is not there.",
+    "Apps" : {
+      "comment" : "Section System, page Sound: heading of the list of apps.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht verbunden"
+            "value" : "Apps"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non connectée"
+            "value" : "Apps"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не підключено"
+            "value" : "Програми"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niepodłączone"
+            "value" : "Aplikacje"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No conectada"
+            "value" : "Apps"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не подключено"
+            "value" : "Программы"
           }
         }
       }
@@ -48993,47 +49444,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выход"
-          }
-        }
-      }
-    },
-    "Gives each app its own volume and sound output." : {
-      "comment" : "Overview: what the feature does, shown in its tile.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gibt jeder App eine eigene Lautstärke und Tonausgabe."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Donne à chaque app son volume et sa sortie audio."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дає кожній програмі свою гучність і вихід звуку."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daje każdej aplikacji osobną głośność i wyjście dźwięku."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da a cada app su volumen y su salida de sonido."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Даёт каждой программе свою громкость и выход звука."
           }
         }
       }

@@ -562,12 +562,20 @@ private struct SystemEventOptions: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Picker(selection: Binding(get: { kind }, set: { trigger = .systemEvent(kind: $0, app: $0.needsApp ? app : nil) })) {
+            Picker(selection: Binding(get: { kind }, set: choose)) {
                 Text("An app opens", comment: "Rule editor: what on the Mac starts a rule.").tag(SystemEventKind.appOpened)
                 Text("An app quits", comment: "Rule editor: what on the Mac starts a rule. Use macOS's own word for Quit.").tag(SystemEventKind.appQuit)
                 Text("Power adapter connected", comment: "Rule editor: what on the Mac starts a rule.").tag(SystemEventKind.powerConnected)
                 Text("Power adapter disconnected", comment: "Rule editor: what on the Mac starts a rule.").tag(SystemEventKind.powerDisconnected)
                 Text("The Mac wakes", comment: "Rule editor: what on the Mac starts a rule.").tag(SystemEventKind.wake)
+                Text("A time of day", comment: "Rule editor: what on the Mac starts a rule.").tag(SystemEventKind.time)
+                Text("A USB device connects", comment: "Rule editor: what on the Mac starts a rule.").tag(SystemEventKind.usbConnected)
+                Text("A USB device disconnects", comment: "Rule editor: what on the Mac starts a rule.").tag(SystemEventKind.usbDisconnected)
+                Text("A Bluetooth device connects", comment: "Rule editor: what on the Mac starts a rule.").tag(SystemEventKind.bluetoothConnected)
+                Text("A Bluetooth device disconnects", comment: "Rule editor: what on the Mac starts a rule.").tag(SystemEventKind.bluetoothDisconnected)
+                Text("The Mac joins a Wi-Fi network", comment: "Rule editor: what on the Mac starts a rule.").tag(SystemEventKind.wifiJoined)
+                Text("The Mac leaves a Wi-Fi network", comment: "Rule editor: what on the Mac starts a rule.").tag(SystemEventKind.wifiLeft)
+                Text("The clipboard changes", comment: "Rule editor: what on the Mac starts a rule. Use macOS's word for the clipboard.").tag(SystemEventKind.clipboardChanged)
             } label: {
                 Text("When", comment: "Rule editor: picker of what on the Mac starts the rule.")
             }
@@ -583,9 +591,51 @@ private struct SystemEventOptions: View {
                         }
                 }
             }
+            detail
             Text("Runs by itself while Dexterity is running. The apps chosen for the rule still count: they are about the app in front.",
                  comment: "Rule editor: note under a trigger that happens on the Mac.")
                 .lookNote()
+        }
+    }
+
+    /// Another kind keeps the value only where it means the same thing.
+    private func choose(_ new: SystemEventKind) {
+        let same = new.needsApp && kind.needsApp || Self.name(of: new) != nil && Self.name(of: new) == Self.name(of: kind)
+        trigger = .systemEvent(kind: new, app: new == .time ? "09:00" : same ? app : nil)
+    }
+
+    private static func name(of kind: SystemEventKind) -> Int? {
+        switch kind {
+        case .usbConnected, .usbDisconnected: return 1
+        case .bluetoothConnected, .bluetoothDisconnected: return 2
+        case .wifiJoined, .wifiLeft: return 3
+        default: return nil
+        }
+    }
+
+    @ViewBuilder private var detail: some View {
+        if kind == .time {
+            DatePicker(selection: Binding(get: {
+                let time = app.flatMap(ScheduledTime.init) ?? ScheduledTime(hour: 9, minute: 0)
+                return Calendar.current.date(bySettingHour: time.hour, minute: time.minute, second: 0, of: Date()) ?? Date()
+            }, set: { date in
+                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+                trigger = .systemEvent(kind: kind, app: ScheduledTime(hour: parts.hour ?? 0, minute: parts.minute ?? 0).text)
+            }), displayedComponents: .hourAndMinute) {
+                Text("Time", comment: "Rule editor: the time of day a rule starts at.")
+            }
+        } else if Self.name(of: kind) != nil {
+            TextField(text: Binding(get: { app ?? "" }, set: { trigger = .systemEvent(kind: kind, app: $0.isEmpty ? nil : $0) })) {
+                Text("Name", comment: "Rule editor: field for the name of a device or a Wi-Fi network.")
+            }
+            if Self.name(of: kind) == 3 {
+                Text("Write the network's name exactly. macOS asks for access to your location, without which it does not tell the name.",
+                     comment: "Rule editor: note under the Wi-Fi network's name.")
+                    .lookNote()
+            } else {
+                Text("Write the device's name exactly as macOS shows it.", comment: "Rule editor: note under a device's name.")
+                    .lookNote()
+            }
         }
     }
 }

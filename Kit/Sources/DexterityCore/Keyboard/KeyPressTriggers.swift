@@ -100,7 +100,7 @@ extension Trigger {
         case .keyChord: return chordCodes != nil
         case .keySequence: return sequenceParts != nil
         case .typedText(let text, _, _): return Abbreviation.isValid(text)
-        case .systemEvent(let kind, let app): return !kind.needsApp || app?.isEmpty == false
+        case .systemEvent(let kind, let app): return kind.accepts(app)
         default: return true
         }
     }

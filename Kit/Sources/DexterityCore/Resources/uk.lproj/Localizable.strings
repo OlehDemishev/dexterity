@@ -252,6 +252,10 @@
 	<string>Датчик акумулятора 2</string>
 	<key>Beta</key>
 	<string>Бета</string>
+	<key>Bluetooth device “%@” connected</key>
+	<string>Пристрій Bluetooth «%@» підключено</string>
+	<key>Bluetooth device “%@” disconnected</key>
+	<string>Пристрій Bluetooth «%@» відключено</string>
 	<key>Bluetooth keyboard %@</key>
 	<string>Bluetooth-клавіатура %@</string>
 	<key>Bottom center sixth</key>
@@ -512,6 +516,8 @@
 	<string>Escape не може бути клавішею послідовності: він виходить із послідовності. Виберіть іншу клавішу.</string>
 	<key>Escape on its own cannot be the leader: Escape leaves a sequence. Choose another key, or add a modifier.</key>
 	<string>Escape сам по собі не може бути лідером: Escape виходить із послідовності. Виберіть іншу клавішу або додайте модифікатор.</string>
+	<key>Every day at %@</key>
+	<string>Щодня о %@</string>
 	<key>Every keyboard</key>
 	<string>Усі клавіатури</string>
 	<key>Fan Boost for 5 minutes</key>
@@ -1236,6 +1242,8 @@
 	<string>Вбудована клавіатура</string>
 	<key>The cleaning window could not be shown, so nothing was locked.</key>
 	<string>Не вдалося показати вікно чищення, тому нічого не заблоковано.</string>
+	<key>The clipboard changes</key>
+	<string>Змінюється буфер обміну</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
 	<string>Дотик був більшим за палець, як від долоні, тож це не утримання.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
@@ -1718,6 +1726,10 @@
 	<string>Введення скорочення</string>
 	<key>Typing “%@”</key>
 	<string>Введення «%@»</string>
+	<key>USB device “%@” connected</key>
+	<string>Пристрій USB «%@» підключено</string>
+	<key>USB device “%@” disconnected</key>
+	<string>Пристрій USB «%@» відключено</string>
 	<key>USB keyboard %@</key>
 	<string>USB-клавіатура %@</string>
 	<key>Until switched off</key>
@@ -1782,6 +1794,10 @@
 	<string>Увесь трекпед</string>
 	<key>Wi-Fi module</key>
 	<string>Модуль Wi-Fi</string>
+	<key>Wi-Fi “%@” joined</key>
+	<string>Підключення до Wi-Fi «%@»</string>
+	<key>Wi-Fi “%@” left</key>
+	<string>Відключення від Wi-Fi «%@»</string>
 	<key>Window %1$lld of %2$lld: %3$@</key>
 	<string>Вікно %1$lld з %2$lld: %3$@</string>
 	<key>Window back to its place</key>
@@ -1852,8 +1868,8 @@
 	<string>будь-якій програмі</string>
 	<key>any app except %@</key>
 	<string>будь-якій програмі, крім %@</string>
-	<key>app opens quits launch power adapter battery charger wake sleep event</key>
-	<string>програма відкрити завершити запуск живлення адаптер акумулятор зарядка пробудження сон подія</string>
+	<key>app opens quits launch power adapter battery charger wake sleep event time clock usb bluetooth device wifi network clipboard copy</key>
+	<string>програма відкрити завершити запуск живлення адаптер акумулятор зарядка пробудження сон подія час годинник usb bluetooth пристрій wifi мережа буфер копіювати</string>
 	<key>apps like Safari go back or forward a page</key>
 	<string>програми на кшталт Safari переходять на сторінку назад або вперед</string>
 	<key>awake sleep caffeine insomnia display battery</key>
