@@ -136,6 +136,7 @@ final class AppModel: ObservableObject {
     /// Quick actions (#172): the menu, the section System and the question about the Trash.
     private(set) lazy var quickActions = QuickActionsModel(app: self)
     private(set) lazy var appVolume = AppVolumeModel(app: self)
+    private(set) lazy var microphone = MicrophoneModel(app: self)
     /// The window under the menu bar icon: which section is chosen (#175).
     private(set) lazy var menu = MenuModel()
     /// The permission window of macOS 27.3 (#156).
@@ -196,6 +197,9 @@ final class AppModel: ObservableObject {
             MainActor.assumeIsolated { WindowSwitcher.show(state) }
         }
         // The leader hint (#107, ADR-0052): what can follow the leader; rule names only, closed by every end.
+        engine.onMicrophoneSign = { muted in
+            MainActor.assumeIsolated { MicrophoneSignPanel.show(muted) }
+        }
         engine.onLayerSign = { state in
             MainActor.assumeIsolated { LayerSignPanel.show(state) }
         }
