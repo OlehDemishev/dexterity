@@ -25,6 +25,14 @@ Checked: `./scripts/check.sh` on the head commit; both seeds at 60,000 rounds.
 Left: #203: the second shaky test has not failed again since it was made to say what the engine saw, and it does not fail
 here; it stays open.
 
+## 2026-12-31 — No outline round a sidebar row (branch `fix/sidebar-outline`)
+
+Done: the sidebar of the main window no longer draws the system focus ring, which showed for a moment at a click before the
+selected fill. A row the keyboard is on has the same grey fill as a row under the pointer. Arrows, Return, Space and
+VoiceOver work as before.
+Checked: `./scripts/check.sh`.
+Left: by hand: click a section, then Tab into the sidebar and move with the arrows.
+
 ## 2026-12-31 — Glass is the default style (branch `feat/glass-default`)
 
 Done: Glass is the default and first in the row; an unknown stored value means Glass. Every choice is now stored, also the
@@ -789,6 +797,7 @@ recorded key in the wrong row, a crash while recording; all fixed with tests, th
 files without conditions read, written, matched and fingerprinted as on main; v0.1.0-beta.237 leaves conditional rules unread and
 unchanged.
 Left: nothing tried on a real Mac; #132 (gestures) before the next beta; Gemini has not read it (#129).
+
 ## 2026-12-22 — A crash while a shortcut is recorded (branch `fix/recording-crash`)
 
 (Merged on the local check of c7da61c, no CI runner for two hours: ADR-0023, exception. The older Xcode of CI then could not start
