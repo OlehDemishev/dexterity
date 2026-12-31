@@ -173,8 +173,8 @@ final class SystemActionHandler: ActionHandler {
         case .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo:
             // The engine's own handler (`FanActionHandler`), which comes first.
             break
-        case .previousSpace, .nextSpace, .toggleMicrophone:
-            // The engine's own handlers (`SpaceActionHandler`, `MicrophoneActionHandler`), which come first.
+        case .previousSpace, .nextSpace, .toggleMicrophone, .cleanLink:
+            // The engine's own handlers (`SpaceActionHandler`, `EngineCommandHandler`), which come first.
             break
         case .toggleDarkMode, .ejectDisks, .emptyTrash:
             // The engine's own handler (`QuickActionHandler`), which comes first.
@@ -219,17 +219,18 @@ final class SpaceActionHandler: ActionHandler {
     }
 }
 
-/// The microphone's mute: the engine's, which says which way it went.
-final class MicrophoneActionHandler: ActionHandler {
-    private let toggle: () -> Void
+/// One system command the engine performs itself and answers with a word on screen.
+final class EngineCommandHandler: ActionHandler {
+    private let command: SystemCommand
+    private let run: () -> Void
 
-    init(toggle: @escaping () -> Void) {
-        self.toggle = toggle
+    init(_ command: SystemCommand, run: @escaping () -> Void) {
+        (self.command, self.run) = (command, run)
     }
 
-    func handles(_ action: Action) -> Bool { action == .system(command: .toggleMicrophone) }
+    func handles(_ action: Action) -> Bool { action == .system(command: command) }
 
-    func perform(_ action: Action) { toggle() }
+    func perform(_ action: Action) { run() }
 }
 
 /// Dark Mode, ejecting and the Trash (#172): the engine's, which asks before it empties.

@@ -56,6 +56,7 @@ final class FakeClipboard: ClipboardAccess {
         changeCount += 1
         return true
     }
+    func copy(_ text: String) -> Bool { put(text) }
     func restore(_ contents: ClipboardContents) {
         restores += 1
         items = contents

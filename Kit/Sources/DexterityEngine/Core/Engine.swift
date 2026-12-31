@@ -3720,8 +3720,10 @@ public final class Engine {
             DispatchQueue.main.async { self?.goToSpace(next: command == .nextSpace) }
         }, WindowLayoutActionHandler { [weak self] name in
             DispatchQueue.main.async { self?.restoreWindowLayout(name) }
-        }, MicrophoneActionHandler { [weak self] in
+        }, EngineCommandHandler(.toggleMicrophone) { [weak self] in
             DispatchQueue.main.async { self?.toggleMicrophone() }
+        }, EngineCommandHandler(.cleanLink) { [weak self] in
+            DispatchQueue.main.async { self?.cleanCopiedLink() }
         }, SnippetMenuActionHandler { [weak self] in
             DispatchQueue.main.async { self?.showSnippetMenu() }
         }]
@@ -4123,6 +4125,17 @@ public final class Engine {
         case true?: onShowHUD?(Loc.string("Microphone off", comment: "Shown after a rule muted the microphone."))
         case false?: onShowHUD?(Loc.string("Microphone on", comment: "Shown after a rule unmuted the microphone."))
         case nil: onShowHUD?(Loc.string("This microphone cannot be muted", comment: "Shown when a rule could not mute or unmute the microphone."))
+        }
+    }
+
+    /// Main thread. The clipboard is read only now, at the user's own action, and written only if there was something to
+    /// take off. The link is never logged.
+    private func cleanCopiedLink() {
+        let clipboard = dependencies.clipboard
+        if let clean = LinkCleaner.clean(clipboard.text()), clipboard.copy(clean) {
+            onShowHUD?(Loc.string("Tracking removed from the link", comment: "Shown after the copied link was cleaned."))
+        } else {
+            onShowHUD?(Loc.string("No tracking to remove", comment: "Shown when the clipboard holds no link with tracking."))
         }
     }
 

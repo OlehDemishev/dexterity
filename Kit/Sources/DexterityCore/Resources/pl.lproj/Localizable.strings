@@ -812,6 +812,8 @@
 	<string>Nie ma takiego kształtu.</string>
 	<key>No such snippet</key>
 	<string>Nie ma takiego fragmentu</string>
+	<key>No tracking to remove</key>
+	<string>Nie ma czego usunąć</string>
 	<key>No trackpad connected now has Force Touch, so this rule cannot run until one is connected.</key>
 	<string>Żaden podłączony gładzik nie ma Force Touch, więc ta reguła nie zadziała, dopóki taki nie zostanie podłączony.</string>
 	<key>No trackpad or Magic Mouse is connected.</key>
@@ -928,6 +930,8 @@
 	<string>Nagrywanie anulowane.</string>
 	<key>Remove the spaces before and after the text</key>
 	<string>Usuń spacje przed tekstem i po nim</string>
+	<key>Remove tracking from the copied link</key>
+	<string>Usuń śledzenie ze skopiowanego linku</string>
 	<key>Rest the fingers for a moment, less than half a second, then swipe up.</key>
 	<string>Przytrzymaj palce przez chwilę, krócej niż pół sekundy, a potem przesuń w górę.</string>
 	<key>Rest the fingers still for a moment, then tap once with one more finger on the side named.</key>
@@ -1624,6 +1628,8 @@
 	<string>Prawa górna ćwiartka</string>
 	<key>Top right sixth</key>
 	<string>Prawa górna jedna szósta</string>
+	<key>Tracking removed from the link</key>
+	<string>Usunięto śledzenie z linku</string>
 	<key>Trackpad</key>
 	<string>Gładzik</string>
 	<key>Trackpad &amp; Magic Mouse</key>
