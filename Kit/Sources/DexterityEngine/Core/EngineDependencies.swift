@@ -127,6 +127,10 @@ struct EngineDependencies {
     var pointerListener: () -> PointerListening = { NoPointerListener() }
     /// Whether macOS itself tiles a window dragged to an edge; then Dexterity stays off. Read only, never written.
     var macOSTilesByDrag: () -> Bool = { false }
+    /// Opens an app behind the others unless it runs already; false if it did not open one. For window layouts.
+    var openAppIfNotRunning: (String) -> Bool = { _ in false }
+    /// When a layout that opened apps is put back again.
+    var layoutRetryDelays: [TimeInterval] = [2, 5, 10]
 
     /// How long after the snippets panel closed the text goes, so the keyboard is back at the app. Tests make it short.
     var snippetMenuDelay: TimeInterval = 0.15
@@ -208,6 +212,14 @@ struct EngineDependencies {
         macOSTilesByDrag: {
             guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 15 else { return false }
             return CFPreferencesCopyAppValue("EnableTilingByEdgeDrag" as CFString, "com.apple.WindowManager" as CFString) as? Bool ?? true
+        },
+        openAppIfNotRunning: { bundleID in
+            guard NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty,
+                  let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return false }
+            let configuration = NSWorkspace.OpenConfiguration()
+            configuration.activates = false
+            NSWorkspace.shared.openApplication(at: url, configuration: configuration, completionHandler: nil)
+            return true
         }
     )
 }

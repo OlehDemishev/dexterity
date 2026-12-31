@@ -42,6 +42,10 @@ struct WindowsSectionView: View {
                                 Text("Put back when these displays are connected", comment: "Section Windows: switch of a saved layout.")
                             }
                             .toggleStyle(.checkbox)
+                            Toggle(isOn: Binding(get: { layout.opens == true }, set: { run(.setWindowLayoutOpensApps(name: layout.name, on: $0)) })) {
+                                Text("Open apps that are not running", comment: "Section Windows: switch of a saved layout.")
+                            }
+                            .toggleStyle(.checkbox)
                         }
                     }
                     HStack {
@@ -84,6 +88,11 @@ struct WindowsSectionView: View {
                     Toggle(isOn: Binding(get: { settings.edges }, set: { value in change { $0.edges = value } })) {
                         Text("Drag a window to an edge or a corner", comment: "Section Windows: switch.")
                         Text("The sides give halves, the top the whole screen, the corners quarters. You see the place before you let go.", comment: "Section Windows: under the switch.")
+                    }
+                    if settings.edges {
+                        ForEach(WindowSettings.edgesWithAreas, id: \.self) { edge in
+                            edgeArea(edge)
+                        }
                     }
                     if macOSTiles && settings.edges {
                         WarningLabel(String(localized: "macOS tiles dragged windows itself, so this stays off. To use it, turn tiling by dragging off in System Settings → Desktop & Dock.", comment: "Section Windows: warning."))
@@ -134,6 +143,22 @@ struct WindowsSectionView: View {
         case .opt: return Text(verbatim: "⌥ Option")
         case .shift: return Text(verbatim: "⇧ Shift")
         case .cmd: return Text(verbatim: "⌘ Command")
+        }
+    }
+
+    @ViewBuilder
+    private func edgeArea(_ edge: SnapPosition) -> some View {
+        Toggle(isOn: Binding(get: { settings.edgeAreas[edge.rawValue] != nil }, set: { on in
+            change { $0.edgeAreas[edge.rawValue] = on ? GridArea() : nil }
+        })) {
+            switch edge {
+            case .leftHalf: Text("Own area for the left edge", comment: "Section Windows: switch.")
+            case .rightHalf: Text("Own area for the right edge", comment: "Section Windows: switch.")
+            default: Text("Own area for the top edge", comment: "Section Windows: switch.")
+            }
+        }
+        if let area = settings.edgeAreas[edge.rawValue] {
+            GridAreaPicker(area: area) { new in change { $0.edgeAreas[edge.rawValue] = new } }
         }
     }
 
