@@ -16,6 +16,14 @@
 - look: try each Scale step (window, menu, a sheet, a popover) and click through the sidebar
 <!-- summary:end -->
 
+## 2026-12-31 — Windows: layouts open missing apps, own areas for edges (branch `feat/window-leftovers`)
+
+Done: two points of ADR-0066 that were left out. A saved layout can open its apps that are not running (behind the others,
+then it is put back again after 2, 5 and 10 s). The left, right and top edge of drag-to-snap can each have their own grid area.
+Checked: `./scripts/check.sh` on the head commit; `WindowLayoutTests`, `EdgeSnapTests` with fakes.
+Left: not tried on a real Mac. Still not built from ADR-0066: window pictures in the ⌥Tab switcher, and quitting apps whose
+last window closed (point 6; it needs a try on a real Mac first: a window on another Space must not look closed).
+
 ## 2026-12-31 — Scale of the interface (branch `feat/scale`)
 
 Done: General → Appearance → Scale: 100, 110, 125, 150 %. The main window with every section, sheets, popovers, the menu
