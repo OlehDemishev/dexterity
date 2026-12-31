@@ -254,6 +254,10 @@
 	<string>Czujnik baterii 2</string>
 	<key>Beta</key>
 	<string>Beta</string>
+	<key>Bluetooth device “%@” connected</key>
+	<string>Połączono urządzenie Bluetooth „%@”</string>
+	<key>Bluetooth device “%@” disconnected</key>
+	<string>Rozłączono urządzenie Bluetooth „%@”</string>
 	<key>Bluetooth keyboard %@</key>
 	<string>Klawiatura Bluetooth %@</string>
 	<key>Bottom center sixth</key>
@@ -520,6 +524,8 @@
 	<string>Escape nie może być klawiszem sekwencji: kończy on sekwencję. Wybierz inny klawisz.</string>
 	<key>Escape on its own cannot be the leader: Escape leaves a sequence. Choose another key, or add a modifier.</key>
 	<string>Sam klawisz Escape nie może być leaderem: Escape kończy sekwencję. Wybierz inny klawisz albo dodaj klawisz modyfikujący.</string>
+	<key>Every day at %@</key>
+	<string>Codziennie o %@</string>
 	<key>Every keyboard</key>
 	<string>Każda klawiatura</string>
 	<key>Fan Boost for 5 minutes</key>
@@ -1256,6 +1262,8 @@
 	<string>Wbudowana klawiatura</string>
 	<key>The cleaning window could not be shown, so nothing was locked.</key>
 	<string>Nie udało się wyświetlić okna czyszczenia, więc niczego nie zablokowano.</string>
+	<key>The clipboard changes</key>
+	<string>Zmienia się zawartość schowka</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
 	<string>Dotyk był większy niż palec, jak dłoń, więc to nie było przytrzymanie.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
@@ -1738,6 +1746,10 @@
 	<string>Wpisanie skrótu</string>
 	<key>Typing “%@”</key>
 	<string>Wpisanie „%@”</string>
+	<key>USB device “%@” connected</key>
+	<string>Podłączono urządzenie USB „%@”</string>
+	<key>USB device “%@” disconnected</key>
+	<string>Odłączono urządzenie USB „%@”</string>
 	<key>USB keyboard %@</key>
 	<string>Klawiatura USB %@</string>
 	<key>Until switched off</key>
@@ -1802,6 +1814,10 @@
 	<string>Cały gładzik</string>
 	<key>Wi-Fi module</key>
 	<string>Moduł Wi-Fi</string>
+	<key>Wi-Fi “%@” joined</key>
+	<string>Połączono z Wi-Fi „%@”</string>
+	<key>Wi-Fi “%@” left</key>
+	<string>Rozłączono z Wi-Fi „%@”</string>
 	<key>Window %1$lld of %2$lld: %3$@</key>
 	<string>Okno %1$lld z %2$lld: %3$@</string>
 	<key>Window back to its place</key>
@@ -1872,8 +1888,8 @@
 	<string>dowolnej aplikacji</string>
 	<key>any app except %@</key>
 	<string>dowolnej aplikacji oprócz %@</string>
-	<key>app opens quits launch power adapter battery charger wake sleep event</key>
-	<string>aplikacja otwarcie zakończenie start zasilanie zasilacz bateria ładowarka wybudzenie uśpienie zdarzenie</string>
+	<key>app opens quits launch power adapter battery charger wake sleep event time clock usb bluetooth device wifi network clipboard copy</key>
+	<string>aplikacja otwarcie zakończenie start zasilanie zasilacz bateria ładowarka wybudzenie uśpienie zdarzenie godzina zegar usb bluetooth urządzenie wifi sieć schowek kopiuj</string>
 	<key>apps like Safari go back or forward a page</key>
 	<string>aplikacje takie jak Safari przejdą o stronę wstecz lub do przodu</string>
 	<key>awake sleep caffeine insomnia display battery</key>

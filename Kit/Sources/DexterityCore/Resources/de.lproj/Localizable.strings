@@ -254,6 +254,10 @@
 	<string>Batteriesensor 2</string>
 	<key>Beta</key>
 	<string>Beta</string>
+	<key>Bluetooth device “%@” connected</key>
+	<string>Bluetooth-Gerät „%@“ verbunden</string>
+	<key>Bluetooth device “%@” disconnected</key>
+	<string>Bluetooth-Gerät „%@“ getrennt</string>
 	<key>Bluetooth keyboard %@</key>
 	<string>Bluetooth-Tastatur %@</string>
 	<key>Bottom center sixth</key>
@@ -520,6 +524,8 @@
 	<string>Esc kann keine Taste einer Folge sein: Esc beendet die Folge. Wähle eine andere Taste.</string>
 	<key>Escape on its own cannot be the leader: Escape leaves a sequence. Choose another key, or add a modifier.</key>
 	<string>Esc allein kann nicht der Leader sein: Esc beendet eine Folge. Wähle eine andere Taste oder füge eine Sondertaste hinzu.</string>
+	<key>Every day at %@</key>
+	<string>Jeden Tag um %@</string>
 	<key>Every keyboard</key>
 	<string>Jede Tastatur</string>
 	<key>Fan Boost for 5 minutes</key>
@@ -1256,6 +1262,8 @@
 	<string>Die integrierte Tastatur</string>
 	<key>The cleaning window could not be shown, so nothing was locked.</key>
 	<string>Das Reinigungsfenster konnte nicht angezeigt werden, daher wurde nichts gesperrt.</string>
+	<key>The clipboard changes</key>
+	<string>Die Zwischenablage ändert sich</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a hold.</key>
 	<string>Die Berührung war größer als ein Finger, etwa eine Handfläche, daher war es kein Halten.</string>
 	<key>The contact was larger than a finger, like a palm, so it was not a tap.</key>
@@ -1738,6 +1746,10 @@
 	<string>Eingabe eines Kürzels</string>
 	<key>Typing “%@”</key>
 	<string>Eingabe von „%@“</string>
+	<key>USB device “%@” connected</key>
+	<string>USB-Gerät „%@“ verbunden</string>
+	<key>USB device “%@” disconnected</key>
+	<string>USB-Gerät „%@“ getrennt</string>
 	<key>USB keyboard %@</key>
 	<string>USB-Tastatur %@</string>
 	<key>Until switched off</key>
@@ -1802,6 +1814,10 @@
 	<string>Ganzes Trackpad</string>
 	<key>Wi-Fi module</key>
 	<string>WLAN-Modul</string>
+	<key>Wi-Fi “%@” joined</key>
+	<string>Mit WLAN „%@“ verbunden</string>
+	<key>Wi-Fi “%@” left</key>
+	<string>WLAN „%@“ verlassen</string>
 	<key>Window %1$lld of %2$lld: %3$@</key>
 	<string>Fenster %1$lld von %2$lld: %3$@</string>
 	<key>Window back to its place</key>
@@ -1872,8 +1888,8 @@
 	<string>jeder App</string>
 	<key>any app except %@</key>
 	<string>jeder App außer %@</string>
-	<key>app opens quits launch power adapter battery charger wake sleep event</key>
-	<string>app öffnen beenden start netzteil batterie ladegerät aufwachen ruhezustand ereignis</string>
+	<key>app opens quits launch power adapter battery charger wake sleep event time clock usb bluetooth device wifi network clipboard copy</key>
+	<string>app öffnen beenden start netzteil batterie ladegerät aufwachen ruhezustand ereignis uhrzeit zeit usb bluetooth gerät wlan netzwerk zwischenablage kopieren</string>
 	<key>apps like Safari go back or forward a page</key>
 	<string>Apps wie Safari blättern eine Seite zurück oder vor</string>
 	<key>awake sleep caffeine insomnia display battery</key>

@@ -35,8 +35,17 @@ Left: never tried on a real microphone or keyboard.
 ## 2026-12-31 — A volume and an output for each app (step 6, branch `feat/app-volume`)
 
 Done: ADR-0074. A module (off by default), System → Sound: each app that plays gets a volume (0–100 %) and an output.
-Checked: `./scripts/check.sh` on the head commit; `AppVolumeTests` with a fake system. No app's sound was taken.
+Checked: `./scripts/check.sh` (all passed but one missing translation in its last step; that step rerun green on the head); `AppVolumeTests` with a fake system. No app's sound was taken.
 Left: never tried with real audio: the permission question, the sound itself, Bluetooth outputs, browsers' helpers.
+
+## 2026-12-31 — Triggers: time, devices, Wi-Fi, clipboard (branch `feat/more-triggers`)
+
+Done: rules can start at a time of day, when a named USB or Bluetooth device connects or leaves, when a named Wi-Fi network is
+joined or left, and when the clipboard changes (contents never read). macOS asks for the location (Wi-Fi) or Bluetooth only
+once such a rule exists; both entitlements and texts added (ADR-0071).
+Checked: `./scripts/check.sh`; `SystemEventTests` with a fake source.
+Left: none of the watchers was tried on a real Mac; the permission dialogs and a signed build with the new entitlements
+were not seen.
 
 ## 2026-12-31 — What part C did not reach (keyboard, bugs, utilities)
 

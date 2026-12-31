@@ -20,3 +20,14 @@ its app by bundle id and cannot be saved without one. Time, devices, Wi-Fi and t
 
 An older version reads such a rule as unreadable, keeps it and never runs it (ADR-0030). Rules run with no touch of the
 user's; what they may do is bounded by the same approvals as before.
+
+## Added: times, devices, Wi-Fi and the clipboard (2026-12-31)
+
+- A time is "HH:MM", every day. One the Mac slept through does not run late. Weekdays are a matter of rule conditions later.
+- A USB or Bluetooth device and a Wi-Fi network are named exactly. USB is read from IOKit, Bluetooth from IOBluetooth
+  (macOS asks for the permission), the network's name from CoreWLAN every 5 s; macOS gives that name only with access to
+  the location, asked when the first such rule appears. Hardened runtime needs the two entitlements.
+- The clipboard trigger reads the count of changes twice a second and the kinds on the pasteboard, never the contents. What
+  is marked transient or concealed (Dexterity's own pastes, password managers) starts nothing. The two seconds between two
+  runs of the same event keep a rule that writes the clipboard from running itself again at once.
+- Only the kinds that rules use are watched. Names are the user's words: in the rule and on screen, never in the log.
