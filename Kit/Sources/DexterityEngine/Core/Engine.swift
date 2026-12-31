@@ -3815,6 +3815,16 @@ public final class Engine {
             DispatchQueue.main.async { self?.restoreWindowLayout(name) }
         }, EngineCommandHandler(.toggleMicrophone) { [weak self] in
             DispatchQueue.main.async { self?.toggleMicrophone() }
+        }, EngineCommandHandler(.screenshotToClipboard) { [weak self] in
+            self?.capture(.screenshotToClipboard)
+        }, EngineCommandHandler(.screenshotToFile) { [weak self] in
+            self?.capture(.screenshotToFile)
+        }, EngineCommandHandler(.recordScreen) { [weak self] in
+            self?.capture(.recordScreen)
+        }, EngineCommandHandler(.copyTextFromScreen) { [weak self] in
+            self?.capture(.copyTextFromScreen)
+        }, EngineCommandHandler(.pickColor) { [weak self] in
+            self?.capture(.pickColor)
         }, EngineCommandHandler(.cleanLink) { [weak self] in
             DispatchQueue.main.async { self?.cleanCopiedLink() }
         }, SnippetMenuActionHandler { [weak self] in
@@ -4213,6 +4223,12 @@ public final class Engine {
     }
 
     /// Main thread. Says which way it went, so a muted microphone is never a surprise.
+    private func capture(_ command: SystemCommand) {
+        DispatchQueue.main.async { [weak self] in
+            self?.dependencies.captureScreen(command) { self?.onShowHUD?($0) }
+        }
+    }
+
     private func toggleMicrophone() {
         switch dependencies.toggleMicrophone() {
         case true?: onShowHUD?(Loc.string("Microphone off", comment: "Shown after a rule muted the microphone."))

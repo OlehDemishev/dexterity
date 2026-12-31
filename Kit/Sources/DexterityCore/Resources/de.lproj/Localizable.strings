@@ -186,6 +186,8 @@
 	<string>Lautstärke ändern</string>
 	<key>Adjust volume with a 3-finger turn</key>
 	<string>Lautstärke mit 3 Fingern drehen</string>
+	<key>Allow Dexterity to record the screen in System Settings, then try again.</key>
+	<string>Erlaube Dexterity in den Systemeinstellungen die Bildschirmaufnahme und versuche es erneut.</string>
 	<key>Allow System &amp; App Protection Override</key>
 	<string>Umgehen der Schutzfunktionen für System und Apps erlauben</string>
 	<key>Also inside a word.</key>
@@ -350,12 +352,16 @@
 	<string>Control</string>
 	<key>Control key</key>
 	<string>Control</string>
+	<key>Copy a screenshot of an area</key>
+	<string>Bildschirmfoto eines Bereichs kopieren</string>
 	<key>Copy picture of screen to the clipboard</key>
 	<string>Bildschirmfoto in die Zwischenablage kopieren</string>
 	<key>Copy picture of selected area to the clipboard</key>
 	<string>Bild des gewählten Bereichs in Zwischenablage kopieren</string>
 	<key>Copy picture of the Touch Bar to the clipboard</key>
 	<string>Bild der Touch Bar in die Zwischenablage kopieren</string>
+	<key>Copy text from the screen</key>
+	<string>Text vom Bildschirm kopieren</string>
 	<key>Could not change Open at Login: %@</key>
 	<string>„Bei der Anmeldung öffnen“ konnte nicht geändert werden: %@</string>
 	<key>Could not save %1$@: %2$@</key>
@@ -830,6 +836,8 @@
 	<string>Diese Form gibt es nicht.</string>
 	<key>No such snippet</key>
 	<string>Kein solcher Textbaustein</string>
+	<key>No text found.</key>
+	<string>Kein Text gefunden.</string>
 	<key>No tracking to remove</key>
 	<string>Kein Tracking zu entfernen</string>
 	<key>No trackpad connected now has Force Touch, so this rule cannot run until one is connected.</key>
@@ -890,6 +898,8 @@
 	<string>Sprachausgabe anhalten oder fortsetzen</string>
 	<key>Pause or resume transcription</key>
 	<string>Transkription anhalten oder fortsetzen</string>
+	<key>Pick a colour from the screen</key>
+	<string>Farbe vom Bildschirm aufnehmen</string>
 	<key>Pinch</key>
 	<string>Zusammen-/Auseinanderziehen</string>
 	<key>Pinch carelessly, letting the fingers turn a little as they go.</key>
@@ -944,6 +954,8 @@
 	<string>Jede zu drückende Taste aufnehmen</string>
 	<key>Record the keys to press</key>
 	<string>Zu drückende Tasten aufnehmen</string>
+	<key>Record the screen</key>
+	<string>Bildschirm aufnehmen</string>
 	<key>Recording cancelled.</key>
 	<string>Aufnahme abgebrochen.</string>
 	<key>Remove the spaces before and after the text</key>
@@ -1018,6 +1030,8 @@
 	<string>AppleScript ausführen</string>
 	<key>Run shell command</key>
 	<string>Shell-Befehl ausführen</string>
+	<key>Save a screenshot of an area to the Desktop</key>
+	<string>Bildschirmfoto eines Bereichs auf dem Schreibtisch sichern</string>
 	<key>Save picture of screen as a file</key>
 	<string>Bildschirmfoto als Datei sichern</string>
 	<key>Save picture of selected area as a file</key>
@@ -1200,6 +1214,8 @@
 	<string>Tippen-und-Halten für „%@“ ist aus: Eine deiner Tastenumbelegungen ändert diese Taste bereits.</string>
 	<key>Taps with one and two fingers</key>
 	<string>Tippen mit einem und zwei Fingern</string>
+	<key>Text copied</key>
+	<string>Text kopiert</string>
 	<key>That keyboard layout is not switched on in System Settings.</key>
 	<string>Diese Tastaturbelegung ist in den Systemeinstellungen nicht aktiviert.</string>
 	<key>That rule is no longer in the rules file as shown, so nothing was deleted. Check the list and try again.</key>

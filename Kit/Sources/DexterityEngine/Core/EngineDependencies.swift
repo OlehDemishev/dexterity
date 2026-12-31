@@ -130,6 +130,8 @@ struct EngineDependencies {
     var macOSTilesByDrag: () -> Bool = { false }
     /// Mutes or unmutes the microphone; whether it is muted now, nil if it could not. The default touches nothing.
     var toggleMicrophone: () -> Bool? = { nil }
+    /// Screenshots, recording, text from the screen, the colour picker. The callback gets a line for the HUD.
+    var captureScreen: (SystemCommand, @escaping (String) -> Void) -> Void = { _, _ in }
     /// Opens an app behind the others unless it runs already; false if it did not open one. For window layouts.
     var openAppIfNotRunning: (String) -> Bool = { _ in false }
     /// When a layout that opened apps is put back again.
@@ -219,6 +221,7 @@ struct EngineDependencies {
             return CFPreferencesCopyAppValue("EnableTilingByEdgeDrag" as CFString, "com.apple.WindowManager" as CFString) as? Bool ?? true
         },
         toggleMicrophone: Microphone.toggle,
+        captureScreen: { ScreenCapture.run($0, say: $1) },
         openAppIfNotRunning: { bundleID in
             guard NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty,
                   let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return false }

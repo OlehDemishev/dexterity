@@ -716,6 +716,11 @@ extension SystemCommand {
         case .nextSpace: return Loc.string("Go to the Space on the right", comment: "System command: show the next desktop (Space). Use macOS's word for Space.")
         case .toggleMicrophone: return Loc.string("Mute or unmute the microphone", comment: "System command: the Mac's microphone goes off or on again.")
         case .cleanLink: return Loc.string("Remove tracking from the copied link", comment: "System command: takes the tracking parameters off the web address on the clipboard.")
+        case .screenshotToClipboard: return Loc.string("Copy a screenshot of an area", comment: "System command: the user drags over a part of the screen; its picture goes to the clipboard.")
+        case .screenshotToFile: return Loc.string("Save a screenshot of an area to the Desktop", comment: "System command: the user drags over a part of the screen; its picture becomes a file on the Desktop.")
+        case .recordScreen: return Loc.string("Record the screen", comment: "System command: opens macOS's screen recording; the film is saved to the Desktop.")
+        case .copyTextFromScreen: return Loc.string("Copy text from the screen", comment: "System command: the user drags over a part of the screen; the text in it is read and copied.")
+        case .pickColor: return Loc.string("Pick a colour from the screen", comment: "System command: the colour picker; the colour's code is copied.")
         case .missionControl: return Loc.string("Mission Control", comment: "System command and macOS feature name. Use the name macOS uses in your language.")
         case .lockScreen: return Loc.string("Lock screen", comment: "System command: lock the screen, like Lock Screen in the Apple menu.")
         case .sleepDisplay: return Loc.string("Turn display off", comment: "System command: put the display to sleep.")
@@ -736,6 +741,11 @@ extension SystemCommand {
         case .missionControl: return "rectangle.3.group"
         case .toggleMicrophone: return "mic.slash"
         case .cleanLink: return "link"
+        case .screenshotToClipboard: return "camera.viewfinder"
+        case .screenshotToFile: return "camera"
+        case .recordScreen: return "record.circle"
+        case .copyTextFromScreen: return "text.viewfinder"
+        case .pickColor: return "eyedropper"
         case .previousSpace: return "arrow.left.square"
         case .nextSpace: return "arrow.right.square"
         case .lockScreen: return "lock"
