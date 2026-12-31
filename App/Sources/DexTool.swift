@@ -44,12 +44,15 @@ struct DexAccess {
         socket = nil
         guard on(.commandLine) || on(.agents) else { return }
         let commandLine = on(.commandLine)
-        let made = DexSocket.Server(answer: { [weak engine] request in
+        let answer: @MainActor (DexRequest) -> DexReply = { [weak engine] request in
             guard commandLine else { return DexReply(ok: false, text: "The dex command is switched off (General).") }
             return engine?.answer(request) ?? DexReply(ok: false, text: "")
-        }, agentAnswer: on(.agents) ? { [weak engine] request, done in
-            answerAgent(request, engine, done)
-        } : nil)
+        }
+        var agentAnswer: (@MainActor (DexRequest, @escaping (DexReply) -> Void) -> Void)?
+        if on(.agents) {
+            agentAnswer = { [weak engine] request, done in answerAgent(request, engine, done) }
+        }
+        let made = DexSocket.Server(answer: answer, agentAnswer: agentAnswer)
         if made.start() { socket = made }
     }
 
