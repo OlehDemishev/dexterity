@@ -101,6 +101,10 @@ struct TriggerField: View {
                 MouseButtonOptions(trigger: $trigger, button: button, press: press, modifiers: modifiers ?? [])
             }
 
+            if case .systemEvent(let kind, let app)? = trigger {
+                SystemEventOptions(trigger: $trigger, kind: kind, app: app)
+            }
+
             if case .screenEdge(let place, let action)? = trigger {
                 ScreenEdgeOptions(trigger: $trigger, place: place, action: action)
             }
@@ -546,6 +550,43 @@ private struct MouseButtonOptions: View {
 
     private func set(_ button: Int, _ press: MousePress, _ modifiers: ModifierKeys) {
         trigger = .mouseButton(button: button, press: press, modifiers: modifiers.isEmpty ? nil : modifiers)
+    }
+}
+
+/// What on the Mac starts the rule, and for an app which one (ADR-0070).
+private struct SystemEventOptions: View {
+    @Binding var trigger: Trigger?
+    let kind: SystemEventKind
+    let app: String?
+    @State private var showPicker = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Picker(selection: Binding(get: { kind }, set: { trigger = .systemEvent(kind: $0, app: $0.needsApp ? app : nil) })) {
+                Text("An app opens", comment: "Rule editor: what on the Mac starts a rule.").tag(SystemEventKind.appOpened)
+                Text("An app quits", comment: "Rule editor: what on the Mac starts a rule. Use macOS's own word for Quit.").tag(SystemEventKind.appQuit)
+                Text("Power adapter connected", comment: "Rule editor: what on the Mac starts a rule.").tag(SystemEventKind.powerConnected)
+                Text("Power adapter disconnected", comment: "Rule editor: what on the Mac starts a rule.").tag(SystemEventKind.powerDisconnected)
+                Text("The Mac wakes", comment: "Rule editor: what on the Mac starts a rule.").tag(SystemEventKind.wake)
+            } label: {
+                Text("When", comment: "Rule editor: picker of what on the Mac starts the rule.")
+            }
+            if kind.needsApp {
+                HStack {
+                    if let app, !app.isEmpty { AppLabel(bundleID: app) }
+                    Button("Choose App…") { showPicker = true }
+                        .popover(isPresented: $showPicker, arrowEdge: .bottom) {
+                            AppPicker(excluding: []) { bundleID in
+                                trigger = .systemEvent(kind: kind, app: bundleID)
+                                showPicker = false
+                            }
+                        }
+                }
+            }
+            Text("Runs by itself while Dexterity is running. The apps chosen for the rule still count: they are about the app in front.",
+                 comment: "Rule editor: note under a trigger that happens on the Mac.")
+                .lookNote()
+        }
     }
 }
 

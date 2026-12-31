@@ -66,6 +66,10 @@
 	<string>%@ копія</string>
 	<key>%@ instead of the normal click</key>
 	<string>%@ замість звичайного клацання</string>
+	<key>%@ opens</key>
+	<string>%@ відкривається</string>
+	<key>%@ quits</key>
+	<string>%@ завершується</string>
 	<key>%@: Dexterity waited for a second tap, but none came, and no rule uses this tap alone.</key>
 	<string>%@: Dexterity чекав на другий дотик, але його не було, а одиночний дотик не використовує жодне правило.</string>
 	<key>%@: recognized, but Dexterity is paused, so no rule ran.</key>
@@ -316,6 +320,8 @@
 	<string>Виберіть принаймні одну програму або виберіть «Будь-яка програма».</string>
 	<key>Choose or record a trigger.</key>
 	<string>Виберіть або запишіть тригер.</string>
+	<key>Choose the app that opens or quits.</key>
+	<string>Виберіть програму, яка відкривається або закривається.</string>
 	<key>Choose which column holds the text.</key>
 	<string>Виберіть, у якому стовпці текст.</string>
 	<key>Circle</key>
@@ -868,6 +874,10 @@
 	<string>Вказівник: %@</string>
 	<key>Pointer’s place at the start</key>
 	<string>Місце вказівника на початку</string>
+	<key>Power adapter connected</key>
+	<string>Адаптер живлення під’єднано</string>
+	<key>Power adapter disconnected</key>
+	<string>Адаптер живлення від’єднано</string>
 	<key>Power manager average</key>
 	<string>Середнє по контролеру живлення</string>
 	<key>Power supply</key>
@@ -1064,6 +1074,8 @@
 	<string>Розумне масштабування</string>
 	<key>Snippets are not inserted into Dexterity or into an app you excluded.</key>
 	<string>Фрагменти не вставляються в Dexterity і у виключені вами програми.</string>
+	<key>Something happens on the Mac</key>
+	<string>Щось стається на Mac</string>
 	<key>Space</key>
 	<string>Пробіл</string>
 	<key>Square</key>
@@ -1168,10 +1180,14 @@
 	<string>Процесор гарячіший за 85 °C: вручну вентилятори можна лише прискорювати, а понад 100 °C — тільки до максимуму. Керування знову в macOS.</string>
 	<key>The Keep Awake settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>Файл параметрів «Не спати» змінився на диску, тому нічого не збережено. Параметри тепер показують файл таким, яким він є. Перевірте його й спробуйте ще раз.</string>
+	<key>The Mac</key>
+	<string>Mac</string>
 	<key>The Mac is above 85 °C. Let it cool down, then check the fans again.</key>
 	<string>Mac гарячіший за 85 °C. Дайте йому охолонути й перевірте вентилятори ще раз.</string>
 	<key>The Mac load settings file changed on disk, so nothing was saved. The settings now show the file as it is. Check it and try again.</key>
 	<string>Файл параметрів навантаження Mac змінився на диску, тому нічого не збережено. Тепер параметри показують файл таким, який він є. Перевірте його і спробуйте ще раз.</string>
+	<key>The Mac wakes</key>
+	<string>Mac прокидається</string>
 	<key>The Trackpad &amp; Magic Mouse module is not running, so no touches are read.</key>
 	<string>Модуль «Трекпед і Magic Mouse» не працює, тому дотики не зчитуються.</string>
 	<key>The Trackpad &amp; Magic Mouse module is off, so no touches are read. Turn it on in Dexterity’s Overview.</key>
@@ -1802,6 +1818,8 @@
 	<string>будь-якій програмі</string>
 	<key>any app except %@</key>
 	<string>будь-якій програмі, крім %@</string>
+	<key>app opens quits launch power adapter battery charger wake sleep event</key>
+	<string>програма відкрити завершити запуск живлення адаптер акумулятор зарядка пробудження сон подія</string>
 	<key>apps like Safari go back or forward a page</key>
 	<string>програми на кшталт Safari переходять на сторінку назад або вперед</string>
 	<key>awake sleep caffeine insomnia display battery</key>

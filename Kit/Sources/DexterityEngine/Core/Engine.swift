@@ -494,6 +494,8 @@ public final class Engine {
         screenObserver = nil
         if let screenEdges { inputThread.performSync { screenEdges.stop() } }
         screenEdges = nil
+        systemEvents?.watch(false)
+        systemEvents = nil
         if let buttons { inputThread.performSync { buttons.stop() } }
         buttons = nil
         if let scrollTap { inputThread.performSync { scrollTap.onPress?(); scrollTap.stop() } }
@@ -4038,6 +4040,46 @@ public final class Engine {
         }
     }
 
+    private var systemEvents: SystemEventSource?
+    private var eventsRun: [String: TimeInterval] = [:]
+
+    /// The Mac is listened to only while a rule starts from something that happens on it (ADR-0070).
+    private func updateSystemEvents() {
+        let wanted = index.value.activeTriggers.contains {
+            if case .systemEvent = $0 { return true } else { return false }
+        }
+        if wanted, systemEvents == nil {
+            let source = dependencies.systemEvents()
+            source.onEvent = { [weak self] kind, app in self?.systemEvent(kind, app: app) }
+            source.watch(true)
+            systemEvents = source
+        } else if !wanted, let source = systemEvents {
+            source.watch(false)
+            systemEvents = nil
+        }
+    }
+
+    private func systemEvent(_ kind: SystemEventKind, app: String?) {
+        // The Mac says it woke before the screen is ready, and before the engine knows it is awake.
+        if kind == .wake {
+            DispatchQueue.main.asyncAfter(deadline: .now() + dependencies.wakeRuleDelay) { [weak self] in self?.runSystemEvent(kind, app: app) }
+        } else {
+            runSystemEvent(kind, app: app)
+        }
+    }
+
+    private func runSystemEvent(_ kind: SystemEventKind, app: String?) {
+        // Nothing while asleep or in an excluded app; an event is not something to record as a trigger.
+        guard systemEvents != nil, !asleep.value, !excludedApps.value.contains(frontApp.bundleID.value ?? "") else { return }
+        if case .recording = triggerRecording.state { return }
+        // The same event runs at most once in two seconds, so that a rule that causes it cannot spin.
+        let key = kind.rawValue + " " + (app ?? "")
+        let now = dependencies.monotonicNow()
+        if let last = eventsRun[key], now - last < 2 { return }
+        eventsRun[key] = now
+        _ = fire(.systemEvent(kind: kind, app: kind.needsApp ? app : nil), reportUnmatched: false)
+    }
+
     private var screenEdges: ScreenEdgeController?
 
     /// The pointer is listened to only while the module runs and a rule starts from a corner or an edge.
@@ -4222,6 +4264,7 @@ public final class Engine {
         updatePointerSpeed()
         updateButtonTap()
         updateScreenEdges()
+        updateSystemEvents()
         updateStatusFields()
         publish()
     }

@@ -386,6 +386,9 @@ its title). `KeyboardModule.beginMacro` ends what the key engine holds and widen
 Clicks of the user are noticed from the system's click count and time (no mouse tap). The editor: `App/Sources/RuleEditor/MacroViews.swift`
 and `MacroEditing.swift`.
 
+Rules started by the Mac (ADR-0071): `Trigger.systemEvent` (`Model/SystemEvents.swift`), `System/SystemEventSource.swift` (default
+sees nothing; `LiveSystemEvents` only in `.live`), watched by the engine only while such a rule is armed; fired through `fire`.
+
 Keep awake (#172, ADR-0062 point 4): `DexterityCore/KeepAwake` (the pure rules, the hold by hand and its clock checks, settings =
 option `keepAwake` of modules/keepawake.json, state and status; adapted from AI Hub Bar), `Modules/KeepAwakeModule.swift` (off by
 default; the ONE holder of the assertions; observes only what a rule needs, one timer; the hold is kept in state/keep-awake-hold.json)

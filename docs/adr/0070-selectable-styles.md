@@ -23,10 +23,6 @@ texts and functions stay; only the look changes.
    Transparency they are solid.
 6. AppCheck tests every style, light and dark, with every accent of macOS: text on every surface has at least 4.5 to 1,
    translucent ones over a white, a black and coloured wallpapers. Glass is therefore denser than in its drawing.
-
-## Consequences
-
-A new view takes its colours, radii and number font from `Look`. A new colour goes into `LookColors` for every style.
 7. **Scale** (Oleh, 2026-12-31: the interface is too small): 100, 110, 125 or 150 %, in General → Appearance, kept as
    `interfaceScale` in the app's own defaults, applied at once. Fonts and measures in the views stay as written. Each root
    (a window, the menu, a sheet, a popover) is laid out in a hosting view of its own whose bounds AppKit enlarges, so text,
@@ -34,3 +30,7 @@ A new view takes its colours, radii and number font from `Look`. A new colour go
    and measure by hand (hundreds of places, and macOS's controls would stay small) and `scaleEffect` (blurred, and clicks
    would miss). Not scaled: macOS's own menus, alerts and tooltips, and Dexterity's floating panels (HUD, hints, the
    window switcher, the snippets panel).
+
+## Consequences
+
+A new view takes its colours, radii and number font from `Look`. A new colour goes into `LookColors` for every style.
