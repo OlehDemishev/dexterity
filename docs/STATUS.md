@@ -8,12 +8,19 @@
 - the key model failure of seed 14568892244071287940 is settled (the test model, not the engine)
 
 **Next:**
-- Dock previews (ADR-0066 point 7)
 - #112, #114, PR 147; automation (CLI, App Intents, MCP, HTTP); utilities; step 7
 
 **Needs Oleh:**
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
+
+## 2026-12-31 — Pictures of windows in the Dock (branch `feat/dock-previews`)
+
+Done: ADR-0066 point 7, the rest. A switch in the section Windows (off by default): rest the pointer on an app's Dock icon
+and its windows appear; a click brings one forward. Screen Recording is asked of macOS only when the switch is turned on.
+Checked: `./scripts/check.sh` on the head commit; `DockPreviewTests` with fakes (no permission asked, no window read).
+Left: never run for real: the pictures, the Dock's Accessibility attributes, the panel's place with the Dock at a side or
+hidden. Minimized windows and other Spaces are not shown.
 
 ## 2026-12-31 — Menu shortcuts brought up to main (branch `feat/menu-shortcuts`, PR 147)
 

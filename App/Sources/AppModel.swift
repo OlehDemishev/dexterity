@@ -218,6 +218,11 @@ final class AppModel: ObservableObject {
         }
         // Where a window dragged to an edge would go (ADR-0066).
         engine.onSnapPreview = { frame in MainActor.assumeIsolated { SnapPreview.show(frame) } }
+        engine.onDockPreview = { [weak engine] state in
+            MainActor.assumeIsolated {
+                DockPreviewPanel.show(state, pick: { engine?.pickDockPreview($0) }, inside: { engine?.pointerOverDockPreview($0) })
+            }
+        }
         // The label with the layout's short name (#110, ADR-0055): drawn only.
         engine.onMenuShortcuts = { state in
             MainActor.assumeIsolated { MenuShortcutsPanel.show(state) }

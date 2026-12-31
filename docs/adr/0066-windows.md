@@ -43,6 +43,10 @@ One pull request per point, in this order. Everything is off until it is switche
 Common rules: Accessibility calls never on main or the input thread, with a time limit; the newest request wins; Pause, sleep, Quit and the module stopping end
 a drag at once and give the button's release to whoever got its press; no title, app name or place in a log, the status or a report.
 
+Point 7's pictures as built: ScreenCaptureKit, one still per window on the current Space, at most 8; the icon under a resting
+pointer (0.4 s) is found through Accessibility; a click raises that window. macOS is asked for Screen Recording only when the
+switch is turned on. Minimized windows and windows on other Spaces are not shown.
+
 ## To try on a real Mac first
 
 How smoothly windows follow in point 2 (Xcode, a browser, an Electron app); two displays with different scales; whether the green button's click can be

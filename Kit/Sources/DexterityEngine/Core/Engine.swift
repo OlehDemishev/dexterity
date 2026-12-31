@@ -2514,6 +2514,8 @@ public final class Engine {
 
     /// The only way anything outside the module takes the panel away. Safe at any time.
     private func closeMenuShortcuts() {
+        // The pictures of the Dock go at the same ends.
+        dockPreviews?.close()
         menuModule?.controller.end()
     }
 
@@ -2865,8 +2867,12 @@ public final class Engine {
         var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
         asked.write(into: &settings)
         guard store.save(settings, id: module.id) else { return failed }
+        // macOS is asked for Screen Recording at the moment the pictures are switched on, never before.
+        let asksForPictures = asked.dockPreviews && !windowSettings().dockPreviews && !dependencies.dockPreviews.allowed
         moduleSettings[module.id] = settings
         module.update(asked)
+        updateDockPreviews()
+        if asksForPictures { dependencies.dockPreviews.requestAccess() }
         refreshStatus()
         return .ok
     }
@@ -3849,6 +3855,26 @@ public final class Engine {
     }
 
     private var windowDrag: WindowDragController?
+    private var dockPreviews: DockPreviewController?
+    /// The pictures of an app's windows (ADR-0066 point 7): what to draw, nil takes them away. Main thread. Titles and pictures
+    /// go to the panel only.
+    public var onDockPreview: ((DockPreviewPanelState?) -> Void)?
+
+    public func pickDockPreview(_ id: UInt32) { dockPreviews?.pick(id) }
+    public func pointerOverDockPreview(_ inside: Bool) { dockPreviews?.pointerOverPanel(inside) }
+
+    private func updateDockPreviews() {
+        let wanted = windowsModule?.isRunning == true && windowSettings().dockPreviews
+        if dockPreviews == nil {
+            guard wanted else { return }
+            let paused = self.paused, asleep = self.asleep, excluded = excludedApps
+            dockPreviews = DockPreviewController(
+                system: dependencies.dockPreviews, pointer: dependencies.pointerMovements(),
+                mayShow: { !paused.value && !asleep.value }, excluded: { excluded.value },
+                show: { [weak self] state in self?.onDockPreview?(state) })
+        }
+        dockPreviews?.configure(enabled: wanted)
+    }
 
     /// Moving windows by dragging (ADR-0066): on while the module "Windows" runs and keys are chosen.
     private func updateWindowDrag() {
@@ -4189,6 +4215,7 @@ public final class Engine {
 
     private func refreshStatus() {
         updateWindowDrag()
+        updateDockPreviews()
         updateEdgeSnap()
         updateSwitcher()
         updateScrollTap()

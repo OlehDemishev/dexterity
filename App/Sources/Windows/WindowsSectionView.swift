@@ -100,6 +100,14 @@ struct WindowsSectionView: View {
                         Text("A click on the Dock icon minimizes", comment: "Section Windows: switch.")
                         Text("Click the Dock icon of the app in front and its window goes into the Dock.", comment: "Section Windows: under the switch.")
                     }
+                    Toggle(isOn: Binding(get: { settings.dockPreviews }, set: { value in change { $0.dockPreviews = value } })) {
+                        Text("Pictures of windows in the Dock", comment: "Section Windows: switch.")
+                        Text("Rest the pointer on an app’s Dock icon to see its windows; click one to bring it forward. macOS asks for Screen Recording.", comment: "Section Windows: under the switch.")
+                    }
+                    if settings.dockPreviews, !app.system.screenRecordingGranted() {
+                        WarningLabel(String(localized: "No pictures are shown until Screen Recording is allowed in System Settings → Privacy & Security.", comment: "Section Windows: warning."))
+                        Button("Open System Settings…") { app.system.openPrivacySettings(.screenRecording) }
+                    }
                 }
                 Section {
                     ForEach([KeyModifier.ctrl, .opt, .shift, .cmd], id: \.self) { key in

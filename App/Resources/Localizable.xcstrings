@@ -10517,6 +10517,47 @@
         }
       }
     },
+    "No pictures are shown until Screen Recording is allowed in System Settings → Privacy & Security." : {
+      "comment" : "Section Windows: warning.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es werden keine Bilder angezeigt, bis die Bildschirmaufnahme unter Systemeinstellungen → Datenschutz & Sicherheit erlaubt ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune image n’est affichée tant que l’enregistrement de l’écran n’est pas autorisé dans Réglages Système → Confidentialité et sécurité."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зображення не показуються, доки запис екрана не дозволено в Параметрах системи → Приватність і безпека."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrazy nie są wyświetlane, dopóki nagrywanie ekranu nie zostanie dozwolone w Ustawieniach systemowych → Prywatność i ochrona."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se muestran imágenes hasta permitir la grabación de pantalla en Ajustes del Sistema → Privacidad y seguridad."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изображения не показываются, пока запись экрана не разрешена в Системных настройках → Конфиденциальность и безопасность."
+          }
+        }
+      }
+    },
     "No pointer acceleration" : {
       "comment" : "Section Mouse: switch.",
       "localizations" : {
@@ -11173,6 +11214,47 @@
         }
       }
     },
+    "Open System Settings…" : {
+      "comment" : "Button: opens System Settings.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemeinstellungen öffnen …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Réglages Système…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити Параметри системи…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Ustawienia systemowe…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes del Sistema…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть Системные настройки…"
+          }
+        }
+      }
+    },
     "Palm and Haptics" : {
       "comment" : "Trackpad section: the page with palm rejection, haptic feedback and three-finger drag.",
       "localizations" : {
@@ -11210,6 +11292,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ладонь и отклик"
+          }
+        }
+      }
+    },
+    "Pictures of windows in the Dock" : {
+      "comment" : "Section Windows: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fensterbilder im Dock"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images des fenêtres dans le Dock"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зображення вікон у Dock"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrazy okien w Docku"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imágenes de las ventanas en el Dock"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изображения окон в Dock"
           }
         }
       }
@@ -11415,6 +11538,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Положите палец на самый край трекпада и проведите вверх или вниз. Включить края и выбрать, что они меняют, можно в разделе «Правила»."
+          }
+        }
+      }
+    },
+    "Rest the pointer on an app’s Dock icon to see its windows; click one to bring it forward. macOS asks for Screen Recording." : {
+      "comment" : "Section Windows: under the switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte den Zeiger auf das Dock-Symbol einer App, um ihre Fenster zu sehen; klicke eines, um es nach vorn zu holen. macOS fragt nach der Bildschirmaufnahme."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laissez le pointeur sur l’icône d’une app dans le Dock pour voir ses fenêtres ; cliquez sur l’une d’elles pour la mettre au premier plan. macOS demande l’enregistrement de l’écran."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Затримайте вказівник на значку програми в Dock, щоб побачити її вікна; клацніть одне, щоб вивести його наперед. macOS попросить дозвіл на запис екрана."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatrzymaj wskaźnik na ikonie aplikacji w Docku, aby zobaczyć jej okna; kliknij jedno, aby przenieść je na wierzch. macOS poprosi o nagrywanie ekranu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja el puntero sobre el icono de una app en el Dock para ver sus ventanas; haz clic en una para traerla al frente. macOS pide la grabación de pantalla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задержите указатель на значке программы в Dock, чтобы увидеть её окна; нажмите на одно, чтобы вывести его вперёд. macOS попросит разрешить запись экрана."
           }
         }
       }

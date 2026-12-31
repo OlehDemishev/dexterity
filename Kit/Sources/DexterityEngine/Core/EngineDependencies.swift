@@ -106,6 +106,8 @@ struct EngineDependencies {
     /// finds nothing; `live` does.
     var windowDragTap: () -> MouseTapping = { NoMouseTap() }
     var dragWindows: DragWindows = NoDragWindows()
+    var dockPreviews: DockPreviewSystem = NoDockPreviewSystem()
+    var pointerMovements: () -> PointerMovements = { NoPointerMovements() }
     /// The switcher of windows on its own shortcut (ADR-0066): its key tap and its own list. The default sees and lists
     /// nothing; `live` does.
     var switcherTap: () -> SwitcherKeyTapping = { NoSwitcherKeyTap() }
@@ -189,6 +191,8 @@ struct EngineDependencies {
         quickActions: LiveQuickActionSystem(),
         windowDragTap: { MouseEventTap() },
         dragWindows: SystemDragWindows(),
+        dockPreviews: SystemDockPreviews(),
+        pointerMovements: { GlobalPointerMovements() },
         switcherTap: { SwitcherKeyTap() },
         switcherWindows: { LiveWindowList.make() },
         switcherHeld: { SwitcherKeyTap.held(CGEventSource.flagsState(.combinedSessionState)) },

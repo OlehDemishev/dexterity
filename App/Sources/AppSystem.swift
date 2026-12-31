@@ -8,6 +8,7 @@ import ServiceManagement
 struct AppSystem {
     var inputMonitoringGranted: () -> Bool = { false }
     var requestInputMonitoring: () -> Void = {}
+    var screenRecordingGranted: () -> Bool = { false }
     var openPrivacySettings: (Permission) -> Void = { _ in }
     var openLoginItemsSettings: () -> Void = {}
     var language = LanguageStore.inMemory()
@@ -19,6 +20,7 @@ struct AppSystem {
     static var live: AppSystem {
         AppSystem(inputMonitoringGranted: { Permissions.isInputMonitoringGranted },
                   requestInputMonitoring: { Permissions.requestInputMonitoring() },
+                  screenRecordingGranted: { Permissions.isScreenRecordingGranted },
                   openPrivacySettings: { Permissions.openSettings(for: $0) },
                   openLoginItemsSettings: { SMAppService.openSystemSettingsLoginItems() },
                   language: .live,
