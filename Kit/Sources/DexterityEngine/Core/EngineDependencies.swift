@@ -127,6 +127,8 @@ struct EngineDependencies {
     var pointerListener: () -> PointerListening = { NoPointerListener() }
     /// Whether macOS itself tiles a window dragged to an edge; then Dexterity stays off. Read only, never written.
     var macOSTilesByDrag: () -> Bool = { false }
+    /// Mutes or unmutes the microphone; whether it is muted now, nil if it could not. The default touches nothing.
+    var toggleMicrophone: () -> Bool? = { nil }
 
     /// How long after the snippets panel closed the text goes, so the keyboard is back at the app. Tests make it short.
     var snippetMenuDelay: TimeInterval = 0.15
@@ -208,7 +210,8 @@ struct EngineDependencies {
         macOSTilesByDrag: {
             guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 15 else { return false }
             return CFPreferencesCopyAppValue("EnableTilingByEdgeDrag" as CFString, "com.apple.WindowManager" as CFString) as? Bool ?? true
-        }
+        },
+        toggleMicrophone: Microphone.toggle
     )
 }
 

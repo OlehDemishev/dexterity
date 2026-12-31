@@ -16,6 +16,13 @@
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
+## 2026-12-31 — Microphone mute (step 6, microphone tools, branch `feat/microphone-mute`)
+
+Done: an action for any gesture, key or button: “Mute or unmute the microphone”. It says which way it went. A microphone
+without a mute switch has its input level put to zero and back.
+Checked: `./scripts/check.sh` on the head commit; `MicrophoneEngineTests` with a fake (no microphone touched).
+Left: not tried on a real microphone. Other microphone tools (a sign while muted, hold to talk) are not built.
+
 ## 2026-12-31 — Rules started by the Mac (branch `feat/event-triggers`)
 
 Done: ADR-0071. A rule can start when an app opens or quits, the power adapter is connected or disconnected, or the Mac

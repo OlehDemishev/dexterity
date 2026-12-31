@@ -3720,6 +3720,8 @@ public final class Engine {
             DispatchQueue.main.async { self?.goToSpace(next: command == .nextSpace) }
         }, WindowLayoutActionHandler { [weak self] name in
             DispatchQueue.main.async { self?.restoreWindowLayout(name) }
+        }, MicrophoneActionHandler { [weak self] in
+            DispatchQueue.main.async { self?.toggleMicrophone() }
         }, SnippetMenuActionHandler { [weak self] in
             DispatchQueue.main.async { self?.showSnippetMenu() }
         }]
@@ -4113,6 +4115,15 @@ public final class Engine {
         guard now - lastZoom >= 0.1 else { return }
         lastZoom = now
         _ = dependencies.keySender.press(KeyCombo(key: into ? "=" : "-", modifiers: [.cmd]))
+    }
+
+    /// Main thread. Says which way it went, so a muted microphone is never a surprise.
+    private func toggleMicrophone() {
+        switch dependencies.toggleMicrophone() {
+        case true?: onShowHUD?(Loc.string("Microphone off", comment: "Shown after a rule muted the microphone."))
+        case false?: onShowHUD?(Loc.string("Microphone on", comment: "Shown after a rule unmuted the microphone."))
+        case nil: onShowHUD?(Loc.string("This microphone cannot be muted", comment: "Shown when a rule could not mute or unmute the microphone."))
+        }
     }
 
     // MARK: - Spaces (ADR-0066 point 8)

@@ -714,6 +714,7 @@ extension SystemCommand {
         switch self {
         case .previousSpace: return Loc.string("Go to the Space on the left", comment: "System command: show the previous desktop (Space). Use macOS's word for Space.")
         case .nextSpace: return Loc.string("Go to the Space on the right", comment: "System command: show the next desktop (Space). Use macOS's word for Space.")
+        case .toggleMicrophone: return Loc.string("Mute or unmute the microphone", comment: "System command: the Mac's microphone goes off or on again.")
         case .missionControl: return Loc.string("Mission Control", comment: "System command and macOS feature name. Use the name macOS uses in your language.")
         case .lockScreen: return Loc.string("Lock screen", comment: "System command: lock the screen, like Lock Screen in the Apple menu.")
         case .sleepDisplay: return Loc.string("Turn display off", comment: "System command: put the display to sleep.")
@@ -732,6 +733,7 @@ extension SystemCommand {
     public var symbol: String {
         switch self {
         case .missionControl: return "rectangle.3.group"
+        case .toggleMicrophone: return "mic.slash"
         case .previousSpace: return "arrow.left.square"
         case .nextSpace: return "arrow.right.square"
         case .lockScreen: return "lock"

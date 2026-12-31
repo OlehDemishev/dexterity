@@ -712,6 +712,10 @@
 	<string>Menü-Kurzbefehle</string>
 	<key>Menu shortcuts are switched off. Switch them on in the Keyboard section.</key>
 	<string>Menü-Kurzbefehle sind ausgeschaltet. Schalte sie im Bereich „Tastatur“ ein.</string>
+	<key>Microphone off</key>
+	<string>Mikrofon aus</string>
+	<key>Microphone on</key>
+	<string>Mikrofon an</string>
 	<key>Middle Click</key>
 	<string>Mittelklick</string>
 	<key>Middle click</key>
@@ -782,6 +786,8 @@
 	<string>Fenster in einen Bereich bewegen</string>
 	<key>Multitouch device</key>
 	<string>Multitouch-Gerät</string>
+	<key>Mute or unmute the microphone</key>
+	<string>Mikrofon stummschalten oder wieder einschalten</string>
 	<key>Muted</key>
 	<string>Stumm</string>
 	<key>Neither the trackpad nor the keyboard module is running</key>
@@ -1564,6 +1570,8 @@
 	<string>Dieser Leader ist eine Taste zum Schreiben: Wo die Regel gilt, ließe sie sich nicht mehr tippen. Nimm eine Funktionstaste wie F13 oder eine Taste mit ⌘ oder ⌃.</string>
 	<key>This leader key is already the key of Hyper, Super, a tap-hold key or a layer, so the rule never starts. Choose another key, or add a modifier.</key>
 	<string>Diese Leader-Taste ist bereits die Taste von Hyper, Super, einer Taste mit Tippen und Halten oder einer Ebene, daher startet die Regel nie. Wähle eine andere Taste oder füge eine Sondertaste hinzu.</string>
+	<key>This microphone cannot be muted</key>
+	<string>Dieses Mikrofon lässt sich nicht stummschalten</string>
 	<key>This name mixes letters of different alphabets.</key>
 	<string>Dieser Name mischt Buchstaben verschiedener Alphabete.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
