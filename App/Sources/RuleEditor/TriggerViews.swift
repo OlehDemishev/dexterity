@@ -575,7 +575,7 @@ private struct SystemEventOptions: View {
                 HStack {
                     if let app, !app.isEmpty { AppLabel(bundleID: app) }
                     Button("Choose App…") { showPicker = true }
-                        .popover(isPresented: $showPicker, arrowEdge: .bottom) {
+                        .scaledPopover(isPresented: $showPicker, arrowEdge: .bottom) {
                             AppPicker(excluding: []) { bundleID in
                                 trigger = .systemEvent(kind: kind, app: bundleID)
                                 showPicker = false
