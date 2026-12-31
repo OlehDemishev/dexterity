@@ -15,6 +15,14 @@
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
+## 2026-12-31 — Import from other apps (branch `feat/importers`)
+
+Done: ADR-0072. General → Import from Another App: BetterTouchTool presets, karabiner.json and Rectangle's settings
+export, with a preview, a list of what was left out and why, and no approval given by the import.
+Checked: `./scripts/check.sh`; `AppImportTests` with hand-written files. On the final head, after main moved: a Kit build and
+the import, security audit, Hyper and key model tests.
+Left: never tried on a real export (none of the three apps is installed on the Mac mini), the sheet was not seen on screen.
+
 ## 2026-12-31 — The last two key model seeds, and #127 (#223, branch `fix/key-model-seeds`)
 
 Done: seed 4272212921566968224 was the test model's mistake: its healing tap held Super long enough to become a hold; it now
