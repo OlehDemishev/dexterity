@@ -382,6 +382,8 @@
 	<string>Не удалось сохранить расположение. Проверьте, что окна открыты и у Dexterity есть разрешение «Универсальный доступ».</string>
 	<key>Could not save the menu shortcut settings.</key>
 	<string>Не удалось сохранить настройки сочетаний клавиш из меню.</string>
+	<key>Could not save the microphone settings.</key>
+	<string>Не удалось сохранить настройки микрофона.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Не удалось сохранить настройки модуля, поэтому ничего не изменено.</string>
 	<key>Could not save the mouse settings.</key>
@@ -726,6 +728,8 @@
 	<string>Сочетания клавиш из меню</string>
 	<key>Menu shortcuts are switched off. Switch them on in the Keyboard section.</key>
 	<string>Сочетания клавиш из меню выключены. Включите их в разделе «Клавиатура».</string>
+	<key>Microphone</key>
+	<string>Микрофон</string>
 	<key>Microphone off</key>
 	<string>Микрофон выключен</string>
 	<key>Microphone on</key>

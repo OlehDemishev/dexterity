@@ -789,6 +789,12 @@ public final class Engine {
             macLoadModule?.setOnScreen(active)
             return .ok
 
+        case .getMicrophone:
+            return .microphone(microphoneState())
+
+        case .saveMicrophone(let settings):
+            return saveMicrophone(settings)
+
         case .getAppVolumes:
             return .appVolumes(appVolumeState())
 
@@ -2965,6 +2971,34 @@ public final class Engine {
     }
 
     // MARK: - Quick actions (#172, ADR-0062)
+
+    private var microphoneModule: MicrophoneModule? { modules.lazy.compactMap { $0 as? MicrophoneModule }.first }
+
+    /// True while the sign "the microphone is off" should be on screen.
+    public var onMicrophoneSign: ((Bool) -> Void)? {
+        didSet { microphoneModule?.onSign = onMicrophoneSign }
+    }
+
+    private func microphoneState() -> MicrophoneState {
+        guard let module = microphoneModule else { return MicrophoneState() }
+        return MicrophoneState(enabled: isEnabled(module),
+                               settings: MicrophoneSettings(settings: moduleSettings[module.id] ?? ModuleSettings()))
+    }
+
+    private func saveMicrophone(_ microphone: MicrophoneSettings) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the microphone settings.", comment: "Error when saving the settings of the feature Microphone."))
+        guard let module = microphoneModule else { return failed }
+        if store.hasChangedOnDisk(store.modulesDirectory.appendingPathComponent("\(module.id).json")) {
+            reload()
+            return failed
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        microphone.write(into: &settings)
+        guard store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        module.apply(microphone)
+        return .ok
+    }
 
     private var appVolumeModule: AppVolumeModule? { modules.lazy.compactMap { $0 as? AppVolumeModule }.first }
 

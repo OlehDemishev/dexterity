@@ -382,6 +382,8 @@
 	<string>Не вдалося зберегти розташування. Перевірте, чи відкриті вікна та чи має Dexterity дозвіл «Спеціальні можливості».</string>
 	<key>Could not save the menu shortcut settings.</key>
 	<string>Не вдалося зберегти параметри скорочень меню.</string>
+	<key>Could not save the microphone settings.</key>
+	<string>Не вдалося зберегти параметри мікрофона.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Не вдалося зберегти параметри модуля, тому нічого не змінено.</string>
 	<key>Could not save the mouse settings.</key>
@@ -726,6 +728,8 @@
 	<string>Скорочення меню</string>
 	<key>Menu shortcuts are switched off. Switch them on in the Keyboard section.</key>
 	<string>Скорочення меню вимкнено. Увімкніть їх у розділі «Клавіатура».</string>
+	<key>Microphone</key>
+	<string>Мікрофон</string>
 	<key>Microphone off</key>
 	<string>Мікрофон вимкнено</string>
 	<key>Microphone on</key>

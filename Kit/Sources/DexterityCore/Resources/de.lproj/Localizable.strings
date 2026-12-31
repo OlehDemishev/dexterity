@@ -382,6 +382,8 @@
 	<string>Die Anordnung konnte nicht gespeichert werden. Prüfen, ob Fenster geöffnet sind und Dexterity die Berechtigung für Bedienungshilfen hat.</string>
 	<key>Could not save the menu shortcut settings.</key>
 	<string>Die Einstellungen für die Menü-Kurzbefehle konnten nicht gesichert werden.</string>
+	<key>Could not save the microphone settings.</key>
+	<string>Die Mikrofoneinstellungen konnten nicht gesichert werden.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Die Einstellungen des Moduls konnten nicht gesichert werden, daher wurde nichts geändert.</string>
 	<key>Could not save the mouse settings.</key>
@@ -726,6 +728,8 @@
 	<string>Menü-Kurzbefehle</string>
 	<key>Menu shortcuts are switched off. Switch them on in the Keyboard section.</key>
 	<string>Menü-Kurzbefehle sind ausgeschaltet. Schalte sie im Bereich „Tastatur“ ein.</string>
+	<key>Microphone</key>
+	<string>Mikrofon</string>
 	<key>Microphone off</key>
 	<string>Mikrofon aus</string>
 	<key>Microphone on</key>

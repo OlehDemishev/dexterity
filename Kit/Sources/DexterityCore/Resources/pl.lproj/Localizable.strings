@@ -382,6 +382,8 @@
 	<string>Nie udało się zapisać układu. Sprawdź, czy okna są otwarte i czy Dexterity ma uprawnienie Dostępność.</string>
 	<key>Could not save the menu shortcut settings.</key>
 	<string>Nie udało się zachować ustawień skrótów z menu.</string>
+	<key>Could not save the microphone settings.</key>
+	<string>Nie udało się zapisać ustawień mikrofonu.</string>
 	<key>Could not save the module's settings, so nothing was changed.</key>
 	<string>Nie udało się zachować ustawień modułu, więc nic nie zmieniono.</string>
 	<key>Could not save the mouse settings.</key>
@@ -726,6 +728,8 @@
 	<string>Skróty z menu</string>
 	<key>Menu shortcuts are switched off. Switch them on in the Keyboard section.</key>
 	<string>Skróty z menu są wyłączone. Włącz je w sekcji Klawiatura.</string>
+	<key>Microphone</key>
+	<string>Mikrofon</string>
 	<key>Microphone off</key>
 	<string>Mikrofon wyłączony</string>
 	<key>Microphone on</key>
