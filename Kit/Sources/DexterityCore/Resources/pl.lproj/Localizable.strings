@@ -388,6 +388,8 @@
 	<string>Nie udało się zachować ustawień ochrony przed zakończeniem i zamknięciem.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Nie udało się zachować pliku reguł, więc nic nie usunięto.</string>
+	<key>Could not save the rules file, so nothing was imported.</key>
+	<string>Nie można było zachować pliku reguł, więc nic nie zaimportowano.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
 	<string>Nie udało się zachować pliku reguł, więc reguła nie została zmieniona.</string>
 	<key>Could not save the rules file, so the rule was not saved.</key>
@@ -424,6 +426,10 @@
 	<string>Dexterity nie może zapewnić, że klawisz Command zostanie puszczony, więc nie przełącza aplikacji.</string>
 	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
 	<string>Dexterity nie mógł ustalić, czy gładzik był wciśnięty, więc nie uznano tego za rysunek.</string>
+	<key>Dexterity has no such action.</key>
+	<string>Dexterity nie ma takiej czynności.</string>
+	<key>Dexterity has no such trigger.</key>
+	<string>Dexterity nie ma takiego wyzwalacza.</string>
 	<key>Dexterity is paused or the Mac is asleep, so nothing was done.</key>
 	<string>Dexterity jest wstrzymany lub Mac śpi, więc nic nie zrobiono.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
@@ -598,8 +604,12 @@
 	<string>Dysk wewnętrzny</string>
 	<key>Invert colors</key>
 	<string>Odwróć kolory</string>
+	<key>It has a condition that cannot be taken over.</key>
+	<string>Ma warunek, którego nie da się przenieść.</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Gest poszedł w kierunku, którego nie używa żadna reguła.</string>
+	<key>Its keys cannot be read.</key>
+	<string>Nie można odczytać klawiszy.</string>
 	<key>Keep Awake is off. Switch it on in Dexterity’s window, under System.</key>
 	<string>Funkcja „Nie usypiaj” jest wyłączona. Włącz ją w oknie Dexterity, w sekcji „System”.</string>
 	<key>Keep awake</key>
@@ -1032,6 +1042,8 @@
 	<string>Poprzednie źródło wprowadzania</string>
 	<key>Sequence: %1$@, then %2$@</key>
 	<string>Sekwencja: %1$@, potem %2$@</string>
+	<key>Set this up as Hyper in the section Keyboard.</key>
+	<string>Ustaw to jako Hyper w sekcji Klawiatura.</string>
 	<key>Set variable</key>
 	<string>Ustaw zmienną</string>
 	<key>Set “%1$@” to “%2$@”</key>
@@ -1208,6 +1220,8 @@
 	<string>Skrót „%@” jest częścią tego i zadziała pierwszy.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>Skrót „%@” jest początkiem tego i zadziała pierwszy.</string>
+	<key>The app it names was not found on this Mac.</key>
+	<string>Nie znaleziono wskazanej aplikacji na tym Macu.</string>
 	<key>The app “%@” is in the list more than once.</key>
 	<string>Aplikacja „%@” występuje na liście więcej niż raz.</string>
 	<key>The built-in keyboard</key>
@@ -1520,6 +1534,8 @@
 	<string>Te warunki nigdy nie mogą być spełnione jednocześnie, więc ta reguła nigdy się nie uruchomi.</string>
 	<key>These keys cannot be used here (a modifier key, Caps Lock, Fn or an unknown key), so this rule never runs. Choose other keys.</key>
 	<string>Tych klawiszy nie można tu użyć (klawisz modyfikujący, Caps Lock, Fn lub nieznany klawisz), więc reguła nigdy się nie uruchomi. Wybierz inne klawisze.</string>
+	<key>These rules cannot be saved.</key>
+	<string>Nie można zachować tych reguł.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>Ten Mac nie ma wyświetlacza, którego jasność macOS może zmienić.</string>
 	<key>This abbreviation ends with the abbreviation of “%@”: typing this one inserts this one.</key>

@@ -8,8 +8,10 @@ import SwiftUI
 final class LookStore: @unchecked Sendable {
     static let shared = LookStore()
     static let defaultsKey = "lookStyle"
+    static let scaleKey = "interfaceScale"
 
     private(set) var choice = LookStyleChoice.fallback
+    private(set) var scale = InterfaceScale.standard
     private(set) var theme = LookTheme(LookStyle.make(.fallback))
     /// Pictures drawn off screen have no desktop behind them: they give a drawn one.
     @ObservationIgnored var pictureWallpaper: (light: [Int], dark: [Int])?
@@ -20,6 +22,7 @@ final class LookStore: @unchecked Sendable {
     @MainActor func attach(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         choice = defaults.string(forKey: Self.defaultsKey).flatMap(LookStyleChoice.init(rawValue:)) ?? .fallback
+        scale = InterfaceScale(rawValue: defaults.integer(forKey: Self.scaleKey)) ?? .standard
         rebuild()
         guard observers.isEmpty else { return }
         observers = [
@@ -36,6 +39,11 @@ final class LookStore: @unchecked Sendable {
         // Stored even when it is the default: a later change of default must not change somebody's choice.
         defaults?.set(next.rawValue, forKey: Self.defaultsKey)
         rebuild()
+    }
+
+    func choose(scale next: InterfaceScale) {
+        scale = next
+        defaults?.set(next.rawValue, forKey: Self.scaleKey)
     }
 
     private func rebuild() {

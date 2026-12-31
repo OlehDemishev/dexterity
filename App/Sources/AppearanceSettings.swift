@@ -62,6 +62,12 @@ struct AppearanceSettingsSection: View {
                 ForEach(AppearanceChoice.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
             }
             .pickerStyle(.segmented)
+            Picker(selection: Binding(get: { LookStore.shared.scale }, set: { LookStore.shared.choose(scale: $0) })) {
+                ForEach(InterfaceScale.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
+            } label: {
+                Text("Scale", comment: "General → Appearance: how large the whole interface is, in percent.")
+            }
+            .pickerStyle(.segmented)
             LookStylePicker()
         }
     }

@@ -50,7 +50,7 @@ struct KeepAwakeSettingsSections: View {
                 }
             }
             Button("Add App…") { showPicker = true }
-                .popover(isPresented: $showPicker, arrowEdge: .bottom) {
+                .scaledPopover(isPresented: $showPicker, arrowEdge: .bottom) {
                     AppPicker(excluding: Set(settings.whileApps)) { bundleID in
                         model.addApp(bundleID)
                         showPicker = false

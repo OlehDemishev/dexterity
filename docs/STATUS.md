@@ -5,7 +5,7 @@
 **Updated:** 2026-12-31
 
 **Now:**
-- six styles in General → Appearance; Glass is the default (Oleh, 2026-12-31)
+- six styles (Glass by default) and a Scale of 100 to 150 % in General → Appearance; no outline on sidebar rows
 - the key model failure of seed 14568892244071287940 is settled (the test model, not the engine)
 
 **Next:**
@@ -13,6 +13,7 @@
 
 **Needs Oleh:**
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
+- look: try each Scale step (window, menu, a sheet, a popover) and click through the sidebar
 <!-- summary:end -->
 
 ## 2026-12-31 — Microphone mute (step 6, microphone tools, branch `feat/microphone-mute`)
@@ -29,6 +30,24 @@ then it is put back again after 2, 5 and 10 s). The left, right and top edge of 
 Checked: `./scripts/check.sh` on the head commit; `WindowLayoutTests`, `EdgeSnapTests` with fakes.
 Left: not tried on a real Mac. Still not built from ADR-0066: window pictures in the ⌥Tab switcher, and quitting apps whose
 last window closed (point 6; it needs a try on a real Mac first: a window on another Space must not look closed).
+
+## 2026-12-31 — Scale of the interface (branch `feat/scale`)
+
+Done: General → Appearance → Scale: 100, 110, 125, 150 %. The main window with every section, sheets, popovers, the menu
+under the icon and the other windows grow together, at once, and the choice is kept. ADR-0070 point 7.
+Checked: `./scripts/check.sh` and CI; a probe window for clicks, shortcuts, sheet, popover and sharpness at 150 %;
+`AppCheck --render DIR scale` in English and German. After bringing in the importers (their sheet now scaled): the
+app and AppCheck built, AppCheck and the catalog test run.
+Left: by hand on the Mac: try each step, the menu under the icon, a sheet. macOS's own menus and alerts and Dexterity's
+floating panels keep their size. At 150 % the smallest main window is 1410 × 810 points.
+
+## 2026-12-31 — Import from other apps (branch `feat/importers`)
+
+Done: ADR-0072. General → Import from Another App: BetterTouchTool presets, karabiner.json and Rectangle's settings
+export, with a preview, a list of what was left out and why, and no approval given by the import.
+Checked: `./scripts/check.sh`; `AppImportTests` with hand-written files. On the final head, after main moved: a Kit build and
+the import, security audit, Hyper and key model tests.
+Left: never tried on a real export (none of the three apps is installed on the Mac mini), the sheet was not seen on screen.
 
 ## 2026-12-31 — The last two key model seeds, and #127 (#223, branch `fix/key-model-seeds`)
 

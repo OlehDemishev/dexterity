@@ -388,6 +388,8 @@
 	<string>Не удалось сохранить настройки защиты от случайного завершения и закрытия.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Не удалось сохранить файл правил, поэтому ничего не удалено.</string>
+	<key>Could not save the rules file, so nothing was imported.</key>
+	<string>Не удалось сохранить файл правил, поэтому ничего не импортировано.</string>
 	<key>Could not save the rules file, so the rule was not changed.</key>
 	<string>Не удалось сохранить файл правил, поэтому правило не изменено.</string>
 	<key>Could not save the rules file, so the rule was not saved.</key>
@@ -424,6 +426,10 @@
 	<string>Dexterity не может гарантировать, что клавиша Command будет отпущена, поэтому приложения не переключаются.</string>
 	<key>Dexterity could not tell whether the trackpad was pressed, so it was not taken for a drawing.</key>
 	<string>Dexterity не смог определить, был ли нажат трекпад, поэтому это не принято за рисунок.</string>
+	<key>Dexterity has no such action.</key>
+	<string>В Dexterity нет такого действия.</string>
+	<key>Dexterity has no such trigger.</key>
+	<string>В Dexterity нет такого триггера.</string>
 	<key>Dexterity is paused or the Mac is asleep, so nothing was done.</key>
 	<string>Dexterity приостановлен или Mac спит, поэтому ничего не сделано.</string>
 	<key>Dexterity is paused: touches are shown and recognized, but no rule runs.</key>
@@ -598,8 +604,12 @@
 	<string>Встроенный накопитель</string>
 	<key>Invert colors</key>
 	<string>Инвертировать цвета</string>
+	<key>It has a condition that cannot be taken over.</key>
+	<string>Есть условие, которое нельзя перенести.</string>
 	<key>It went in a direction no rule uses.</key>
 	<string>Жест пошёл в направлении, которое не использует ни одно правило.</string>
+	<key>Its keys cannot be read.</key>
+	<string>Не удаётся прочитать клавиши.</string>
 	<key>Keep Awake is off. Switch it on in Dexterity’s window, under System.</key>
 	<string>«Не спать» выключено. Включите в окне Dexterity, в разделе «Система».</string>
 	<key>Keep awake</key>
@@ -1032,6 +1042,8 @@
 	<string>Выбрать предыдущий источник ввода</string>
 	<key>Sequence: %1$@, then %2$@</key>
 	<string>Последовательность: %1$@, затем %2$@</string>
+	<key>Set this up as Hyper in the section Keyboard.</key>
+	<string>Настройте это как Hyper в разделе «Клавиатура».</string>
 	<key>Set variable</key>
 	<string>Установить переменную</string>
 	<key>Set “%1$@” to “%2$@”</key>
@@ -1208,6 +1220,8 @@
 	<string>Сокращение «%@» — часть этого и сработает первым.</string>
 	<key>The abbreviation of “%@” is the start of this one and fires first.</key>
 	<string>Сокращение «%@» — начало этого и сработает первым.</string>
+	<key>The app it names was not found on this Mac.</key>
+	<string>Указанная программа не найдена на этом Mac.</string>
 	<key>The app “%@” is in the list more than once.</key>
 	<string>Приложение «%@» есть в списке более одного раза.</string>
 	<key>The built-in keyboard</key>
@@ -1520,6 +1534,8 @@
 	<string>Эти условия никогда не могут выполняться одновременно, поэтому это правило никогда не сработает.</string>
 	<key>These keys cannot be used here (a modifier key, Caps Lock, Fn or an unknown key), so this rule never runs. Choose other keys.</key>
 	<string>Эти клавиши здесь нельзя использовать (клавиша-модификатор, Caps Lock, Fn или неизвестная клавиша), поэтому правило никогда не сработает. Выберите другие клавиши.</string>
+	<key>These rules cannot be saved.</key>
+	<string>Эти правила нельзя сохранить.</string>
 	<key>This Mac has no display whose brightness macOS can change.</key>
 	<string>У этого Mac нет дисплея, яркость которого может менять macOS.</string>
 	<key>This abbreviation ends with the abbreviation of “%@”: typing this one inserts this one.</key>

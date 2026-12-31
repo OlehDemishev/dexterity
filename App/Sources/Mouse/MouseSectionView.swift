@@ -102,7 +102,7 @@ struct MouseSectionView: View {
                         }
                     }
                     Button("Add App…") { showPicker = true }
-                        .popover(isPresented: $showPicker, arrowEdge: .bottom) {
+                        .scaledPopover(isPresented: $showPicker, arrowEdge: .bottom) {
                             AppPicker(excluding: Set(scroll.excludedApps)) { bundleID in
                                 change { $0.excludedApps.append(bundleID) }
                                 showPicker = false

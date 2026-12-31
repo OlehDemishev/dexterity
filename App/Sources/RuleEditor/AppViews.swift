@@ -39,7 +39,7 @@ struct AppScopeEditor: View {
                 }
                 Button("Add App…") { showPicker = true }
                     .buttonStyle(LookButtonStyle())
-                    .popover(isPresented: $showPicker, arrowEdge: .bottom) {
+                    .scaledPopover(isPresented: $showPicker, arrowEdge: .bottom) {
                         AppPicker(excluding: Set(draft.apps)) { bundleID in
                             draft.addApp(bundleID)
                             showPicker = false

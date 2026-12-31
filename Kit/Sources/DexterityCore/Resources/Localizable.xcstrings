@@ -59138,84 +59138,330 @@
         }
       }
     },
-    "Mute or unmute the microphone" : {
-      "comment" : "System command: the Mac's microphone goes off or on again.",
+    "Dexterity has no such trigger." : {
+      "comment" : "Import from another app: why an entry was left out.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mikrofon stummschalten oder wieder einschalten"
+            "value" : "Dexterity kennt keinen solchen Auslöser."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couper ou réactiver le micro"
+            "value" : "Dexterity n’a pas de déclencheur de ce type."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вимкнути або ввімкнути мікрофон"
+            "value" : "У Dexterity немає такого тригера."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wycisz lub włącz mikrofon"
+            "value" : "Dexterity nie ma takiego wyzwalacza."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Silenciar o activar el micrófono"
+            "value" : "Dexterity no tiene ese activador."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выключить или включить микрофон"
+            "value" : "В Dexterity нет такого триггера."
           }
         }
       }
     },
-    "Microphone off" : {
-      "comment" : "Shown after a rule muted the microphone.",
+    "Dexterity has no such action." : {
+      "comment" : "Import from another app: why an entry was left out.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mikrofon aus"
+            "value" : "Dexterity kennt keine solche Aktion."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Micro coupé"
+            "value" : "Dexterity n’a pas d’action de ce type."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Мікрофон вимкнено"
+            "value" : "У Dexterity немає такої дії."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mikrofon wyłączony"
+            "value" : "Dexterity nie ma takiej czynności."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Micrófono desactivado"
+            "value" : "Dexterity no tiene esa acción."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Микрофон выключен"
+            "value" : "В Dexterity нет такого действия."
+          }
+        }
+      }
+    },
+    "It has a condition that cannot be taken over." : {
+      "comment" : "Import from another app: why an entry was left out. A condition limits when the entry works.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er hat eine Bedingung, die nicht übernommen werden kann."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle comporte une condition qui ne peut pas être reprise."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Має умову, яку не можна перенести."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ma warunek, którego nie da się przenieść."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiene una condición que no se puede trasladar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Есть условие, которое нельзя перенести."
+          }
+        }
+      }
+    },
+    "Its keys cannot be read." : {
+      "comment" : "Import from another app: why an entry was left out.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seine Tasten können nicht gelesen werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses touches sont illisibles."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдається прочитати клавіші."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można odczytać klawiszy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pueden leer sus teclas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удаётся прочитать клавиши."
+          }
+        }
+      }
+    },
+    "The app it names was not found on this Mac." : {
+      "comment" : "Import from another app: why an entry was left out.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die genannte App wurde auf diesem Mac nicht gefunden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app indiquée est introuvable sur ce Mac."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Названу програму не знайдено на цьому Mac."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie znaleziono wskazanej aplikacji na tym Macu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app indicada no se ha encontrado en este Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Указанная программа не найдена на этом Mac."
+          }
+        }
+      }
+    },
+    "Set this up as Hyper in the section Keyboard." : {
+      "comment" : "Import from another app: why an entry that makes a Hyper key was left out. “Keyboard” is the name of a section.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richte dies im Bereich „Tastatur“ als Hyper ein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurez-la comme touche Hyper dans la section Clavier."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Налаштуйте це як Hyper у розділі «Клавіатура»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw to jako Hyper w sekcji Klawiatura."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configúralo como Hyper en la sección Teclado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройте это как Hyper в разделе «Клавиатура»."
+          }
+        }
+      }
+    },
+    "These rules cannot be saved." : {
+      "comment" : "Error when importing rules from another app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Regeln können nicht gesichert werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces règles ne peuvent pas être enregistrées."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ці правила не можна зберегти."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można zachować tych reguł."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas reglas no se pueden guardar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти правила нельзя сохранить."
+          }
+        }
+      }
+    },
+    "Could not save the rules file, so nothing was imported." : {
+      "comment" : "Error when importing rules from another app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regeldatei konnte nicht gesichert werden, daher wurde nichts importiert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer le fichier des règles : rien n’a été importé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти файл правил, тому нічого не імпортовано."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można było zachować pliku reguł, więc nic nie zaimportowano."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido guardar el archivo de reglas, así que no se ha importado nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить файл правил, поэтому ничего не импортировано."
           }
         }
       }
@@ -59261,6 +59507,47 @@
         }
       }
     },
+    "Microphone off" : {
+      "comment" : "Shown after a rule muted the microphone.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofon aus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Micro coupé"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мікрофон вимкнено"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofon wyłączony"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Micrófono desactivado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Микрофон выключен"
+          }
+        }
+      }
+    },
     "This microphone cannot be muted" : {
       "comment" : "Shown when a rule could not mute or unmute the microphone.",
       "localizations" : {
@@ -59298,6 +59585,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Этот микрофон нельзя выключить"
+          }
+        }
+      }
+    },
+    "Mute or unmute the microphone" : {
+      "comment" : "System command: the Mac's microphone goes off or on again.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofon stummschalten oder wieder einschalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couper ou réactiver le micro"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимкнути або ввімкнути мікрофон"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wycisz lub włącz mikrofon"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silenciar o activar el micrófono"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключить или включить микрофон"
           }
         }
       }

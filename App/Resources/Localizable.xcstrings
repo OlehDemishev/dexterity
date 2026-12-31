@@ -12731,6 +12731,47 @@
         }
       }
     },
+    "Scale" : {
+      "comment" : "General → Appearance: how large the whole interface is, in percent.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skalierung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échelle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Масштаб"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skala"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escala"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Масштаб"
+          }
+        }
+      }
+    },
     "Scripts can see whether Dexterity is paused, run rules that allow being run from outside and keep the Mac awake. Add the line above to your shell to use it as dex." : {
       "comment" : "General → Command line: what it does. “dex” is the name of the command.",
       "localizations" : {
@@ -47521,84 +47562,535 @@
         }
       }
     },
-    "Open apps that are not running" : {
-      "comment" : "Section Windows: switch of a saved layout.",
+    "Import" : {
+      "comment" : "General: heading of the import from other apps, and the button that imports.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht geöffnete Apps starten"
+            "value" : "Importieren"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir les apps qui ne sont pas lancées"
+            "value" : "Importer"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкривати незапущені програми"
+            "value" : "Імпортувати"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwieraj aplikacje, które nie są uruchomione"
+            "value" : "Importuj"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir las apps que no estén abiertas"
+            "value" : "Importar"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открывать незапущенные программы"
+            "value" : "Импортировать"
           }
         }
       }
     },
-    "Own area for the left edge" : {
-      "comment" : "Section Windows: switch.",
+    "Bring over rules and key remaps from BetterTouchTool, Karabiner-Elements or Rectangle." : {
+      "comment" : "Note in General above the import button.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eigener Bereich für den linken Rand"
+            "value" : "Übernimm Regeln und Tastenbelegungen aus BetterTouchTool, Karabiner-Elements oder Rectangle."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zone personnalisée pour le bord gauche"
+            "value" : "Reprenez les règles et les réaffectations de touches de BetterTouchTool, Karabiner-Elements ou Rectangle."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Власна область для лівого краю"
+            "value" : "Перенесіть правила та перепризначення клавіш із BetterTouchTool, Karabiner-Elements або Rectangle."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Własny obszar dla lewej krawędzi"
+            "value" : "Przenieś reguły i przemapowania klawiszy z BetterTouchTool, Karabiner-Elements lub Rectangle."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zona propia para el borde izquierdo"
+            "value" : "Trae reglas y reasignaciones de teclas de BetterTouchTool, Karabiner-Elements o Rectangle."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Своя область для левого края"
+            "value" : "Перенесите правила и переназначения клавиш из BetterTouchTool, Karabiner-Elements или Rectangle."
+          }
+        }
+      }
+    },
+    "Import from Another App…" : {
+      "comment" : "Button in General.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus anderer App importieren …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer depuis une autre app…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Імпортувати з іншої програми…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importuj z innej aplikacji…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar de otra app…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортировать из другой программы…"
+          }
+        }
+      }
+    },
+    "Import from Another App" : {
+      "comment" : "Title of the import sheet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus anderer App importieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer depuis une autre app"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Імпорт з іншої програми"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import z innej aplikacji"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar de otra app"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импорт из другой программы"
+          }
+        }
+      }
+    },
+    "Choose a BetterTouchTool preset, karabiner.json or a Rectangle settings file." : {
+      "comment" : "Message of the open panel for importing from another app. karabiner.json is a file name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle ein BetterTouchTool-Preset, karabiner.json oder eine Rectangle-Einstellungsdatei."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez un préréglage BetterTouchTool, karabiner.json ou un fichier de réglages Rectangle."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть пресет BetterTouchTool, karabiner.json або файл налаштувань Rectangle."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz zestaw ustawień BetterTouchTool, karabiner.json lub plik ustawień Rectangle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un preset de BetterTouchTool, karabiner.json o un archivo de ajustes de Rectangle."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите пресет BetterTouchTool, karabiner.json или файл настроек Rectangle."
+          }
+        }
+      }
+    },
+    "This is not a settings file of BetterTouchTool, Karabiner-Elements or Rectangle, or it cannot be read." : {
+      "comment" : "Shown in the import sheet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dies ist keine Einstellungsdatei von BetterTouchTool, Karabiner-Elements oder Rectangle, oder sie kann nicht gelesen werden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n’est pas un fichier de réglages de BetterTouchTool, Karabiner-Elements ou Rectangle, ou il est illisible."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це не файл налаштувань BetterTouchTool, Karabiner-Elements чи Rectangle, або його не вдається прочитати."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To nie jest plik ustawień BetterTouchTool, Karabiner-Elements ani Rectangle albo nie można go odczytać."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No es un archivo de ajustes de BetterTouchTool, Karabiner-Elements ni Rectangle, o no se puede leer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не файл настроек BetterTouchTool, Karabiner-Elements или Rectangle, либо его не удаётся прочитать."
+          }
+        }
+      }
+    },
+    "Imported. Rules that run commands or press keys wait for your approval in Rules." : {
+      "comment" : "Shown in the import sheet after importing. “Rules” is the name of a section.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importiert. Regeln, die Befehle ausführen oder Tasten drücken, warten unter „Regeln“ auf deine Zustimmung."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importation terminée. Les règles qui exécutent des commandes ou pressent des touches attendent votre approbation dans Règles."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Імпортовано. Правила, які виконують команди або натискають клавіші, чекають вашого дозволу в розділі «Правила»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaimportowano. Reguły, które wykonują polecenia lub naciskają klawisze, czekają na Twoją zgodę w sekcji Reguły."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importado. Las reglas que ejecutan órdenes o pulsan teclas esperan tu aprobación en Reglas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортировано. Правила, которые выполняют команды или нажимают клавиши, ждут вашего разрешения в разделе «Правила»."
+          }
+        }
+      }
+    },
+    "Imported." : {
+      "comment" : "Shown in the import sheet after importing.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importiert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importation terminée."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Імпортовано."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaimportowano."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортировано."
+          }
+        }
+      }
+    },
+    "From %@" : {
+      "comment" : "Import sheet. The value is the name of an app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depuis %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из %@"
+          }
+        }
+      }
+    },
+    "Rules: %lld. Key remaps: %lld." : {
+      "comment" : "Import sheet: what would be added.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regeln: %lld. Tastenbelegungen: %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Règles : %lld. Réaffectations de touches : %lld."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правила: %lld. Перепризначення клавіш: %lld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguły: %lld. Przemapowania klawiszy: %lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reglas: %lld. Reasignaciones de teclas: %lld."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правила: %lld. Переназначения клавиш: %lld."
+          }
+        }
+      }
+    },
+    "Already here: %lld." : {
+      "comment" : "Import sheet: entries that are not added again.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereits vorhanden: %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjà présents : %lld."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уже є: %lld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Już istnieje: %lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya presentes: %lld."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уже есть: %lld."
+          }
+        }
+      }
+    },
+    "Rules that run commands or press keys: %lld. Each waits for your approval after the import." : {
+      "comment" : "Import sheet.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regeln, die Befehle ausführen oder Tasten drücken: %lld. Jede wartet nach dem Import auf deine Zustimmung."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Règles qui exécutent des commandes ou pressent des touches : %lld. Chacune attend votre approbation après l’importation."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правила, які виконують команди або натискають клавіші: %lld. Кожне після імпорту чекає вашого дозволу."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguły wykonujące polecenia lub naciskające klawisze: %lld. Po imporcie każda czeka na Twoją zgodę."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reglas que ejecutan órdenes o pulsan teclas: %lld. Cada una espera tu aprobación tras la importación."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правила, которые выполняют команды или нажимают клавиши: %lld. Каждое после импорта ждёт вашего разрешения."
+          }
+        }
+      }
+    },
+    "Not imported: %lld" : {
+      "comment" : "Import sheet: heading of the entries left out.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht importiert: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non importés : %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не імпортовано: %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zaimportowano: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No importados: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не импортировано: %lld"
           }
         }
       }
@@ -47644,6 +48136,47 @@
         }
       }
     },
+    "Open apps that are not running" : {
+      "comment" : "Section Windows: switch of a saved layout.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht geöffnete Apps starten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les apps qui ne sont pas lancées"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкривати незапущені програми"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwieraj aplikacje, które nie są uruchomione"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir las apps que no estén abiertas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывать незапущенные программы"
+          }
+        }
+      }
+    },
     "Own area for the top edge" : {
       "comment" : "Section Windows: switch.",
       "localizations" : {
@@ -47681,6 +48214,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Своя область для верхнего края"
+          }
+        }
+      }
+    },
+    "Own area for the left edge" : {
+      "comment" : "Section Windows: switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigener Bereich für den linken Rand"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone personnalisée pour le bord gauche"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Власна область для лівого краю"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Własny obszar dla lewej krawędzi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zona propia para el borde izquierdo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Своя область для левого края"
           }
         }
       }

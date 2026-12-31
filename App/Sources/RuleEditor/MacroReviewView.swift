@@ -185,7 +185,7 @@ struct MacroRecordRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .sheet(item: Binding(
+        .scaledSheet(item: Binding(
             get: { editor.macroReview?.actionID == actionID ? editor.macroReview : nil },
             set: { if $0 == nil, editor.macroReview?.actionID == actionID { editor.discardMacroRecording() } }
         )) { review in
