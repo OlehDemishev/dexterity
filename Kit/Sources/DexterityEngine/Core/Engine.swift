@@ -21,6 +21,8 @@ public final class Engine {
     /// The panel of a window switch (#88, ADR-0044): its newest state, `closed` after every end. Main thread,
     /// coalesced. The windows' titles are in it: show them, never store or log them.
     public var onWindowSwitch: ((WindowSwitchPanelState) -> Void)?
+    /// The user wants the switcher's windows drawn. Main thread.
+    public var showsSwitcherPictures: Bool { windowSettings().switcherPictures }
     /// The leader hint (#107, ADR-0052): what can follow the leader, `closed` after every end. Main thread, newest only, with a
     /// number that only grows: drop a state older than the last one shown. Rule names only; never stored or logged.
     public var onSequenceHint: ((SequenceHintState) -> Void)? {
@@ -2899,7 +2901,9 @@ public final class Engine {
         asked.write(into: &settings)
         guard store.save(settings, id: module.id) else { return failed }
         // macOS is asked for Screen Recording at the moment the pictures are switched on, never before.
-        let asksForPictures = asked.dockPreviews && !windowSettings().dockPreviews && !dependencies.dockPreviews.allowed
+        let old = windowSettings()
+        let asksForPictures = (asked.dockPreviews && !old.dockPreviews || asked.switcherPictures && !old.switcherPictures)
+            && !dependencies.dockPreviews.allowed
         moduleSettings[module.id] = settings
         module.update(asked)
         updateDockPreviews()

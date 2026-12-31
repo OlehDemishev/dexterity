@@ -53,6 +53,8 @@ public struct WindowSettings: Codable, Hashable, Sendable {
     /// The shortcut of the switcher of windows, and whether it shows only the front app's.
     public var switcher: SwitcherShortcut
     public var switcherFrontApp: Bool
+    /// The switcher shows each window's picture. Needs Screen Recording.
+    public var switcherPictures: Bool
     /// A click on a green button fills the screen instead of going full screen.
     public var greenFills: Bool
     /// A click on the Dock icon of the app in front minimizes its front window (ADR-0066 point 7).
@@ -69,7 +71,8 @@ public struct WindowSettings: Codable, Hashable, Sendable {
 
     public init(gap: Int = 0, cycle: Bool = false, drag: Set<KeyModifier> = [], edges: Bool = false,
                 switcher: SwitcherShortcut = .off, switcherFrontApp: Bool = false, greenFills: Bool = false, dockMinimizes: Bool = false,
-                dockPreviews: Bool = false, edgeAreas: [String: GridArea] = [:]) {
+                dockPreviews: Bool = false, edgeAreas: [String: GridArea] = [:], switcherPictures: Bool = false) {
+        self.switcherPictures = switcherPictures
         self.edgeAreas = edgeAreas
         self.dockPreviews = dockPreviews
         self.dockMinimizes = dockMinimizes
@@ -82,7 +85,7 @@ public struct WindowSettings: Codable, Hashable, Sendable {
         self.cycle = cycle
     }
 
-    private enum Key: String, CodingKey { case gap, cycle, drag, edges, switcher, switcherFrontApp, greenFills, dockMinimizes, dockPreviews, edgeAreas }
+    private enum Key: String, CodingKey { case gap, cycle, drag, edges, switcher, switcherFrontApp, greenFills, dockMinimizes, dockPreviews, edgeAreas, switcherPictures }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Key.self)
@@ -95,7 +98,8 @@ public struct WindowSettings: Codable, Hashable, Sendable {
                   greenFills: (try? c.decodeIfPresent(Bool.self, forKey: .greenFills)) ?? false,
                   dockMinimizes: (try? c.decodeIfPresent(Bool.self, forKey: .dockMinimizes)) ?? false,
                   dockPreviews: (try? c.decodeIfPresent(Bool.self, forKey: .dockPreviews)) ?? false,
-                  edgeAreas: (try? c.decodeIfPresent([String: GridArea].self, forKey: .edgeAreas)) ?? [:])
+                  edgeAreas: (try? c.decodeIfPresent([String: GridArea].self, forKey: .edgeAreas)) ?? [:],
+                  switcherPictures: (try? c.decodeIfPresent(Bool.self, forKey: .switcherPictures)) ?? false)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -107,6 +111,7 @@ public struct WindowSettings: Codable, Hashable, Sendable {
         if greenFills { try c.encode(greenFills, forKey: .greenFills) }
         if dockMinimizes { try c.encode(dockMinimizes, forKey: .dockMinimizes) }
         if dockPreviews { try c.encode(dockPreviews, forKey: .dockPreviews) }
+        if switcherPictures { try c.encode(switcherPictures, forKey: .switcherPictures) }
         if !edgeAreas.isEmpty { try c.encode(edgeAreas, forKey: .edgeAreas) }
         if switcherFrontApp { try c.encode(switcherFrontApp, forKey: .switcherFrontApp) }
         if !drag.isEmpty { try c.encode(drag.sorted(), forKey: .drag) }

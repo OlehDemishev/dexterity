@@ -194,8 +194,11 @@ final class AppModel: ObservableObject {
             HUD.showLevel(indicator)
         }
         // A window switch (#88): the panel of open windows follows the fingers; titles go to the panel only.
-        engine.onWindowSwitch = { state in
-            MainActor.assumeIsolated { WindowSwitcher.show(state) }
+        engine.onWindowSwitch = { [weak self] state in
+            MainActor.assumeIsolated {
+                WindowSwitcher.wantsPictures = self?.engine.showsSwitcherPictures == true
+                WindowSwitcher.show(state)
+            }
         }
         // The leader hint (#107, ADR-0052): what can follow the leader; rule names only, closed by every end.
         engine.onMicrophoneSign = { muted in

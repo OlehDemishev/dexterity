@@ -49570,6 +49570,88 @@
           }
         }
       }
+    },
+    "Pictures of the windows" : {
+      "comment" : "Section Windows: switch for the switcher of windows.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilder der Fenster"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images des fenêtres"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зображення вікон"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrazy okien"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imágenes de las ventanas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изображения окон"
+          }
+        }
+      }
+    },
+    "macOS asks for Screen Recording. The pictures are only shown, never kept." : {
+      "comment" : "Section Windows: under the switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS fragt nach der Bildschirmaufnahme. Die Bilder werden nur angezeigt, nie behalten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS demande l’enregistrement de l’écran. Les images sont seulement affichées, jamais conservées."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS попросить дозвіл на запис екрана. Зображення лише показуються й не зберігаються."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS poprosi o nagrywanie ekranu. Obrazy są tylko pokazywane, nigdy nie są przechowywane."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS pide grabar la pantalla. Las imágenes solo se muestran, nunca se guardan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS спросит разрешение на запись экрана. Изображения только показываются и не сохраняются."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

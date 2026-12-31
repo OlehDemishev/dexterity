@@ -1,5 +1,6 @@
 import AppKit
 import DexterityCore
+import ScreenCaptureKit
 import SwiftUI
 
 /// The panel of a window switch (#88, ADR-0044): the open windows with their app's icon and title, the selected one
@@ -15,6 +16,9 @@ enum WindowSwitcher {
     /// What decides the panel's size: the list's shape, so the selection moving never resizes it.
     private static var layout: String?
     private static var announced: String?
+
+    /// The setting; pictures are taken only while macOS also allows it.
+    static var wantsPictures = false
 
     static func show(_ state: WindowSwitchPanelState) {
         guard state.isOpen else {
@@ -43,6 +47,9 @@ enum WindowSwitcher {
         announced = nil
         panel.orderFrontRegardless()
         announce(state, from: panel)
+        if wantsPictures, case .open(let windows, _, _) = state, CGPreflightScreenCaptureAccess() {
+            SwitcherPictures.shared.load(windows.map(\.windowNumber))
+        }
     }
 
     /// The hosting view and size of the panel for `state` on a screen of this visible area (`PanelSizing`; also used by `PanelCheck`).
@@ -68,6 +75,7 @@ enum WindowSwitcher {
         host = nil
         layout = nil
         announced = nil
+        SwitcherPictures.shared.forget()
     }
 
     /// The screen the pointer is on: where the person is looking when the fingers slide.
@@ -118,6 +126,40 @@ enum WindowSwitcher {
         }
         blur.addSubview(content)
         return blur
+    }
+}
+
+/// The pictures of the listed windows, in memory only while the panel is open (ADR-0044).
+@MainActor
+final class SwitcherPictures: ObservableObject {
+    static let shared = SwitcherPictures()
+
+    @Published private(set) var images: [UInt32: CGImage] = [:]
+    /// Grows on every load and close: a picture of an older list is dropped.
+    private var generation = 0
+
+    func load(_ windows: [UInt32]) {
+        forget()
+        let asked = generation
+        Task {
+            guard let content = try? await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: false) else { return }
+            for window in content.windows where windows.contains(window.windowID) {
+                let configuration = SCStreamConfiguration()
+                let scale = min(1, 320 / max(window.frame.width, 1))
+                configuration.width = max(1, Int(window.frame.width * scale))
+                configuration.height = max(1, Int(window.frame.height * scale))
+                configuration.showsCursor = false
+                let filter = SCContentFilter(desktopIndependentWindow: window)
+                guard let image = try? await SCScreenshotManager.captureImage(contentFilter: filter, configuration: configuration),
+                      asked == generation else { continue }
+                images[window.windowID] = image
+            }
+        }
+    }
+
+    func forget() {
+        generation += 1
+        if !images.isEmpty { images = [:] }
     }
 }
 
@@ -233,6 +275,7 @@ private struct WindowCell: View {
     let rowHeight: CGFloat
     let rowPadding: CGFloat
     let animated: Bool
+    @ObservedObject private var pictures = SwitcherPictures.shared
 
     private var icon: Image {
         if let image = NSRunningApplication(processIdentifier: entry.pid)?.icon { return Image(nsImage: image) }
@@ -243,14 +286,23 @@ private struct WindowCell: View {
         Group {
             if axis == .vertical {
                 HStack(spacing: 10) {
-                    icon.resizable().frame(width: 24, height: 24)
+                    if let image = pictures.images[entry.windowNumber] {
+                        Image(decorative: image, scale: 1).resizable().scaledToFit().frame(width: 44, height: 30)
+                    } else {
+                        icon.resizable().frame(width: 24, height: 24)
+                    }
                     label
                 }
                 .frame(width: rowWidth, height: rowHeight, alignment: .leading)
                 .padding(.horizontal, rowPadding)
             } else {
                 VStack(spacing: 6) {
-                    icon.resizable().frame(width: 48, height: 48)
+                    if let image = pictures.images[entry.windowNumber] {
+                        Image(decorative: image, scale: 1).resizable().scaledToFit().frame(maxWidth: width - 8)
+                            .frame(height: 48)
+                    } else {
+                        icon.resizable().frame(width: 48, height: 48)
+                    }
                     label.multilineTextAlignment(.center)
                 }
                 .frame(width: width, height: 92)

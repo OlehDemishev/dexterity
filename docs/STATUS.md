@@ -20,6 +20,12 @@
   copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
 <!-- summary:end -->
 
+## 2026-12-31 — Pictures of windows in the switcher (ADR-0066, branch `feat/switcher-pictures`)
+
+Done: Windows → “Pictures of the windows”: the window switcher draws each window. Screen Recording is asked when it is switched on; pictures live only while the panel is open.
+Checked: `./scripts/check.sh` on the head commit (no test takes a picture).
+Left: never tried on screen: permission, the pictures, speed with many windows.
+
 ## 2026-12-31 — Radial menu (step 6, branch `feat/radial-menu`)
 
 Done: module “Radial menu” (off by default), System → Radial menu: up to eight rules in a circle at the pointer, opened by a rule with “Show the radial menu”. A choice runs like any rule (approval included).
