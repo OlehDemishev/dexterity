@@ -135,6 +135,7 @@ final class AppModel: ObservableObject {
     private let notifications: NotificationSending
     /// Quick actions (#172): the menu, the section System and the question about the Trash.
     private(set) lazy var quickActions = QuickActionsModel(app: self)
+    private(set) lazy var appVolume = AppVolumeModel(app: self)
     /// The window under the menu bar icon: which section is chosen (#175).
     private(set) lazy var menu = MenuModel()
     /// The permission window of macOS 27.3 (#156).

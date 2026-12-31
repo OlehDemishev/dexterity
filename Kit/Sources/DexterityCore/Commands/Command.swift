@@ -234,6 +234,8 @@ public enum Command: Codable, Hashable, Sendable {
 
     // Quick actions (#172, ADR-0062 point 6). The app's windows and menu only.
     /// The settings of the module "Quick actions", what runs and what there is to say, as `CommandResult.quickActions`.
+    case getAppVolumes
+    case setAppVolume(bundleID: String, app: AppVolumeSettings.App)
     case getQuickActions
     case saveQuickActions(settings: QuickActionsSettings)
     /// A button of the menu: works while paused, as the button is the user's own click. Emptying the Trash only asks.
@@ -290,7 +292,7 @@ public enum Command: Codable, Hashable, Sendable {
              .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers, .getQuitProtection, .getCleaningLock,
              .getVariables, .listSnippets, .listShortcuts, .getMacroRecording, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings, .getMenuShortcutsSettings, .getKeepAwake, .getMacLoad, .setMacSectionOnScreen,
              .getFans, .setFansOnScreen, .getWindowSettings, .getWindowLayouts, .getScrollSettings, .getPointerSettings,
-             .getQuickActions:
+             .getQuickActions, .getAppVolumes:
             return .read
         case .requestAccessibility:
             return .modify
@@ -322,7 +324,7 @@ public enum Command: Codable, Hashable, Sendable {
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
              .startMacroRecording, .stopMacroRecording, .cancelMacroRecording,
              .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveQuitProtection, .saveLayoutSettings, .saveMenuShortcutsSettings,
-             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper, .saveWindowSettings, .saveWindowLayout, .deleteWindowLayout, .setWindowLayoutAutomatic, .setWindowLayoutOpensApps, .restoreWindowLayout, .saveScrollSettings, .savePointerSettings,
+             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper, .saveWindowSettings, .setAppVolume, .saveWindowLayout, .deleteWindowLayout, .setWindowLayoutAutomatic, .setWindowLayoutOpensApps, .restoreWindowLayout, .saveScrollSettings, .savePointerSettings,
              .saveQuickActions, .performQuickAction, .dismissQuickNotice, .confirmEmptyTrash, .cancelEmptyTrash,
              .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
             return .modify
@@ -415,6 +417,8 @@ public enum Command: Codable, Hashable, Sendable {
         case .allowFanHelper: return "Set up the fan helper"
         case .setFansOnScreen(let active): return active ? "Read the fans while they are shown" : "Stop reading the fans"
         case .getQuickActions: return "Read the quick actions"
+        case .getAppVolumes: return "Read the app volumes"
+        case .setAppVolume: return "Set an app's volume"
         case .saveQuickActions: return "Save the quick actions settings"
         case .performQuickAction(let action): return "Quick action: \(action.rawValue)"
         case .dismissQuickNotice: return "Dismiss the quick actions message"
@@ -548,7 +552,7 @@ public enum Command: Codable, Hashable, Sendable {
     /// The quick actions of the menu and the answer to the question about the Trash (#172): the user's own clicks.
     public var isQuickActionsCommand: Bool {
         switch self {
-        case .getQuickActions, .saveQuickActions, .performQuickAction, .dismissQuickNotice, .confirmEmptyTrash, .cancelEmptyTrash:
+        case .getAppVolumes, .setAppVolume, .getQuickActions, .saveQuickActions, .performQuickAction, .dismissQuickNotice, .confirmEmptyTrash, .cancelEmptyTrash:
             return true
         default: return false
         }
@@ -908,6 +912,7 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case windowLayouts([WindowLayout])
     /// `getQuickActions`.
     case quickActions(QuickActionsState)
+    case appVolumes(AppVolumeState)
     /// `listSystemLevels`: every level, with why it cannot be changed if it cannot.
     case systemLevels([SystemLevelInfo])
     case recordingSaved(path: String)

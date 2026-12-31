@@ -44,6 +44,8 @@
     <key>NSHumanReadableCopyright</key>
     <string>Dexterity is free software under the GNU GPL v3.</string>
     <!-- Translated in InfoPlist.xcstrings. -->
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>Dexterity takes an app’s sound to play it at the volume and output you chose for it. Nothing is kept or sent.</string>
     <key>NSAppleEventsUsageDescription</key>
     <string>Dexterity runs the AppleScript actions in your rules, and switches Dark Mode and empties the Trash when you ask.</string>
     <key>NSLocationUsageDescription</key>

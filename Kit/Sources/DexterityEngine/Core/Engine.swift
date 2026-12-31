@@ -790,6 +790,12 @@ public final class Engine {
             macLoadModule?.setOnScreen(active)
             return .ok
 
+        case .getAppVolumes:
+            return .appVolumes(appVolumeState())
+
+        case .setAppVolume(let bundleID, let app):
+            return saveAppVolume(app, for: bundleID)
+
         case .getQuickActions:
             return .quickActions(quickActionsState())
 
@@ -2960,6 +2966,32 @@ public final class Engine {
     }
 
     // MARK: - Quick actions (#172, ADR-0062)
+
+    private var appVolumeModule: AppVolumeModule? { modules.lazy.compactMap { $0 as? AppVolumeModule }.first }
+
+    private func appVolumeState() -> AppVolumeState {
+        guard let module = appVolumeModule else { return AppVolumeState() }
+        return module.state(enabled: isEnabled(module),
+                            settings: AppVolumeSettings(settings: moduleSettings[module.id] ?? ModuleSettings()))
+    }
+
+    /// Writes the module's own file. Saving never switches the module on.
+    private func saveAppVolume(_ app: AppVolumeSettings.App, for bundleID: String) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the app volume settings.", comment: "Error when saving the settings of the feature App volume."))
+        guard let module = appVolumeModule, !bundleID.isEmpty else { return failed }
+        if store.hasChangedOnDisk(store.modulesDirectory.appendingPathComponent("\(module.id).json")) {
+            reload()
+            return failed
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        var volumes = AppVolumeSettings(settings: settings)
+        volumes.set(app, for: bundleID)
+        volumes.write(into: &settings)
+        guard store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        module.apply(volumes)
+        return .ok
+    }
 
     private func quickActionsState() -> QuickActionsState {
         guard let module = quickActionsModule else { return QuickActionsState() }
