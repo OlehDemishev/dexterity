@@ -59,6 +59,20 @@ final class LayerTests: XCTestCase {
         XCTAssertTrue(r.arbiter.isIdle)
     }
 
+    /// Found by the key model (seed 18135475757359632733): the tap says what the keyboard shows when it is decided, not what
+    /// was down when the layer key was pressed. The Shift let go meanwhile is not on it; the key typed under it keeps it.
+    func testATapDecidedAfterShiftWasLetGoDoesNotCarryIt() {
+        var r = start(layer(tap: .escape))
+        let shift: KeyFlags = [.shift, KeyFlags(rawValue: 0x4)]
+        _ = r.send(KeyEvent(code: 60, kind: .flagsChanged, flags: shift, time: 0.9))
+        XCTAssertEqual(decided(r.send(.down(space, at: 1.00, flags: shift))), "swallow")
+        XCTAssertEqual(decided(r.send(.down(x, at: 1.01, flags: shift))), "swallow")
+        XCTAssertEqual(decided(r.send(KeyEvent(code: 60, kind: .flagsChanged, flags: [], time: 1.02))), "swallow")
+        guard case .replace(let events) = r.send(.up(space, at: 1.03)) else { return XCTFail() }
+        XCTAssertEqual(events.map(\.code), [53, 53, x, 60])
+        XCTAssertEqual(events.map { $0.flags.contains(.shift) }, [false, false, true, false])
+    }
+
     func testAKeyTheLayerDoesNotMapGoesOnAsTyped() {
         var r = start()
         _ = r.send(.down(space, at: 1.00))
