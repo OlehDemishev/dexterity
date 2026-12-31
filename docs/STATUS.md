@@ -19,8 +19,19 @@
 
 Done: ADR-0072. General → Import from Another App: BetterTouchTool presets, karabiner.json and Rectangle's settings
 export, with a preview, a list of what was left out and why, and no approval given by the import.
-Checked: `./scripts/check.sh` on the head commit; `AppImportTests` with hand-written files.
+Checked: `./scripts/check.sh`; `AppImportTests` with hand-written files. On the final head, after main moved: a Kit build and
+the import, security audit, Hyper and key model tests.
 Left: never tried on a real export (none of the three apps is installed on the Mac mini), the sheet was not seen on screen.
+
+## 2026-12-31 — The last two key model seeds, and #127 (#223, branch `fix/key-model-seeds`)
+
+Done: seed 4272212921566968224 was the test model's mistake: its healing tap held Super long enough to become a hold; it now
+taps every holder key briefly. Seed 14712953060732556961 is settled in the engine: a tap typed by an up that still showed a
+Shift whose release had just been sent is now typed without it (`testATapAfterTheUsersShiftReleaseIsTypedWithoutShift`).
+#127 (Hyper held after a lost up) was already fixed on 2026-12-30; only its try with a Bluetooth keyboard is open.
+Checked: `./scripts/check.sh` on the head commit; both seeds at 60,000 rounds.
+Left: #203: the second shaky test has not failed again since it was made to say what the engine saw, and it does not fail
+here; it stays open.
 
 ## 2026-12-31 — No outline round a sidebar row (branch `fix/sidebar-outline`)
 
@@ -794,6 +805,7 @@ recorded key in the wrong row, a crash while recording; all fixed with tests, th
 files without conditions read, written, matched and fingerprinted as on main; v0.1.0-beta.237 leaves conditional rules unread and
 unchanged.
 Left: nothing tried on a real Mac; #132 (gestures) before the next beta; Gemini has not read it (#129).
+
 ## 2026-12-22 — A crash while a shortcut is recorded (branch `fix/recording-crash`)
 
 (Merged on the local check of c7da61c, no CI runner for two hours: ADR-0023, exception. The older Xcode of CI then could not start
