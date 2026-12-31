@@ -15,6 +15,14 @@
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
+## 2026-12-31 — Menu shortcuts brought up to main (branch `feat/menu-shortcuts`, PR 147)
+
+Done: main merged into the branch and the conflicts resolved (both sides had added lines at the same places). Merged
+without the try on a real Mac, as the brief allows for this module: it only reads menus and is off by default. The
+line below about no merge before the try is replaced by this.
+Checked: `./scripts/check.sh` on the head commit.
+Left: the real Accessibility reader and the panel on screen have never run; the list for the try is in PR 147.
+
 ## 2026-12-31 — Pointer speed (branch `feat/pointer-speed`)
 
 Done: ADR-0067 point 5. In the section Mouse: tracking speed and "no pointer acceleration", for every mouse, never a
