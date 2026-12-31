@@ -143,7 +143,8 @@ final class HIDRemapSharingTests: XCTestCase {
                        "a (null) number does not drop the row")
         XCTAssertEqual(devices.map(\.transport), [nil, "Bluetooth Low Energy", "USB", "Virtual", "USB Extra"])
         XCTAssertEqual(devices[2], HIDListedDevice(registryID: "200000a11", vendorID: 0x303a, productID: 0x1001,
-                                                    locationID: 0x3140000, transport: "USB", isBuiltIn: false))
+                                                    locationID: 0x3140000, transport: "USB", isBuiltIn: false,
+                                                    usagePage: 1, usage: 6))
         XCTAssertEqual(devices.map(\.isBuiltIn), [true, false, false, false, false], "the Built-In column is the last word of a row, aligned or not")
         XCTAssertNil(devices[3].vendorID)
         XCTAssertNil(devices[3].locationID)

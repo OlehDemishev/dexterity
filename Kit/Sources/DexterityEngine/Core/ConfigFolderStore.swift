@@ -23,6 +23,7 @@ public final class ConfigFolderStore {
     var appSwitcherMarkerURL: URL { stateDirectory.appendingPathComponent("command-key-held.json") }
     /// Exists while hidutil remaps Dexterity applied may be on (security audit D5, `HIDRemapController`).
     var hidRemapMarkerURL: URL { stateDirectory.appendingPathComponent("hidutil-remaps-applied.json") }
+    var pointerMarkerURL: URL { stateDirectory.appendingPathComponent("pointer-speed-applied.json") }
 
     /// The largest config or rules file that is read (security audit D6). A bigger one is treated like a
     /// broken one: moved to backups/, never read into memory, never overwritten.

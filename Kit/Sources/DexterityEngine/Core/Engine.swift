@@ -244,6 +244,10 @@ public final class Engine {
     private let dependencies: EngineDependencies
     /// Internal, not private, so tests can wait for hidutil runs.
     let hidRemaps: HIDRemapController
+    let pointerSpeed: PointerSpeedController
+    private var pointerWanted = PointerSettings()
+    private var pointerCount: Int?
+    private var pointerArrivals = 0
     private let modules: [DexterityModule]
     private var trackpad: TouchSourceModule? { modules.lazy.compactMap { $0 as? TouchSourceModule }.first }
     private var keyboard: KeyTapModule? { modules.lazy.compactMap { $0 as? KeyTapModule }.first }
@@ -309,6 +313,8 @@ public final class Engine {
             markerURL: store.hidRemapMarkerURL, hidutil: dependencies.hidutil, currentBoot: dependencies.bootSession,
             productNames: dependencies.keyboardProductNames
         )
+        self.pointerSpeed = PointerSpeedController(markerURL: store.pointerMarkerURL, hid: dependencies.pointerHID,
+                                                   currentBoot: dependencies.bootSession)
         self.modules = dependencies.makeModules()
         self.loginItem = dependencies.loginItem
         self.autoEnableLaunchAtLogin = autoEnableLaunchAtLogin
@@ -397,6 +403,11 @@ public final class Engine {
         // Remaps a crash left on are cleared before the keyboard module applies the configured ones
         // (security audit D5). Queued, never waited for.
         hidRemaps.clearLeftovers()
+        pointerSpeed.restore()
+        pointerSpeed.onApplied = { [weak self] count in
+            DispatchQueue.main.async { self?.pointerCount = count }
+        }
+        dependencies.pointerDevices.onArrival = { [weak self] in self?.pointerDeviceArrived() }
         // The same for a Command key a crash left down (#90).
         appKeys.clearLeftovers()
         startEnabledModules()
@@ -531,6 +542,9 @@ public final class Engine {
         // On Quit the app exits right after this: give hidutil a moment to clear the remaps, or launchd
         // may kill it first (security audit F6). If it does, the marker stays and the next start clears.
         hidRemaps.waitUntilIdle(timeout: HIDRemapController.quitTimeout)
+        // The mice were given their old values back when the module stopped, above.
+        updatePointerSpeed()
+        pointerSpeed.waitUntilIdle(timeout: PointerSpeedController.quitTimeout)
         store.stopWatching()
         crashScan?.cancel()
         crashScan = nil
@@ -724,6 +738,11 @@ public final class Engine {
 
         case .saveScrollSettings(let settings):
             return saveScrollSettings(settings)
+        case .getPointerSettings:
+            let settings = moduleSettings[MouseModule.moduleID].map(PointerSettings.init(settings:)) ?? PointerSettings()
+            return .pointerSettings(settings, mice: pointerWanted.changesSomething ? pointerCount : nil)
+        case .savePointerSettings(let settings):
+            return savePointerSettings(settings)
 
         case .getWindowLayouts:
             return .windowLayouts(windowLayouts())
@@ -3879,6 +3898,44 @@ public final class Engine {
         return .ok
     }
 
+    private func savePointerSettings(_ asked: PointerSettings) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the mouse settings.", comment: "Error when saving the settings of the feature Mouse."))
+        guard let module = mouseModule else { return failed }
+        let url = store.modulesDirectory.appendingPathComponent("\(module.id).json")
+        if store.hasChangedOnDisk(url) {
+            reload()
+            return failed
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        asked.write(into: &settings)
+        guard store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        refreshStatus()
+        updatePointerSpeed()
+        return .ok
+    }
+
+    /// The mice have the chosen speed only while the module runs; hidutil is run only when that changes.
+    private func updatePointerSpeed() {
+        let saved = moduleSettings[MouseModule.moduleID].map(PointerSettings.init(settings:)) ?? PointerSettings()
+        let wanted = mouseModule?.isRunning == true ? saved : PointerSettings()
+        guard wanted != pointerWanted else { return }
+        pointerWanted = wanted
+        pointerCount = nil
+        pointerSpeed.apply(wanted)
+        dependencies.pointerDevices.watch(wanted.changesSomething)
+    }
+
+    /// A device arrived: once they have stopped arriving, the values are set again.
+    private func pointerDeviceArrived() {
+        pointerArrivals += 1
+        let latest = pointerArrivals
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self, latest == self.pointerArrivals, self.pointerWanted.changesSomething else { return }
+            self.pointerSpeed.apply(self.pointerWanted)
+        }
+    }
+
     /// The wheel's tap exists only while the module runs and something is to be changed.
     private func updateScrollTap() {
         let settings = moduleSettings[MouseModule.moduleID].map(ScrollSettings.init(settings:)) ?? ScrollSettings()
@@ -4135,6 +4192,7 @@ public final class Engine {
         updateEdgeSnap()
         updateSwitcher()
         updateScrollTap()
+        updatePointerSpeed()
         updateButtonTap()
         updateScreenEdges()
         updateStatusFields()

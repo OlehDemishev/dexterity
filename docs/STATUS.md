@@ -8,12 +8,21 @@
 - the key model failure of seed 14568892244071287940 is settled (the test model, not the engine)
 
 **Next:**
-- mouse pointer speed (ADR-0067 point 5); Dock previews (ADR-0066 point 7)
+- Dock previews (ADR-0066 point 7)
 - #112, #114, PR 147; automation (CLI, App Intents, MCP, HTTP); utilities; step 7
 
 **Needs Oleh:**
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
+
+## 2026-12-31 — Pointer speed (branch `feat/pointer-speed`)
+
+Done: ADR-0067 point 5. In the section Mouse: tracking speed and "no pointer acceleration", for every mouse, never a
+trackpad. The values a mouse had are written to `state/pointer-speed-applied.json` before the first change and put back
+when switched off, at Quit and at the next start after a crash; a mouse that cannot be read is left alone.
+Checked: `./scripts/check.sh` on the head commit; `PointerSpeedTests` with a fake hidutil. No mouse was changed.
+Left: not tried on a real mouse (whether macOS keeps the values, and `hidutil list` showing the MX Master 3S with the
+mouse usage). The section was not looked at on screen.
 
 ## 2026-12-30 — The key model's Shift failure (branch `fix/key-model-shift`)
 

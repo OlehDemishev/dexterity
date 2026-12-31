@@ -14,7 +14,7 @@ protocol HIDUtilRunning: AnyObject {
     func list(timeout: TimeInterval) -> String?
 }
 
-final class SystemHIDUtil: HIDUtilRunning {
+final class SystemHIDUtil: HIDUtilRunning, PointerHID {
     /// How long a hidutil that timed out gets to end after SIGTERM, and again after SIGKILL.
     static let killGrace: TimeInterval = 1
 
@@ -35,6 +35,10 @@ final class SystemHIDUtil: HIDUtilRunning {
 
     func list(timeout: TimeInterval) -> String? {
         run(["list"], timeout: timeout)
+    }
+
+    func read(_ key: String, matching: String, timeout: TimeInterval) -> String? {
+        run(Self.property(matching) + ["--get", key], timeout: timeout)
     }
 
     private static func property(_ matching: String?) -> [String] {
@@ -140,9 +144,12 @@ struct HIDListedDevice: Equatable {
     var transport: String?
     /// The Built-In column: true for the Mac's own keyboard; nil if it cannot be read.
     var isBuiltIn: Bool?
+    var usagePage: UInt64?
+    var usage: UInt64?
 
     init(registryID: String, vendorID: UInt64? = nil, productID: UInt64? = nil, locationID: UInt64? = nil,
-         transport: String? = nil, isBuiltIn: Bool? = nil) {
+         transport: String? = nil, isBuiltIn: Bool? = nil, usagePage: UInt64? = nil, usage: UInt64? = nil) {
+        (self.usagePage, self.usage) = (usagePage, usage)
         self.registryID = registryID
         self.vendorID = vendorID
         self.productID = productID
@@ -273,7 +280,8 @@ enum HIDDeviceList {
             return HIDListedDevice(registryID: String(id, radix: 16), vendorID: vendor, productID: product,
                                    locationID: location, transport: transport(of: line, idEnd: columns[5].endIndex,
                                                                                     start: transportStart, end: transportEnd),
-                                   isBuiltIn: builtInIsLast ? builtIn(columns.last) : nil)
+                                   isBuiltIn: builtInIsLast ? builtIn(columns.last) : nil,
+                                   usagePage: UInt64(columns[3]), usage: UInt64(columns[4]))
         }
     }
 

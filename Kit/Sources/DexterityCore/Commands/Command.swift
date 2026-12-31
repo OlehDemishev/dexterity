@@ -209,6 +209,8 @@ public enum Command: Codable, Hashable, Sendable {
     /// What a mouse wheel does (ADR-0067 point 3). The app's windows only, both.
     case getScrollSettings
     case saveScrollSettings(ScrollSettings)
+    case getPointerSettings
+    case savePointerSettings(PointerSettings)
     /// Saved window layouts (ADR-0066 point 5). The app's windows only, all of them.
     case getWindowLayouts
     case saveWindowLayout(name: String)
@@ -283,7 +285,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .getStatus, .listRules, .listModules, .listSystemGestures, .getProblemReport, .listUnreadableRules,
              .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers, .getQuitProtection, .getCleaningLock,
              .getVariables, .listSnippets, .listShortcuts, .getMacroRecording, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings, .getMenuShortcutsSettings, .getKeepAwake, .getMacLoad, .setMacSectionOnScreen,
-             .getFans, .setFansOnScreen, .getWindowSettings, .getWindowLayouts, .getScrollSettings,
+             .getFans, .setFansOnScreen, .getWindowSettings, .getWindowLayouts, .getScrollSettings, .getPointerSettings,
              .getQuickActions:
             return .read
         case .requestAccessibility:
@@ -314,7 +316,7 @@ public enum Command: Codable, Hashable, Sendable {
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
              .startMacroRecording, .stopMacroRecording, .cancelMacroRecording,
              .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveQuitProtection, .saveLayoutSettings, .saveMenuShortcutsSettings,
-             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper, .saveWindowSettings, .saveWindowLayout, .deleteWindowLayout, .setWindowLayoutAutomatic, .restoreWindowLayout, .saveScrollSettings,
+             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper, .saveWindowSettings, .saveWindowLayout, .deleteWindowLayout, .setWindowLayoutAutomatic, .restoreWindowLayout, .saveScrollSettings, .savePointerSettings,
              .saveQuickActions, .performQuickAction, .dismissQuickNotice, .confirmEmptyTrash, .cancelEmptyTrash,
              .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
             return .modify
@@ -395,6 +397,8 @@ public enum Command: Codable, Hashable, Sendable {
         case .saveWindowSettings: return "Save the window settings"
         case .getScrollSettings: return "Read the wheel settings"
         case .saveScrollSettings: return "Save the wheel settings"
+        case .getPointerSettings: return "Read the pointer settings"
+        case .savePointerSettings: return "Save the pointer settings"
         case .getWindowLayouts: return "Read the window layouts"
         case .saveWindowLayout: return "Save a window layout"
         case .deleteWindowLayout: return "Delete a window layout"
@@ -551,7 +555,8 @@ public enum Command: Codable, Hashable, Sendable {
     public var isWindowsCommand: Bool {
         switch self {
         case .getWindowSettings, .saveWindowSettings, .getWindowLayouts, .saveWindowLayout, .deleteWindowLayout,
-             .setWindowLayoutAutomatic, .restoreWindowLayout, .getScrollSettings, .saveScrollSettings: return true
+             .setWindowLayoutAutomatic, .restoreWindowLayout, .getScrollSettings, .saveScrollSettings,
+             .getPointerSettings, .savePointerSettings: return true
         default: return false
         }
     }
@@ -895,6 +900,8 @@ public enum CommandResult: Codable, Hashable, Sendable {
     case windowSettings(WindowSettings, macOSTiles: Bool)
     /// `getScrollSettings`.
     case scrollSettings(ScrollSettings)
+    /// `getPointerSettings`; `mice`: how many have the chosen values, nil until known or when nothing is chosen.
+    case pointerSettings(PointerSettings, mice: Int?)
     /// `getWindowLayouts`.
     case windowLayouts([WindowLayout])
     /// `getQuickActions`.
