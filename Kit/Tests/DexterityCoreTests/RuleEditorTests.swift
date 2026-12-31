@@ -43,7 +43,9 @@ final class TriggerCatalogTests: XCTestCase {
             // And typing an abbreviation (#109, ADR-0054): picked from the list and filled in beside it, never recorded.
             .union([TriggerCatalog.defaultTypedTrigger])
             // And a mouse button (ADR-0067): picked from the list, never recorded.
-            .union([TriggerCatalog.defaultMouseTrigger, TriggerCatalog.defaultEdgeTrigger]))
+            .union([TriggerCatalog.defaultMouseTrigger, TriggerCatalog.defaultEdgeTrigger])
+            // And something the Mac does (ADR-0071): picked from the list, never recorded.
+            .union([TriggerCatalog.defaultEventTrigger]))
         XCTAssertEqual(TriggerCatalog.shapeTriggers.count, 8, "the eight ready-made shapes")
         XCTAssertTrue(TriggerCatalog.shapeTriggers.isDisjoint(with: TriggerRecording.recordableTrackpadTriggers),
                       "a shape is picked from the list, never recorded")

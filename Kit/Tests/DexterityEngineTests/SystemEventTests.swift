@@ -2,7 +2,7 @@ import XCTest
 @testable import DexterityCore
 @testable import DexterityEngine
 
-/// Rules that start from something that happens on the Mac (ADR-0070), with a fake source: this Mac is not listened to.
+/// Rules that start from something that happens on the Mac (ADR-0071), with a fake source: this Mac is not listened to.
 final class SystemEventTests: XCTestCase {
     private final class Source: SystemEventSource {
         var onEvent: ((SystemEventKind, String?) -> Void)?
@@ -18,6 +18,13 @@ final class SystemEventTests: XCTestCase {
         XCTAssertTrue(Trigger.systemEvent(kind: .wake).hasUsableKeys)
         XCTAssertNotEqual(Rule(name: "a", trigger: opened, actions: [.showHUD(text: "x")]).fingerprint,
                           Rule(name: "a", trigger: .systemEvent(kind: .appQuit, app: "com.apple.Safari"), actions: [.showHUD(text: "x")]).fingerprint)
+    }
+
+    func testARuleForAnAppCannotBeSavedWithoutTheApp() {
+        var draft = RuleDraft(trigger: .systemEvent(kind: .appOpened), actions: [DraftAction(action: .system(command: .missionControl))])
+        XCTAssertEqual(draft.problems, [.noEventApp])
+        draft.trigger = .systemEvent(kind: .appOpened, app: "com.apple.Safari")
+        XCTAssertTrue(draft.canSave)
     }
 
     func testARuleRunsForItsEventOnlyAndTheMacIsListenedToOnlyWhileThereIsOne() {

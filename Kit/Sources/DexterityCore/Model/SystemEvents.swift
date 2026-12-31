@@ -1,6 +1,6 @@
 import Foundation
 
-/// What can happen on the Mac and start a rule (ADR-0070).
+/// What can happen on the Mac and start a rule (ADR-0071).
 public enum SystemEventKind: String, Codable, Hashable, Sendable, CaseIterable {
     case appOpened, appQuit, powerConnected, powerDisconnected, wake
 

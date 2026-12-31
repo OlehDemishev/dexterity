@@ -320,6 +320,8 @@
 	<string>Wybierz co najmniej jedną aplikację lub opcję „Dowolna aplikacja”.</string>
 	<key>Choose or record a trigger.</key>
 	<string>Wybierz lub nagraj wyzwalacz.</string>
+	<key>Choose the app that opens or quits.</key>
+	<string>Wybierz aplikację, która się otwiera lub kończy działanie.</string>
 	<key>Choose which column holds the text.</key>
 	<string>Wybierz kolumnę, która zawiera tekst.</string>
 	<key>Circle</key>

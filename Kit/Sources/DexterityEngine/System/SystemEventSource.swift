@@ -2,7 +2,7 @@ import AppKit
 import IOKit.ps
 import DexterityCore
 
-/// Tells of apps opening and quitting, the power adapter and waking (ADR-0070). Watched only while a rule needs it.
+/// Tells of apps opening and quitting, the power adapter and waking (ADR-0071). Watched only while a rule needs it.
 public protocol SystemEventSource: AnyObject {
     /// Set before `watch(true)`. Called on main. The second value is the bundle id of the app, where there is one.
     var onEvent: ((SystemEventKind, String?) -> Void)? { get set }

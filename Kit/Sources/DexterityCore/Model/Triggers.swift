@@ -177,7 +177,7 @@ public enum Trigger: Codable, Hashable, Sendable {
     /// A corner or edge of a screen (ADR-0067), {"screenEdge":{"place":"topLeft","action":"rest"}}: the pointer rests there, or
     /// the wheel turns there.
     case screenEdge(place: ScreenPlace, action: ScreenPlaceAction)
-    /// Something happens on the Mac, not under the user's hands (ADR-0070), {"systemEvent":{"kind":"appOpened","app":"com.apple.Safari"}}.
+    /// Something happens on the Mac, not under the user's hands (ADR-0071), {"systemEvent":{"kind":"appOpened","app":"com.apple.Safari"}}.
     /// `app` is the bundle id of the app that opens or quits; the other kinds have none.
     case systemEvent(kind: SystemEventKind, app: String? = nil)
 

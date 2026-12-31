@@ -310,7 +310,7 @@ final class EngineHarness {
         /// The pictures in the Dock (ADR-0066): never the real permission.
         dockPreviews: DockPreviewSystem = NoDockPreviewSystem(),
         recordingWatchInterval: TimeInterval = 0.005,
-        /// What happens on the Mac (ADR-0070): never this one.
+        /// What happens on the Mac (ADR-0071): never this one.
         systemEvents: SystemEventSource = NoSystemEvents()
     ) {
         self.root = root ?? makeTempRoot()

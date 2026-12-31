@@ -320,6 +320,8 @@
 	<string>Выберите хотя бы одно приложение или вариант «Любое приложение».</string>
 	<key>Choose or record a trigger.</key>
 	<string>Выберите или запишите триггер.</string>
+	<key>Choose the app that opens or quits.</key>
+	<string>Выберите программу, которая открывается или завершается.</string>
 	<key>Choose which column holds the text.</key>
 	<string>Выберите, в каком столбце текст.</string>
 	<key>Circle</key>

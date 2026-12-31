@@ -320,6 +320,8 @@
 	<string>Виберіть принаймні одну програму або виберіть «Будь-яка програма».</string>
 	<key>Choose or record a trigger.</key>
 	<string>Виберіть або запишіть тригер.</string>
+	<key>Choose the app that opens or quits.</key>
+	<string>Виберіть програму, яка відкривається або закривається.</string>
 	<key>Choose which column holds the text.</key>
 	<string>Виберіть, у якому стовпці текст.</string>
 	<key>Circle</key>

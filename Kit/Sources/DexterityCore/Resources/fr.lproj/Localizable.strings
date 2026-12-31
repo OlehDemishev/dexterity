@@ -320,6 +320,8 @@
 	<string>Choisissez au moins une app ou « Toutes les apps ».</string>
 	<key>Choose or record a trigger.</key>
 	<string>Choisissez ou enregistrez un déclencheur.</string>
+	<key>Choose the app that opens or quits.</key>
+	<string>Choisissez l’app qui s’ouvre ou se ferme.</string>
 	<key>Choose which column holds the text.</key>
 	<string>Choisissez la colonne qui contient le texte.</string>
 	<key>Circle</key>

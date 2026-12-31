@@ -59096,6 +59096,47 @@
           }
         }
       }
+    },
+    "Choose the app that opens or quits." : {
+      "comment" : "Why a rule cannot be saved: its trigger is an app opening or quitting and no app is chosen.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle die App, die geöffnet oder beendet wird."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez l’app qui s’ouvre ou se ferme."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть програму, яка відкривається або закривається."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz aplikację, która się otwiera lub kończy działanie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige la app que se abre o se cierra."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите программу, которая открывается или завершается."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

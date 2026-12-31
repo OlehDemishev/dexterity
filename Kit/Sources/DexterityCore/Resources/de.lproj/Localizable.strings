@@ -320,6 +320,8 @@
 	<string>Mindestens eine App auswählen oder „Jede App“ wählen.</string>
 	<key>Choose or record a trigger.</key>
 	<string>Einen Auslöser auswählen oder aufnehmen.</string>
+	<key>Choose the app that opens or quits.</key>
+	<string>Wähle die App, die geöffnet oder beendet wird.</string>
 	<key>Choose which column holds the text.</key>
 	<string>Wähle aus, welche Spalte den Text enthält.</string>
 	<key>Circle</key>
