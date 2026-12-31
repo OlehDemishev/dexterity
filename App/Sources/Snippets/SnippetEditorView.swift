@@ -70,7 +70,7 @@ struct SnippetEditorView: View {
                     .padding(.vertical, 12)
             }
         }
-        .background(Look.page)
+        .background(Look.pageGround)
     }
 
     /// The name, large, and the snippet's switch.

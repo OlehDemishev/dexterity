@@ -62,6 +62,7 @@ struct AppearanceSettingsSection: View {
                 ForEach(AppearanceChoice.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
             }
             .pickerStyle(.segmented)
+            LookStylePicker()
         }
     }
 }

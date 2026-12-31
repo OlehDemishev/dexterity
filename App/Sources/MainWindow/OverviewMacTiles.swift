@@ -8,15 +8,16 @@ struct KeepAwakeTile: View {
     @ObservedObject var overview: OverviewModel
 
     private var state: KeepAwakeState { model.state }
+    @Environment(\.tileState) private var tile
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center, spacing: 12) {
                 Image(systemName: state.holds ? "cup.and.saucer.fill" : "cup.and.saucer")
                     .font(.system(size: 19))
-                    .foregroundStyle(state.holds ? Look.accentText : Look.quiet)
+                    .foregroundStyle(state.holds ? Look.tileDot(tile.hue) : Look.quiet)
                     .frame(width: 44, height: 44)
-                    .background(Circle().fill(state.holds ? Look.accentFill.opacity(0.22) : Look.button))
+                    .background(Circle().fill(state.holds ? Look.tileFill(tile.hue).opacity(0.22) : Look.button))
                     .accessibilityHidden(true)
                 // Recounted only while somebody can see it.
                 if overview.isWatched {
@@ -94,6 +95,7 @@ struct MacLoadTile: View {
 
 private struct LoadBar: View {
     let row: MacRow
+    @Environment(\.tileState) private var tile
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -101,14 +103,15 @@ private struct LoadBar: View {
                 Text(verbatim: row.title)
                 Spacer(minLength: 8)
                 Text(verbatim: row.value).foregroundStyle(Look.quiet).monospacedDigit()
+                    .fontDesign(Look.style.monoNumbers ? .monospaced : nil)
             }
             .font(.system(size: 13))
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             GeometryReader { space in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Look.button)
-                    Capsule().fill(row.high ? Color.orange : Look.dot)
+                    Capsule().fill(Look.key)
+                    Capsule().fill(row.high ? Color.orange : Look.tileDot(tile.hue))
                         .frame(width: space.size.width * min(max(row.share ?? 0, 0), 100) / 100)
                 }
             }

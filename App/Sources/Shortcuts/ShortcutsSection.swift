@@ -32,7 +32,7 @@ struct ShortcutsSectionView: View {
                 .padding(.horizontal, Look.pageMargin)
                 .padding(.vertical, 10)
         }
-        .background(Look.page)
+        .background(Look.pageGround)
     }
 
     @ViewBuilder private func content(_ rows: [ShortcutRow]) -> some View {

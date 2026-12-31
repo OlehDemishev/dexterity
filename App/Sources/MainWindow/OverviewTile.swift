@@ -48,6 +48,17 @@ enum OverviewTile: Hashable, Identifiable {
 
     enum Size { case large, ordinary, strip }
 
+    /// Its colour in the styles that give each section one (ADR-0070).
+    var hue: LookHue {
+        switch self {
+        case .trackpad, .macLoad, .fans, .mouse, .other: return .blue
+        case .keyboard, .protection, .windows: return .indigo
+        case .layouts, .menuShortcuts, .shortcuts: return .purple
+        case .snippets: return .pink
+        case .keepAwake, .quickActions: return .orange
+        }
+    }
+
     /// Where the title leads. nil: nowhere.
     var destination: MainSection.Destination? {
         switch self {

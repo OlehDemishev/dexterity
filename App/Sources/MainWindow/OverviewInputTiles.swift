@@ -151,6 +151,7 @@ struct MenuShortcutsTile: View {
 struct SnippetsTile: View {
     @ObservedObject var overview: OverviewModel
     @EnvironmentObject var model: AppModel
+    @Environment(\.tileState) private var tile
 
     /// The keyboard module reads the abbreviations.
     private var keyboardRuns: Bool { model.modules.first { $0.id == "keyboard" }?.running ?? true }
@@ -161,7 +162,8 @@ struct SnippetsTile: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(snippets?.lines ?? []) { line in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    LookKeyCap(text: line.abbreviation)
+                    LookKeyCap(text: line.abbreviation,
+                               color: Look.style.choice == .graphite ? nil : Look.tileDot(tile.hue))
                     Text(verbatim: line.name).font(Look.textFont).lineLimit(1)
                 }
                 .accessibilityElement(children: .combine)

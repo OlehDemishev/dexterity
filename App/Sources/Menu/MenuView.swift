@@ -29,6 +29,8 @@ private struct MenuShell: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .frame(width: MenuLook.size.width, height: MenuLook.size.height)
+        .background(MenuLook.page)
+        .lookRoot()
         // ⌘Q quits in every section while the window is in front; a shortcut on an item of a closed menu would not.
         .background {
             Button("Quit Dexterity") { NSApp.terminate(nil) }
