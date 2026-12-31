@@ -10,7 +10,8 @@ enum DexterityIntents {
 
     struct Refused: Error, CustomLocalizedStringResourceConvertible {
         var reason: String
-        var localizedStringResource: LocalizedStringResource { "\(reason)" }
+        // Already in the user's language: not a key of the catalog.
+        var localizedStringResource: LocalizedStringResource { LocalizedStringResource(stringLiteral: reason) }
     }
 
     @MainActor static func ask(_ request: DexRequest) throws {
