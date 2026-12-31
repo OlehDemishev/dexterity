@@ -2298,6 +2298,47 @@
         }
       }
     },
+    "1 hour" : {
+      "comment" : "Shortcuts app: an action of Dexterity or its parameter.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Stunde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 heure"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 година"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 godzina"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 hora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 час"
+          }
+        }
+      }
+    },
     "15 min" : {
       "comment" : "Menu, Keep Awake: button that keeps the Mac awake for 15 minutes.",
       "localizations" : {
@@ -2339,6 +2380,47 @@
         }
       }
     },
+    "15 minutes" : {
+      "comment" : "Shortcuts app: an action of Dexterity or its parameter.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 Minuten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 minutes"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 хвилин"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 minut"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 minutos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 минут"
+          }
+        }
+      }
+    },
     "2 h" : {
       "comment" : "Menu, Keep Awake: button that keeps the Mac awake for 2 hours.",
       "localizations" : {
@@ -2376,6 +2458,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "2 ч"
+          }
+        }
+      }
+    },
+    "2 hours" : {
+      "comment" : "Shortcuts app: an action of Dexterity or its parameter.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 Stunden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 heures"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 години"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 godziny"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 horas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 часа"
           }
         }
       }
@@ -7837,6 +7960,47 @@
         }
       }
     },
+    "Duration" : {
+      "comment" : "Shortcuts app: an action of Dexterity or its parameter.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dauer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тривалість"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas trwania"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duración"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Длительность"
+          }
+        }
+      }
+    },
     "Each app keeps its last layout" : {
       "comment" : "Overview, Keyboard layouts tile.",
       "localizations" : {
@@ -7997,6 +8161,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Очистити Смітник"
+          }
+        }
+      }
+    },
+    "Ends what Keep Mac Awake started." : {
+      "comment" : "Shortcuts app: an action of Dexterity or its parameter.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beendet, was „Mac wach halten“ begonnen hat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met fin à ce que « Garder le Mac éveillé » a lancé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершує те, що почала дія «Не давати Mac засинати»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kończy to, co rozpoczęło „Nie usypiaj Maca”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina lo que inició Mantener el Mac despierto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершает то, что начало действие «Не давать Mac засыпать»."
           }
         }
       }
@@ -9451,6 +9656,47 @@
         }
       }
     },
+    "Keep Mac Awake" : {
+      "comment" : "Shortcuts app: an action of Dexterity or its parameter.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac wach halten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder le Mac éveillé"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не давати Mac засинати"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie usypiaj Maca"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener el Mac despierto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не давать Mac засыпать"
+          }
+        }
+      }
+    },
     "Keep the display on too" : {
       "comment" : "Keep Awake: switch. Without it only the Mac stays awake and the display still turns off.",
       "localizations" : {
@@ -9570,6 +9816,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не давать Mac засыпать"
+          }
+        }
+      }
+    },
+    "Keeps the Mac awake with Keep Awake." : {
+      "comment" : "Shortcuts app: an action of Dexterity or its parameter.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hält den Mac mit „Wach halten“ wach."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garde le Mac éveillé avec Rester éveillé."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не дає Mac засинати за допомогою функції «Не засинати»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie pozwala Macowi zasnąć dzięki funkcji „Nie usypiaj”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantiene el Mac despierto con Mantener despierto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не даёт Mac засыпать с помощью функции «Не засыпать»."
           }
         }
       }
@@ -11825,6 +12112,129 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Строк: %lld"
+          }
+        }
+      }
+    },
+    "Rule Name" : {
+      "comment" : "Shortcuts app: an action of Dexterity or its parameter.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name der Regel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom de la règle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назва правила"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa reguły"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de la regla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Название правила"
+          }
+        }
+      }
+    },
+    "Run Rule" : {
+      "comment" : "Shortcuts app: an action of Dexterity or its parameter.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regel ausführen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécuter la règle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запустити правило"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchom regułę"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecutar regla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнить правило"
+          }
+        }
+      }
+    },
+    "Runs a rule that allows being run from outside." : {
+      "comment" : "Shortcuts app: an action of Dexterity or its parameter.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führt eine Regel aus, die den Start von außen erlaubt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécute une règle autorisée à être lancée de l’extérieur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запускає правило, якому дозволено запуск іззовні."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchamia regułę dozwoloną do uruchamiania z zewnątrz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecuta una regla que permite ejecutarse desde fuera."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполняет правило, которому разрешён запуск извне."
           }
         }
       }
@@ -14244,6 +14654,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Начать заново с того, что есть сейчас"
+          }
+        }
+      }
+    },
+    "Stop Keeping Mac Awake" : {
+      "comment" : "Shortcuts app: an action of Dexterity or its parameter.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac nicht mehr wach halten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne plus garder le Mac éveillé"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знову дозволити Mac засинати"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozwól Macowi zasnąć"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar de mantener el Mac despierto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить Mac засыпать"
           }
         }
       }
@@ -25124,6 +25575,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Незбережені зміни"
+          }
+        }
+      }
+    },
+    "Until switched off" : {
+      "comment" : "Shortcuts app: an action of Dexterity or its parameter.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zum Ausschalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à désactivation"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доки не вимкнуть"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do wyłączenia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta que se desactive"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока не выключат"
           }
         }
       }

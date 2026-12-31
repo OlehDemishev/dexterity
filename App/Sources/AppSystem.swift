@@ -14,6 +14,8 @@ struct AppSystem {
     var language = LanguageStore.inMemory()
     /// The socket of the `dex` command line (ADR-0069).
     var dex = DexAccess()
+    /// Lets the Shortcuts actions reach the engine.
+    var serveShortcuts: @MainActor (Engine) -> Void = { _ in }
     var restart: @MainActor (AppModel) -> Void = { _ in }
 
     /// Hands over the `dexterity://` links the app is opened with. By default none arrive.
@@ -27,6 +29,7 @@ struct AppSystem {
                   openLoginItemsSettings: { SMAppService.openSystemSettingsLoginItems() },
                   language: .live,
                   dex: .live,
+                  serveShortcuts: { DexterityIntents.engine = $0 },
                   restart: { AppRestart.now(model: $0) },
                   receiveLinks: { take in MainActor.assumeIsolated { LinkDelegate.receive(take) } })
     }

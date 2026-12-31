@@ -14,6 +14,12 @@
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
+## 2026-12-31 — Shortcuts actions (branch `feat/app-intents`)
+
+Done: three App Intents (Run Rule, Keep Mac Awake, Stop Keeping Mac Awake) that ask the engine what `dex` asks (ADR-0069).
+Checked: `./scripts/check.sh` on the head commit.
+Left: never seen in the Shortcuts app; that needs the built app to be installed.
+
 ## 2026-12-31 — The dex command line (branch `feat/dex-cli`)
 
 Done: ADR-0069. `Dexterity dex status|list|run|awake|sleep` asks the running app over a user-only socket; off until switched
