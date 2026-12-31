@@ -250,6 +250,8 @@ private struct CanonicalWriter {
             }
         case .modifierTap(let key):
             atom("modifierTap"); atom(key.rawValue)
+        case .systemEvent(let kind, let app):
+            atom("systemEvent"); atom(kind.rawValue); atom(kind.needsApp ? (app ?? "") : "")
         case .screenEdge(let place, let action):
             atom("screenEdge"); atom(place.rawValue); atom(action.rawValue)
         case .mouseButton(let button, let press, let modifiers):

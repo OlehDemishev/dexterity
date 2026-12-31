@@ -16,6 +16,13 @@
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
+## 2026-12-31 — Rules started by the Mac (branch `feat/event-triggers`)
+
+Done: ADR-0071. A rule can start when an app opens or quits, the power adapter is connected or disconnected, or the Mac
+wakes. The Mac is watched only while such a rule is on.
+Checked: `./scripts/check.sh` on the head commit; `SystemEventTests` with a fake source.
+Left: never tried with the Mac's real events (needs a build). Time, devices, Wi-Fi and clipboard triggers are not built.
+
 ## 2026-12-31 — Five more styles to choose from (branch `feat/styles`)
 
 Done: General → Appearance has a row of six styles: Graphite (today's look, still the default), Glass, System, Air, Instrument,

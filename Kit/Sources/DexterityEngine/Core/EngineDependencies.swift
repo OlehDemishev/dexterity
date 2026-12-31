@@ -107,6 +107,10 @@ struct EngineDependencies {
     var windowDragTap: () -> MouseTapping = { NoMouseTap() }
     var dragWindows: DragWindows = NoDragWindows()
     var dockPreviews: DockPreviewSystem = NoDockPreviewSystem()
+    /// What happens on the Mac, for rules that start from it (ADR-0071).
+    var systemEvents: () -> SystemEventSource = { NoSystemEvents() }
+    /// How long after waking a "wake" rule runs: the Mac says it before the screen is ready.
+    var wakeRuleDelay: TimeInterval = 2
     var pointerMovements: () -> PointerMovements = { NoPointerMovements() }
     /// The switcher of windows on its own shortcut (ADR-0066): its key tap and its own list. The default sees and lists
     /// nothing; `live` does.
@@ -192,6 +196,7 @@ struct EngineDependencies {
         windowDragTap: { MouseEventTap() },
         dragWindows: SystemDragWindows(),
         dockPreviews: SystemDockPreviews(),
+        systemEvents: { LiveSystemEvents() },
         pointerMovements: { GlobalPointerMovements() },
         switcherTap: { SwitcherKeyTap() },
         switcherWindows: { LiveWindowList.make() },

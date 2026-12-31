@@ -13,7 +13,7 @@ import Foundation
 public enum TriggerCatalog {
     public enum Group: String, CaseIterable, Sendable {
         /// The keyboard is first (#149): it was at the end, under every gesture, and nobody found it.
-        case keyboard, tap, click, swipe, pinch, rotate, hold, edge, shape, mouse
+        case keyboard, tap, click, swipe, pinch, rotate, hold, edge, shape, mouse, system
 
         public var title: String {
             switch self {
@@ -25,6 +25,7 @@ public enum TriggerCatalog {
             case .hold: return Loc.string("Hold", comment: "Section of the trigger list: fingers that land on the trackpad together and stay there, still, for a moment (not pressed down). A noun.")
             case .edge: return Loc.string("Edge slide", comment: "Section of the trigger list: one finger slides along an edge of the trackpad to change brightness or volume. A noun.")
             case .shape: return Loc.string("Shapes", comment: "Section of the trigger list: shapes drawn on the trackpad (a circle, a check mark, …) that run a rule. A noun, plural.")
+            case .system: return Loc.string("The Mac", comment: "Section of the trigger list: things that happen on the Mac itself, such as an app opening or the power being connected. A noun.")
             case .mouse: return Loc.string("Mouse", comment: "The name of the feature about a mouse: its module in the Overview and its section.")
             case .keyboard: return Loc.string("Keyboard", comment: "Section of the action and trigger lists; also the keyboard module's name.")
             }
@@ -60,7 +61,10 @@ public enum TriggerCatalog {
         .union(shapeTriggers)
         .union(keyPressTriggers)
         .union([defaultTypedTrigger])
-        .union([defaultMouseTrigger, defaultEdgeTrigger])
+        .union([defaultMouseTrigger, defaultEdgeTrigger, defaultEventTrigger])
+
+    /// The event a new rule starts from; which, and which app, are chosen beside the trigger.
+    public static let defaultEventTrigger = Trigger.systemEvent(kind: .powerConnected)
 
     /// The mouse button a new rule starts from; button and way are chosen beside the trigger.
     public static let defaultMouseTrigger = Trigger.mouseButton(button: 3, press: .click)
@@ -132,7 +136,11 @@ public enum TriggerCatalog {
         if case .mouseButton = trigger { mouse = true }
         var edge = false
         if case .screenEdge = trigger { edge = true }
-        let title = edge
+        var event = false
+        if case .systemEvent = trigger { event = true }
+        let title = event
+            ? Loc.string("Something happens on the Mac", comment: "Entry of the list of triggers: an app opens or quits, the power is connected, the Mac wakes. A short phrase.")
+            : edge
             ? Loc.string("A screen corner or edge", comment: "Entry of the list of triggers. A noun phrase, like the other entries.")
             : mouse
             ? Loc.string("A mouse button", comment: "Entry of the list of triggers: a button of a mouse beyond left and right. A noun phrase, like the other entries.")
@@ -193,6 +201,8 @@ public enum TriggerCatalog {
             keywords = [Loc.string("modifier alone single tap left right command option control shift", comment: "Search words for a modifier key (Command, Option, Control, Shift, left or right) pressed on its own, separated by spaces. Not shown. Use the macOS names of the modifier keys.")]
         case .mouseButton:
             keywords = [Loc.string("mouse button middle back forward side", comment: "Search words for the buttons of a mouse, separated by spaces. Not shown.")]
+        case .systemEvent:
+            keywords = [Loc.string("app opens quits launch power adapter battery charger wake sleep event", comment: "Search words for triggers that happen on the Mac itself, separated by spaces. Not shown.")]
         case .screenEdge:
             keywords = [Loc.string("screen corner edge hot pointer wheel", comment: "Search words for the corners and edges of the screen, separated by spaces. Not shown.")]
         case .keyChord:
@@ -238,6 +248,7 @@ public enum TriggerCatalog {
         case .trackpadShape: return .shape
         case .keyboardShortcut, .keyDoublePress, .keyChord, .keySequence, .typedText, .modifierTap: return .keyboard
         case .mouseButton, .screenEdge: return .mouse
+        case .systemEvent: return .system
         }
     }
 
@@ -296,6 +307,7 @@ public enum TriggerCatalog {
         case .modifierTap: return "command.square"
         case .mouseButton: return "computermouse"
         case .screenEdge: return "rectangle.inset.topleft.filled"
+        case .systemEvent: return "bolt"
         case .keySequence: return "list.bullet.indent"
         case .typedText: return "character.cursor.ibeam"
         case .trackpadEdgeSlide(let edge):
