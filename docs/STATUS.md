@@ -14,6 +14,13 @@
 - a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
 <!-- summary:end -->
 
+## 2026-12-31 — The dex command line (branch `feat/dex-cli`)
+
+Done: ADR-0069. `Dexterity dex status|list|run|awake|sleep` asks the running app over a user-only socket; off until switched
+on in General, which shows the alias line. It can do no more than a `dexterity://` link, plus Keep Awake.
+Checked: `./scripts/check.sh` on the head commit; `DexTests` (a real socket on a temporary path, fake answers).
+Left: never run against the installed app.
+
 ## 2026-12-31 — Doubled letters of a worn keyboard (#112, branch `feat/key-debounce`)
 
 Done: a setting in Keyboard, beside quit protection (off by default): a key pressed again within 20 to 80 ms of its release

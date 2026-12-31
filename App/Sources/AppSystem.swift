@@ -12,6 +12,8 @@ struct AppSystem {
     var openPrivacySettings: (Permission) -> Void = { _ in }
     var openLoginItemsSettings: () -> Void = {}
     var language = LanguageStore.inMemory()
+    /// The socket of the `dex` command line (ADR-0069).
+    var dex = DexAccess()
     var restart: @MainActor (AppModel) -> Void = { _ in }
 
     /// Hands over the `dexterity://` links the app is opened with. By default none arrive.
@@ -24,6 +26,7 @@ struct AppSystem {
                   openPrivacySettings: { Permissions.openSettings(for: $0) },
                   openLoginItemsSettings: { SMAppService.openSystemSettingsLoginItems() },
                   language: .live,
+                  dex: .live,
                   restart: { AppRestart.now(model: $0) },
                   receiveLinks: { take in MainActor.assumeIsolated { LinkDelegate.receive(take) } })
     }

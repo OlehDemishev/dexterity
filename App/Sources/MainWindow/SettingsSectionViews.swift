@@ -75,6 +75,7 @@ struct GeneralSectionView: View {
                 AppearanceSettingsSection()
                 LanguageSettingsSection()
                 UpdatesSettingsSection()
+                DexSettingsSection()
                 FilesSection()
             }
             .lookForm()

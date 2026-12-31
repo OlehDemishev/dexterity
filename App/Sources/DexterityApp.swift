@@ -12,6 +12,7 @@ struct DexterityApp: App {
     @StateObject private var appearance = AppearanceModel()
 
     init() {
+        DexAccess.runIfRequested()  // ADR-0069: the command line only asks the running app and exits
         #if DEXTERITY_KEYCHAIN_PROBE
         KeychainProbe.runIfRequested()  // ADR-0034 proof builds only; exits before the model is made
         #endif
