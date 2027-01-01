@@ -20,4 +20,10 @@ final class FinderShortcutsTests: XCTestCase {
         let taken: Set = ["untitled.txt", "untitled 2.txt"]
         XCTAssertEqual(FinderCut.freeName("untitled", extension: "txt", taken: taken.contains), "untitled 3.txt")
     }
+
+    func testWhatPressesKeysWaitsForApproval() {
+        XCTAssertTrue(Action.system(command: .finderCut).needsApproval)
+        XCTAssertTrue(Action.system(command: .finderPaste).needsApproval)
+        XCTAssertFalse(Action.system(command: .finderNewFile).needsApproval)
+    }
 }
