@@ -1104,6 +1104,8 @@
 	<string>Spotlight-Suche anzeigen</string>
 	<key>Show contextual menu</key>
 	<string>Kontextmenü einblenden</string>
+	<key>Show listening ports</key>
+	<string>Offene Ports anzeigen</string>
 	<key>Show menu shortcuts</key>
 	<string>Menü-Kurzbefehle anzeigen</string>
 	<key>Show snippets</key>

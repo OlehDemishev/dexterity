@@ -16,6 +16,7 @@ struct AppSystem {
     var dex = DexAccess()
     /// What the clipboard history reads and writes (ADR-0075).
     var clipboard = ClipboardAccess()
+    var ports = PortAccess()
     var utilityDefaults: UserDefaults?
     /// Where the Scratchpad keeps its text; nil keeps it in memory.
     var scratchpadFile: URL?
@@ -35,6 +36,7 @@ struct AppSystem {
                   language: .live,
                   dex: .live,
                   clipboard: .live,
+                  ports: .live,
                   utilityDefaults: .standard,
                   scratchpadFile: ScratchpadModel.defaultFile,
                   serveShortcuts: { DexterityIntents.engine = $0 },

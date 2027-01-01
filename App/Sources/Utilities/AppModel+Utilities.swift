@@ -10,6 +10,8 @@ import DexterityCore
             }
         case .shelf:
             utilityWindows.show(utility, title: utility.name, size: utility.size) { ShelfView(model: shelf) }
+        case .ports:
+            utilityWindows.show(utility, title: utility.name, size: utility.size) { PortsView(model: ports) }
         case .scratchpad:
             utilityWindows.show(utility, title: utility.name, size: utility.size) { ScratchpadView(model: scratchpad) }
         }
