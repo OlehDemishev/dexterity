@@ -1920,8 +1920,6 @@
 	<string>будь-якій програмі</string>
 	<key>any app except %@</key>
 	<string>будь-якій програмі, крім %@</string>
-	<key>app opens quits launch power adapter battery charger wake sleep event</key>
-	<string>програма відкрити завершити запуск живлення адаптер акумулятор зарядка пробудження сон подія</string>
 	<key>app opens quits launch power adapter battery charger wake sleep event time clock usb bluetooth device wifi network clipboard copy</key>
 	<string>програма відкрити завершити запуск живлення адаптер акумулятор зарядка пробудження сон подія час годинник usb bluetooth пристрій wifi мережа буфер копіювати</string>
 	<key>apps like Safari go back or forward a page</key>
