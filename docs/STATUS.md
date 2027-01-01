@@ -20,6 +20,12 @@
   copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
 <!-- summary:end -->
 
+## 2027-01-01 — Brightness over DDC (step 6, branch `feat/ddc-into-main`)
+
+Done: ADR-0076. The brightness slide now reaches a monitor over DDC when macOS cannot change it and BetterDisplay is not running. Only with one such monitor.
+Checked: `./scripts/check.sh` on the head commit; `DDCPacketTests` (bytes and checksums). Nothing was sent to a monitor.
+Left: never tried on the LG: quit BetterDisplay, slide on the edge, watch the monitor.
+
 ## 2027-01-01 — Homebrew manager (step 6, branch `feat/homebrew`)
 
 Done: a utility window “Homebrew” (ADR-0075): installed formulae and casks with what can be upgraded, check for updates,

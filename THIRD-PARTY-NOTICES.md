@@ -39,6 +39,11 @@ Vorssaint. Adapted parts say so in the header of their file: the reading of list
 matching Library files to an app (`DexterityCore/Utilities/AppLeftovers.swift`).
 Name and logo are not used.
 
+## m1ddc (approach)
+
+https://github.com/waydabber/m1ddc, MIT. `DexterityEngine/System/DDCMonitor.swift` is written after its use of the `IOAVService`
+calls; no file was copied.
+
 ## AudioCap (approach)
 
 Taking an app's sound with Core Audio process taps (`DexterityEngine/System/AppAudioSystem.swift`, module "App volume") is

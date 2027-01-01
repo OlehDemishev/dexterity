@@ -78,3 +78,4 @@ Decided on 2026-12-16. One page per decision: what we decided and why. Change a 
 - [0073. The MCP server and the HTTP door offer what `dex` offers](0073-mcp-and-http.md)
 - [0074. A volume and an output for each app](0074-app-volume.md)
 - [0075. Small utilities are windows of the app](0075-utility-windows.md)
+- [0076. Brightness over DDC, after the other ways](0076-brightness-over-ddc.md)
