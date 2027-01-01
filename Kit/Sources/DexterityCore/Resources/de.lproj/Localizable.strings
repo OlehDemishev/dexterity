@@ -1100,6 +1100,8 @@
 	<string>Finder-Suchfenster anzeigen</string>
 	<key>Show Help menu</key>
 	<string>Hilfemenü anzeigen</string>
+	<key>Show Homebrew packages</key>
+	<string>Homebrew-Pakete anzeigen</string>
 	<key>Show Notification Center</key>
 	<string>Mitteilungszentrale einblenden</string>
 	<key>Show Spotlight search</key>

@@ -1100,6 +1100,8 @@
 	<string>Показати вікно пошуку Finder</string>
 	<key>Show Help menu</key>
 	<string>Показати меню довідки</string>
+	<key>Show Homebrew packages</key>
+	<string>Показати пакети Homebrew</string>
 	<key>Show Notification Center</key>
 	<string>Показати Центр сповіщень</string>
 	<key>Show Spotlight search</key>

@@ -16,6 +16,8 @@ import DexterityCore
             utilityWindows.show(utility, title: utility.name, size: utility.size) { UninstallerView(model: uninstaller) }
         case .cleaner:
             utilityWindows.show(utility, title: utility.name, size: utility.size) { CleanerView(model: cleaner) }
+        case .homebrew:
+            utilityWindows.show(utility, title: utility.name, size: utility.size) { HomebrewView(model: homebrew) }
         case .scratchpad:
             utilityWindows.show(utility, title: utility.name, size: utility.size) { ScratchpadView(model: scratchpad) }
         }

@@ -15,13 +15,13 @@ struct CommandRun {
 enum CommandOutput {
     /// `done` comes on a background thread. `keepErrors`: what it wrote to the error output, which must be short.
     static func run(_ path: String, _ arguments: [String], limit: TimeInterval, keepErrors: Bool = false,
-                    done: @escaping (CommandRun) -> Void) {
+                    environment: [String: String] = ["LC_ALL": "en_US.UTF-8"], done: @escaping (CommandRun) -> Void) {
         DispatchQueue.global(qos: .utility).async {
             let process = Process()
             process.executableURL = URL(fileURLWithPath: path)
             process.arguments = arguments
             // Numbers with a point, names as UTF-8.
-            process.environment = ["LC_ALL": "en_US.UTF-8"]
+            process.environment = environment
             let pipe = Pipe()
             let errors = keepErrors ? Pipe() : nil
             process.standardOutput = pipe

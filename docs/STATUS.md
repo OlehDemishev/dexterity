@@ -20,6 +20,14 @@
   copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
 <!-- summary:end -->
 
+## 2027-01-01 — Homebrew manager (step 6, branch `feat/homebrew`)
+
+Done: a utility window “Homebrew” (ADR-0075): installed formulae and casks with what can be upgraded, check for updates,
+upgrade one or all, uninstall after a question. One command at a time; names that could be options are never passed on.
+Written here: Vorssaint's manager is a far larger thing of its own.
+Checked: `./scripts/check.sh` on the head commit; `BrewPackagesTests`. `brew` was not run.
+Left: never tried with the real Homebrew; a cask that asks for an administrator's password fails and says so.
+
 ## 2027-01-01 — Cleaner (step 6, branch `feat/cleaner`)
 
 Done: a utility window “Cleaner” (ADR-0075): caches, logs and Xcode build files of the user, largest first, nothing chosen

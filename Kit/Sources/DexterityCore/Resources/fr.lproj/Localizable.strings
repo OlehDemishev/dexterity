@@ -1100,6 +1100,8 @@
 	<string>Afficher la fenêtre de recherche du Finder</string>
 	<key>Show Help menu</key>
 	<string>Afficher le menu d’aide</string>
+	<key>Show Homebrew packages</key>
+	<string>Afficher les paquets Homebrew</string>
 	<key>Show Notification Center</key>
 	<string>Afficher le centre de notifications</string>
 	<key>Show Spotlight search</key>
