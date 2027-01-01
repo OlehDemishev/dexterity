@@ -334,6 +334,8 @@
 	<string>Elige qué columna contiene el texto.</string>
 	<key>Circle</key>
 	<string>Círculo</string>
+	<key>Clean up caches and logs…</key>
+	<string>Limpiar cachés y registros…</string>
 	<key>Click</key>
 	<string>Clic</string>
 	<key>Click of mouse button %lld</key>

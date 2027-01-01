@@ -98,3 +98,32 @@ enum FileRemoval {
         urls.filter { (try? FileManager.default.trashItem(at: $0, resultingItemURL: nil)) == nil }
     }
 }
+
+/// What the Cleaner reads and does (ADR-0075), under the same rules as the Uninstaller.
+public struct CleanerAccess: Sendable {
+    public var items: @Sendable () -> [(place: CleanerPlace, item: RemovableItem)]
+    public var trash: @Sendable ([URL]) -> [URL]
+
+    public init(items: @escaping @Sendable () -> [(place: CleanerPlace, item: RemovableItem)] = { [] },
+                trash: @escaping @Sendable ([URL]) -> [URL] = { $0 }) {
+        (self.items, self.trash) = (items, trash)
+    }
+
+    public static func live(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> CleanerAccess {
+        CleanerAccess(items: { found(home: home) }, trash: { FileRemoval.trash($0) })
+    }
+
+    /// The largest first; entries under a megabyte are not worth a line.
+    static func found(home: URL, smallest: Int64 = 1_000_000) -> [(place: CleanerPlace, item: RemovableItem)] {
+        var found: [(place: CleanerPlace, item: RemovableItem)] = []
+        for place in CleanerPlace.allCases {
+            let folder = home.appendingPathComponent(place.folder)
+            for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where place.mayOffer(name) {
+                let url = folder.appendingPathComponent(name)
+                let bytes = FileRemoval.size(url)
+                if bytes >= smallest { found.append((place, RemovableItem(url: url, bytes: bytes, chosen: false))) }
+            }
+        }
+        return found.sorted { $0.item.bytes > $1.item.bytes }
+    }
+}

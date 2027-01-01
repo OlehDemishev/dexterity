@@ -14,6 +14,8 @@ import DexterityCore
             utilityWindows.show(utility, title: utility.name, size: utility.size) { PortsView(model: ports) }
         case .uninstaller:
             utilityWindows.show(utility, title: utility.name, size: utility.size) { UninstallerView(model: uninstaller) }
+        case .cleaner:
+            utilityWindows.show(utility, title: utility.name, size: utility.size) { CleanerView(model: cleaner) }
         case .scratchpad:
             utilityWindows.show(utility, title: utility.name, size: utility.size) { ScratchpadView(model: scratchpad) }
         }

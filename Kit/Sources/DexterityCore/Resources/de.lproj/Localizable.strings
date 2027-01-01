@@ -334,6 +334,8 @@
 	<string>Wähle aus, welche Spalte den Text enthält.</string>
 	<key>Circle</key>
 	<string>Kreis</string>
+	<key>Clean up caches and logs…</key>
+	<string>Caches und Protokolle bereinigen …</string>
 	<key>Click</key>
 	<string>Klicken</string>
 	<key>Click of mouse button %lld</key>

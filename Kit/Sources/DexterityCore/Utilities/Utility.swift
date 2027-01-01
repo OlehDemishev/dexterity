@@ -2,7 +2,7 @@ import Foundation
 
 /// The small windows of ADR-0075: each is opened from General or by a rule.
 public enum Utility: String, CaseIterable, Sendable {
-    case clipboardHistory, shelf, scratchpad, ports, uninstaller
+    case clipboardHistory, shelf, scratchpad, ports, uninstaller, cleaner
 }
 
 extension SystemCommand {
@@ -14,6 +14,7 @@ extension SystemCommand {
         case .showScratchpad: return .scratchpad
         case .showPorts: return .ports
         case .showUninstaller: return .uninstaller
+        case .showCleaner: return .cleaner
         default: return nil
         }
     }
