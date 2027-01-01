@@ -22,7 +22,7 @@ public struct FinderCut: Equatable, Sendable {
     public mutating func paste(changeCount: Int) -> KeyCombo {
         let move = cutAt == changeCount
         cutAt = nil
-        return KeyCombo(key: "v", modifiers: move ? [.cmd, .alt] : [.cmd])
+        return KeyCombo(key: "v", modifiers: move ? [.cmd, .opt] : [.cmd])
     }
 
     /// A name for a new text file that is not taken: “untitled.txt”, “untitled 2.txt”, …
