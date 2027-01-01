@@ -2,10 +2,10 @@
 
 <!-- summary:start -->
 **Stage:** step 6 (utilities) is built; the agent's part of step 7 (security pass, README) is done
-**Updated:** 2027-01-01
+**Updated:** 2027-01-02
 
 **Now:**
-- utilities, Finder actions, brightness over DDC, radial menu and switcher pictures are written; none was tried on screen
+- utilities, Finder actions, brightness over DDC, radial menu and switcher pictures are merged (PR 248 to 258); none was tried on screen
 
 **Next:**
 - fixes from Oleh's hand check
@@ -18,6 +18,14 @@
 - hand check, older: fans (yes to install the helper), windows and the mouse, Scale steps, system-event rules, import,
   `dex` and an AI agent, mute microphone and clean link, F1 to F12 on the Air (PR 162)
 <!-- summary:end -->
+
+## 2027-01-02 — Where the checks of PR 248 to 258 ran (branch `docs/step6-landed`)
+
+Done: all eleven merged, each after a green full check of its head commit.
+Checked: GitHub CI for every head but one. PR 253 (brightness over DDC, commit 29472f9) ran on the Mac mini with
+`./scripts/check.sh`, all passed: GitHub gave its run no macOS runner twice, and the one run that did start failed only in the
+app switcher test fixed in PR 258.
+Left: the runners' shortage is GitHub's; nothing to do in the repository.
 
 ## 2027-01-01 — A shaky app switcher test (#203, branch `fix/open-points`)
 
