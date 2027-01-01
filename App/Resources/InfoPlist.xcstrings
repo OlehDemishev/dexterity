@@ -7,43 +7,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity führt die AppleScript-Aktionen deiner Regeln aus und schaltet den Dunkelmodus um oder entleert den Papierkorb, wenn du es willst."
+            "value" : "Dexterity führt die AppleScript-Aktionen deiner Regeln aus und schaltet den Dunkelmodus um, entleert den Papierkorb oder legt neue Dateien im Finder an, wenn du es willst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity runs the AppleScript actions in your rules, and switches Dark Mode and empties the Trash when you ask."
+            "value" : "Dexterity runs the AppleScript actions in your rules, and switches Dark Mode, empties the Trash and makes new files in Finder when you ask."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity ejecuta las acciones de AppleScript de tus reglas, y activa o desactiva el modo oscuro y vacía la papelera cuando se lo pides."
+            "value" : "Dexterity ejecuta las acciones de AppleScript de tus reglas, y activa o desactiva el modo oscuro, vacía la papelera y crea archivos nuevos en el Finder cuando se lo pides."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity exécute les actions AppleScript de vos règles, et active ou désactive le mode sombre ou vide la corbeille à votre demande."
+            "value" : "Dexterity exécute les actions AppleScript de vos règles, et active ou désactive le mode sombre, vide la corbeille ou crée de nouveaux fichiers dans le Finder à votre demande."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity wykonuje czynności AppleScript z Twoich reguł oraz przełącza tryb ciemny i opróżnia Kosz, gdy o to poprosisz."
+            "value" : "Dexterity wykonuje czynności AppleScript z Twoich reguł oraz przełącza tryb ciemny, opróżnia Kosz i tworzy nowe pliki w Finderze, gdy o to poprosisz."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity выполняет действия AppleScript из ваших правил, а также включает и выключает тёмный режим и очищает Корзину, когда вы этого хотите."
+            "value" : "Dexterity выполняет действия AppleScript из ваших правил, а также включает и выключает тёмный режим, очищает Корзину и создаёт новые файлы в Finder, когда вы этого хотите."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dexterity виконує дії AppleScript з ваших правил, а також вмикає чи вимикає темний режим і очищає Смітник, коли ви цього хочете."
+            "value" : "Dexterity виконує дії AppleScript з ваших правил, а також вмикає чи вимикає темний режим, очищає Смітник і створює нові файли у Finder, коли ви цього хочете."
           }
         }
       }

@@ -47,7 +47,7 @@
     <key>NSAudioCaptureUsageDescription</key>
     <string>Dexterity takes an app’s sound to play it at the volume and output you chose for it. Nothing is kept or sent.</string>
     <key>NSAppleEventsUsageDescription</key>
-    <string>Dexterity runs the AppleScript actions in your rules, and switches Dark Mode and empties the Trash when you ask.</string>
+    <string>Dexterity runs the AppleScript actions in your rules, and switches Dark Mode, empties the Trash and makes new files in Finder when you ask.</string>
     <key>NSLocationUsageDescription</key>
     <string>macOS shows the name of a Wi-Fi network only with access to your location. Dexterity needs the name for your rules that start from a network, and keeps no location.</string>
     <key>NSLocationWhenInUseUsageDescription</key>

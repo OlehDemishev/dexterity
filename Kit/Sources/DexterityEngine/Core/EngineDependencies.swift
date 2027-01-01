@@ -83,6 +83,8 @@ struct EngineDependencies {
     var haptics: HapticPlaying = NoHaptics()
     /// The keys of "Press several keys" (#108, ADR-0053). The default posts nothing, so a test never posts a real key; `live` does.
     var keySender: KeySending = NoKeySending()
+    /// Cut, paste and new file in Finder. The default knows and does nothing.
+    var finder = FinderAccess()
     /// The keys, clicks and window places of a macro (#114, ADR-0061). The default posts and reads nothing; `live` is real.
     var macroSystem: MacroSystem = NoMacroSystem()
     /// How a macro's waits go. Tests make them short.
@@ -198,6 +200,7 @@ struct EngineDependencies {
         ownUI: OwnUIMonitor(),
         haptics: TrackpadHaptics(),
         keySender: SystemKeySending(),
+        finder: .live,
         macroSystem: SystemMacroSystem(),
         clipboard: SystemClipboard(),
         inputMethods: SystemInputMethods(),
