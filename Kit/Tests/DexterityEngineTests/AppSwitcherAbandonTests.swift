@@ -24,6 +24,14 @@ final class AppSwitcherAbandonTests: XCTestCase {
         XCTAssertFalse(owner.isHolding, message, line: line)
     }
 
+    /// The catch-up is under way once a Tab is out. A fixed sleep was not enough on a loaded machine (#203): with no Tab
+    /// posted yet there is rightly no Escape.
+    private func waitForATab(_ fake: FakeSwitcherKeys, line: UInt = #line) {
+        let deadline = Date().addingTimeInterval(10)
+        while !fake.events.contains(.tab), Date() < deadline { Thread.sleep(forTimeInterval: 0.002) }
+        XCTAssertTrue(fake.events.contains(.tab), "the catch-up began", line: line)
+    }
+
     // MARK: - 1: an abandoned worker still posts Command up
 
     func testAWorkerThatIsSlowInCommandDownStillLetsGoOfIt() {
@@ -134,7 +142,7 @@ final class AppSwitcherAbandonTests: XCTestCase {
         fake.behavior = { event in (event == .tab || event == .shiftTab ? 0.05 : 0, false) }
         XCTAssertTrue(owner.begin(token: 1))
         owner.frame(token: 1, position: 8)
-        Thread.sleep(forTimeInterval: 0.2)
+        waitForATab(fake)
         owner.finish(token: 1, pick: true)
         fake.secureInput = true
         assertLetGo(owner, fake, "secure")
@@ -151,7 +159,7 @@ final class AppSwitcherAbandonTests: XCTestCase {
         fake.behavior = { event in (event == .tab || event == .shiftTab ? 0.05 : 0, false) }
         XCTAssertTrue(owner.begin(token: 1))
         owner.frame(token: 1, position: 8)
-        Thread.sleep(forTimeInterval: 0.2)
+        waitForATab(fake)
         owner.finish(token: 1, pick: true)
         owner.close()
         assertLetGo(owner, fake, "closed")

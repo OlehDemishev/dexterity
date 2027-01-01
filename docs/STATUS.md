@@ -19,6 +19,14 @@
   `dex` and an AI agent, mute microphone and clean link, F1 to F12 on the Air (PR 162)
 <!-- summary:end -->
 
+## 2027-01-01 — A shaky app switcher test (#203, branch `fix/open-points`)
+
+Done: the two Secure Input / close tests of `AppSwitcherAbandonTests` wait for the first Tab instead of sleeping 0.2 s; the
+assertions are the same. One of them failed on a loaded GitHub runner (DDC branch), where no Tab had been posted yet.
+Checked: `swift test --filter AppSwitcherAbandonTests`; GitHub CI on the head commit. Two CI runs got no macOS runner from
+GitHub and were started again on the same commits.
+Left: #203 stays open for its second test.
+
 ## 2027-01-01 — Security pass over the new doors (step 7, branch `fix/open-points`)
 
 Done: `docs/SECURITY-AUDIT.md`, section of 2027-01-01. Fixed: rules that cut or paste in Finder wait for approval; an import
