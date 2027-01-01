@@ -23,6 +23,7 @@ extension Utility {
         case .clipboardHistory: return String(localized: "Clipboard History", comment: "Name of a small tool, on its window and in the list of utilities.")
         case .shelf: return String(localized: "Shelf", comment: "Name of a small tool where files are put aside, on its window and in the list of utilities.")
         case .ports: return String(localized: "Ports", comment: "Name of a small tool that lists network ports, on its window and in the list of utilities.")
+        case .uninstaller: return String(localized: "Uninstaller", comment: "Name of a small tool that removes apps, on its window and in the list of utilities.")
         case .scratchpad: return String(localized: "Scratchpad", comment: "Name of a small tool for quick notes, on its window and in the list of utilities.")
         }
     }
@@ -32,6 +33,7 @@ extension Utility {
         case .clipboardHistory: return NSSize(width: 420, height: 460)
         case .shelf: return NSSize(width: 360, height: 320)
         case .scratchpad: return NSSize(width: 420, height: 360)
+        case .uninstaller: return NSSize(width: 520, height: 460)
         case .ports: return NSSize(width: 520, height: 440)
         }
     }

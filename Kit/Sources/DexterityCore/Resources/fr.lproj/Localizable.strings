@@ -1760,6 +1760,8 @@
 	<string>Appareil USB « %@ » débranché</string>
 	<key>USB keyboard %@</key>
 	<string>Clavier USB %@</string>
+	<key>Uninstall an app…</key>
+	<string>Désinstaller une app…</string>
 	<key>Until switched off</key>
 	<string>Jusqu’à désactivation</string>
 	<key>Untitled</key>

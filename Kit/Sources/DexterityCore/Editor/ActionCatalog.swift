@@ -718,6 +718,7 @@ extension SystemCommand {
         case .cleanLink: return Loc.string("Remove tracking from the copied link", comment: "System command: takes the tracking parameters off the web address on the clipboard.")
         case .showShelf: return Loc.string("Show the Shelf", comment: "System command: opens the window where files are put aside. Shelf is the name of the tool.")
         case .showScratchpad: return Loc.string("Show the Scratchpad", comment: "System command: opens the window for quick notes. Scratchpad is the name of the tool.")
+        case .showUninstaller: return Loc.string("Uninstall an app…", comment: "System command: opens the window that removes an app and its files.")
         case .showPorts: return Loc.string("Show listening ports", comment: "System command: opens the window with the network ports programs of this Mac wait on.")
         case .showClipboardHistory: return Loc.string("Show the clipboard history", comment: "System command: opens the window with what was copied lately.")
         case .screenshotToClipboard: return Loc.string("Copy a screenshot of an area", comment: "System command: the user drags over a part of the screen; its picture goes to the clipboard.")
@@ -749,6 +750,7 @@ extension SystemCommand {
         case .showShelf: return "tray"
         case .showScratchpad: return "note.text"
         case .showPorts: return "network"
+        case .showUninstaller: return "xmark.bin"
         case .screenshotToClipboard: return "camera.viewfinder"
         case .screenshotToFile: return "camera"
         case .recordScreen: return "record.circle"

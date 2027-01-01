@@ -1760,6 +1760,8 @@
 	<string>USB-Gerät „%@“ getrennt</string>
 	<key>USB keyboard %@</key>
 	<string>USB-Tastatur %@</string>
+	<key>Uninstall an app…</key>
+	<string>App deinstallieren …</string>
 	<key>Until switched off</key>
 	<string>Bis zum Ausschalten</string>
 	<key>Untitled</key>

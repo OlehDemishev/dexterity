@@ -1,5 +1,6 @@
 import AppKit
 import DexterityCore
+import DexterityEngine
 
 /// The utility windows (ADR-0075), on files of a temp folder: nothing of this Mac's clipboard or notes is touched.
 let utilitiesChecks: [Check] = [
@@ -29,5 +30,25 @@ let utilitiesChecks: [Check] = [
         model.text = "new"
         model.write()
         h.expect((try? Data(contentsOf: file)) == bytes, "the unreadable file was written over")
+    },
+    Check(name: "utilities: the uninstaller moves what is chosen, and nothing of a running app") { h in
+        final class Moved: @unchecked Sendable { var urls: [URL] = []; var running = true }
+        let moved = Moved()
+        let app = RemovableApp(url: URL(fileURLWithPath: "/Applications/X.app"), name: "X", bundleID: "com.vendor.x")
+        let items = [RemovableItem(url: app.url, bytes: 10, chosen: true),
+                     RemovableItem(url: URL(fileURLWithPath: "/tmp/look-alike"), bytes: 5, chosen: false)]
+        let model = UninstallerModel(access: UninstallAccess(apps: { [app] }, items: { _ in items }, isRunning: { _ in moved.running },
+                                                             trash: { moved.urls = $0; return [] }))
+        model.choose(app)
+        model.flush(); h.pump()
+        h.expect(model.chosenBytes == 10, "a look-alike is chosen by itself")
+        model.remove()
+        model.flush(); h.pump()
+        h.expect(moved.urls.isEmpty && model.running, "the files of a running app were moved")
+        moved.running = false
+        model.remove()
+        model.flush(); h.pump()
+        h.expect(moved.urls == [app.url], "not exactly what was chosen was moved: \(moved.urls)")
+        h.expect(model.items.map(\.id) == ["/tmp/look-alike"], "the list still shows what is gone")
     }
 ]

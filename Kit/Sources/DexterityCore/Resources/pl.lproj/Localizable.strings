@@ -1760,6 +1760,8 @@
 	<string>Odłączono urządzenie USB „%@”</string>
 	<key>USB keyboard %@</key>
 	<string>Klawiatura USB %@</string>
+	<key>Uninstall an app…</key>
+	<string>Odinstaluj aplikację…</string>
 	<key>Until switched off</key>
 	<string>Do wyłączenia</string>
 	<key>Untitled</key>
