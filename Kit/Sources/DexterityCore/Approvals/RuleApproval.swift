@@ -28,7 +28,8 @@ extension Action {
             return executesCode
         case .system(let command):
             // Emptying the Trash cannot be undone (ADR-0062 point 6): a rules file from elsewhere must not ask for it by itself.
-            return command == .emptyTrash
+            // Cut and paste in Finder press ⌘X and ⌘V in whatever app is in front: like "Send shortcut".
+            return command == .emptyTrash || command == .finderCut || command == .finderPaste
         case .quitFrontApp, .forceQuitFrontApp, .hideFrontApp, .closeFrontWindow, .minimizeFrontWindow,
              .openApp, .snapWindow, .snapToArea, .restoreLayout, .showHUD, .delay, .adjustLevel, .switchWindows,
              .setVariable, .toggleVariable, .showSnippets, .switchLayout, .keepAwake, .showMenuShortcuts:
