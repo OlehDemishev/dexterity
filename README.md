@@ -656,16 +656,27 @@ A snippet of several lines or of more than 200 characters is pasted rather than 
 2,000 characters), and the clipboard is put back a moment
 later. Pasting is no protection in a terminal: some shells run every pasted line at once.
 
+## Utilities
+
+Small windows that open from General → Utilities, or by a rule's action. They leave the app you work in where it is.
+
+- **Clipboard History** (off by default): the last texts you copied, in memory only; what password managers mark as secret is
+  left out.
+- **Shelf**: put files aside and drag them out again; the files stay where they are. **Scratchpad**: one sheet of notes.
+- **Command Bar**: one field for your rules, these tools and your apps. **Radial Menu**: up to eight rules around the pointer.
+- **Uninstaller** and **Cleaner**: an app with its files, or caches, logs and build files, to the Trash — never deleted.
+- **Ports**: what your programs listen on. **Homebrew**: upgrade and uninstall packages.
+- Actions for rules: screenshots, screen recording, text from the screen, a colour picker, cut and paste of files in Finder, a
+  new text file, and the brightness of a monitor over DDC.
+
 ## Not there yet
 
 These are planned (see the [roadmap](docs/plan/ROADMAP.md)), not in this beta:
 
-- Magic Mouse gestures (they need recordings from a real mouse). Edge sliders for other levels (keyboard
-  backlight, external monitors over DDC).
-- Leader sequences (designed, ADR-0052), layout switching, ⌘Q protection, a shortcut cheat sheet (step 3, under way).
-- Window layouts, Alt-Tab, mouse buttons and scrolling.
-- Utilities such as clipboard history and per-app volume.
-- Homebrew install, more languages.
+- Magic Mouse gestures (they need recordings from a real mouse).
+- F1 to F12 per app (ADR-0059), and switching off the built-in keyboard.
+- Quitting chosen apps when their last window closes.
+- Homebrew install.
 
 ---
 

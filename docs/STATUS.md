@@ -20,6 +20,13 @@
   copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
 <!-- summary:end -->
 
+## 2027-01-01 — Security pass over the new doors (step 7, branch `fix/open-points`)
+
+Done: `docs/SECURITY-AUDIT.md`, section of 2027-01-01. Fixed: rules that cut or paste in Finder wait for approval; an import
+never reads a file whose size it cannot tell.
+Checked: `./scripts/check.sh` on the head commit.
+Left: nothing of step 7 beyond this and the README; website, Homebrew cask, trademark check and the stable release are Oleh's.
+
 ## 2027-01-01 — Open points of ADR-0066 and ADR-0067 (branch `fix/open-points`)
 
 Done: the resting time of screen corners and edges can be 0.2, 0.4, 0.6 or 1 s (section Mouse). The Sendable warning of the

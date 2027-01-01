@@ -51,7 +51,8 @@ final class AppImportModel: ObservableObject {
         result = nil
         failure = nil
         isPresented = true
-        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+        // A file whose size cannot be told is not read at all.
+        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? Int.max
         let data = size <= AppImport.maxBytes ? try? Data(contentsOf: url) : nil
         let found = data.flatMap { AppImport.read($0, bundleID: { Bundle(path: $0)?.bundleIdentifier }) }
         guard let found, case .rules(let rules) = app.engine.execute(.listRules, from: .ui) else {
