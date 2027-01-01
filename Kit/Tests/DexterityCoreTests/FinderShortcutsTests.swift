@@ -5,7 +5,7 @@ final class FinderShortcutsTests: XCTestCase {
     func testAPasteMovesOnlyWhatIsStillCut() {
         var cut = FinderCut()
         cut.copied(before: 4, after: 5)
-        XCTAssertEqual(cut.paste(changeCount: 5), KeyCombo(key: "v", modifiers: [.cmd, .alt]))
+        XCTAssertEqual(cut.paste(changeCount: 5), KeyCombo(key: "v", modifiers: [.cmd, .opt]))
         XCTAssertEqual(cut.paste(changeCount: 5), KeyCombo(key: "v", modifiers: [.cmd]), "used up")
         cut.copied(before: 5, after: 6)
         XCTAssertEqual(cut.paste(changeCount: 7), KeyCombo(key: "v", modifiers: [.cmd]), "something else was copied")
