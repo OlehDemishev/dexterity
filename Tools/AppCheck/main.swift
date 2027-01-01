@@ -15,7 +15,8 @@ let allChecks: [Check] = ([
     recordingChecks, complexRulesChecks, snippetChecks, shortcutChecks, shortcutSectionChecks, layoutChecks, keyboardChecks,
     keyboardReviewChecks, keyboardSectionChecks, accessChecks, cleaningChecks, mouseLayerChecks, macroChecks, keepAwakeChecks, macLoadChecks,
     quickActionsChecks, menuChecks, mainWindowChecks, overviewChecks, trackpadSectionChecks, snippetSectionChecks,
-    settingsSectionChecks, outsideRunChecks, menuShortcutsChecks, lookStyleChecks
+    settingsSectionChecks, outsideRunChecks, menuShortcutsChecks, lookStyleChecks,
+    utilitiesChecks
 ] as [[Check]]).flatMap { $0 }
 
 @MainActor

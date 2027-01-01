@@ -98,6 +98,8 @@ final class AppModel: ObservableObject {
     @MainActor private(set) lazy var language = LanguageModel(store: system.language)
     /// What goes past the engine to the Mac itself; nothing in the checks.
     let system: AppSystem
+    @MainActor lazy var shelf = ShelfModel()
+    @MainActor lazy var scratchpad = ScratchpadModel(file: system.scratchpadFile)
     /// The panels of the utilities (ADR-0075).
     @MainActor lazy var utilityWindows = UtilityWindows()
     @MainActor lazy var clipboardHistory = ClipboardHistoryModel(access: system.clipboard, defaults: system.utilityDefaults)

@@ -3830,11 +3830,15 @@ public final class Engine {
             self?.capture(.pickColor)
         }, EngineCommandHandler(.cleanLink) { [weak self] in
             DispatchQueue.main.async { self?.cleanCopiedLink() }
-        }, EngineCommandHandler(.showClipboardHistory) { [weak self] in
-            DispatchQueue.main.async { self?.onUtility?(.clipboardHistory) }
         }, SnippetMenuActionHandler { [weak self] in
             DispatchQueue.main.async { self?.showSnippetMenu() }
         }]
+        for command in SystemCommand.allCases {
+            guard let utility = command.utility else { continue }
+            handlers.append(EngineCommandHandler(command) { [weak self] in
+                DispatchQueue.main.async { self?.onUtility?(utility) }
+            })
+        }
         handlers.append(MenuShortcutsActionHandler { [weak self] in
             DispatchQueue.main.async { self?.showMenuShortcuts() }
         })

@@ -20,6 +20,14 @@
   copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
 <!-- summary:end -->
 
+## 2027-01-01 — Shelf and Scratchpad (branch `feat/shelf-scratchpad`)
+
+Done: two more utility panels (ADR-0075). Shelf: files dropped on it are kept as references, dragged out again, shown in
+Finder; nothing is moved or deleted. Scratchpad: one sheet of notes saved on this Mac. Both open from General → Utilities or
+a rule.
+Checked: `./scripts/check.sh`; `ShelfTests`.
+Left: neither window was seen on screen; dragging in and out was not tried.
+
 ## 2026-12-31 — Utility windows and clipboard history (branch `feat/clipboard-history`)
 
 Done: ADR-0075. General → Utilities opens small panels that leave the app in front where it is; a rule can open them too.

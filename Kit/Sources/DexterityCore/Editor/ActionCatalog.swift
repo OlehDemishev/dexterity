@@ -716,6 +716,8 @@ extension SystemCommand {
         case .nextSpace: return Loc.string("Go to the Space on the right", comment: "System command: show the next desktop (Space). Use macOS's word for Space.")
         case .toggleMicrophone: return Loc.string("Mute or unmute the microphone", comment: "System command: the Mac's microphone goes off or on again.")
         case .cleanLink: return Loc.string("Remove tracking from the copied link", comment: "System command: takes the tracking parameters off the web address on the clipboard.")
+        case .showShelf: return Loc.string("Show the Shelf", comment: "System command: opens the window where files are put aside. Shelf is the name of the tool.")
+        case .showScratchpad: return Loc.string("Show the Scratchpad", comment: "System command: opens the window for quick notes. Scratchpad is the name of the tool.")
         case .showClipboardHistory: return Loc.string("Show the clipboard history", comment: "System command: opens the window with what was copied lately.")
         case .screenshotToClipboard: return Loc.string("Copy a screenshot of an area", comment: "System command: the user drags over a part of the screen; its picture goes to the clipboard.")
         case .screenshotToFile: return Loc.string("Save a screenshot of an area to the Desktop", comment: "System command: the user drags over a part of the screen; its picture becomes a file on the Desktop.")
@@ -743,6 +745,8 @@ extension SystemCommand {
         case .toggleMicrophone: return "mic.slash"
         case .cleanLink: return "link"
         case .showClipboardHistory: return "list.clipboard"
+        case .showShelf: return "tray"
+        case .showScratchpad: return "note.text"
         case .screenshotToClipboard: return "camera.viewfinder"
         case .screenshotToFile: return "camera"
         case .recordScreen: return "record.circle"
