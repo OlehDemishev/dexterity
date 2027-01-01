@@ -334,6 +334,8 @@
 	<string>Выберите, в каком столбце текст.</string>
 	<key>Circle</key>
 	<string>Круг</string>
+	<key>Clean up caches and logs…</key>
+	<string>Очистить кэши и журналы…</string>
 	<key>Click</key>
 	<string>Нажатие</string>
 	<key>Click of mouse button %lld</key>

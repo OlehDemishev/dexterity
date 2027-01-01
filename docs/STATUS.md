@@ -20,6 +20,14 @@
   copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
 <!-- summary:end -->
 
+## 2027-01-01 — Cleaner (step 6, branch `feat/cleaner`)
+
+Done: a utility window “Cleaner” (ADR-0075): caches, logs and Xcode build files of the user, largest first, nothing chosen
+beforehand; what is chosen goes to the Trash. Apple's entries and Dexterity's are left alone. Written here: Vorssaint's cleaner
+is tied to its scheduler and does far more.
+Checked: `./scripts/check.sh` on the head commit; `CleanerPlacesTests`. Nothing of this Mac was moved.
+Left: never run on a real home folder.
+
 ## 2027-01-01 — Uninstaller (step 6, branch `feat/app-uninstaller`)
 
 Done: a utility window “Uninstaller” (ADR-0075): an app of /Applications or ~/Applications with what of `~/Library` is named

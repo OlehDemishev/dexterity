@@ -334,6 +334,8 @@
 	<string>Виберіть, у якому стовпці текст.</string>
 	<key>Circle</key>
 	<string>Коло</string>
+	<key>Clean up caches and logs…</key>
+	<string>Очистити кеші та журнали…</string>
 	<key>Click</key>
 	<string>Клацання</string>
 	<key>Click of mouse button %lld</key>
