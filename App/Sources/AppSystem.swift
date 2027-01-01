@@ -21,6 +21,7 @@ struct AppSystem {
     var uninstall = UninstallAccess()
     var cleaner = CleanerAccess()
     var brew = BrewAccess()
+    var commandBar = CommandBarAccess()
     /// Where the Scratchpad keeps its text; nil keeps it in memory.
     var scratchpadFile: URL?
     /// Lets the Shortcuts actions reach the engine.
@@ -43,6 +44,7 @@ struct AppSystem {
                   uninstall: .live(),
                   cleaner: .live(),
                   brew: .live,
+                  commandBar: .live,
                   utilityDefaults: .standard,
                   scratchpadFile: ScratchpadModel.defaultFile,
                   serveShortcuts: { DexterityIntents.engine = $0 },

@@ -1124,6 +1124,8 @@
 	<string>Mostrar fragmentos</string>
 	<key>Show text</key>
 	<string>Mostrar un texto</string>
+	<key>Show the Command Bar</key>
+	<string>Mostrar la barra de comandos</string>
 	<key>Show the Desktop</key>
 	<string>Mostrar el escritorio</string>
 	<key>Show the Scratchpad</key>

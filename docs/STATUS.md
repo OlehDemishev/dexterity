@@ -20,6 +20,13 @@
   copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
 <!-- summary:end -->
 
+## 2027-01-01 — Command Bar (step 6, branch `feat/command-bar`)
+
+Done: a window with one field for saved rules (run by name), utilities and apps; arrows and Return. A rule can open it
+(bind it to a shortcut). Written here: Vorssaint's is tied to its own feature catalogue.
+Checked: `./scripts/check.sh` on the head commit; `CommandBarSearchTests`.
+Left: the window was not seen on screen; that the field takes the keyboard without bringing Dexterity forward needs a try.
+
 ## 2027-01-01 — Finder shortcuts (step 6, branch `feat/finder-shortcuts`)
 
 Done: three system actions for rules: cut files in Finder, paste (moves what was cut), a new text file in the Finder folder.

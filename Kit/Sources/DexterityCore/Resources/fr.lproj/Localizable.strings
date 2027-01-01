@@ -1124,6 +1124,8 @@
 	<string>Afficher les extraits</string>
 	<key>Show text</key>
 	<string>Afficher un texte</string>
+	<key>Show the Command Bar</key>
+	<string>Afficher la barre de commandes</string>
 	<key>Show the Desktop</key>
 	<string>Afficher le bureau</string>
 	<key>Show the Scratchpad</key>
