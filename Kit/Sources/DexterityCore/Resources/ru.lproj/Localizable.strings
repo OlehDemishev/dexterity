@@ -1920,8 +1920,6 @@
 	<string>любом приложении</string>
 	<key>any app except %@</key>
 	<string>любом приложении, кроме %@</string>
-	<key>app opens quits launch power adapter battery charger wake sleep event</key>
-	<string>программа открыть завершить запуск питание адаптер аккумулятор зарядка пробуждение сон событие</string>
 	<key>app opens quits launch power adapter battery charger wake sleep event time clock usb bluetooth device wifi network clipboard copy</key>
 	<string>программа открыть завершить запуск питание адаптер аккумулятор зарядка пробуждение сон событие время часы usb bluetooth устройство wifi сеть буфер копировать</string>
 	<key>apps like Safari go back or forward a page</key>

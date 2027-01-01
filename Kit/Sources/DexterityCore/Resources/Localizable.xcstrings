@@ -61106,47 +61106,6 @@
         }
       }
     },
-    "app opens quits launch power adapter battery charger wake sleep event" : {
-      "comment" : "Search words for triggers that happen on the Mac itself, separated by spaces. Not shown.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "app öffnen beenden start netzteil batterie ladegerät aufwachen ruhezustand ereignis"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "app ouvrir quitter lancer alimentation adaptateur batterie chargeur réveil veille événement"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "програма відкрити завершити запуск живлення адаптер акумулятор зарядка пробудження сон подія"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "aplikacja otwarcie zakończenie start zasilanie zasilacz bateria ładowarka wybudzenie uśpienie zdarzenie"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "app abrir salir iniciar corriente adaptador batería cargador activar reposo evento"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "программа открыть завершить запуск питание адаптер аккумулятор зарядка пробуждение сон событие"
-          }
-        }
-      }
-    },
     "Radial menu" : {
       "comment" : "The name of the feature that shows some of the user's rules in a circle around the pointer.",
       "localizations" : {

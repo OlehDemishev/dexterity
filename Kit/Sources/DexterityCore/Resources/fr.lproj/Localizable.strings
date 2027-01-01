@@ -1920,8 +1920,6 @@
 	<string>toutes les apps</string>
 	<key>any app except %@</key>
 	<string>toutes les apps sauf %@</string>
-	<key>app opens quits launch power adapter battery charger wake sleep event</key>
-	<string>app ouvrir quitter lancer alimentation adaptateur batterie chargeur réveil veille événement</string>
 	<key>app opens quits launch power adapter battery charger wake sleep event time clock usb bluetooth device wifi network clipboard copy</key>
 	<string>app ouvrir quitter lancer alimentation adaptateur batterie chargeur réveil veille événement heure horloge usb bluetooth appareil wifi réseau presse-papiers copier</string>
 	<key>apps like Safari go back or forward a page</key>
