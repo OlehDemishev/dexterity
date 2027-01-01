@@ -190,3 +190,23 @@ Fan control in the app (2026-12-30): the app bundle carries the helper and regis
 the app's windows' only; no profile is stored, so after a start macOS has the fans; any answer that is not "still held" ends the control
 and it is not taken again. Release checks verify the helper's signature.
 
+## The doors and tools added for 1.0, review of 2027-01-01
+
+Read: the `dex` socket, the HTTP door, the MCP server and its question, the importers, clipboard history, screen capture and
+the utility windows, against the same checklist. No server, account, database or payment exists, so those points stay
+not applicable.
+
+| Door | Result |
+|---|---|
+| `dex` socket | OK: 0600, peer's user checked, one request of at most 4 KB, 2 s to send it, four fixed verbs, only rules that allow outside runs |
+| HTTP door | OK: off by default, 127.0.0.1 only, a 256-bit token in a 0600 file compared in constant time, any `Origin` and a foreign `Host` refused (DNS rebinding), 8 KB, 8 connections, 5 s, no CORS; rules that run code never run |
+| MCP for agents | OK: the same socket; whatever runs or changes is asked of the user, no default button, 60 s without an answer is a no |
+| Importers | Fixed: a file whose size could not be told was read whole. 10 MB, 2000 entries, nothing approved by an import, no rule that outside programs may run |
+| Clipboard history | OK: off by default, memory only, marked (concealed, transient, generated) data is not read, never logged |
+| Screen capture, recording | OK: macOS's permission at first use; only rules start it, and what was captured stays on this Mac |
+| New utility actions | Fixed: "cut" and "paste" in Finder press keys and now wait for approval like "Send shortcut" |
+| Uninstaller, Cleaner | OK: to the Trash only, after a click; Apple's and Dexterity's entries are never offered |
+| Ports, Homebrew | OK: only the user's own processes, SIGTERM after a question, the process' start time checked; package names that could be options are never passed to `brew` |
+| Logs | OK: none of the new code logs |
+
+Open, unchanged: an outside penetration test is not planned; release signing checks run only at release time.

@@ -4127,6 +4127,7 @@ public final class Engine {
         moduleSettings[module.id] = settings
         refreshStatus()
         updatePointerSpeed()
+        updateScreenEdges()
         return .ok
     }
 
@@ -4297,6 +4298,10 @@ public final class Engine {
             } else if paused.value || asleep.value {
                 inputThread.performSync { controller.end() }
             }
+        }
+        if let controller = screenEdges {
+            let rest = (moduleSettings[MouseModule.moduleID].map(PointerSettings.init(settings:)) ?? PointerSettings()).edgeRest
+            inputThread.performSync { controller.restTime = rest }
         }
     }
 

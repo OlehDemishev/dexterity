@@ -34,9 +34,9 @@ final class SnippetMenuModel: ObservableObject {
         results = entries
         self.choose = choose
         self.dismiss = dismiss
-        Task.detached(priority: .userInitiated) { [weak self] in
-            let search = SnippetMenu.Search(entries)
-            await MainActor.run { self?.prepared = search }
+        Task { [weak self] in
+            let search = await Task.detached(priority: .userInitiated) { SnippetMenu.Search(entries) }.value
+            self?.prepared = search
         }
     }
 

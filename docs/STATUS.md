@@ -1,24 +1,47 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** finishing the roadmap: fans, windows, the mouse's wheel and buttons and dexterity:// links are merged
-**Updated:** 2026-12-31
+**Stage:** step 6 (utilities) is built; the agent's part of step 7 (security pass, README) is done
+**Updated:** 2027-01-01
 
 **Now:**
-- six styles (Glass by default) and a Scale of 100 to 150 % in General → Appearance; no outline on sidebar rows
-- keyboard and utilities: the key model seeds (#223), two window points, microphone mute and link cleaning are merged
+- utilities, Finder actions, brightness over DDC, radial menu and switcher pictures are written; none was tried on screen
 
 **Next:**
-- utilities (step 6): Shelf and the rest; step 7
-- #112: the built-in keyboard off (needs root or the Karabiner driver)
+- fixes from Oleh's hand check
+- ADR-0066 point 6 (quit apps with no windows) and ADR-0067 point 7 (per mouse): each needs a trial first
+- 1.0: website, Homebrew cask, trademark check, stable release (Oleh)
 
 **Needs Oleh:**
-- a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
-- try by hand: rules started by the Mac, importing from other apps, `dex`, an AI agent (General)
-- look: try each Scale step (window, menu, a sheet, a popover) and click through the sidebar
-- try by hand: a window layout that opens a closed app, an own area for an edge, “mute the microphone”, “remove tracking from the
-  copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
+- hand check, new: each window of General → Utilities; Finder ⌘X/⌘V; quit BetterDisplay and slide brightness on the LG;
+  radial menu; pictures in ⌥Tab; screen corners' delay
+- hand check, older: fans (yes to install the helper), windows and the mouse, Scale steps, system-event rules, import,
+  `dex` and an AI agent, mute microphone and clean link, F1 to F12 on the Air (PR 162)
 <!-- summary:end -->
+
+## 2027-01-01 — A shaky app switcher test (#203, branch `fix/open-points`)
+
+Done: the two Secure Input / close tests of `AppSwitcherAbandonTests` wait for the first Tab instead of sleeping 0.2 s; the
+assertions are the same. One of them failed on a loaded GitHub runner (DDC branch), where no Tab had been posted yet.
+Checked: `swift test --filter AppSwitcherAbandonTests`; GitHub CI on the head commit. Two CI runs got no macOS runner from
+GitHub and were started again on the same commits.
+Left: #203 stays open for its second test.
+
+## 2027-01-01 — Security pass over the new doors (step 7, branch `fix/open-points`)
+
+Done: `docs/SECURITY-AUDIT.md`, section of 2027-01-01. Fixed: rules that cut or paste in Finder wait for approval; an import
+never reads a file whose size it cannot tell.
+Checked: `./scripts/check.sh` on the head commit.
+Left: nothing of step 7 beyond this and the README; website, Homebrew cask, trademark check and the stable release are Oleh's.
+
+## 2027-01-01 — Open points of ADR-0066 and ADR-0067 (branch `fix/open-points`)
+
+Done: the resting time of screen corners and edges can be 0.2, 0.4, 0.6 or 1 s (section Mouse). The Sendable warning of the
+snippets panel is gone.
+Checked: `./scripts/check.sh` on the head commit; `ScreenEdgeTests`.
+Left, and why: quitting apps on their last window (ADR-0066 point 6) needs a trial on a real Mac first, a window on another
+Space must not look closed. Per mouse settings (ADR-0067 point 7) need a trial that tells a device reliably. #203: the second
+shaky test has not failed again since it says what the engine saw, so there is nothing to fix yet; it stays open.
 
 ## 2027-01-01 — Pictures of windows in the switcher (ADR-0066, branch `feat/switcher-pictures-main`)
 

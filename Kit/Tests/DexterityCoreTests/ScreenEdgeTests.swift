@@ -35,4 +35,17 @@ final class ScreenEdgeTests: XCTestCase {
         rest.cancel()
         XCTAssertNil(rest.timeUp(at: 4))
     }
+
+    func testTheRestingTimeCanBeLonger() {
+        var rest = ScreenRest()
+        rest.moved(to: .topLeft, at: 0, restTime: 0.6)
+        XCTAssertNil(rest.timeUp(at: 0.5))
+        XCTAssertEqual(rest.timeUp(at: 0.6), .topLeft)
+        var settings = ModuleSettings()
+        PointerSettings(edgeRest: 0.6).write(into: &settings)
+        XCTAssertEqual(PointerSettings(settings: settings).edgeRest, 0.6)
+        XCTAssertEqual(PointerSettings(edgeRest: 5).edgeRest, ScreenEdges.restTime)
+        PointerSettings().write(into: &settings)
+        XCTAssertNil(settings.options[PointerSettings.optionKey])
+    }
 }

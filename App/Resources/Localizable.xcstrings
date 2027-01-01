@@ -51825,6 +51825,88 @@
           }
         }
       }
+    },
+    "Corner and edge delay" : {
+      "comment" : "Section Mouse: how long the pointer rests in a screen corner before its rule runs.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verzögerung an Ecken und Rändern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Délai des coins et des bords"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Затримка в кутах і на краях"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opóźnienie rogów i krawędzi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retardo en esquinas y bordes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задержка в углах и на краях"
+          }
+        }
+      }
+    },
+    "For rules that start when the pointer rests in a corner or at an edge of the screen." : {
+      "comment" : "Section Mouse: under “Corner and edge delay”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Regeln, die starten, wenn der Zeiger in einer Ecke oder an einem Rand des Bildschirms ruht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les règles qui démarrent quand le pointeur reste dans un coin ou au bord de l’écran."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для правил, які спрацьовують, коли вказівник затримується в куті чи на краю екрана."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla reguł uruchamianych, gdy wskaźnik zatrzyma się w rogu lub przy krawędzi ekranu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para las reglas que se inician cuando el puntero se detiene en una esquina o un borde de la pantalla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для правил, которые запускаются, когда указатель задерживается в углу или у края экрана."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
