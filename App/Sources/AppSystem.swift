@@ -18,6 +18,7 @@ struct AppSystem {
     var clipboard = ClipboardAccess()
     var utilityDefaults: UserDefaults?
     var ports = PortAccess()
+    var uninstall = UninstallAccess()
     /// Where the Scratchpad keeps its text; nil keeps it in memory.
     var scratchpadFile: URL?
     /// Lets the Shortcuts actions reach the engine.
@@ -37,6 +38,7 @@ struct AppSystem {
                   dex: .live,
                   clipboard: .live,
                   ports: .live,
+                  uninstall: .live(),
                   utilityDefaults: .standard,
                   scratchpadFile: ScratchpadModel.defaultFile,
                   serveShortcuts: { DexterityIntents.engine = $0 },

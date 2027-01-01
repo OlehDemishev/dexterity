@@ -35,7 +35,8 @@ SOFTWARE.
 ## Vorssaint (parts)
 
 https://github.com/vorssaint/vorssaint-utils, commit a01525f, GPL-3.0-or-later, the same licence as Dexterity. Copyright (C) 2026
-Vorssaint. Adapted parts say so in the header of their file: the reading of listening ports (`DexterityCore/Utilities/PortList.swift`).
+Vorssaint. Adapted parts say so in the header of their file: the reading of listening ports (`DexterityCore/Utilities/PortList.swift`),
+matching Library files to an app (`DexterityCore/Utilities/AppLeftovers.swift`).
 Name and logo are not used.
 
 ## AudioCap (approach)

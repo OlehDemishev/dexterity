@@ -1760,6 +1760,8 @@
 	<string>Устройство USB «%@» отключено</string>
 	<key>USB keyboard %@</key>
 	<string>USB-клавиатура %@</string>
+	<key>Uninstall an app…</key>
+	<string>Удалить приложение…</string>
 	<key>Until switched off</key>
 	<string>До выключения</string>
 	<key>Untitled</key>

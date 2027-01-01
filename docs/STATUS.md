@@ -20,6 +20,14 @@
   copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
 <!-- summary:end -->
 
+## 2027-01-01 — Uninstaller (step 6, branch `feat/app-uninstaller`)
+
+Done: a utility window “Uninstaller” (ADR-0075): an app of /Applications or ~/Applications with what of `~/Library` is named
+after it. Entries named by the app's identifier are chosen, look-alikes are not. Everything goes to the Trash, nothing is
+deleted; Apple's apps and Dexterity are never offered. The matching is adapted and narrowed from Vorssaint.
+Checked: `./scripts/check.sh` on the head commit; `AppLeftoversTests`, an app check with fakes. Nothing was removed.
+Left: never run on a real app; files outside the user's Library (system-wide helpers) are not looked for.
+
 ## 2027-01-01 — Listening ports (step 6, branch `feat/port-manager`)
 
 Done: a utility window “Ports” (ADR-0075): the TCP and UDP ports the user's own programs wait on, search, open in the browser,
