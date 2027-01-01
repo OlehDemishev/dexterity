@@ -73,6 +73,13 @@ struct OverviewTileView: View {
                     .foregroundStyle(Look.quiet)
                     .accessibilityHidden(true)
             }
+        case .radialMenu:
+            StripContent(foot: tile.about) {
+                Image(systemName: "circle.grid.cross")
+                    .font(.system(size: 22))
+                    .foregroundStyle(Look.quiet)
+                    .accessibilityHidden(true)
+            }
         case .windows:
             StripContent(foot: tile.about) { WindowsDrawing() }
         case .mouse:

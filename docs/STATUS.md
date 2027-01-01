@@ -20,6 +20,13 @@
   copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
 <!-- summary:end -->
 
+## 2027-01-01 — Radial menu (step 6, branch `feat/radial-menu-main`)
+
+Done: module “Radial menu” (off by default), System → Radial menu: up to eight rules in a circle at the pointer, opened by a
+rule with “Show the radial menu”. A choice runs like any rule (approval included). Written by an earlier session, brought in here.
+Checked: `./scripts/check.sh` on the head commit; `RadialMenuEngineTests`.
+Left: never tried on screen: the circle's look, Escape, a click outside, focus going back to the app.
+
 ## 2027-01-01 — Command Bar (step 6, branch `feat/command-bar`)
 
 Done: a window with one field for saved rules (run by name), utilities and apps; arrows and Return. A rule can open it

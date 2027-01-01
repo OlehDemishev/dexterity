@@ -146,6 +146,7 @@ final class AppModel: ObservableObject {
     /// Quick actions (#172): the menu, the section System and the question about the Trash.
     private(set) lazy var quickActions = QuickActionsModel(app: self)
     private(set) lazy var appVolume = AppVolumeModel(app: self)
+    private(set) lazy var radialMenu = RadialMenuModel(app: self)
     private(set) lazy var microphone = MicrophoneModel(app: self)
     /// The window under the menu bar icon: which section is chosen (#175).
     private(set) lazy var menu = MenuModel()
@@ -209,6 +210,11 @@ final class AppModel: ObservableObject {
         // The leader hint (#107, ADR-0052): what can follow the leader; rule names only, closed by every end.
         engine.onMicrophoneSign = { muted in
             MainActor.assumeIsolated { MicrophoneSignPanel.show(muted) }
+        }
+        engine.onRadialMenu = { [weak self] items in
+            MainActor.assumeIsolated {
+                RadialMenuPanel.show(items) { id in self?.run(.runRadialItem(id: id)) }
+            }
         }
         engine.onLayerSign = { state in
             MainActor.assumeIsolated { LayerSignPanel.show(state) }

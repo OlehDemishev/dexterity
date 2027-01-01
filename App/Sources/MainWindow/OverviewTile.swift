@@ -3,7 +3,7 @@ import DexterityCore
 
 /// The tiles of the section Overview (#180, ADR-0064). Pure: AppCheck tests the list.
 enum OverviewTile: Hashable, Identifiable {
-    case trackpad, keyboard, layouts, menuShortcuts, snippets, keepAwake, macLoad, fans, quickActions, protection, shortcuts, windows, mouse, appVolume, microphone
+    case trackpad, keyboard, layouts, menuShortcuts, snippets, keepAwake, macLoad, fans, quickActions, protection, shortcuts, windows, mouse, appVolume, microphone, radialMenu
     /// A module this version has no tile for: title and switch, so that no feature can get lost.
     case other(String)
 
@@ -22,6 +22,7 @@ enum OverviewTile: Hashable, Identifiable {
         case .quickActions: return "quickactions"
         case .appVolume: return "appvolume"
         case .microphone: return "microphone"
+        case .radialMenu: return "radialmenu"
         case .windows: return "windows"
         case .mouse: return "mouse"
         case .other(let id): return id
@@ -32,7 +33,7 @@ enum OverviewTile: Hashable, Identifiable {
     /// In the order of the grid. A tile of a module is there only if the engine has the module.
     static func list(modules: [ModuleInfo]) -> [OverviewTile] {
         let known: [OverviewTile] = [.trackpad, .keyboard, .layouts, .menuShortcuts, .snippets, .keepAwake, .macLoad, .quickActions, .protection,
-                                     .fans, .shortcuts, .windows, .mouse, .appVolume, .microphone]
+                                     .fans, .shortcuts, .windows, .mouse, .appVolume, .microphone, .radialMenu]
         let ids = modules.map(\.id)
         let knownIDs = Set(known.compactMap(\.moduleID))
         let shown = known.filter { tile in tile.moduleID.map(ids.contains) ?? true }
@@ -43,7 +44,7 @@ enum OverviewTile: Hashable, Identifiable {
     var size: Size {
         switch self {
         case .trackpad: return .large
-        case .fans, .shortcuts, .windows, .mouse, .appVolume, .microphone, .other: return .strip
+        case .fans, .shortcuts, .windows, .mouse, .appVolume, .microphone, .radialMenu, .other: return .strip
         default: return .ordinary
         }
     }
@@ -58,7 +59,7 @@ enum OverviewTile: Hashable, Identifiable {
         case .layouts, .menuShortcuts, .shortcuts: return .purple
         case .snippets: return .pink
         case .keepAwake, .quickActions: return .orange
-        case .appVolume, .microphone: return .pink
+        case .appVolume, .microphone, .radialMenu: return .pink
         }
     }
 
@@ -76,6 +77,7 @@ enum OverviewTile: Hashable, Identifiable {
         case .fans: return .system(.fans)
         case .quickActions: return .system(.quickActions)
         case .appVolume, .microphone: return .system(.sound)
+        case .radialMenu: return .system(.radialMenu)
         case .shortcuts: return .here(.shortcuts)
         case .windows: return .here(.windows)
         case .mouse: return .here(.mouse)
@@ -105,6 +107,7 @@ enum OverviewTile: Hashable, Identifiable {
         case .quickActions: return "bolt"
         case .appVolume: return "speaker.wave.2"
         case .microphone: return "mic.slash"
+        case .radialMenu: return "circle.grid.cross"
         case .protection: return "shield"
         case .shortcuts: return MainSection.shortcuts.symbol
         case .windows: return "macwindow"
@@ -126,6 +129,7 @@ enum OverviewTile: Hashable, Identifiable {
         case .quickActions: return Text("Buttons for Dark Mode, locking the screen, the display, ejecting disks and the Trash.", comment: "Overview: what the feature does, shown in its tile while it is switched off. Use macOS's names for Dark Mode and the Trash.")
         case .appVolume: return Text("Gives each app its own volume and sound output.", comment: "Overview: what the feature does, shown in its tile.")
         case .microphone: return Text("A sign while the microphone is off, and hold a key to talk.", comment: "Overview: what the feature does, shown in its tile.")
+        case .radialMenu: return Text("Up to eight of your rules in a circle around the pointer.", comment: "Overview: what the feature does, shown in its tile.")
         case .mouse: return Text("Changes what a mouse wheel does. The trackpad stays as it is.", comment: "Overview: what the feature does, shown in its tile.")
         case .windows: return Text("Moves, minimizes and closes windows from your rules.", comment: "Overview: what the feature does, shown in its tile.")
         case .other: return Text("This feature is switched off.", comment: "Overview: in the tile of a feature that is off and has no description.")

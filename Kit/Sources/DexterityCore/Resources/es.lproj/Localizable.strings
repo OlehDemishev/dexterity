@@ -404,6 +404,8 @@
 	<string>No se pudieron guardar los ajustes de las acciones rápidas.</string>
 	<key>Could not save the quit and close protection settings.</key>
 	<string>No se han podido guardar los ajustes de la protección al salir y cerrar.</string>
+	<key>Could not save the radial menu.</key>
+	<string>No se pudo guardar el menú radial.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>No se ha podido guardar el archivo de reglas, así que no se ha eliminado nada.</string>
 	<key>Could not save the rules file, so nothing was imported.</key>
@@ -964,6 +966,8 @@
 	<string>Acciones rápidas</string>
 	<key>Quit app</key>
 	<string>Salir de la app</string>
+	<key>Radial menu</key>
+	<string>Menú radial</string>
 	<key>Recently Requested</key>
 	<string>Solicitudes recientes</string>
 	<key>Record every key to press</key>
@@ -1134,6 +1138,8 @@
 	<string>Mostrar el estante</string>
 	<key>Show the clipboard history</key>
 	<string>Mostrar el historial del portapapeles</string>
+	<key>Show the radial menu</key>
+	<string>Mostrar el menú radial</string>
 	<key>Show “%@”</key>
 	<string>Mostrar «%@»</string>
 	<key>Show/Hide Trackpad Handwriting</key>
@@ -1648,6 +1654,8 @@
 	<string>Este micrófono no se puede silenciar</string>
 	<key>This name mixes letters of different alphabets.</key>
 	<string>Este nombre mezcla letras de distintos alfabetos.</string>
+	<key>This rule cannot run now.</key>
+	<string>Esta regla no puede ejecutarse ahora.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Esta regla ejecuta código con los permisos del usuario. Usar solo código de confianza.</string>
 	<key>This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.</key>

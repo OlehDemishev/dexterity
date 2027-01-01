@@ -236,6 +236,9 @@ public enum Command: Codable, Hashable, Sendable {
     /// The settings of the module "Quick actions", what runs and what there is to say, as `CommandResult.quickActions`.
     case getMicrophone
     case saveMicrophone(MicrophoneSettings)
+    case getRadialMenu
+    case saveRadialMenu(RadialMenuSettings)
+    case runRadialItem(id: UUID)
     case getAppVolumes
     case setAppVolume(bundleID: String, app: AppVolumeSettings.App)
     case getQuickActions
@@ -294,7 +297,7 @@ public enum Command: Codable, Hashable, Sendable {
              .listWaitingRules, .listSystemLevels, .listShapes, .listKeyRemaps, .refreshKeyboards, .getHyperSuper, .getKeyPresses, .getLayers, .getQuitProtection, .getCleaningLock,
              .getVariables, .listSnippets, .listShortcuts, .getMacroRecording, .listKeyboardLayouts, .getFunctionKeys, .getLayoutSettings, .getMenuShortcutsSettings, .getKeepAwake, .getMacLoad, .setMacSectionOnScreen,
              .getFans, .setFansOnScreen, .getWindowSettings, .getWindowLayouts, .getScrollSettings, .getPointerSettings,
-             .getQuickActions, .getAppVolumes, .getMicrophone:
+             .getQuickActions, .getAppVolumes, .getMicrophone, .getRadialMenu:
             return .read
         case .requestAccessibility:
             return .modify
@@ -307,7 +310,7 @@ public enum Command: Codable, Hashable, Sendable {
         case .approveRules, .approveSnippets, .insertSnippetFromMenu:
             // Lets rules run code or press keys, and snippets type.
             return .execute
-        case .runRule:
+        case .runRule, .runRadialItem:
             return .run
         case .runActions(let actions):
             // Up to 32 keys typed in one go can start a program in Terminal as well as code can (ADR-0053 point 1).
@@ -326,7 +329,7 @@ public enum Command: Codable, Hashable, Sendable {
              .deleteUnreadableRule, .startShapeRecording, .cancelShapeRecording, .saveShape, .deleteShape,
              .startMacroRecording, .stopMacroRecording, .cancelMacroRecording,
              .saveKeyRemaps, .saveHyperSuper, .saveKeyPresses, .saveLayers, .saveQuitProtection, .saveLayoutSettings, .saveMenuShortcutsSettings,
-             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper, .saveWindowSettings, .setAppVolume, .saveMicrophone, .saveWindowLayout, .deleteWindowLayout, .setWindowLayoutAutomatic, .setWindowLayoutOpensApps, .restoreWindowLayout, .saveScrollSettings, .savePointerSettings,
+             .saveCleaningLock, .startCleaningLock, .endCleaningLock, .saveKeepAwake, .holdAwake, .releaseAwake, .saveMacLoad, .setFanControl, .setFanProfile, .checkFans, .toggleFanBoost, .saveFanPresets, .allowFanHelper, .saveWindowSettings, .setAppVolume, .saveMicrophone, .saveRadialMenu, .saveWindowLayout, .deleteWindowLayout, .setWindowLayoutAutomatic, .setWindowLayoutOpensApps, .restoreWindowLayout, .saveScrollSettings, .savePointerSettings,
              .saveQuickActions, .performQuickAction, .dismissQuickNotice, .confirmEmptyTrash, .cancelEmptyTrash,
              .saveSnippet, .deleteSnippet, .setSnippetEnabled, .importSnippets, .closeSnippetMenu:
             return .modify
@@ -421,6 +424,9 @@ public enum Command: Codable, Hashable, Sendable {
         case .getQuickActions: return "Read the quick actions"
         case .getMicrophone: return "Read the microphone settings"
         case .saveMicrophone: return "Save the microphone settings"
+        case .getRadialMenu: return "Read the radial menu"
+        case .saveRadialMenu: return "Save the radial menu"
+        case .runRadialItem: return "Run a rule of the radial menu"
         case .getAppVolumes: return "Read the app volumes"
         case .setAppVolume: return "Set an app's volume"
         case .saveQuickActions: return "Save the quick actions settings"
@@ -556,7 +562,7 @@ public enum Command: Codable, Hashable, Sendable {
     /// The quick actions of the menu and the answer to the question about the Trash (#172): the user's own clicks.
     public var isQuickActionsCommand: Bool {
         switch self {
-        case .getMicrophone, .saveMicrophone, .getAppVolumes, .setAppVolume, .getQuickActions, .saveQuickActions, .performQuickAction, .dismissQuickNotice, .confirmEmptyTrash, .cancelEmptyTrash:
+        case .getRadialMenu, .saveRadialMenu, .runRadialItem, .getMicrophone, .saveMicrophone, .getAppVolumes, .setAppVolume, .getQuickActions, .saveQuickActions, .performQuickAction, .dismissQuickNotice, .confirmEmptyTrash, .cancelEmptyTrash:
             return true
         default: return false
         }
@@ -917,6 +923,7 @@ public enum CommandResult: Codable, Hashable, Sendable {
     /// `getQuickActions`.
     case quickActions(QuickActionsState)
     case appVolumes(AppVolumeState)
+    case radialMenu(RadialMenuState)
     case microphone(MicrophoneState)
     /// `listSystemLevels`: every level, with why it cannot be changed if it cannot.
     case systemLevels([SystemLevelInfo])

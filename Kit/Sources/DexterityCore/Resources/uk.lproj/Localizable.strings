@@ -404,6 +404,8 @@
 	<string>Не вдалося зберегти параметри швидких дій.</string>
 	<key>Could not save the quit and close protection settings.</key>
 	<string>Не вдалося зберегти параметри захисту від завершення та закриття.</string>
+	<key>Could not save the radial menu.</key>
+	<string>Не вдалося зберегти радіальне меню.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Не вдалося зберегти файл правил, тому нічого не видалено.</string>
 	<key>Could not save the rules file, so nothing was imported.</key>
@@ -964,6 +966,8 @@
 	<string>Швидкі дії</string>
 	<key>Quit app</key>
 	<string>Завершити програму</string>
+	<key>Radial menu</key>
+	<string>Радіальне меню</string>
 	<key>Recently Requested</key>
 	<string>Недавні запити</string>
 	<key>Record every key to press</key>
@@ -1134,6 +1138,8 @@
 	<string>Показати полицю</string>
 	<key>Show the clipboard history</key>
 	<string>Показати історію буфера обміну</string>
+	<key>Show the radial menu</key>
+	<string>Показати радіальне меню</string>
 	<key>Show “%@”</key>
 	<string>Показати «%@»</string>
 	<key>Show/Hide Trackpad Handwriting</key>
@@ -1648,6 +1654,8 @@
 	<string>Цей мікрофон не можна вимкнути</string>
 	<key>This name mixes letters of different alphabets.</key>
 	<string>Ця назва поєднує літери різних абеток.</string>
+	<key>This rule cannot run now.</key>
+	<string>Це правило зараз не може виконатися.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Це правило виконує код із вашими правами. Використовуйте лише код, якому довіряєте.</string>
 	<key>This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.</key>

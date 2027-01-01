@@ -51579,6 +51579,170 @@
           }
         }
       }
+    },
+    "Radial menu" : {
+      "comment" : "Section System: the page of the circle of rules around the pointer.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kreismenü"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu circulaire"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Радіальне меню"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu kołowe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menú radial"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Радиальное меню"
+          }
+        }
+      }
+    },
+    "Open it with a rule whose action is “Show the radial menu”." : {
+      "comment" : "Section System, page Radial menu: under the switch. The quoted words are the action's name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne es mit einer Regel, deren Aktion „Kreismenü zeigen“ ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez-le avec une règle dont l’action est « Afficher le menu circulaire »."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкривайте його правилом із дією «Показати радіальне меню»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwieraj je regułą z akcją „Pokaż menu kołowe”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ábrelo con una regla cuya acción sea «Mostrar el menú radial»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывайте его правилом с действием «Показать радиальное меню»."
+          }
+        }
+      }
+    },
+    "Rules, clockwise from the top" : {
+      "comment" : "Section System, page Radial menu: heading of the places.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regeln, im Uhrzeigersinn von oben"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Règles, dans le sens horaire depuis le haut"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правила за годинниковою стрілкою згори"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguły od góry, zgodnie z ruchem wskazówek zegara"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reglas, en el sentido de las agujas del reloj desde arriba"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правила по часовой стрелке сверху"
+          }
+        }
+      }
+    },
+    "Up to eight of your rules in a circle around the pointer." : {
+      "comment" : "Overview: what the feature does, shown in its tile.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zu acht deiner Regeln im Kreis um den Zeiger."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à huit de vos règles en cercle autour du pointeur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До восьми ваших правил колом навколо курсора."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do ośmiu reguł w kole wokół wskaźnika."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta ocho de tus reglas en círculo alrededor del puntero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До восьми ваших правил по кругу у указателя."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -404,6 +404,8 @@
 	<string>Impossible d’enregistrer les réglages des actions rapides.</string>
 	<key>Could not save the quit and close protection settings.</key>
 	<string>Impossible d’enregistrer les réglages de la protection contre la fermeture.</string>
+	<key>Could not save the radial menu.</key>
+	<string>Impossible d’enregistrer le menu circulaire.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Impossible d’enregistrer le fichier des règles, rien n’a donc été supprimé.</string>
 	<key>Could not save the rules file, so nothing was imported.</key>
@@ -964,6 +966,8 @@
 	<string>Actions rapides</string>
 	<key>Quit app</key>
 	<string>Quitter l’app</string>
+	<key>Radial menu</key>
+	<string>Menu circulaire</string>
 	<key>Recently Requested</key>
 	<string>Demande récente</string>
 	<key>Record every key to press</key>
@@ -1134,6 +1138,8 @@
 	<string>Afficher l’étagère</string>
 	<key>Show the clipboard history</key>
 	<string>Afficher l’historique du presse-papiers</string>
+	<key>Show the radial menu</key>
+	<string>Afficher le menu circulaire</string>
 	<key>Show “%@”</key>
 	<string>Afficher « %@ »</string>
 	<key>Show/Hide Trackpad Handwriting</key>
@@ -1648,6 +1654,8 @@
 	<string>Impossible de couper ce micro</string>
 	<key>This name mixes letters of different alphabets.</key>
 	<string>Ce nom mélange des lettres de différents alphabets.</string>
+	<key>This rule cannot run now.</key>
+	<string>Impossible d’exécuter cette règle pour le moment.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Cette règle exécute du code avec vos autorisations. N’utilisez que du code de confiance.</string>
 	<key>This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.</key>
