@@ -1,23 +1,22 @@
 # Status
 
 <!-- summary:start -->
-**Stage:** finishing the roadmap: fans, windows, the mouse's wheel and buttons and dexterity:// links are merged
-**Updated:** 2026-12-31
+**Stage:** step 6 (utilities) is built; the agent's part of step 7 (security pass, README) is done
+**Updated:** 2027-01-01
 
 **Now:**
-- six styles (Glass by default) and a Scale of 100 to 150 % in General → Appearance; no outline on sidebar rows
-- keyboard and utilities: the key model seeds (#223), two window points, microphone mute and link cleaning are merged
+- utilities, Finder actions, brightness over DDC, radial menu and switcher pictures are written; none was tried on screen
 
 **Next:**
-- utilities (step 6): Shelf and the rest; step 7
-- #112: the built-in keyboard off (needs root or the Karabiner driver)
+- fixes from Oleh's hand check
+- ADR-0066 point 6 (quit apps with no windows) and ADR-0067 point 7 (per mouse): each needs a trial first
+- 1.0: website, Homebrew cask, trademark check, stable release (Oleh)
 
 **Needs Oleh:**
-- a hand check of fans (yes to install the helper), windows and the mouse; F1 to F12 trial on the MacBook Air (PR 162)
-- try by hand: rules started by the Mac, importing from other apps, `dex`, an AI agent (General)
-- look: try each Scale step (window, menu, a sheet, a popover) and click through the sidebar
-- try by hand: a window layout that opens a closed app, an own area for an edge, “mute the microphone”, “remove tracking from the
-  copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
+- hand check, new: each window of General → Utilities; Finder ⌘X/⌘V; quit BetterDisplay and slide brightness on the LG;
+  radial menu; pictures in ⌥Tab; screen corners' delay
+- hand check, older: fans (yes to install the helper), windows and the mouse, Scale steps, system-event rules, import,
+  `dex` and an AI agent, mute microphone and clean link, F1 to F12 on the Air (PR 162)
 <!-- summary:end -->
 
 ## 2027-01-01 — Security pass over the new doors (step 7, branch `fix/open-points`)
