@@ -24,6 +24,8 @@ public enum SystemCommand: String, Codable, CaseIterable, Sendable {
     case toggleMicrophone
     /// Takes the tracking parameters off the link on the clipboard. Unreadable (kept) for an older version too.
     case cleanLink
+    /// Opens a utility's window (ADR-0075). Unreadable (kept) for an older version too.
+    case showClipboardHistory
     /// Screenshots, screen recording, text from the screen and the colour picker (roadmap step 6). Unreadable (kept) for
     /// an older version too.
     case screenshotToClipboard, screenshotToFile, recordScreen, copyTextFromScreen, pickColor
@@ -40,7 +42,7 @@ public enum SystemCommand: String, Codable, CaseIterable, Sendable {
     public var isFanCommand: Bool {
         switch self {
         case .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo: return true
-        case .missionControl, .lockScreen, .sleepDisplay, .toggleDarkMode, .ejectDisks, .emptyTrash, .previousSpace, .nextSpace, .toggleMicrophone, .cleanLink, .screenshotToClipboard, .screenshotToFile, .recordScreen, .copyTextFromScreen, .pickColor: return false
+        case .missionControl, .lockScreen, .sleepDisplay, .toggleDarkMode, .ejectDisks, .emptyTrash, .previousSpace, .nextSpace, .toggleMicrophone, .cleanLink, .screenshotToClipboard, .screenshotToFile, .recordScreen, .copyTextFromScreen, .pickColor, .showClipboardHistory: return false
         }
     }
 
@@ -48,7 +50,7 @@ public enum SystemCommand: String, Codable, CaseIterable, Sendable {
     public var isQuickAction: Bool {
         switch self {
         case .toggleDarkMode, .ejectDisks, .emptyTrash: return true
-        case .missionControl, .lockScreen, .sleepDisplay, .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo, .previousSpace, .nextSpace, .toggleMicrophone, .cleanLink, .screenshotToClipboard, .screenshotToFile, .recordScreen, .copyTextFromScreen, .pickColor: return false
+        case .missionControl, .lockScreen, .sleepDisplay, .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo, .previousSpace, .nextSpace, .toggleMicrophone, .cleanLink, .screenshotToClipboard, .screenshotToFile, .recordScreen, .copyTextFromScreen, .pickColor, .showClipboardHistory: return false
         }
     }
 }

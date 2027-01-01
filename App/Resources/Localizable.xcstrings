@@ -7084,6 +7084,47 @@
         }
       }
     },
+    "Clear" : {
+      "comment" : "Button: forget the whole list.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leeren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистити"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyczyść"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить"
+          }
+        }
+      }
+    },
     "Clear Search" : {
       "comment" : "Read by VoiceOver for the button that empties the search field.",
       "localizations" : {
@@ -7207,6 +7248,47 @@
         }
       }
     },
+    "Click an entry to copy it again. The history stays in memory on this Mac and is gone after Quit. What password managers mark as secret is left out." : {
+      "comment" : "Clipboard History window: note at the bottom.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke auf einen Eintrag, um ihn erneut zu kopieren. Der Verlauf bleibt im Speicher dieses Mac und ist nach dem Beenden weg. Was Passwortmanager als geheim markieren, wird ausgelassen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur une entrée pour la copier à nouveau. L’historique reste en mémoire sur ce Mac et disparaît quand vous quittez. Ce que les gestionnaires de mots de passe marquent comme secret est ignoré."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клацніть запис, щоб скопіювати його знову. Історія лишається в пам’яті цього Mac і зникає після завершення програми. Те, що менеджери паролів позначають як секретне, пропускається."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij wpis, aby skopiować go ponownie. Historia pozostaje w pamięci tego Maca i znika po zakończeniu aplikacji. To, co menedżery haseł oznaczają jako poufne, jest pomijane."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic en una entrada para copiarla de nuevo. El historial queda en la memoria de este Mac y se borra al salir. Lo que los gestores de contraseñas marcan como secreto se omite."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите запись, чтобы скопировать её снова. История остаётся в памяти этого Mac и пропадает после завершения программы. То, что менеджеры паролей помечают как секретное, пропускается."
+          }
+        }
+      }
+    },
     "Click the Dock icon of the app in front and its window goes into the Dock." : {
       "comment" : "Section Windows: under the switch.",
       "localizations" : {
@@ -7244,6 +7326,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Щёлкните значок активной программы в Dock, и её окно уйдёт в Dock."
+          }
+        }
+      }
+    },
+    "Clipboard History" : {
+      "comment" : "Name of a small tool, on its window and in the list of utilities.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf der Zwischenablage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historique du presse-papiers"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Історія буфера обміну"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historia schowka"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historial del portapapeles"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "История буфера обмена"
           }
         }
       }
@@ -10226,6 +10349,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прибор"
+          }
+        }
+      }
+    },
+    "Keep a clipboard history" : {
+      "comment" : "Clipboard History window: the switch.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf der Zwischenablage führen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder un historique du presse-papiers"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зберігати історію буфера обміну"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisuj historię schowka"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar un historial del portapapeles"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вести историю буфера обмена"
+          }
+        }
+      }
+    },
+    "Keep at most" : {
+      "comment" : "Clipboard History window: picker of how many entries are kept.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höchstens behalten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder au plus"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зберігати не більше"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przechowuj najwyżej"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar como máximo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранить не больше"
           }
         }
       }
@@ -26641,6 +26846,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Використати збережену версію"
+          }
+        }
+      }
+    },
+    "Utilities" : {
+      "comment" : "General: heading of the list of small tools.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dienstprogramme"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilitaires"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утиліти"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Narzędzia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilidades"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утилиты"
           }
         }
       }

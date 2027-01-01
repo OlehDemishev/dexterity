@@ -1112,6 +1112,8 @@
 	<string>Afficher un texte</string>
 	<key>Show the Desktop</key>
 	<string>Afficher le bureau</string>
+	<key>Show the clipboard history</key>
+	<string>Afficher l’historique du presse-papiers</string>
 	<key>Show “%@”</key>
 	<string>Afficher « %@ »</string>
 	<key>Show/Hide Trackpad Handwriting</key>

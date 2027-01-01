@@ -1112,6 +1112,8 @@
 	<string>Text anzeigen</string>
 	<key>Show the Desktop</key>
 	<string>Schreibtisch anzeigen</string>
+	<key>Show the clipboard history</key>
+	<string>Verlauf der Zwischenablage zeigen</string>
 	<key>Show “%@”</key>
 	<string>„%@“ anzeigen</string>
 	<key>Show/Hide Trackpad Handwriting</key>

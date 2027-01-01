@@ -1112,6 +1112,8 @@
 	<string>Показать текст</string>
 	<key>Show the Desktop</key>
 	<string>Показать Рабочий стол</string>
+	<key>Show the clipboard history</key>
+	<string>Показать историю буфера обмена</string>
 	<key>Show “%@”</key>
 	<string>Показать «%@»</string>
 	<key>Show/Hide Trackpad Handwriting</key>

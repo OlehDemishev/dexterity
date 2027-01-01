@@ -9,7 +9,7 @@
 - keyboard and utilities: the key model seeds (#223), two window points, microphone mute and link cleaning are merged
 
 **Next:**
-- utilities (step 6): per-app volume, clipboard history, Shelf and the rest; step 7
+- utilities (step 6): Shelf and the rest; step 7
 - #112: the built-in keyboard off (needs root or the Karabiner driver)
 
 **Needs Oleh:**
@@ -19,6 +19,14 @@
 - try by hand: a window layout that opens a closed app, an own area for an edge, “mute the microphone”, “remove tracking from the
   copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
 <!-- summary:end -->
+
+## 2026-12-31 — Utility windows and clipboard history (branch `feat/clipboard-history`)
+
+Done: ADR-0075. General → Utilities opens small panels that leave the app in front where it is; a rule can open them too.
+First one: a clipboard history, off by default, text only, in memory only, 20/50/200 entries, search, remove, Clear; what is
+marked transient or concealed is not read.
+Checked: `./scripts/check.sh`; `ClipboardHistoryTests`.
+Left: the window was not seen on screen; not tried with a real password manager.
 
 ## 2026-12-31 — Screenshots, text from the screen, colour picker, recording (step 6, branch `feat/screen-tools`)
 
