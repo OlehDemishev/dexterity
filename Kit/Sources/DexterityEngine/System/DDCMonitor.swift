@@ -76,16 +76,28 @@ final class DDCMonitor {
         return services.count == 1 ? services[0] : nil
     }
 
+    /// Written twice, as m1ddc and MonitorControl do: some monitors miss the first one.
     private func send(_ packet: [UInt8], to service: CFTypeRef) -> Bool {
         guard let writeI2C else { return false }
         var bytes = packet
-        usleep(10_000)
-        return bytes.withUnsafeMutableBytes {
-            writeI2C(service, DDCPacket.chip, DDCPacket.host, $0.baseAddress!, UInt32($0.count))
-        } == kIOReturnSuccess
+        var status = kIOReturnError
+        for _ in 0..<2 {
+            usleep(10_000)
+            status = bytes.withUnsafeMutableBytes {
+                writeI2C(service, DDCPacket.chip, DDCPacket.host, $0.baseAddress!, UInt32($0.count))
+            }
+        }
+        return status == kIOReturnSuccess
     }
 
     private func value(of service: CFTypeRef) -> (value: UInt16, maximum: UInt16)? {
+        for _ in 0..<3 {
+            if let answer = askOnce(service) { return answer }
+        }
+        return nil
+    }
+
+    private func askOnce(_ service: CFTypeRef) -> (value: UInt16, maximum: UInt16)? {
         guard let readI2C, send(DDCPacket.read(), to: service) else { return nil }
         usleep(50_000)
         var bytes = [UInt8](repeating: 0, count: 11)
