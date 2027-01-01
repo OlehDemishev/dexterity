@@ -15,6 +15,10 @@ Clipboard history, a shelf, a scratchpad and the like are not triggers or action
 - **Clipboard history** is off by default, text only, in memory only (gone after Quit, nothing on disk), at most 20, 50 or 200
   entries of 100,000 characters. What is marked transient, concealed or generated (nspasteboard.org) is not even read.
   Switching it off forgets everything.
+- **Shelf**: references to files, in memory, at most 100; taking one off never touches the file.
+  Dragging a file out hands it to the other app, which decides whether that copies or moves it.
+- **Scratchpad**: one text in `Application Support/Dexterity/state/scratchpad.txt` (`state/` is not config: not watched, not backed up, not in reports), readable only by the user; a file that cannot be
+  read is left as it is.
 
 ## Consequences
 

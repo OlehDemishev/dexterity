@@ -17,6 +17,8 @@ struct AppSystem {
     /// What the clipboard history reads and writes (ADR-0075).
     var clipboard = ClipboardAccess()
     var utilityDefaults: UserDefaults?
+    /// Where the Scratchpad keeps its text; nil keeps it in memory.
+    var scratchpadFile: URL?
     /// Lets the Shortcuts actions reach the engine.
     var serveShortcuts: @MainActor (Engine) -> Void = { _ in }
     var restart: @MainActor (AppModel) -> Void = { _ in }
@@ -34,6 +36,7 @@ struct AppSystem {
                   dex: .live,
                   clipboard: .live,
                   utilityDefaults: .standard,
+                  scratchpadFile: ScratchpadModel.defaultFile,
                   serveShortcuts: { DexterityIntents.engine = $0 },
                   restart: { AppRestart.now(model: $0) },
                   receiveLinks: { take in MainActor.assumeIsolated { LinkDelegate.receive(take) } })

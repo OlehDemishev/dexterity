@@ -21,12 +21,16 @@ extension Utility {
     var name: String {
         switch self {
         case .clipboardHistory: return String(localized: "Clipboard History", comment: "Name of a small tool, on its window and in the list of utilities.")
+        case .shelf: return String(localized: "Shelf", comment: "Name of a small tool where files are put aside, on its window and in the list of utilities.")
+        case .scratchpad: return String(localized: "Scratchpad", comment: "Name of a small tool for quick notes, on its window and in the list of utilities.")
         }
     }
 
     var size: NSSize {
         switch self {
         case .clipboardHistory: return NSSize(width: 420, height: 460)
+        case .shelf: return NSSize(width: 360, height: 320)
+        case .scratchpad: return NSSize(width: 420, height: 360)
         }
     }
 }

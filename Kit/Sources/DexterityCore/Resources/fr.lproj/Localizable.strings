@@ -1112,6 +1112,10 @@
 	<string>Afficher un texte</string>
 	<key>Show the Desktop</key>
 	<string>Afficher le bureau</string>
+	<key>Show the Scratchpad</key>
+	<string>Afficher le bloc-notes</string>
+	<key>Show the Shelf</key>
+	<string>Afficher l’étagère</string>
 	<key>Show the clipboard history</key>
 	<string>Afficher l’historique du presse-papiers</string>
 	<key>Show “%@”</key>

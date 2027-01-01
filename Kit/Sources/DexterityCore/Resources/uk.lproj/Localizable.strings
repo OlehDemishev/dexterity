@@ -1112,6 +1112,10 @@
 	<string>Показати текст</string>
 	<key>Show the Desktop</key>
 	<string>Показати Робочий стіл</string>
+	<key>Show the Scratchpad</key>
+	<string>Показати чернетку</string>
+	<key>Show the Shelf</key>
+	<string>Показати полицю</string>
 	<key>Show the clipboard history</key>
 	<string>Показати історію буфера обміну</string>
 	<key>Show “%@”</key>

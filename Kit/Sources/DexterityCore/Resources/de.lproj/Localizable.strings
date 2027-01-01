@@ -1112,6 +1112,10 @@
 	<string>Text anzeigen</string>
 	<key>Show the Desktop</key>
 	<string>Schreibtisch anzeigen</string>
+	<key>Show the Scratchpad</key>
+	<string>Notizzettel zeigen</string>
+	<key>Show the Shelf</key>
+	<string>Ablage zeigen</string>
 	<key>Show the clipboard history</key>
 	<string>Verlauf der Zwischenablage zeigen</string>
 	<key>Show “%@”</key>
