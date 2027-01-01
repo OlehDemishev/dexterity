@@ -1124,6 +1124,8 @@
 	<string>Textbausteine anzeigen</string>
 	<key>Show text</key>
 	<string>Text anzeigen</string>
+	<key>Show the Command Bar</key>
+	<string>Befehlsleiste anzeigen</string>
 	<key>Show the Desktop</key>
 	<string>Schreibtisch anzeigen</string>
 	<key>Show the Scratchpad</key>

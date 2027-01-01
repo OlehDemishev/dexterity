@@ -1124,6 +1124,8 @@
 	<string>Показать фрагменты</string>
 	<key>Show text</key>
 	<string>Показать текст</string>
+	<key>Show the Command Bar</key>
+	<string>Показать командную строку</string>
 	<key>Show the Desktop</key>
 	<string>Показать Рабочий стол</string>
 	<key>Show the Scratchpad</key>

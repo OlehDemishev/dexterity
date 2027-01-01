@@ -26,6 +26,7 @@ extension Utility {
         case .uninstaller: return String(localized: "Uninstaller", comment: "Name of a small tool that removes apps, on its window and in the list of utilities.")
         case .cleaner: return String(localized: "Cleaner", comment: "Name of a small tool that removes cache files, on its window and in the list of utilities.")
         case .homebrew: return "Homebrew"
+        case .commandBar: return String(localized: "Command Bar", comment: "Name of a small tool with one search field, on its window and in the list of utilities.")
         case .scratchpad: return String(localized: "Scratchpad", comment: "Name of a small tool for quick notes, on its window and in the list of utilities.")
         }
     }
@@ -35,6 +36,7 @@ extension Utility {
         case .clipboardHistory: return NSSize(width: 420, height: 460)
         case .shelf: return NSSize(width: 360, height: 320)
         case .scratchpad: return NSSize(width: 420, height: 360)
+        case .commandBar: return NSSize(width: 520, height: 380)
         case .homebrew: return NSSize(width: 460, height: 480)
         case .cleaner: return NSSize(width: 500, height: 480)
         case .uninstaller: return NSSize(width: 520, height: 460)

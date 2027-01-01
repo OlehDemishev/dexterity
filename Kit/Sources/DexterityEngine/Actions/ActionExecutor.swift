@@ -174,7 +174,7 @@ final class SystemActionHandler: ActionHandler {
             // The engine's own handler (`FanActionHandler`), which comes first.
             break
         case .previousSpace, .nextSpace, .toggleMicrophone, .cleanLink,
-             .screenshotToClipboard, .screenshotToFile, .recordScreen, .copyTextFromScreen, .pickColor, .showClipboardHistory, .showShelf, .showScratchpad, .showPorts, .showUninstaller, .showCleaner, .showHomebrew, .finderCut, .finderPaste, .finderNewFile:
+             .screenshotToClipboard, .screenshotToFile, .recordScreen, .copyTextFromScreen, .pickColor, .showClipboardHistory, .showShelf, .showScratchpad, .showPorts, .showUninstaller, .showCleaner, .showHomebrew, .finderCut, .finderPaste, .finderNewFile, .showCommandBar:
             // The engine's own handlers (`SpaceActionHandler`, `EngineCommandHandler`), which come first.
             break
         case .toggleDarkMode, .ejectDisks, .emptyTrash:

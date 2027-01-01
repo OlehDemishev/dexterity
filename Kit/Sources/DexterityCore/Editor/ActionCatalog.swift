@@ -724,6 +724,7 @@ extension SystemCommand {
         case .finderCut: return Loc.string("Cut files in Finder", comment: "System command: marks the files selected in Finder to be moved.")
         case .finderPaste: return Loc.string("Paste, moving cut files in Finder", comment: "System command: pastes; files that were cut in Finder are moved instead of copied.")
         case .finderNewFile: return Loc.string("New text file in Finder", comment: "System command: makes an empty text file in the folder Finder shows.")
+        case .showCommandBar: return Loc.string("Show the Command Bar", comment: "System command: opens the window with one search field for rules, tools and apps. Command Bar is the name of the tool.")
         case .showPorts: return Loc.string("Show listening ports", comment: "System command: opens the window with the network ports programs of this Mac wait on.")
         case .showClipboardHistory: return Loc.string("Show the clipboard history", comment: "System command: opens the window with what was copied lately.")
         case .screenshotToClipboard: return Loc.string("Copy a screenshot of an area", comment: "System command: the user drags over a part of the screen; its picture goes to the clipboard.")
@@ -755,6 +756,7 @@ extension SystemCommand {
         case .showShelf: return "tray"
         case .showScratchpad: return "note.text"
         case .showPorts: return "network"
+        case .showCommandBar: return "command"
         case .finderCut: return "scissors"
         case .finderPaste: return "doc.on.clipboard"
         case .finderNewFile: return "doc.badge.plus"
