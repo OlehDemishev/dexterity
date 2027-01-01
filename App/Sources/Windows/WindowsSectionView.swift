@@ -83,6 +83,14 @@ struct WindowsSectionView: View {
                         Text("Only the windows of the app in front", comment: "Section Windows: switch.")
                     }
                     .disabled(settings.switcher == .off)
+                    Toggle(isOn: Binding(get: { settings.switcherPictures }, set: { value in change { $0.switcherPictures = value } })) {
+                        Text("Pictures of the windows", comment: "Section Windows: switch for the switcher of windows.")
+                        Text("macOS asks for Screen Recording. The pictures are only shown, never kept.", comment: "Section Windows: under the switch.")
+                    }
+                    if settings.switcherPictures, !app.system.screenRecordingGranted() {
+                        WarningLabel(String(localized: "No pictures are shown until Screen Recording is allowed in System Settings → Privacy & Security.", comment: "Section Windows: warning."))
+                        Button("Open System Settings…") { app.system.openPrivacySettings(.screenRecording) }
+                    }
                 }
                 Section {
                     Toggle(isOn: Binding(get: { settings.edges }, set: { value in change { $0.edges = value } })) {
