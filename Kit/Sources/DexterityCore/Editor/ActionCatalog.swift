@@ -727,6 +727,7 @@ extension SystemCommand {
         case .showCommandBar: return Loc.string("Show the Command Bar", comment: "System command: opens the window with one search field for rules, tools and apps. Command Bar is the name of the tool.")
         case .showPorts: return Loc.string("Show listening ports", comment: "System command: opens the window with the network ports programs of this Mac wait on.")
         case .showClipboardHistory: return Loc.string("Show the clipboard history", comment: "System command: opens the window with what was copied lately.")
+        case .showRadialMenu: return Loc.string("Show the radial menu", comment: "System command: the chosen rules appear in a circle around the pointer.")
         case .screenshotToClipboard: return Loc.string("Copy a screenshot of an area", comment: "System command: the user drags over a part of the screen; its picture goes to the clipboard.")
         case .screenshotToFile: return Loc.string("Save a screenshot of an area to the Desktop", comment: "System command: the user drags over a part of the screen; its picture becomes a file on the Desktop.")
         case .recordScreen: return Loc.string("Record the screen", comment: "System command: opens macOS's screen recording; the film is saved to the Desktop.")
@@ -768,6 +769,7 @@ extension SystemCommand {
         case .recordScreen: return "record.circle"
         case .copyTextFromScreen: return "text.viewfinder"
         case .pickColor: return "eyedropper"
+        case .showRadialMenu: return "circle.grid.cross"
         case .previousSpace: return "arrow.left.square"
         case .nextSpace: return "arrow.right.square"
         case .lockScreen: return "lock"

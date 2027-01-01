@@ -404,6 +404,8 @@
 	<string>Не удалось сохранить настройки быстрых действий.</string>
 	<key>Could not save the quit and close protection settings.</key>
 	<string>Не удалось сохранить настройки защиты от случайного завершения и закрытия.</string>
+	<key>Could not save the radial menu.</key>
+	<string>Не удалось сохранить радиальное меню.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Не удалось сохранить файл правил, поэтому ничего не удалено.</string>
 	<key>Could not save the rules file, so nothing was imported.</key>
@@ -964,6 +966,8 @@
 	<string>Быстрые действия</string>
 	<key>Quit app</key>
 	<string>Завершить приложение</string>
+	<key>Radial menu</key>
+	<string>Радиальное меню</string>
 	<key>Recently Requested</key>
 	<string>Недавно запрошено</string>
 	<key>Record every key to press</key>
@@ -1134,6 +1138,8 @@
 	<string>Показать полку</string>
 	<key>Show the clipboard history</key>
 	<string>Показать историю буфера обмена</string>
+	<key>Show the radial menu</key>
+	<string>Показать радиальное меню</string>
 	<key>Show “%@”</key>
 	<string>Показать «%@»</string>
 	<key>Show/Hide Trackpad Handwriting</key>
@@ -1648,6 +1654,8 @@
 	<string>Этот микрофон нельзя выключить</string>
 	<key>This name mixes letters of different alphabets.</key>
 	<string>Это имя смешивает буквы разных алфавитов.</string>
+	<key>This rule cannot run now.</key>
+	<string>Сейчас это правило не может выполниться.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Это правило выполняет код с вашими правами. Используйте только код, которому доверяете.</string>
 	<key>This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.</key>
@@ -1912,6 +1920,8 @@
 	<string>любом приложении</string>
 	<key>any app except %@</key>
 	<string>любом приложении, кроме %@</string>
+	<key>app opens quits launch power adapter battery charger wake sleep event</key>
+	<string>программа открыть завершить запуск питание адаптер аккумулятор зарядка пробуждение сон событие</string>
 	<key>app opens quits launch power adapter battery charger wake sleep event time clock usb bluetooth device wifi network clipboard copy</key>
 	<string>программа открыть завершить запуск питание адаптер аккумулятор зарядка пробуждение сон событие время часы usb bluetooth устройство wifi сеть буфер копировать</string>
 	<key>apps like Safari go back or forward a page</key>

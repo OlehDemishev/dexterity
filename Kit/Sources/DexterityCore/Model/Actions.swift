@@ -32,6 +32,8 @@ public enum SystemCommand: String, Codable, CaseIterable, Sendable {
     /// Screenshots, screen recording, text from the screen and the colour picker (roadmap step 6). Unreadable (kept) for
     /// an older version too.
     case screenshotToClipboard, screenshotToFile, recordScreen, copyTextFromScreen, pickColor
+    /// Opens the radial menu. Unreadable (kept) for an older version too.
+    case showRadialMenu
 
     public var isCapture: Bool {
         switch self {
@@ -45,7 +47,7 @@ public enum SystemCommand: String, Codable, CaseIterable, Sendable {
     public var isFanCommand: Bool {
         switch self {
         case .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo: return true
-        case .missionControl, .lockScreen, .sleepDisplay, .toggleDarkMode, .ejectDisks, .emptyTrash, .previousSpace, .nextSpace, .toggleMicrophone, .cleanLink, .screenshotToClipboard, .screenshotToFile, .recordScreen, .copyTextFromScreen, .pickColor, .showClipboardHistory, .showShelf, .showScratchpad, .showPorts, .showUninstaller, .showCleaner, .showHomebrew, .finderCut, .finderPaste, .finderNewFile, .showCommandBar: return false
+        case .missionControl, .lockScreen, .sleepDisplay, .toggleDarkMode, .ejectDisks, .emptyTrash, .previousSpace, .nextSpace, .toggleMicrophone, .cleanLink, .screenshotToClipboard, .screenshotToFile, .recordScreen, .copyTextFromScreen, .pickColor, .showClipboardHistory, .showShelf, .showScratchpad, .showPorts, .showUninstaller, .showCleaner, .showHomebrew, .finderCut, .finderPaste, .finderNewFile, .showCommandBar, .showRadialMenu: return false
         }
     }
 
@@ -53,7 +55,7 @@ public enum SystemCommand: String, Codable, CaseIterable, Sendable {
     public var isQuickAction: Bool {
         switch self {
         case .toggleDarkMode, .ejectDisks, .emptyTrash: return true
-        case .missionControl, .lockScreen, .sleepDisplay, .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo, .previousSpace, .nextSpace, .toggleMicrophone, .cleanLink, .screenshotToClipboard, .screenshotToFile, .recordScreen, .copyTextFromScreen, .pickColor, .showClipboardHistory, .showShelf, .showScratchpad, .showPorts, .showUninstaller, .showCleaner, .showHomebrew, .finderCut, .finderPaste, .finderNewFile, .showCommandBar: return false
+        case .missionControl, .lockScreen, .sleepDisplay, .fanBoost, .fansMacOS, .fansSilent, .fansAdaptive, .fansTurbo, .previousSpace, .nextSpace, .toggleMicrophone, .cleanLink, .screenshotToClipboard, .screenshotToFile, .recordScreen, .copyTextFromScreen, .pickColor, .showClipboardHistory, .showShelf, .showScratchpad, .showPorts, .showUninstaller, .showCleaner, .showHomebrew, .finderCut, .finderPaste, .finderNewFile, .showCommandBar, .showRadialMenu: return false
         }
     }
 }

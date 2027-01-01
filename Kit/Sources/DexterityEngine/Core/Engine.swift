@@ -798,6 +798,15 @@ public final class Engine {
         case .saveMicrophone(let settings):
             return saveMicrophone(settings)
 
+        case .getRadialMenu:
+            return .radialMenu(radialMenuState())
+
+        case .saveRadialMenu(let settings):
+            return saveRadialMenu(settings)
+
+        case .runRadialItem(let id):
+            return runRadialItem(id)
+
         case .getAppVolumes:
             return .appVolumes(appVolumeState())
 
@@ -3003,6 +3012,57 @@ public final class Engine {
         return .ok
     }
 
+    private var radialMenuModule: RadialMenuModule? { modules.lazy.compactMap { $0 as? RadialMenuModule }.first }
+
+    /// The rules to show around the pointer, clockwise from the top.
+    public var onRadialMenu: (([RadialMenuItem]) -> Void)?
+
+    private var radialMenuSettings: RadialMenuSettings {
+        RadialMenuSettings(settings: moduleSettings[RadialMenuModule.moduleID] ?? ModuleSettings())
+    }
+
+    /// The rules a click may run: saved, on, and not one that follows a finger.
+    private var radialMenuChoices: [RadialMenuItem] {
+        ruleFile.rules.filter { $0.enabled && $0.isWellFormed && !$0.trigger.isContinuous }
+            .map { RadialMenuItem(id: $0.id, name: $0.name) }
+    }
+
+    private func radialMenuState() -> RadialMenuState {
+        guard let module = radialMenuModule else { return RadialMenuState() }
+        return RadialMenuState(enabled: isEnabled(module), settings: radialMenuSettings, choices: radialMenuChoices)
+    }
+
+    private func saveRadialMenu(_ menu: RadialMenuSettings) -> CommandResult {
+        let failed = CommandResult.failed(message: Loc.string("Could not save the radial menu.", comment: "Error when saving the settings of the feature Radial menu."))
+        guard let module = radialMenuModule else { return failed }
+        if store.hasChangedOnDisk(store.modulesDirectory.appendingPathComponent("\(module.id).json")) {
+            reload()
+            return failed
+        }
+        var settings = moduleSettings[module.id] ?? ModuleSettings(enabled: module.enabledByDefault)
+        menu.write(into: &settings)
+        guard store.save(settings, id: module.id) else { return failed }
+        moduleSettings[module.id] = settings
+        return .ok
+    }
+
+    private func showRadialMenu() {
+        guard radialMenuModule?.isRunning == true, !paused.value, !asleep.value else { return }
+        let choices = radialMenuChoices
+        let items = radialMenuSettings.rules.compactMap { id in choices.first { $0.id == id } }
+        guard !items.isEmpty else { return }
+        onRadialMenu?(items)
+    }
+
+    private func runRadialItem(_ id: UUID) -> CommandResult {
+        guard radialMenuChoices.contains(where: { $0.id == id }), !paused.value, !asleep.value,
+              !recordingMacro.value, let rule = ruleFile.rules.first(where: { $0.id == id }),
+              runIfApproved(rule, fingerprint: rule.fingerprint) else {
+            return .failed(message: Loc.string("This rule cannot run now.", comment: "Error when a rule chosen in the radial menu did not run."))
+        }
+        return .ok
+    }
+
     private var appVolumeModule: AppVolumeModule? { modules.lazy.compactMap { $0 as? AppVolumeModule }.first }
 
     private func appVolumeState() -> AppVolumeState {
@@ -3828,6 +3888,8 @@ public final class Engine {
             self?.capture(.copyTextFromScreen)
         }, EngineCommandHandler(.pickColor) { [weak self] in
             self?.capture(.pickColor)
+        }, EngineCommandHandler(.showRadialMenu) { [weak self] in
+            DispatchQueue.main.async { self?.showRadialMenu() }
         }, EngineCommandHandler(.cleanLink) { [weak self] in
             DispatchQueue.main.async { self?.cleanCopiedLink() }
         }, SnippetMenuActionHandler { [weak self] in

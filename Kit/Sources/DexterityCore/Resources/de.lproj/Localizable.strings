@@ -404,6 +404,8 @@
 	<string>Die Einstellungen der Schnellaktionen konnten nicht gesichert werden.</string>
 	<key>Could not save the quit and close protection settings.</key>
 	<string>Die Einstellungen für den Schutz beim Beenden und Schließen konnten nicht gesichert werden.</string>
+	<key>Could not save the radial menu.</key>
+	<string>Das Kreismenü konnte nicht gesichert werden.</string>
 	<key>Could not save the rules file, so nothing was deleted.</key>
 	<string>Die Regeldatei konnte nicht gesichert werden, daher wurde nichts gelöscht.</string>
 	<key>Could not save the rules file, so nothing was imported.</key>
@@ -964,6 +966,8 @@
 	<string>Schnellaktionen</string>
 	<key>Quit app</key>
 	<string>App beenden</string>
+	<key>Radial menu</key>
+	<string>Kreismenü</string>
 	<key>Recently Requested</key>
 	<string>Zuletzt angefordert</string>
 	<key>Record every key to press</key>
@@ -1134,6 +1138,8 @@
 	<string>Ablage zeigen</string>
 	<key>Show the clipboard history</key>
 	<string>Verlauf der Zwischenablage zeigen</string>
+	<key>Show the radial menu</key>
+	<string>Kreismenü zeigen</string>
 	<key>Show “%@”</key>
 	<string>„%@“ anzeigen</string>
 	<key>Show/Hide Trackpad Handwriting</key>
@@ -1648,6 +1654,8 @@
 	<string>Dieses Mikrofon lässt sich nicht stummschalten</string>
 	<key>This name mixes letters of different alphabets.</key>
 	<string>Dieser Name mischt Buchstaben verschiedener Alphabete.</string>
+	<key>This rule cannot run now.</key>
+	<string>Diese Regel kann jetzt nicht ausgeführt werden.</string>
 	<key>This rule runs code with your permissions. Only use code you trust.</key>
 	<string>Diese Regel führt Code mit den Rechten des Benutzers aus. Nur vertrauenswürdigen Code verwenden.</string>
 	<key>This rule runs whenever that many fingers land together and stay still for %.1f s, also when you only rest your hand on the trackpad.</key>
@@ -1912,6 +1920,8 @@
 	<string>jeder App</string>
 	<key>any app except %@</key>
 	<string>jeder App außer %@</string>
+	<key>app opens quits launch power adapter battery charger wake sleep event</key>
+	<string>app öffnen beenden start netzteil batterie ladegerät aufwachen ruhezustand ereignis</string>
 	<key>app opens quits launch power adapter battery charger wake sleep event time clock usb bluetooth device wifi network clipboard copy</key>
 	<string>app öffnen beenden start netzteil batterie ladegerät aufwachen ruhezustand ereignis uhrzeit zeit usb bluetooth gerät wlan netzwerk zwischenablage kopieren</string>
 	<key>apps like Safari go back or forward a page</key>
