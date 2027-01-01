@@ -1104,6 +1104,8 @@
 	<string>Mostrar búsqueda Spotlight</string>
 	<key>Show contextual menu</key>
 	<string>Mostrar menú contextual</string>
+	<key>Show listening ports</key>
+	<string>Mostrar puertos a la escucha</string>
 	<key>Show menu shortcuts</key>
 	<string>Mostrar los atajos de los menús</string>
 	<key>Show snippets</key>

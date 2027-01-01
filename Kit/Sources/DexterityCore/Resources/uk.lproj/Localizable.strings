@@ -1104,6 +1104,8 @@
 	<string>Показати пошук Spotlight</string>
 	<key>Show contextual menu</key>
 	<string>Показати контекстне меню</string>
+	<key>Show listening ports</key>
+	<string>Показати відкриті порти</string>
 	<key>Show menu shortcuts</key>
 	<string>Показати скорочення меню</string>
 	<key>Show snippets</key>

@@ -20,6 +20,13 @@
   copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
 <!-- summary:end -->
 
+## 2027-01-01 — Listening ports (step 6, branch `feat/port-manager`)
+
+Done: a utility window “Ports” (ADR-0075): the TCP and UDP ports the user's own programs wait on, search, open in the browser,
+ask a program to quit (after a question; never by force). The reading of `lsof` is taken from Vorssaint.
+Checked: `./scripts/check.sh` on the head commit; `PortListTests`. No real program was stopped.
+Left: the window was not seen on screen.
+
 ## 2027-01-01 — Shelf and Scratchpad (branch `feat/shelf-scratchpad`)
 
 Done: two more utility panels (ADR-0075). Shelf: files dropped on it are kept as references, dragged out again, shown in

@@ -99,6 +99,7 @@ final class AppModel: ObservableObject {
     /// What goes past the engine to the Mac itself; nothing in the checks.
     let system: AppSystem
     @MainActor lazy var shelf = ShelfModel()
+    @MainActor lazy var ports = PortsModel(access: system.ports)
     @MainActor lazy var scratchpad = ScratchpadModel(file: system.scratchpadFile)
     /// The panels of the utilities (ADR-0075).
     @MainActor lazy var utilityWindows = UtilityWindows()
