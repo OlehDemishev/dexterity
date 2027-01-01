@@ -102,6 +102,7 @@ final class AppModel: ObservableObject {
     @MainActor lazy var ports = PortsModel(access: system.ports)
     @MainActor lazy var uninstaller = UninstallerModel(access: system.uninstall)
     @MainActor lazy var cleaner = CleanerModel(access: system.cleaner)
+    @MainActor lazy var homebrew = HomebrewModel(access: system.brew)
     @MainActor lazy var scratchpad = ScratchpadModel(file: system.scratchpadFile)
     /// The panels of the utilities (ADR-0075).
     @MainActor lazy var utilityWindows = UtilityWindows()
