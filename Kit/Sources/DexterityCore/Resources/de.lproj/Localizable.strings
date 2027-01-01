@@ -428,6 +428,8 @@
 	<string>Die Fenstereinstellungen konnten nicht gespeichert werden.</string>
 	<key>Could not switch fan control. Nothing about the fans was changed.</key>
 	<string>Die Lüftersteuerung konnte nicht umgeschaltet werden. An den Lüftern wurde nichts geändert.</string>
+	<key>Cut files in Finder</key>
+	<string>Dateien im Finder ausschneiden</string>
 	<key>Dark Mode could not be switched.</key>
 	<string>Der Dunkelmodus konnte nicht umgeschaltet werden.</string>
 	<key>Decrease contrast</key>
@@ -550,6 +552,8 @@
 	<string>Füllen</string>
 	<key>Finder did not answer in time. The Trash may still be emptying.</key>
 	<string>Der Finder hat nicht rechtzeitig geantwortet. Der Papierkorb wird vielleicht noch entleert.</string>
+	<key>Finder did not make the file</key>
+	<string>Der Finder hat die Datei nicht angelegt</string>
 	<key>Fn (Globe)</key>
 	<string>Fn (Globus)</string>
 	<key>For 1 hour</key>
@@ -826,6 +830,8 @@
 	<string>Weder das Trackpad- noch das Tastaturmodul läuft</string>
 	<key>New rule</key>
 	<string>Neue Regel</string>
+	<key>New text file in Finder</key>
+	<string>Neue Textdatei im Finder</string>
 	<key>Next display</key>
 	<string>Nächster Monitor</string>
 	<key>No finger landed in the strip along an edge a rule uses.</key>
@@ -902,6 +908,8 @@
 	<string>Bild ab</string>
 	<key>Page Up</key>
 	<string>Bild auf</string>
+	<key>Paste, moving cut files in Finder</key>
+	<string>Einsetzen, ausgeschnittene Dateien im Finder bewegen</string>
 	<key>Pause or resume speech</key>
 	<string>Sprachausgabe anhalten oder fortsetzen</string>
 	<key>Pause or resume transcription</key>
@@ -2078,6 +2086,8 @@
 	<string>unbekannter oder ungültiger Wert</string>
 	<key>unreadable</key>
 	<string>nicht lesbar</string>
+	<key>untitled</key>
+	<string>Ohne Titel</string>
 	<key>up</key>
 	<string>oben aufwärts</string>
 	<key>upper part</key>

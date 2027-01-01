@@ -428,6 +428,8 @@
 	<string>Не удалось сохранить настройки окон.</string>
 	<key>Could not switch fan control. Nothing about the fans was changed.</key>
 	<string>Не удалось переключить управление вентиляторами. С вентиляторами ничего не изменено.</string>
+	<key>Cut files in Finder</key>
+	<string>Вырезать файлы в Finder</string>
 	<key>Dark Mode could not be switched.</key>
 	<string>Не удалось переключить тёмный режим.</string>
 	<key>Decrease contrast</key>
@@ -550,6 +552,8 @@
 	<string>Заполнить</string>
 	<key>Finder did not answer in time. The Trash may still be emptying.</key>
 	<string>Finder не ответил вовремя. Корзина, возможно, ещё очищается.</string>
+	<key>Finder did not make the file</key>
+	<string>Finder не создал файл</string>
 	<key>Fn (Globe)</key>
 	<string>Fn (глобус)</string>
 	<key>For 1 hour</key>
@@ -826,6 +830,8 @@
 	<string>Не работает ни модуль трекпада, ни модуль клавиатуры</string>
 	<key>New rule</key>
 	<string>Новое правило</string>
+	<key>New text file in Finder</key>
+	<string>Новый текстовый файл в Finder</string>
 	<key>Next display</key>
 	<string>Следующий дисплей</string>
 	<key>No finger landed in the strip along an edge a rule uses.</key>
@@ -902,6 +908,8 @@
 	<string>Page Down</string>
 	<key>Page Up</key>
 	<string>Page Up</string>
+	<key>Paste, moving cut files in Finder</key>
+	<string>Вставить, переместив вырезанные в Finder файлы</string>
 	<key>Pause or resume speech</key>
 	<string>Приостановить или возобновить проговаривание</string>
 	<key>Pause or resume transcription</key>
@@ -2078,6 +2086,8 @@
 	<string>неизвестное или неверное значение</string>
 	<key>unreadable</key>
 	<string>не удаётся прочитать</string>
+	<key>untitled</key>
+	<string>без названия</string>
 	<key>up</key>
 	<string>вверх</string>
 	<key>upper part</key>

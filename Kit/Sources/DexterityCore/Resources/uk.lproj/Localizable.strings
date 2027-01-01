@@ -428,6 +428,8 @@
 	<string>Не вдалося зберегти налаштування вікон.</string>
 	<key>Could not switch fan control. Nothing about the fans was changed.</key>
 	<string>Не вдалося перемкнути керування вентиляторами. З вентиляторами нічого не змінено.</string>
+	<key>Cut files in Finder</key>
+	<string>Вирізати файли у Finder</string>
 	<key>Dark Mode could not be switched.</key>
 	<string>Не вдалося перемкнути темний режим.</string>
 	<key>Decrease contrast</key>
@@ -550,6 +552,8 @@
 	<string>Заповнити</string>
 	<key>Finder did not answer in time. The Trash may still be emptying.</key>
 	<string>Finder не відповів вчасно. Смітник, можливо, ще очищається.</string>
+	<key>Finder did not make the file</key>
+	<string>Finder не створив файл</string>
 	<key>Fn (Globe)</key>
 	<string>Fn (глобус)</string>
 	<key>For 1 hour</key>
@@ -826,6 +830,8 @@
 	<string>Не працює ні модуль трекпеда, ні модуль клавіатури</string>
 	<key>New rule</key>
 	<string>Нове правило</string>
+	<key>New text file in Finder</key>
+	<string>Новий текстовий файл у Finder</string>
 	<key>Next display</key>
 	<string>Наступний дисплей</string>
 	<key>No finger landed in the strip along an edge a rule uses.</key>
@@ -902,6 +908,8 @@
 	<string>Page Down</string>
 	<key>Page Up</key>
 	<string>Page Up</string>
+	<key>Paste, moving cut files in Finder</key>
+	<string>Вставити, перемістивши вирізані у Finder файли</string>
 	<key>Pause or resume speech</key>
 	<string>Призупинити чи продовжити мовлення</string>
 	<key>Pause or resume transcription</key>
@@ -2078,6 +2086,8 @@
 	<string>невідоме або неправильне значення</string>
 	<key>unreadable</key>
 	<string>не вдається прочитати</string>
+	<key>untitled</key>
+	<string>без назви</string>
 	<key>up</key>
 	<string>вгору</string>
 	<key>upper part</key>

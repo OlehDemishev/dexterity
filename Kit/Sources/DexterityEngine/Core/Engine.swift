@@ -3833,6 +3833,11 @@ public final class Engine {
         }, SnippetMenuActionHandler { [weak self] in
             DispatchQueue.main.async { self?.showSnippetMenu() }
         }]
+        for command in [SystemCommand.finderCut, .finderPaste, .finderNewFile] {
+            handlers.append(EngineCommandHandler(command) { [weak self] in
+                self?.finderQueue.async { self?.finderAction(command) }
+            })
+        }
         for command in SystemCommand.allCases {
             guard let utility = command.utility else { continue }
             handlers.append(EngineCommandHandler(command) { [weak self] in
@@ -4274,6 +4279,43 @@ public final class Engine {
             return
         }
         _ = dependencies.keySender.press(combo)
+    }
+
+    // MARK: - Finder (ADR-0075)
+
+    /// Asks the front app and Finder: never on main. Also what keeps `finderCut` to one thread.
+    private let finderQueue = DispatchQueue(label: "app.dexterity.finder", qos: .userInitiated)
+    private var finderCut = FinderCut()
+
+    private func finderAction(_ command: SystemCommand) {
+        let finder = dependencies.finder
+        let inList = FinderCut.appliesTo(bundleID: finder.frontBundleID(), editingText: finder.editingText())
+        switch command {
+        case .finderCut:
+            // Anywhere else the key does what it always does.
+            guard inList else {
+                _ = dependencies.keySender.press(KeyCombo(key: "x", modifiers: [.cmd]))
+                return
+            }
+            let before = finder.changeCount()
+            guard dependencies.keySender.press(KeyCombo(key: "c", modifiers: [.cmd])) else { return }
+            var after = before
+            // Finder answers the key a moment later.
+            for _ in 0..<50 where after == before {
+                Thread.sleep(forTimeInterval: 0.01)
+                after = finder.changeCount()
+            }
+            finderCut.copied(before: before, after: after)
+        case .finderPaste:
+            _ = dependencies.keySender.press(inList ? finderCut.paste(changeCount: finder.changeCount())
+                                                    : KeyCombo(key: "v", modifiers: [.cmd]))
+        default:
+            if !finder.newTextFile() {
+                DispatchQueue.main.async { [weak self] in
+                    self?.onShowHUD?(Loc.string("Finder did not make the file", comment: "Shown when a new file could not be made in the Finder folder."))
+                }
+            }
+        }
     }
 
     // MARK: - Window layouts (ADR-0066 point 5)

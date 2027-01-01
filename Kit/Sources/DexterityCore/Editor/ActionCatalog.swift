@@ -721,6 +721,9 @@ extension SystemCommand {
         case .showUninstaller: return Loc.string("Uninstall an app…", comment: "System command: opens the window that removes an app and its files.")
         case .showCleaner: return Loc.string("Clean up caches and logs…", comment: "System command: opens the window that moves cache and log files to the Trash.")
         case .showHomebrew: return Loc.string("Show Homebrew packages", comment: "System command: opens the window with what Homebrew has installed.")
+        case .finderCut: return Loc.string("Cut files in Finder", comment: "System command: marks the files selected in Finder to be moved.")
+        case .finderPaste: return Loc.string("Paste, moving cut files in Finder", comment: "System command: pastes; files that were cut in Finder are moved instead of copied.")
+        case .finderNewFile: return Loc.string("New text file in Finder", comment: "System command: makes an empty text file in the folder Finder shows.")
         case .showPorts: return Loc.string("Show listening ports", comment: "System command: opens the window with the network ports programs of this Mac wait on.")
         case .showClipboardHistory: return Loc.string("Show the clipboard history", comment: "System command: opens the window with what was copied lately.")
         case .screenshotToClipboard: return Loc.string("Copy a screenshot of an area", comment: "System command: the user drags over a part of the screen; its picture goes to the clipboard.")
@@ -752,6 +755,9 @@ extension SystemCommand {
         case .showShelf: return "tray"
         case .showScratchpad: return "note.text"
         case .showPorts: return "network"
+        case .finderCut: return "scissors"
+        case .finderPaste: return "doc.on.clipboard"
+        case .finderNewFile: return "doc.badge.plus"
         case .showHomebrew: return "shippingbox"
         case .showCleaner: return "sparkles"
         case .showUninstaller: return "xmark.bin"

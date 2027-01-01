@@ -428,6 +428,8 @@
 	<string>Nie udało się zapisać ustawień okien.</string>
 	<key>Could not switch fan control. Nothing about the fans was changed.</key>
 	<string>Nie udało się przełączyć sterowania wentylatorami. Nic w wentylatorach nie zmieniono.</string>
+	<key>Cut files in Finder</key>
+	<string>Wytnij pliki w Finderze</string>
 	<key>Dark Mode could not be switched.</key>
 	<string>Nie udało się przełączyć trybu ciemnego.</string>
 	<key>Decrease contrast</key>
@@ -550,6 +552,8 @@
 	<string>Wypełnij</string>
 	<key>Finder did not answer in time. The Trash may still be emptying.</key>
 	<string>Finder nie odpowiedział na czas. Kosz może być nadal opróżniany.</string>
+	<key>Finder did not make the file</key>
+	<string>Finder nie utworzył pliku</string>
 	<key>Fn (Globe)</key>
 	<string>Fn (globus)</string>
 	<key>For 1 hour</key>
@@ -826,6 +830,8 @@
 	<string>Nie działa ani moduł gładzika, ani moduł klawiatury</string>
 	<key>New rule</key>
 	<string>Nowa reguła</string>
+	<key>New text file in Finder</key>
+	<string>Nowy plik tekstowy w Finderze</string>
 	<key>Next display</key>
 	<string>Następny monitor</string>
 	<key>No finger landed in the strip along an edge a rule uses.</key>
@@ -902,6 +908,8 @@
 	<string>Page Down</string>
 	<key>Page Up</key>
 	<string>Page Up</string>
+	<key>Paste, moving cut files in Finder</key>
+	<string>Wklej, przenosząc wycięte w Finderze pliki</string>
 	<key>Pause or resume speech</key>
 	<string>Wstrzymaj lub wznów mowę</string>
 	<key>Pause or resume transcription</key>
@@ -2078,6 +2086,8 @@
 	<string>nieznana lub nieprawidłowa wartość</string>
 	<key>unreadable</key>
 	<string>nieczytelna</string>
+	<key>untitled</key>
+	<string>bez nazwy</string>
 	<key>up</key>
 	<string>góra górę</string>
 	<key>upper part</key>

@@ -428,6 +428,8 @@
 	<string>Impossible d’enregistrer les réglages des fenêtres.</string>
 	<key>Could not switch fan control. Nothing about the fans was changed.</key>
 	<string>Impossible de changer le contrôle des ventilateurs. Rien n’a été modifié pour les ventilateurs.</string>
+	<key>Cut files in Finder</key>
+	<string>Couper des fichiers dans le Finder</string>
 	<key>Dark Mode could not be switched.</key>
 	<string>Impossible d’activer ou de désactiver le mode sombre.</string>
 	<key>Decrease contrast</key>
@@ -550,6 +552,8 @@
 	<string>Remplir</string>
 	<key>Finder did not answer in time. The Trash may still be emptying.</key>
 	<string>Le Finder n’a pas répondu à temps. La corbeille est peut-être encore en train de se vider.</string>
+	<key>Finder did not make the file</key>
+	<string>Le Finder n’a pas créé le fichier</string>
 	<key>Fn (Globe)</key>
 	<string>Fn (Globe)</string>
 	<key>For 1 hour</key>
@@ -826,6 +830,8 @@
 	<string>Ni le module trackpad ni le module clavier ne fonctionnent</string>
 	<key>New rule</key>
 	<string>Nouvelle règle</string>
+	<key>New text file in Finder</key>
+	<string>Nouveau fichier texte dans le Finder</string>
 	<key>Next display</key>
 	<string>Écran suivant</string>
 	<key>No finger landed in the strip along an edge a rule uses.</key>
@@ -902,6 +908,8 @@
 	<string>Page suivante</string>
 	<key>Page Up</key>
 	<string>Page précédente</string>
+	<key>Paste, moving cut files in Finder</key>
+	<string>Coller, en déplaçant les fichiers coupés dans le Finder</string>
 	<key>Pause or resume speech</key>
 	<string>Mettre en pause ou reprendre l’énonciation</string>
 	<key>Pause or resume transcription</key>
@@ -2078,6 +2086,8 @@
 	<string>valeur inconnue ou non valide</string>
 	<key>unreadable</key>
 	<string>illisible</string>
+	<key>untitled</key>
+	<string>sans titre</string>
 	<key>up</key>
 	<string>haut</string>
 	<key>upper part</key>

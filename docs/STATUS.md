@@ -20,6 +20,14 @@
   copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
 <!-- summary:end -->
 
+## 2027-01-01 — Finder shortcuts (step 6, branch `feat/finder-shortcuts`)
+
+Done: three system actions for rules: cut files in Finder, paste (moves what was cut), a new text file in the Finder folder.
+Bind the first two to ⌘X and ⌘V for the app Finder; in a text field and in other apps the key does what it always does.
+Written here: Vorssaint's needs its own key tap, which ADR-0068 leaves out.
+Checked: `./scripts/check.sh` on the head commit; `FinderShortcutsTests`. Finder was not touched.
+Left: never tried in Finder (the text-field check, macOS's question about Automation).
+
 ## 2027-01-01 — Brightness over DDC (step 6, branch `feat/ddc-into-main`)
 
 Done: ADR-0076. The brightness slide now reaches a monitor over DDC when macOS cannot change it and BetterDisplay is not running. Only with one such monitor.
