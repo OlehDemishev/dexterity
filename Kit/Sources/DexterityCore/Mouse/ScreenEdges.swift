@@ -46,10 +46,10 @@ public struct ScreenRest {
 
     public init() {}
 
-    public mutating func moved(to new: ScreenPlace?, at time: Double) {
+    public mutating func moved(to new: ScreenPlace?, at time: Double, restTime: Double = ScreenEdges.restTime) {
         guard new != place else { return }
         place = new
-        deadline = new == nil ? nil : time + ScreenEdges.restTime
+        deadline = new == nil ? nil : time + restTime
     }
 
     /// A button is down, or the engine stops looking: nothing runs until the pointer leaves and comes again.

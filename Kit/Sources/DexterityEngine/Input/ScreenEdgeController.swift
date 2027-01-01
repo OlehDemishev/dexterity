@@ -5,6 +5,8 @@ import Foundation
 /// Corners and edges as triggers, on the input thread: the listener and one timer.
 final class ScreenEdgeController {
     private var rest = ScreenRest()
+    /// Input thread only.
+    var restTime = ScreenEdges.restTime
     private var timer: InputTimer?
     private var lastWheel = -1.0
     private var screens: [CGRect] = []
@@ -44,7 +46,7 @@ final class ScreenEdgeController {
         switch event.kind {
         case .moved:
             let before = rest.place
-            rest.moved(to: place, at: time)
+            rest.moved(to: place, at: time, restTime: restTime)
             if rest.place != before {
                 if !mayRun(event) { rest.cancel() }
                 schedule()

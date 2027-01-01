@@ -11,20 +11,26 @@ public struct PointerSettings: Codable, Hashable, Sendable {
     public var speed: Double?
     /// The pointer goes as far as the hand does, however fast it moves.
     public var withoutAcceleration: Bool
+    /// How long the pointer rests in a corner or at an edge before its rule runs (ADR-0067 point 6). Not about speed, but
+    /// about the pointer too.
+    public var edgeRest: Double
+    public static let edgeRests = [0.2, 0.4, 0.6, 1.0]
 
-    public init(speed: Double? = nil, withoutAcceleration: Bool = false) {
+    public init(speed: Double? = nil, withoutAcceleration: Bool = false, edgeRest: Double = ScreenEdges.restTime) {
+        self.edgeRest = Self.edgeRests.contains(edgeRest) ? edgeRest : ScreenEdges.restTime
         self.speed = speed.flatMap { $0.isFinite ? min(Self.speeds.upperBound, max(Self.speeds.lowerBound, $0)) : nil }
         self.withoutAcceleration = withoutAcceleration
     }
 
     public var changesSomething: Bool { speed != nil || withoutAcceleration }
 
-    private enum Key: String, CodingKey { case speed, withoutAcceleration }
+    private enum Key: String, CodingKey { case speed, withoutAcceleration, edgeRest }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Key.self)
         self.init(speed: (try? c.decodeIfPresent(Double.self, forKey: .speed)) ?? nil,
-                  withoutAcceleration: (try? c.decodeIfPresent(Bool.self, forKey: .withoutAcceleration)) ?? false)
+                  withoutAcceleration: (try? c.decodeIfPresent(Bool.self, forKey: .withoutAcceleration)) ?? false,
+                  edgeRest: (try? c.decodeIfPresent(Double.self, forKey: .edgeRest)) ?? ScreenEdges.restTime)
     }
 
     public init(settings: ModuleSettings) {
@@ -35,7 +41,7 @@ public struct PointerSettings: Codable, Hashable, Sendable {
     public func write(into settings: inout ModuleSettings) {
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
-        settings.options[Self.optionKey] = changesSomething
+        settings.options[Self.optionKey] = changesSomething || edgeRest != ScreenEdges.restTime
             ? (try? encoder.encode(self)).map { String(decoding: $0, as: UTF8.self) } : nil
     }
 }

@@ -20,6 +20,15 @@
   copied link”; Hyper held while its Bluetooth keyboard is switched off (#127)
 <!-- summary:end -->
 
+## 2027-01-01 — Open points of ADR-0066 and ADR-0067 (branch `fix/open-points`)
+
+Done: the resting time of screen corners and edges can be 0.2, 0.4, 0.6 or 1 s (section Mouse). The Sendable warning of the
+snippets panel is gone.
+Checked: `./scripts/check.sh` on the head commit; `ScreenEdgeTests`.
+Left, and why: quitting apps on their last window (ADR-0066 point 6) needs a trial on a real Mac first, a window on another
+Space must not look closed. Per mouse settings (ADR-0067 point 7) need a trial that tells a device reliably. #203: the second
+shaky test has not failed again since it says what the engine saw, so there is nothing to fix yet; it stays open.
+
 ## 2027-01-01 — Pictures of windows in the switcher (ADR-0066, branch `feat/switcher-pictures-main`)
 
 Done: Windows → “Pictures of the windows”: the window switcher draws each window. Screen Recording is asked when it is

@@ -59,6 +59,18 @@ struct MouseSectionView: View {
                         .lookNote()
                 }
                 Section {
+                    Picker(selection: Binding(get: { pointer.edgeRest }, set: { value in changePointer { $0.edgeRest = value } })) {
+                        ForEach(PointerSettings.edgeRests, id: \.self) { seconds in
+                            Text(verbatim: Measurement(value: seconds, unit: UnitDuration.seconds).formatted(.measurement(width: .narrow).locale(Loc.locale))).tag(seconds)
+                        }
+                    } label: {
+                        Text("Corner and edge delay", comment: "Section Mouse: how long the pointer rests in a screen corner before its rule runs.")
+                    }
+                } footer: {
+                    Text("For rules that start when the pointer rests in a corner or at an edge of the screen.", comment: "Section Mouse: under “Corner and edge delay”.")
+                        .lookNote()
+                }
+                Section {
                     Toggle(isOn: Binding(get: { scroll.reversed }, set: { value in change { $0.reversed = value } })) {
                         Text("Turn the wheel’s direction round", comment: "Section Mouse: switch.")
                         Text("For the mouse only: the trackpad stays as it is.", comment: "Section Mouse: under the switch.")
