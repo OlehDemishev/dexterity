@@ -120,6 +120,7 @@ final class AppSwitcherKeys {
     private let backend: SwitcherKeyBackend
     private let markerURL: URL
     private let isAccessibilityTrusted: () -> Bool
+    private let fileExists: (URL) -> Bool
     private let timing: Slider.Timing
     private let now: () -> TimeInterval
     private let queue = DispatchQueue(label: "app.dexterity.switcherkeys", qos: .userInteractive)
@@ -137,11 +138,13 @@ final class AppSwitcherKeys {
 
     init(backend: SwitcherKeyBackend, markerURL: URL, isAccessibilityTrusted: @escaping () -> Bool,
          timing: Slider.Timing = Slider.Timing(),
+         fileExists: @escaping (URL) -> Bool = { FileManager.default.fileExists(atPath: $0.path) },
          now: @escaping () -> TimeInterval = { TimeInterval(DispatchTime.now().uptimeNanoseconds) / 1e9 }) {
         self.backend = backend
         self.markerURL = markerURL
         self.isAccessibilityTrusted = isAccessibilityTrusted
         self.timing = timing
+        self.fileExists = fileExists
         self.now = now
     }
 
@@ -313,10 +316,16 @@ final class AppSwitcherKeys {
             cond.lock()
             if leftoversWanted {
                 leftoversWanted = false
-                holding = true
-                releaseAskedAt = Date()
                 cond.unlock()
-                clearLeftoversNow()
+                // Typed keys are swallowed only if there may be a Command to let go of: without a marker the first keys
+                // after a start reach the apps and the rules as typed (#203).
+                if fileExists(markerURL) {
+                    cond.lock()
+                    holding = true
+                    releaseAskedAt = Date()
+                    cond.unlock()
+                    clearLeftoversNow()
+                }
                 cond.lock()
                 holding = false
                 releaseAskedAt = nil
@@ -510,7 +519,6 @@ final class AppSwitcherKeys {
     }
 
     private func clearLeftoversNow() {
-        guard FileManager.default.fileExists(atPath: markerURL.path) else { return }
         guard isAccessibilityTrusted() else {
             dexLog("Dexterity: Command may have been left down by an earlier run, but Accessibility is off; trying again at the next start")
             return

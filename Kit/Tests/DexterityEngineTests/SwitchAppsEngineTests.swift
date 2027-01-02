@@ -477,6 +477,23 @@ final class SwitchAppsEngineTests: XCTestCase {
         XCTAssertTrue(fake.events.isEmpty)
     }
 
+    func testTypedKeysAreNotSwallowedWhileStartLooksForAMarkerThatIsNotThere() {
+        let root = makeTempRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let looking = DispatchSemaphore(value: 0), answer = DispatchSemaphore(value: 0)
+        let leftovers = AppSwitcherKeys(backend: FakeSwitcherKeys(), markerURL: root.appendingPathComponent("marker.json"),
+                                        isAccessibilityTrusted: { true }, fileExists: { _ in
+            looking.signal()
+            _ = answer.wait(timeout: .now() + 5)
+            return false
+        })
+        leftovers.clearLeftovers()
+        XCTAssertEqual(looking.wait(timeout: .now() + 5), .success)
+        XCTAssertFalse(leftovers.isHolding)
+        answer.signal()
+        XCTAssertTrue(leftovers.waitUntilIdle())
+    }
+
     func testAMarkerStaysWhenTheLeftoverCouldNotBeLetGoOf() throws {
         let root = makeTempRoot()
         defer { try? FileManager.default.removeItem(at: root) }
