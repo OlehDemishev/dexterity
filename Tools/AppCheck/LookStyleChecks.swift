@@ -50,8 +50,7 @@ let lookStyleChecks: [Check] = [
     },
     Check(name: "styles: Glass by default and first, every choice stored, an unknown one is Glass") { h in
         MainActor.assumeIsolated {
-            let suite = "app.dexterity.appcheck.\(UUID().uuidString)"
-            guard let defaults = UserDefaults(suiteName: suite) else { return h.expect(false, "no defaults") }
+            let (defaults, suite) = scratchDefaults()
             let store = LookStore()
             defer { defaults.removePersistentDomain(forName: suite) }
             store.attach(defaults: defaults)
@@ -102,8 +101,7 @@ let lookStyleChecks: [Check] = [
     },
     Check(name: "scale: 100 % by default, kept and read again, an unknown value is 100 %") { h in
         MainActor.assumeIsolated {
-            let suite = "app.dexterity.appcheck.\(UUID().uuidString)"
-            guard let defaults = UserDefaults(suiteName: suite) else { return h.expect(false, "no defaults") }
+            let (defaults, suite) = scratchDefaults()
             defer { defaults.removePersistentDomain(forName: suite) }
             let store = LookStore()
             store.attach(defaults: defaults)

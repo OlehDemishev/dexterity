@@ -69,3 +69,10 @@ final class Harness {
         return failures
     }
 }
+
+/// Defaults for a check or a picture, as a file in the temporary folder: a suite with a plain name leaves a file in
+/// ~/Library/Preferences, also after `removePersistentDomain`.
+func scratchDefaults(_ name: String = UUID().uuidString) -> (defaults: UserDefaults, suite: String) {
+    let suite = FileManager.default.temporaryDirectory.appendingPathComponent("app.dexterity.appcheck.\(name)").path
+    return (UserDefaults(suiteName: suite)!, suite)
+}

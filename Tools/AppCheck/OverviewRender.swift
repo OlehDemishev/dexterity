@@ -13,7 +13,7 @@ func renderOverview(into directory: String, dark: Bool) -> Int32 {
     try? FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
     let app = harness.app
     let overview = app.overview
-    let defaults = UserDefaults(suiteName: "app.dexterity.appcheck.render")!
+    let defaults = scratchDefaults("render").defaults
     let appearance = AppearanceModel(defaults: defaults) { _ in }
     let updater = UpdaterModel()
 

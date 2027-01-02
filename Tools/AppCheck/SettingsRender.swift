@@ -18,7 +18,7 @@ func renderSettingsSections(into directory: String, dark: Bool) -> Int32 {
     let window = app.mainWindow
     let locale = Bundle.main.preferredLocalizations.first ?? "en"
     try? FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
-    let appearance = AppearanceModel(defaults: UserDefaults(suiteName: "app.dexterity.appcheck.render")!) { _ in }
+    let appearance = AppearanceModel(defaults: scratchDefaults("render").defaults) { _ in }
     let updater = UpdaterModel()
 
     let usual = [("", NSSize(width: 1230, height: 720)), ("-small", NSSize(width: 940, height: 540))]

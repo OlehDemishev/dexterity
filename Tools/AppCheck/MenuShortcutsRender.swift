@@ -13,7 +13,7 @@ func renderMenuShortcuts(into directory: String, dark: Bool) -> Int32 {
     try? FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
     let app = harness.app
     let updater = UpdaterModel()
-    let defaults = UserDefaults(suiteName: "app.dexterity.appcheck.render")!
+    let defaults = scratchDefaults("render").defaults
     let appearance = AppearanceModel(defaults: defaults) { _ in }
 
     func draw<V: View>(_ name: String, _ view: V, _ size: NSSize) {

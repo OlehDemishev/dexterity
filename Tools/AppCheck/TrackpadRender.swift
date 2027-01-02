@@ -14,7 +14,7 @@ func renderTrackpadViews(into directory: String, dark: Bool) -> Int32 {
     let language = Bundle.main.preferredLocalizations.first ?? "en"
     try? FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
     let app = harness.app
-    let defaults = UserDefaults(suiteName: "app.dexterity.appcheck.render")!
+    let defaults = scratchDefaults("render").defaults
     let appearance = AppearanceModel(defaults: defaults) { _ in }
     for rule in app.rules { app.run(.deleteRule(id: rule.id), quiet: true) }
 

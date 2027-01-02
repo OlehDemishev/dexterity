@@ -6,7 +6,7 @@
 
 **Now:**
 - utilities, Finder actions, radial menu and switcher pictures are merged; drawn off screen, not yet tried on screen
-- brightness over DDC: the LG does not answer on this connection (ADR-0076)
+- LG brightness: the slider changes it (Oleh, 2027-01-02); DDC does not answer on this connection (ADR-0076). Closed
 
 **Next:**
 - fixes from Oleh's hand check
@@ -15,10 +15,16 @@
 
 **Needs Oleh:**
 - hand check, new: each window of General → Utilities; Finder ⌘X/⌘V; radial menu; pictures in ⌥Tab; screen corners' delay
-- the LG: is there a DDC/CI switch in its menu; does another cable or port change anything (ADR-0076)
 - hand check, older: fans (yes to install the helper), windows and the mouse, Scale steps, system-event rules, import,
   `dex` and an AI agent, mute microphone and clean link, F1 to F12 on the Air (PR 162)
 <!-- summary:end -->
+
+## 2027-01-02 — AppCheck leaves no preference files (branch `fix/appcheck-defaults`)
+
+Done: AppCheck's defaults are files in the temporary folder; before, each run left files in `~/Library/Preferences`.
+Checked: 238 such files before and after a full run and a render; GitHub CI on the head commit.
+Left: the 238 files already there; deleting them needs Oleh's yes. The LG: Oleh says the slider does change its
+brightness (backlight or software dimming not known) and wants no more time spent on it.
 
 ## 2027-01-02 — Keys swallowed right after start (#203, branch `fix/start-swallows-keys`)
 
