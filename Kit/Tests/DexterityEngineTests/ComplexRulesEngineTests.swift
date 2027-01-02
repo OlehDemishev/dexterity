@@ -63,7 +63,7 @@ final class ComplexRulesEngineTests: XCTestCase {
         let setter = Rule(name: "Setter", trigger: shortcut("n", [.ctrl, .opt]), actions: [.toggleVariable(name: nav)])
         let down = Rule(name: "Down", trigger: shortcut("j"), actions: [.openApp(bundleID: "test.down")], conditions: [on(nav)])
         try start([block, setter, down])
-        // Failed once on CI and never here (#203): say what the engine saw if it does again.
+        // Once true on a slow CI machine (#203): the engine's start swallowed typed keys while it looked for a left Command.
         let first = fire(shortcut("j"))
         XCTAssertEqual(first, false, "navigation is off: j is typed; variables \(variables()), last event \(engine.status.lastEvent ?? "none")")
         XCTAssertEqual(fire(shortcut("b", [.cmd])), true)
