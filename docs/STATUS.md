@@ -5,7 +5,8 @@
 **Updated:** 2027-01-02
 
 **Now:**
-- utilities, Finder actions, brightness over DDC, radial menu and switcher pictures are merged (PR 248 to 258); none was tried on screen
+- utilities, Finder actions, radial menu and switcher pictures are merged; drawn off screen, not yet tried on screen
+- brightness over DDC: the LG does not answer on this connection (ADR-0076)
 
 **Next:**
 - fixes from Oleh's hand check
@@ -13,8 +14,8 @@
 - 1.0: website, Homebrew cask, trademark check, stable release (Oleh)
 
 **Needs Oleh:**
-- hand check, new: each window of General → Utilities; Finder ⌘X/⌘V; quit BetterDisplay and slide brightness on the LG;
-  radial menu; pictures in ⌥Tab; screen corners' delay
+- hand check, new: each window of General → Utilities; Finder ⌘X/⌘V; radial menu; pictures in ⌥Tab; screen corners' delay
+- the LG: is there a DDC/CI switch in its menu; does another cable or port change anything (ADR-0076)
 - hand check, older: fans (yes to install the helper), windows and the mouse, Scale steps, system-event rules, import,
   `dex` and an AI agent, mute microphone and clean link, F1 to F12 on the Air (PR 162)
 <!-- summary:end -->
@@ -25,6 +26,17 @@ Done: the second shaky test of #203 was an engine fault. At start, while it look
 Dexterity swallowed typed keys even with nothing to clear. It now swallows only when the marker is there.
 Checked: a new test in `SwitchAppsEngineTests`; GitHub CI on the head commit.
 Left: nothing of #203. #127 needs only the try with a Bluetooth keyboard (the fix and its tests are in main since 2026-12-30).
+
+## 2027-01-02 — DDC on the LG, and the new windows drawn off screen (branch `fix/ddc-lg`)
+
+Done: DDC was probed on the owner's Mac mini with reads only: the LG answers its EDID but nothing on the DDC/CI address, so
+brightness over DDC cannot work on this connection (ADR-0076); the slide says brightness cannot be changed, or uses
+BetterDisplay while it runs. A request is now written twice, asked up to three times, and the LG reply variant is read.
+`AppCheck --render DIR utilities` draws every utility window and the radial menu. Fixed from the pictures: radial menu
+buttons overlapped; the Shelf lost the end of a long file name; the utilities in General did not look clickable; Homebrew
+shows the newest installed version before the arrow.
+Checked: GitHub CI on the head commit; pictures in en, de, ru, light and dark; `DDCPacketTests`.
+Left: nothing was seen on the real screen; no set command was ever sent to the monitor.
 
 ## 2027-01-02 — Where the checks of PR 248 to 258 ran (branch `docs/step6-landed`)
 
