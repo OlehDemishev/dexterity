@@ -19,8 +19,11 @@ public enum DDCPacket {
     /// The answer to a read: the value and the highest value. Nil: not an answer to this code, a refusal or a bad checksum.
     public static func reply(_ bytes: [UInt8], code: UInt8 = brightness) -> (value: UInt16, maximum: UInt16)? {
         // Source, length 0x88, "VCP reply", result, code, type, max high/low, current high/low, checksum.
-        guard bytes.count >= 11, bytes[1] == 0x88, bytes[2] == 0x02, bytes[3] == 0, bytes[4] == code,
-              bytes[0..<10].reduce(UInt8(0x50), ^) == bytes[10] else { return nil }
+        // Some LG monitors put the host's address where the length goes and still count 0x88 in the checksum (as m1ddc reads
+        // them); such an answer is taken only with the display's own source byte.
+        guard bytes.count >= 11, bytes[1] == 0x88 || (bytes[0] == 0x6E && bytes[1] == UInt8(host)),
+              bytes[2] == 0x02, bytes[3] == 0, bytes[4] == code,
+              bytes[2..<10].reduce(UInt8(0x50) ^ bytes[0] ^ 0x88, ^) == bytes[10] else { return nil }
         let maximum = UInt16(bytes[6]) << 8 | UInt16(bytes[7])
         let value = UInt16(bytes[8]) << 8 | UInt16(bytes[9])
         guard maximum > 0, value <= maximum else { return nil }

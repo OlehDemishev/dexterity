@@ -17,7 +17,10 @@ struct ShelfView: View {
                     Image(nsImage: NSWorkspace.shared.icon(forFile: file.path))
                         .resizable()
                         .frame(width: 24, height: 24)
-                    Text(verbatim: VisibleText.make(file.lastPathComponent).text).lineLimit(1)
+                    Text(verbatim: VisibleText.make(file.lastPathComponent).text)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .help(Text(verbatim: VisibleText.make(file.lastPathComponent).text))
                     Spacer()
                     Button { NSWorkspace.shared.activateFileViewerSelecting([file]) } label: { Image(systemName: "magnifyingglass") }
                         .buttonStyle(.borderless)

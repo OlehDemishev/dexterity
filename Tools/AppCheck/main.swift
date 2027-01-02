@@ -58,6 +58,11 @@ func runAll() -> Int32 {
             for dark in [false, true] { _ = renderTrackpadViews(into: arguments[1], dark: dark) }
             return 0
         }
+        // `--render DIR utilities` draws the small windows, the radial menu and where they are reached from.
+        if arguments.dropFirst(2).first == "utilities" {
+            for dark in [false, true] { _ = renderUtilityViews(into: arguments[1], dark: dark) }
+            return 0
+        }
         // `--render DIR settings` draws the sections System, General and Permissions alone.
         if arguments.dropFirst(2).first == "settings" {
             for dark in [false, true] { _ = renderSettingsSections(into: arguments[1], dark: dark) }
@@ -100,6 +105,7 @@ func runAll() -> Int32 {
             _ = renderTrackpadViews(into: arguments[1], dark: dark)
             _ = renderSettingsSections(into: arguments[1], dark: dark)
             _ = renderMenuShortcuts(into: arguments[1], dark: dark)
+            _ = renderUtilityViews(into: arguments[1], dark: dark)
         }
         return 0
     }
