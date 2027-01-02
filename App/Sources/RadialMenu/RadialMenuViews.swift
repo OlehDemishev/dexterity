@@ -74,7 +74,10 @@ enum RadialMenuPanel {
     }
 
     private static var panel: Panel?
-    static let side: CGFloat = 340
+    static let side: CGFloat = 404
+    /// Far enough from the centre that eight neighbours of this size do not overlap.
+    static let radius: CGFloat = 150
+    static let place = CGSize(width: 104, height: 56)
 
     static func show(_ items: [RadialMenuItem], choose: @escaping (UUID) -> Void) {
         close()
@@ -116,14 +119,16 @@ struct RadialMenuView: View {
                 Button { choose(item.id) } label: {
                     Text(verbatim: item.name)
                         .font(.callout)
-                        .lineLimit(2)
+                        .lineLimit(3)
                         .multilineTextAlignment(.center)
-                        .frame(width: 92, height: 44)
+                        .padding(.horizontal, 4)
+                        .frame(width: RadialMenuPanel.place.width, height: RadialMenuPanel.place.height)
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
                         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.quaternary))
                 }
                 .buttonStyle(.plain)
-                .offset(x: CGFloat(sin(angle)) * 118, y: CGFloat(-cos(angle)) * 118)
+                .help(Text(verbatim: item.name))
+                .offset(x: CGFloat(sin(angle)) * RadialMenuPanel.radius, y: CGFloat(-cos(angle)) * RadialMenuPanel.radius)
             }
         }
         .frame(width: RadialMenuPanel.side, height: RadialMenuPanel.side)

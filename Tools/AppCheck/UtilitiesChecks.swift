@@ -50,5 +50,12 @@ let utilitiesChecks: [Check] = [
         model.flush(); h.pump()
         h.expect(moved.urls == [app.url], "not exactly what was chosen was moved: \(moved.urls)")
         h.expect(model.items.map(\.id) == ["/tmp/look-alike"], "the list still shows what is gone")
+    },
+    Check(name: "utilities: the radial menu's page shows that the module is on, with the rules to choose") { h in
+        let rule = h.savedRule()
+        h.app.run(.setModuleEnabled(moduleID: "radialmenu", enabled: true), quiet: true)
+        h.app.radialMenu.load()
+        h.expect(h.app.radialMenu.state.enabled, "the page shows the module off after it was switched on: \(h.app.message ?? "no message")")
+        h.expect(h.app.radialMenu.state.choices.contains { $0.id == rule.id }, "the saved rule is not offered")
     }
 ]

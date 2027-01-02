@@ -147,7 +147,7 @@ public final class EngineForChecks {
                 let macLoad = MacLoadModule(system: load)
                 load.queue = macLoad.worker.queue
                 let made: [DexterityModule] = [module, LayoutsModule(), KeepAwakeModule(system: awake), macLoad, QuickActionsModule(), FansModule(),
-                                               MenuShortcutsModule(), AppVolumeModule(), MicrophoneModule(system: NoMicrophone())]
+                                               MenuShortcutsModule(), AppVolumeModule(), RadialMenuModule(), MicrophoneModule(system: NoMicrophone())]
                 return made + (touches.map { [$0] } ?? []) },
             makeActionHandlers: { showHUD in [HUDActionHandler(show: showHUD)] },
             isAccessibilityTrusted: { true },
