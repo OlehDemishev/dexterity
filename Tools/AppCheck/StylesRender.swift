@@ -12,7 +12,7 @@ func renderStyles(into directory: String) -> Int32 {
     try? FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
     let app = harness.app
     let editor = app.editor
-    let defaults = UserDefaults(suiteName: "app.dexterity.appcheck.render")!
+    let defaults = scratchDefaults("render").defaults
     let appearance = AppearanceModel(defaults: defaults) { _ in }
     let updater = UpdaterModel()
     LookStore.shared.pictureWallpaper = (light: [0xFFD0AE, 0xB7C6FF, 0xA5E0E6], dark: [0x8A4A35, 0x3A459C, 0x0F5A66])

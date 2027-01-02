@@ -61,7 +61,7 @@ private extension Harness {
     func placed(_ view: some View, _ size: CGSize) -> FreeWindow {
         let content = view.environmentObject(app).environmentObject(editor).environmentObject(editor.apps)
             .environmentObject(UpdaterModel())
-            .environmentObject(AppearanceModel(defaults: UserDefaults(suiteName: "app.dexterity.appcheck.render")!) { _ in })
+            .environmentObject(AppearanceModel(defaults: scratchDefaults("render").defaults) { _ in })
             .frame(width: size.width, height: size.height)
         let window = FreeWindow(contentRect: NSRect(x: -20000, y: -20000, width: size.width, height: size.height),
                                 styleMask: [.titled], backing: .buffered, defer: false)

@@ -17,7 +17,7 @@ func renderKeyboardViews(into directory: String, dark: Bool) -> Int32 {
     let model = harness.openKeyboard()
     model.close()
     let updater = UpdaterModel()
-    let defaults = UserDefaults(suiteName: "app.dexterity.appcheck.render")!
+    let defaults = scratchDefaults("render").defaults
     let appearance = AppearanceModel(defaults: defaults) { _ in }
 
     func draw<V: View>(_ name: String, _ view: V, _ size: NSSize) {

@@ -133,8 +133,7 @@ let mainWindowChecks: [Check] = [
         h.expect(!h.engineRecording && h.editor.recording == nil, "the recording went on")
     },
     Check(name: "appearance: stored, applied, and Auto removes it") { h in
-        let suite = "app.dexterity.appcheck.\(UUID().uuidString)"
-        guard let defaults = UserDefaults(suiteName: suite) else { return h.expect(false, "no defaults") }
+        let (defaults, suite) = scratchDefaults()
         defer { defaults.removePersistentDomain(forName: suite) }
         var applied: [NSAppearance.Name?] = []
         let model = AppearanceModel(defaults: defaults) { applied.append($0?.name) }
