@@ -20,6 +20,13 @@
   `dex` and an AI agent, mute microphone and clean link, F1 to F12 on the Air (PR 162)
 <!-- summary:end -->
 
+## 2027-01-02 — Keys swallowed right after start (#203, branch `fix/start-swallows-keys`)
+
+Done: the second shaky test of #203 was an engine fault. At start, while it looked for a Command key an earlier run left down,
+Dexterity swallowed typed keys even with nothing to clear. It now swallows only when the marker is there.
+Checked: a new test in `SwitchAppsEngineTests`; GitHub CI on the head commit.
+Left: nothing of #203. #127 needs only the try with a Bluetooth keyboard (the fix and its tests are in main since 2026-12-30).
+
 ## 2027-01-02 — DDC on the LG, and the new windows drawn off screen (branch `fix/ddc-lg`)
 
 Done: DDC was probed on the owner's Mac mini with reads only: the LG answers its EDID but nothing on the DDC/CI address, so
