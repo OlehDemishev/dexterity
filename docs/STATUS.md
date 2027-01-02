@@ -20,6 +20,12 @@
   `dex` and an AI agent, mute microphone and clean link, F1 to F12 on the Air (PR 162)
 <!-- summary:end -->
 
+## 2027-01-02 — AppCheck leaves no preference files (branch `fix/appcheck-defaults`)
+
+Done: AppCheck's defaults are files in the temporary folder; before, each run left files in `~/Library/Preferences`.
+Checked: 238 such files before and after a full run and a render; GitHub CI on the head commit.
+Left: the 238 files already there; deleting them needs Oleh's yes.
+
 ## 2027-01-02 — DDC on the LG, and the new windows drawn off screen (branch `fix/ddc-lg`)
 
 Done: DDC was probed on the owner's Mac mini with reads only: the LG answers its EDID but nothing on the DDC/CI address, so
