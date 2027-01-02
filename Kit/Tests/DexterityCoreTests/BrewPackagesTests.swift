@@ -12,6 +12,12 @@ final class BrewPackagesTests: XCTestCase {
         XCTAssertEqual(BrewList.marking(installed, outdated: "not json"), installed)
     }
 
+    func testTheNewestInstalledVersionComesFirst() {
+        let read = BrewList.installed("jpeg 4.0.0_1 4.1.1_1 4.1.0\n", isCask: false)
+        XCTAssertEqual(read[0].version, "4.1.1_1, 4.1.0, 4.0.0_1")
+        XCTAssertEqual(read[0].latest, "4.1.1_1")
+    }
+
     func testANameIsNeverAnOption() {
         let bad = BrewPackage(name: "--force", version: "1", isCask: false)
         XCTAssertNil(BrewOperation.uninstall(bad).arguments)

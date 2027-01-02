@@ -7,6 +7,8 @@ public struct BrewPackage: Identifiable, Equatable, Sendable {
     public let isCask: Bool
     /// The version an upgrade would bring; nil: up to date.
     public var newer: String?
+    /// The newest of the installed versions, which `version` lists first.
+    public var latest: String { version.components(separatedBy: ", ")[0] }
     public var id: String { (isCask ? "cask:" : "formula:") + name }
 
     public init(name: String, version: String, isCask: Bool, newer: String? = nil) {
@@ -48,7 +50,8 @@ public enum BrewList {
         text.split(separator: "\n").compactMap { line in
             let words = line.split(separator: " ").map(String.init)
             guard let name = words.first, isName(name), words.count > 1 else { return nil }
-            return BrewPackage(name: name, version: words.dropFirst().joined(separator: ", "), isCask: isCask)
+            return BrewPackage(name: name, version: words.dropFirst()
+                .sorted { $0.compare($1, options: .numeric) == .orderedDescending }.joined(separator: ", "), isCask: isCask)
         }
     }
 

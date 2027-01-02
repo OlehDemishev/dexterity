@@ -8,8 +8,12 @@ struct UtilitiesSettingsSection: View {
     var body: some View {
         Section {
             ForEach(Utility.allCases, id: \.self) { utility in
-                Button { model.show(utility) } label: { Text(verbatim: utility.name) }
-                    .buttonStyle(.link)
+                LabeledContent {
+                    Button { model.show(utility) } label: { Text("Open", comment: "Button: open the small window of a utility.") }
+                        .accessibilityLabel(Text(verbatim: utility.name))
+                } label: {
+                    Text(verbatim: utility.name)
+                }
             }
         } header: {
             Text("Utilities", comment: "General: heading of the list of small tools.")

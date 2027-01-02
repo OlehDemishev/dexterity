@@ -64,8 +64,8 @@ struct HomebrewView: View {
             List(model.found) { package in
                 HStack {
                     VStack(alignment: .leading) {
-                        Text(verbatim: package.name).lineLimit(1)
-                        Text(verbatim: package.newer.map { "\(package.version) → \($0)" } ?? package.version)
+                        Text(verbatim: package.name).lineLimit(1).help(Text(verbatim: package.name))
+                        Text(verbatim: package.newer.map { "\(package.latest) → \($0)" } ?? package.version)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
